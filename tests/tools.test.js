@@ -19,7 +19,7 @@ describe('the tools sheet', () => {
     expect(tool.what).toMatch(/Rust/);
     expect(tool.what).toMatch(/SVG/);
     expect(tool.what).toMatch(/GPU/);
-    expect(tool.needs).toEqual(['Rust', 'ffmpeg', 'Skia GPU']);
+    expect(tool.needs).toEqual(['Rust', 'ffmpeg', 'Skia’s GPU renderer']);
     expect(tool.scope).toContain('Dmitriy Kovalenko');
     expect(allProjects().some((project) => /fframes/i.test(`${project.title} ${project.desc}`))).toBe(false);
   });

@@ -16,7 +16,7 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 
 const BUDGETS = {
-  js: 100_000, // gzip, what every page loads. 99.5 kB today; React is ~60 kB of it.
+  js: 100_000, // gzip, what every page loads. 97.7 kB today; React is ~60 kB of it.
   lazy: 10_000, // gzip, chunks fetched on demand: the print shader, the canvas toys.
   css: 10_000, // gzip. 9.7 kB today.
   singleAsset: 2_000_000, // no single deployed file over 2 MB

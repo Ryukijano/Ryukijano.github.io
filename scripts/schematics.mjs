@@ -223,9 +223,9 @@ function daltonMills() {
 
       if (s.quiet) return;
       s.line([[26, 370], [52, 370]], { stroke: ink(shown), w: 2.2 });
-      s.text('seen in ten photographs', 62, 375.5, 16, { fill: ink(shown) });
-      s.line([[504, 370], [530, 370]], { stroke: red(guessed(3)), w: 2.2, dash: [7, 5] });
-      s.text('guessed', 614, 375.5, 16, { fill: red(guessed(3)), anchor: 'end' });
+      s.text('seen in ten photographs', 62, 376, 18, { fill: ink(shown) });
+      s.line([[492, 370], [518, 370]], { stroke: red(guessed(3)), w: 2.2, dash: [7, 5] });
+      s.text('guessed', 614, 376, 18, { fill: red(guessed(3)), anchor: 'end' });
     },
   };
 }
@@ -310,12 +310,12 @@ function hCgqe() {
       const kept = 1 - move(i, 90, 6);
       const ink = (p, from = FAINT) => mix(from, INK, p * kept);
 
-      s.line([[34, 32], [58, 32]], { stroke: ink(1), w: 2.2 });
-      s.dot([34, 32], 6, WASHI, ink(1), 2);
-      s.dot([58, 32], 6, WASHI, ink(1), 2);
-      s.text('15 terms', 74, 37, 15, { fill: ink(1) });
-      s.text('4 operators', 318, 37, 15, { fill: ink(1) });
-      s.text('energy', px(best), 218, 15, { fill: ink(1), anchor: 'middle' });
+      s.line([[34, 29], [58, 29]], { stroke: ink(1), w: 2.2 });
+      s.dot([34, 29], 6, WASHI, ink(1), 2);
+      s.dot([58, 29], 6, WASHI, ink(1), 2);
+      s.text('15 terms', 74, 35, 17, { fill: ink(1) });
+      s.text('4 operators', 300, 35, 17, { fill: ink(1) });
+      s.text('energy', px(best), 218, 17, { fill: ink(1), anchor: 'middle' });
       s.line([[256, 111], [286, 111]], { stroke: ink(1), w: 2 });
       s.line([[279, 104], [287, 111], [279, 118]], { stroke: ink(1), w: 2 });
 
@@ -334,7 +334,7 @@ function hCgqe() {
         }));
         s.line(box(x, 98, 10, 162), { stroke: ink(1), w: 2, fill: mix(WASHI, INK, lit * 0.9), join: 'miter' });
       });
-      s.text('Transformer', 211, 288, 15, { anchor: 'middle' });
+      s.text('Transformer', 211, 288, 17, { anchor: 'middle' });
 
       wires.forEach((y, q) => {
         s.text('1100'[q], 300, y + 5.5, 16, { fill: ink(1) });
@@ -353,10 +353,10 @@ function hCgqe() {
       });
 
       s.line([[300, py(0)], [614, py(0)]], { stroke: mix(FAINT, SEAL, kept), w: 1.8, dash: [7, 5] });
-      s.text('exact', 614, py(0) - 10, 15, { fill: mix(FAINT, SEAL, kept), anchor: 'end' });
+      s.text('exact', 614, py(0) - 10, 17, { fill: mix(FAINT, SEAL, kept), anchor: 'end' });
       s.line(well, { stroke: ink(1), w: 2.2 });
       s.dot(ground(0), 4.5, WASHI, ink(1), 1.8);
-      s.text('Hartree–Fock', px(0) + 13, py(above(0)) + 5, 15, { fill: ink(1) });
+      s.text('Hartree–Fock', px(0) + 13, py(above(0)) + 6, 17, { fill: ink(1) });
       const fall = move(i, say(4) + 2, 18);
       s.dot(ground(lerp(0, stop, fall)), 6, ink(1));
 
@@ -365,7 +365,7 @@ function hCgqe() {
       s.line(loop, { stroke: FAINT, w: 1.6 });
       s.line(loop, { stroke: ink(1), w: 2, p: back });
       s.line([[205, 308], [211, 299], [217, 308]], { stroke: ink(clamp(back * 6 - 5)), w: 2 });
-      s.text('reward', 226, 364, 15, { fill: ink(back) });
+      s.text('reward', 226, 363, 17, { fill: ink(back) });
     },
   };
 }
@@ -427,7 +427,7 @@ function sqdKrylov() {
       const ink = (p, from = FAINT) => mix(from, INK, p * on);
       const pick = move(i, 26, 8);
 
-      s.text('samples', 26, 40, 16, { fill: ink(1) });
+      s.text('samples', 26, 40, 18, { fill: ink(1) });
       strings.forEach((string, n) => {
         const right = kept.includes(string);
         const grown = move(i, 2 + n, 9);
@@ -437,7 +437,7 @@ function sqdKrylov() {
       });
 
       const pull = move(i, 34, 12);
-      s.text('4 × 4 matrix', 317, 40, 16, { fill: ink(1), anchor: 'middle' });
+      s.text('4 × 4 matrix', 317, 40, 18, { fill: ink(1), anchor: 'middle' });
       s.line(box(238, 113, 158, 158), { stroke: ink(pull), w: 2, join: 'miter' });
       kept.forEach((string, k) => {
         const from = [82 + 270 * seen[strings.indexOf(string)], rowY(strings.indexOf(string))];
@@ -449,7 +449,7 @@ function sqdKrylov() {
       });
 
       const settle = move(i, 54, 14);
-      s.text('energy levels', 531, 40, 16, { fill: ink(1), anchor: 'middle' });
+      s.text('energy levels', 531, 40, 18, { fill: ink(1), anchor: 'middle' });
       s.line([[404, 192], [440, 192]], { stroke: ink(move(i, 50, 5)), w: 2 });
       s.line([[433, 185], [441, 192], [433, 199]], { stroke: ink(move(i, 50, 5)), w: 2 });
       levels.forEach(({ energy }, k) => {
@@ -458,7 +458,7 @@ function sqdKrylov() {
         const shown = move(i, 48, 6) * on;
         if (shown > 0) s.line([[470, y], [592, y]], { stroke: mix(WASHI, lowest, shown), w: k === 0 ? 3 : 2.2 });
       });
-      s.text('ground state', 531, levelY(levels[0].energy) + 24, 16, { fill: mix(WASHI, SEAL, settle * on), anchor: 'middle' });
+      s.text('ground state', 531, levelY(levels[0].energy) + 26, 18, { fill: mix(WASHI, SEAL, settle * on), anchor: 'middle' });
     },
   };
 }
@@ -495,16 +495,16 @@ function shorAlgorithm() {
       const on = 1 - move(i, 72, 4);
       const ink = (p, from = FAINT) => mix(from, INK, p * on);
 
-      s.text('7', 26, 37, 16, { fill: ink(1) });
-      s.text('x', 36.5, 30, 11, { fill: ink(1) });
-      s.text('mod 15', 52, 37, 16, { fill: ink(1) });
+      s.text('7', 26, 38, 18, { fill: ink(1) });
+      s.text('x', 38, 30, 12, { fill: ink(1) });
+      s.text('mod 15', 54, 38, 18, { fill: ink(1) });
       s.line([[26, 158], [614, 158]], { stroke: ink(1), w: 1.6 });
       values.forEach((value, x) => {
         const [cx, cy] = dotAt(x);
         const up = move(i, 1 + 1.4 * x, 6);
         s.line([[cx, 158], [cx, cy]], { stroke: ink(up), w: 1.6 });
         s.dot([cx, cy], 5.5, ink(up));
-        if (x < 4) s.text(String(value), cx + 11, cy + 5, 15, { fill: ink(up) });
+        if (x < 4) s.text(String(value), cx + 11, cy + (x ? 6 : 2), 16, { fill: ink(up) });
       });
       const [a] = dotAt(0);
       const [b] = dotAt(4);
@@ -512,24 +512,24 @@ function shorAlgorithm() {
       const bracket = [[a, 168], [a, 178], [b, 178], [b, 168]];
       s.line(bracket, { stroke: FAINT, w: 1.6 });
       s.line(bracket, { stroke: ink(1), w: 2, p: span });
-      s.text('it repeats every 4', b + 14, 184, 16, { fill: ink(span) });
+      s.text('it repeats every 4', b + 14, 185, 18, { fill: ink(span) });
 
-      s.text('after the Fourier transform', 26, 238, 16, { fill: ink(1) });
+      s.text('after the Fourier transform', 26, 238, 18, { fill: ink(1) });
       s.line([[26, 346], [394, 346]], { stroke: ink(1), w: 1.6 });
       const rise = move(i, 38, 10) * on;
       chance.forEach((p, reading) => {
         if (p > 1e-9) s.fill(box(barX(reading) - 3, 346 - 320 * p * rise, 6, 320 * p * rise), ink(rise));
       });
       ['0', '1/4', '1/2', '3/4'].forEach((label, k) => {
-        s.text(label, barX(64 * k), 370, 15, { fill: ink(move(i, 44, 6)), anchor: 'middle' });
+        s.text(label, barX(64 * k), 371, 17, { fill: ink(move(i, 44, 6)), anchor: 'middle' });
       });
 
       const first = move(i, 54, 5);
       const second = move(i, 57, 5);
       const last = move(i, 62, 6);
-      s.text('gcd(48, 15) = 3', 614, 274, 15, { fill: ink(first), anchor: 'end' });
-      s.text('gcd(50, 15) = 5', 614, 299, 15, { fill: ink(second), anchor: 'end' });
-      s.text('15 = 3 × 5', 614, 346, 24, { fill: mix(FAINT, SEAL, last * on), anchor: 'end' });
+      s.text('gcd(48, 15) = 3', 614, 274, 16, { fill: ink(first), anchor: 'end' });
+      s.text('gcd(50, 15) = 5', 614, 299, 16, { fill: ink(second), anchor: 'end' });
+      s.text('15 = 3 × 5', 614, 346, 26, { fill: mix(FAINT, SEAL, last * on), anchor: 'end' });
     },
   };
 }
@@ -586,22 +586,22 @@ function gemmaLe() {
 
       // What goes in.
       const look = move(i, 1, 7);
-      s.text('one camera', 26, 76, 16, { fill: ink(1) });
+      s.text('one camera', 26, 76, 17, { fill: ink(1) });
       s.line(box(26, 90, 168, 112), { stroke: ink(look), w: 2, join: 'miter' });
       table(s, [34, 96], 0.63, rest, ink(look));
       const heard = move(i, 6, 7);
-      s.text('one instruction', 26, 262, 16, { fill: ink(1) });
-      s.text('“put the cube', 26, 294, 16, { fill: ink(heard) });
-      s.text('in the bin”', 36.2, 316, 16, { fill: ink(heard) });
+      s.text('one instruction', 26, 260, 17, { fill: ink(1) });
+      s.text('“put the cube', 26, 293, 17, { fill: ink(heard) });
+      s.text('in the bin”', 36.9, 316, 17, { fill: ink(heard) });
 
       const feed = move(i, 12, 8);
       for (const [pts, name, x, y] of [
         [[[202, 146], [244, 146], [262, 172]], 'SigLIP', 204, 136],
-        [[[202, 288], [244, 288], [262, 262]], 'Gemma 3', 196, 310],
+        [[[202, 288], [244, 288], [262, 262]], 'Gemma 3', 195, 310],
       ]) {
         s.line(pts, { stroke: FAINT, w: 1.8 });
         s.line(pts, { stroke: ink(1), w: 2, p: feed * on });
-        s.text(name, x, y, 14, { fill: ink(feed) });
+        s.text(name, x, y, 15, { fill: ink(feed) });
       }
 
       // Twelve layers, swept once for every pass that is drawn.
@@ -610,7 +610,7 @@ function gemmaLe() {
         const sweep = clean > 0 && clean < 1 ? Math.max(0, 1 - Math.abs(((i - 20) * 2.4) % 16 - k) / 2.5) : 0;
         s.line(box(270 + 7.2 * k, 128, 3.4, 178), { stroke: ink(1), w: 1.5, fill: mix(WASHI, INK, sweep), join: 'miter' });
       }
-      s.text('ScaleDP', 312, 332, 14, { fill: ink(1), anchor: 'middle' });
+      s.text('ScaleDP', 312, 334, 17, { fill: ink(1), anchor: 'middle' });
 
       // What comes out.
       const place = [372, 112];
@@ -622,7 +622,7 @@ function gemmaLe() {
       const seal = mix(WASHI, SEAL, move(i, 16, 5) * on);
       if (clean >= 1) s.line(points, { stroke: seal, w: 1.8, dash: [2, 6] });
       points.forEach((point) => s.dot(point, 4.5, seal));
-      s.text(clean < 1 ? `pass ${Math.max(1, Math.round(clean * 50))} of 50` : 'eight steps', 492, 306, 16, { fill: mix(FAINT, SEAL, move(i, 16, 5) * on), anchor: 'middle' });
+      s.text(clean < 1 ? `pass ${Math.max(1, Math.round(clean * 50))} of 50` : 'eight steps', 492, 308, 18, { fill: mix(FAINT, SEAL, move(i, 16, 5) * on), anchor: 'middle' });
     },
   };
 }
@@ -709,12 +709,12 @@ function fetVae() {
       });
 
       s.line(box(108, 294, 502, 40), { stroke: ink, w: 2, join: 'miter' });
-      s.text('Transformer', 359, 319.5, 16, { fill: ink, anchor: 'middle' });
-      s.text('seen', across(0), 64, 16, { fill: ink });
-      s.text('guessed', across(SEEN), 64, 16, { fill: mix(FAINT, SEAL, move(i, 26, 8) * on) });
-      s.text('content', 96, 191, 14, { fill: ink, anchor: 'end' });
-      s.text('motion', 96, 211, 14, { fill: ink, anchor: 'end' });
-      s.text('gesture', 96, 231, 14, { fill: ink, anchor: 'end' });
+      s.text('Transformer', 359, 320, 18, { fill: ink, anchor: 'middle' });
+      s.text('seen', across(0), 64, 18, { fill: ink });
+      s.text('guessed', across(SEEN), 64, 18, { fill: mix(FAINT, SEAL, move(i, 26, 8) * on) });
+      s.text('content', 97, 191, 15.5, { fill: ink, anchor: 'end' });
+      s.text('motion', 97, 211, 15.5, { fill: ink, anchor: 'end' });
+      s.text('gesture', 97, 231, 15.5, { fill: ink, anchor: 'end' });
     },
   };
 }

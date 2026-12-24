@@ -55,7 +55,16 @@ export default function PinnedFigure({ figure, art, index, from }) {
             {sources.map((source) => (
               <source key={source.srcSet} type={source.type} srcSet={source.srcSet} sizes={source.sizes} />
             ))}
-            <img src={held && poster ? poster : src} alt={alt} width={width} height={height} decoding="async" loading="lazy" />
+            <img
+              src={held && poster ? poster : src}
+              alt={alt}
+              width={width}
+              height={height}
+              decoding="async"
+              loading="lazy"
+              // Small screen captures stay in hard pixels; everything else is smoothed.
+              style={width < 300 ? { imageRendering: 'pixelated' } : undefined}
+            />
           </picture>
         )}
         {/* The still is the default under reduced motion, not the only option:

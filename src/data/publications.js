@@ -73,7 +73,7 @@ export const RESEARCH_TIMELINE = [
   { year: 2025, title: 'Research intern, March to November', org: 'AIMS, University of Leeds' },
   { year: 2024, title: 'Research assistant on the Dalton Mills reconstruction', org: 'HELIX XR, University of Leeds' },
   { year: 2024, title: 'MSc Advanced Computer Science (Artificial Intelligence)', org: 'University of Leeds' },
-  { year: 2023, title: 'Preprint on pothole detection', org: 'arXiv:2401.08588' },
+  { year: 2024, title: 'Preprint on pothole detection', org: 'arXiv:2401.08588' },
   { year: 2023, title: 'B.Tech Computer Science', org: 'KIIT University' },
   { year: 2022, title: 'First preprint, on Hopfield networks', org: 'arXiv:2202.13746' },
 ];

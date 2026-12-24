@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Atmosphere from '../components/Atmosphere';
+import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { GLITCH_WAVE } from '../data/marks';
 import Link from '../lib/Link';
@@ -18,7 +19,7 @@ export default function NotFoundPage() {
       <main id="main" tabIndex={-1} className="route print__body print__body--narrow">
         <p className="print__kicker">404</p>
         <h1 className="print__title" style={{ marginTop: '0.75rem' }}>
-          This path isn&apos;t on the site.
+          This path isn’t on the site.
         </h1>
         <figure className="plate">
           <div
@@ -69,6 +70,7 @@ export default function NotFoundPage() {
           <Link href="/research">Research</Link>
         </nav>
       </main>
+      <SiteFooter />
     </div>
   );
 }

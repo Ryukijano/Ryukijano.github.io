@@ -223,7 +223,7 @@ describe('the prerender manifest', () => {
     const notFound = readFileSync(join(DIST, '404.html'), 'utf8');
     expect(notFound).toContain('noindex');
     expect(notFound).not.toContain('rel="canonical"');
-    expect(notFound).toMatch(/This path isn(&#x27;|')t on the site/);
+    expect(notFound).toContain('This path isn’t on the site');
   });
 
   it('preloads the opening print on the home page only', () => {

@@ -20,18 +20,37 @@ const open = (label) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">`;
 
 // Compact numbers: the SVGs ship inlined in the JS bundle, so every byte
-// counts against the 95 kB gzip budget. Integers on a 640x360 sheet.
+// counts against the gzip budget. Integers on a 640x360 sheet.
 const num = (v) => `${Math.round(v)}`;
 
-/** An Archimedean spiral as a polyline, r growing from r0 to r1 over turns. */
-function spiral(cx, cy, r0, r1, turns, steps = 150) {
-  const pts = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const t = (i / steps) * turns * 2 * Math.PI;
-    const r = r0 + ((r1 - r0) * i) / steps;
-    pts.push(`${num(cx + r * Math.cos(t))} ${num(cy + r * Math.sin(t))}`);
+/**
+ * A smooth curve as a few cubic segments: `at(t)` gives [x, y, dx, dy] for t
+ * from 0 to 1. Written as steps from the last point, to one decimal place.
+ */
+function curve(at, segments, cls) {
+  const near = (v) => Math.round(v * 10) / 10;
+  const h = 1 / segments / 3;
+  let [x, y, dx, dy] = at(0);
+  [x, y] = [near(x), near(y)];
+  let d = `M${x} ${y}c`;
+  for (let i = 1; i <= segments; i += 1) {
+    const [ex, ey, edx, edy] = at(i / segments);
+    const step = [dx * h, dy * h, ex - edx * h - x, ey - edy * h - y, ex - x, ey - y].map(near);
+    d += step.map((v, k) => `${k && v >= 0 ? ' ' : ''}${v}`).join('') + (i < segments ? ' ' : '');
+    [x, y, dx, dy] = [near(x + step[4]), near(y + step[5]), edx, edy];
   }
-  return `<polyline class="ink" points="${pts.join(' ')}"/>`;
+  return `<path class="${cls}" d="${d}"/>`;
+}
+
+/** An Archimedean spiral, r growing from r0 to r1 over turns. */
+function spiral(cx, cy, r0, r1, turns, cls = 'ink') {
+  const w = turns * 2 * Math.PI;
+  const at = (t) => {
+    const r = r0 + (r1 - r0) * t;
+    const [c, s] = [Math.cos(w * t), Math.sin(w * t)];
+    return [cx + r * c, cy + r * s, (r1 - r0) * c - r * w * s, (r1 - r0) * s + r * w * c];
+  };
+  return curve(at, Math.round(turns * 6), cls);
 }
 
 /** Concentric rings whose gaps widen toward the rim, like a tunnel mouth. */
@@ -45,14 +64,10 @@ function tunnel(cx, cy, count = 9) {
 }
 
 /** One sine line across the sheet. */
-function wave(yBase, amp, waves, phase, cls = 'ink', steps = 55) {
-  const pts = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const x = (i / steps) * W;
-    const y = yBase + amp * Math.sin((i / steps) * waves * 2 * Math.PI + phase);
-    pts.push(`${num(x)} ${num(y)}`);
-  }
-  return `<polyline class="${cls}" points="${pts.join(' ')}"/>`;
+function wave(yBase, amp, waves, phase, cls = 'ink') {
+  const w = waves * 2 * Math.PI;
+  const at = (t) => [W * t, yBase + amp * Math.sin(w * t + phase), W, amp * w * Math.cos(w * t + phase)];
+  return curve(at, waves * 4, cls);
 }
 
 // --- 1. the red spiral tunnel: rings in ink, one muted thread winding out ---
@@ -63,7 +78,7 @@ function wave(yBase, amp, waves, phase, cls = 'ink', steps = 55) {
     tunnel(cx, cy),
     spiral(cx, cy, 8, 168, 3.25),
     // The muted thread: a shorter spiral over the ink one, offset half a turn.
-    spiral(cx, cy, 10, 120, 2.5).replace('class="ink"', 'class="muted-stroke"'),
+    spiral(cx, cy, 10, 120, 2.5, 'muted-stroke'),
   ].join('');
   writeFileSync(
     join(MEDIA, 'study-spiral.svg'),

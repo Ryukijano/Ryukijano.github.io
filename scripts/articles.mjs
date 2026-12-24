@@ -52,6 +52,9 @@ const scripts = (html) =>
     .replace(new RegExp(`[${RAISED}]+`, 'g'), (run) => `<sup>${[...run].map((c) => '0123456789−n'[RAISED.indexOf(c)]).join('')}</sup>`)
     .replace(new RegExp(`[${LOWERED}]+`, 'g'), (run) => `<sub>${[...run].map((c) => LOWERED.indexOf(c)).join('')}</sub>`);
 
+// A name that must not be cut at its hyphen when a line ends.
+const wholeNames = (html) => html.replace(/\bH-cGQE\b/g, '<span class="whitespace-nowrap">H-cGQE</span>');
+
 // Tables get a scrolling wrapper, so a wide one never pushes the page
 // sideways on a phone.
 const wrapTables = (html) =>
@@ -85,7 +88,7 @@ export function compileArticle(markdown) {
     .filter(Boolean).length;
 
   return {
-    chunks: chunks.map((c) => scripts(externalLinks(wrapTables(marked.parse(c.trim()))))),
+    chunks: chunks.map((c) => wholeNames(scripts(externalLinks(wrapTables(marked.parse(c.trim())))))),
     // figures[i] follows chunks[i]
     figures,
     words,
