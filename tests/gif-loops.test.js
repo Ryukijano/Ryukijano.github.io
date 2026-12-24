@@ -18,7 +18,6 @@ const CAP_CS = 30;
 const LONG_FIRST = new Set([
   'agentic-sfm.gif',
   'burgers-shock.gif',
-  'dalton-mills.gif',
   'labs-barker.gif',
   'multiview-illustration.gif',
   'pothole-blink.gif',

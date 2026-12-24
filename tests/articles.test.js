@@ -40,6 +40,13 @@ describe('long-form case studies', () => {
     expect(html).not.toMatch(/TODO|TK|lorem/i);
   });
 
+  it('sets quotes, units and raised figures, and leaves code alone', () => {
+    const [html] = compileArticle("It's \"fine\" at 4 MB and 2⁻¹², says `don't \"4 MB\"`. H₂'s (p = 0.4).").chunks;
+    expect(html).toContain('It’s “fine” at 4\u00a0MB and 2<sup>−12</sup>');
+    expect(html).toContain('don&#39;t &quot;4 MB&quot;');
+    expect(html).toContain('H<sub>2</sub>’s (p\u00a0=\u00a00.4)');
+  });
+
   it.each(ARTICLES)('%s is prerendered into its page, with a JSON copy for navigation', (slug) => {
     const page = readFileSync(join(DIST, 'work', `${slug}.html`), 'utf8');
     expect(page).toContain(`id="article-${slug}"`);

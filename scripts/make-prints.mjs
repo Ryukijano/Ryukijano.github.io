@@ -143,8 +143,6 @@ async function cutCat() {
 
 await cutCat();
 
-/** Fuller frames of four case-study loops, for the still list on the home page. */
-for (const [name, page] of [['h-cgqe-gic2026', 29], ['esd-comparison', 5], ['fetvae-prediction', 49], ['dalton-mills', 92]]) {
-  const media = join(ROOT, 'public', 'assets', 'media');
-  await sharp(join(media, `${name}.gif`), { page }).webp({ quality: 84 }).toFile(join(media, `${name}-home.webp`));
-}
+/** A fuller frame of the surgical-phase loop, for its still on the home page. */
+const media = join(ROOT, 'public', 'assets', 'media');
+await sharp(join(media, 'esd-comparison.gif'), { page: 5 }).webp({ quality: 84 }).toFile(join(media, 'esd-comparison-home.webp'));

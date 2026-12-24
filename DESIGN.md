@@ -183,8 +183,9 @@ drops the poster source and starts the loop on demand. The still is the
 default there, not the only option. Most explain a method and are labelled
 as schematics. The surgical-phase figure is a model diagnostic from selected
 ESD frames. Four are computed for the page: the Hopfield tour, Burgers'
-equation, the LABS search and the surface-code decode. Each says so in its
-scope, and `media/README.md` records how it was made.
+equation, the LABS search and the surface-code decode. Six more are line
+drawings from one script, three of which carry computed numbers. Each says so in
+its scope, and `media/README.md` records how it was made.
 
 `media/README.md` has the shape of the `figure:` field, the encode notes,
 and — usefully — a list of which images in `media/` are *not* real evidence.

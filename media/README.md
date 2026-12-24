@@ -105,6 +105,37 @@ final frame, and a paper wipe back to the start.
 (with their posters) are the figures that Burgers and the surface code
 replaced. They are kept as sources, not shipped.
 
+## Schematics
+
+Six figures are drawn in lines by `scripts/schematics.mjs` and rendered by
+`scripts/make-schematics.mjs`, which writes the loop, its still for reduced
+motion and, for the three on the home page, a heavier still without the small
+lettering. The CUDA bandwidth still on the home page comes from the same place. They replaced older diagrams whose text was baked in, and in places
+wrong: a burnt mill that “no longer exists”, an energy curve that rose to its
+minimum, a robot policy with a microphone it does not have.
+
+    node scripts/make-schematics.mjs            # all of them
+    node scripts/make-schematics.mjs dalton-mills
+
+- **Dalton Mills** (`dalton-mills.gif`). A mill in true perspective, drawn from
+  no photograph in particular. Ten cameras ink the bays they face; the roof and
+  the far end are dashed in the seal, because no camera sees them.
+- **H-cGQE** (`h-cgqe-gic2026.gif`). H₂ at 0.74 Å. The bars are its fifteen
+  Pauli terms and the words are the recorded circuit, both from the project’s
+  public archive. The curve is that circuit’s energy as its first angle turns,
+  computed in the script: 20.52 mHa above exact at Hartree–Fock. The ball stops
+  at the recorded 0.147 mHa.
+- **SQD** (`sqd-krylov.gif`). Computed for a two-orbital model of an atom on a
+  metal. Bars are its ground state read through a 7% error on each qubit; the
+  levels start at the matrix diagonal and end at its eigenvalues.
+- **Shor** (`shor-algorithm.gif`). 7ˣ mod 15, and the exact chance of each
+  reading of an eight-qubit register.
+- **Gemma-Le** (`vla-diffusion.gif`). One camera, one sentence, twelve layers,
+  fifty passes, eight steps, as in the model card. The scene and the path are
+  drawn, and the arm’s joints are solved so the hand follows it.
+- **FET-VAE** (`fetvae-prediction.gif`). Three frames in, three out. The strips
+  have the proportions of the code (128, 64 and 3); their values are invented.
+
 ## Stop-motion method loops
 
 Five loops are drawn plates, layered after the prose and the evidence

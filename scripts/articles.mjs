@@ -23,7 +23,34 @@ export const NOTES_DIR = join(CONTENT, 'notes');
 const WORDS_PER_MINUTE = 230;
 const MARKER = /^<!--\s*figure\s+(\d+)\s*-->$/;
 
-const marked = new Marked({ gfm: true });
+// Typing is plain and printing is not: straight quotes are turned here, and a
+// number is tied to its unit so the two never part at the end of a line. Code
+// is left alone, because only text tokens pass through.
+const UNITS = 'mHa|hartree|[GM]B/s|[GM]B|dB|ms|W|nm|Å|qubits|shots';
+const setType = (text) =>
+  text
+    .replace(/(^|[\s([—–])"(?=\S)/g, '$1“')
+    .replace(/"/g, '”')
+    .replace(/(^|[\s([—–“])'(?=[^\s.,;:)]{2})(?!s\b)/g, '$1‘')
+    .replace(/'/g, '’')
+    .replace(new RegExp(`(\\d) (?=(${UNITS})(?![\\w/]))`, 'g'), '$1\u00a0')
+    .replace(/\bp = (?=0)/g, 'p\u00a0=\u00a0');
+
+const marked = new Marked({
+  gfm: true,
+  walkTokens(token) {
+    if (token.type === 'text' && !token.tokens) token.text = setType(token.text);
+  },
+});
+
+// The site's fonts carry ordinary figures only, so raised and lowered ones are
+// marked up instead of being borrowed from whatever font the reader has.
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ';
+const LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+const scripts = (html) =>
+  html
+    .replace(new RegExp(`[${RAISED}]+`, 'g'), (run) => `<sup>${[...run].map((c) => '0123456789−n'[RAISED.indexOf(c)]).join('')}</sup>`)
+    .replace(new RegExp(`[${LOWERED}]+`, 'g'), (run) => `<sub>${[...run].map((c) => LOWERED.indexOf(c)).join('')}</sub>`);
 
 // Tables get a scrolling wrapper, so a wide one never pushes the page
 // sideways on a phone.
@@ -58,7 +85,7 @@ export function compileArticle(markdown) {
     .filter(Boolean).length;
 
   return {
-    chunks: chunks.map((c) => externalLinks(wrapTables(marked.parse(c.trim())))),
+    chunks: chunks.map((c) => scripts(externalLinks(wrapTables(marked.parse(c.trim()))))),
     // figures[i] follows chunks[i]
     figures,
     words,
