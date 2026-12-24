@@ -46,7 +46,7 @@ export default function WorkPage({ initial = null }) {
 
   function choose(next) {
     setSubject(next);
-    window.history.replaceState({}, '', next ? `/work?subject=${next}` : '/work');
+    window.history.replaceState(null, '', next ? `/work?subject=${next}` : '/work');
   }
 
   // Whichever year crosses the middle of the window chooses the print.

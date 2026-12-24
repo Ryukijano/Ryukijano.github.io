@@ -16,25 +16,25 @@ function Selected({ item }) {
   const figure = projectFigures(findProject(item.slug))[0];
   return (
     <li className="pick">
-      <Link href={`/work/${item.slug}`} className="pick__link">
-        <div className="pick__figure">
-          <img
-            src={item.still}
-            alt={figure.alt}
-            width={figure.width}
-            height={figure.height}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="pick__text">
-          <h3 className="pick__title">{item.title}</h3>
-          <p>{item.text}</p>
-        </div>
-        <p className="pick__result">
-          <strong>{item.number}</strong> {item.scope}
-        </p>
-      </Link>
+      <div className="pick__figure">
+        <img
+          src={item.still}
+          alt={figure.alt}
+          width={figure.width}
+          height={figure.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div className="pick__text">
+        <h3 className="pick__title">
+          <Link href={`/work/${item.slug}`}>{item.title}</Link>
+        </h3>
+        <p>{item.text}</p>
+      </div>
+      <p className="pick__result">
+        <strong>{item.number}</strong> {item.scope}
+      </p>
     </li>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PRINTS, maskSrc, printSrc } from '../data/prints';
-import { focusShare } from '../lib/ink';
+import { cropShare } from '../lib/ink';
 import { audition, setMotion, useMotion } from '../lib/motion';
 
 const VIEWS = ['Print', 'Pixels', 'Wireframe'];
@@ -62,6 +62,17 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
         canvas.remove();
         return;
       }
+      // A phone may take the context back while the tab is in the background.
+      // The still is underneath; draw over it again once things settle.
+      canvas.addEventListener('webglcontextlost', () => {
+        if (gone) return;
+        made.destroy();
+        canvas.remove();
+        ink.current = null;
+        starting = false;
+        setReady(false);
+        setTimeout(() => !gone && !starting && live.current.lead && start(), 1000);
+      });
       ink.current = made;
       made.show(live.current.id);
       canvas.classList.add('is-drawn');
@@ -114,7 +125,7 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
             alt={layer.alt}
             width={PRINTS[layer.id].w}
             height={PRINTS[layer.id].h}
-            style={{ objectPosition: `50% ${Math.round(focusShare(PRINTS[layer.id].focus, 0.6) * 100)}%` }}
+            style={{ objectPosition: `50% ${cropShare(PRINTS[layer.id].focus) * 100}%` }}
             loading="lazy"
             decoding="async"
           />

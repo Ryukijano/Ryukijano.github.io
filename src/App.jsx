@@ -69,7 +69,8 @@ function Routed() {
       firstRender.current = false;
       return;
     }
-    window.scrollTo(0, 0);
+    // Back returns to where the reader was; a link starts at the top.
+    window.scrollTo(0, window.history.state?.y ?? 0);
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
 

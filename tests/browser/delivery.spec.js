@@ -233,3 +233,19 @@ test('the still stays when the shader cannot run', async ({ browser }) => {
   await expect(page.locator('.ink__still--light')).toBeVisible();
   await ctx.close();
 });
+
+test('a lost drawing context leaves the still, and the print comes back', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const canvas = page.locator('.hero canvas.is-drawn');
+  await expect(canvas).toBeVisible();
+  await canvas.evaluate((el) => {
+    el.dataset.first = 'yes';
+    el.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+  });
+  await expect(page.locator('.hero canvas[data-first]')).toHaveCount(0);
+  await expect(page.locator('.ink__still--light')).toBeVisible();
+  await expect(canvas).toBeVisible();
+  await ctx.close();
+});

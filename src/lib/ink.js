@@ -1,15 +1,16 @@
-/** Cropping a print, shared by the still and the canvas drawn over it. */
+/**
+ * Cropping a print. The still is placed by CSS and the canvas over it by the
+ * shader, so both take the crop from here: if they disagreed, the picture would
+ * jump when the canvas arrives.
+ */
 
-/** The same crop as object-fit: cover, with the print's own vertical focus. */
+/** The print's vertical focus as the share that object-position expects. */
+export const cropShare = (focus) => Math.min(1, Math.max(0, (focus - 0.3) / 0.4));
+
+/** The same crop as object-fit: cover, as scale and offset in the picture. */
 export function crop({ w, h, focus }, width, height) {
   const scale = Math.max(width / w, height / h);
   const sx = width / (w * scale);
   const sy = height / (h * scale);
-  return [sx, sy, (1 - sx) / 2, (1 - sy) * focusShare(focus, sy)];
-}
-
-/** Where the crop window starts, as the share object-position expects. */
-export function focusShare(focus, visible) {
-  if (visible >= 1) return 0.5;
-  return Math.min(1, Math.max(0, (focus - visible / 2) / (1 - visible)));
+  return [sx, sy, (1 - sx) / 2, (1 - sy) * cropShare(focus)];
 }

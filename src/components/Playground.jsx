@@ -19,7 +19,9 @@ export function SurfaceCode() {
   const verdict = !errors.size
     ? 'No errors. Flip a qubit to start.'
     : fooled
-      ? 'Fooled. Every check is quiet again, but the correction completed a chain from side to side, and the stored bit is flipped.'
+      ? lit.length
+        ? 'Fooled. Every check is quiet again, but the correction completed a chain from side to side, and the stored bit is flipped.'
+        : 'Fooled. Your chain already runs from side to side, so no check is lit, the decoder does nothing, and the stored bit is flipped.'
       : lit.length
         ? 'Corrected. The decoder never saw your errors, only the lit checks, and the stored bit survived.'
         : 'No check is lit, so the decoder does nothing, and the stored bit is intact.';

@@ -1646,24 +1646,31 @@ html:not([data-theme='dark']) .ink__still--dark {
   height: clamp(15rem, 38vw, 36rem);
 }
 
-/* Selected work: one large, then a ledger. */
+/* Selected work: one large, then a list. */
 
 .picks {
   margin-top: var(--space-6);
 }
 
-.pick__link {
+.pick {
+  position: relative;
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr) 15rem;
   gap: 1rem 2.5rem;
   align-items: center;
   padding: 1.75rem 0;
   border-top: var(--hairline);
-  text-decoration: none;
 }
 
-.pick:last-child .pick__link {
+.pick:last-child {
   border-bottom: var(--hairline);
+}
+
+/* The title is the link, and its target covers the row. */
+.pick a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 /* Figures keep the white or paper ground they were drawn on. */
@@ -1689,13 +1696,16 @@ html:not([data-theme='dark']) .ink__still--dark {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
+}
+
+.pick a {
   text-decoration: underline transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   transition: text-decoration-color 150ms ease;
 }
 
-.pick__link:hover .pick__title {
+.pick:hover a {
   text-decoration-color: currentColor;
 }
 
@@ -1722,7 +1732,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 @media (min-width: 900px) {
-  .pick:first-child .pick__link {
+  .pick:first-child {
     grid-template: 'figure text' 1fr 'figure result' auto / minmax(0, 7fr) minmax(0, 5fr);
     gap: 1.5rem 3.5rem;
     padding: 0 0 3.5rem;
@@ -2290,7 +2300,7 @@ html:not([data-theme='dark']) .ink__still--dark {
     text-align: left;
   }
 
-  .pick__link {
+  .pick {
     grid-template-columns: minmax(0, 1fr);
     padding: 1.75rem 0 2.25rem;
   }

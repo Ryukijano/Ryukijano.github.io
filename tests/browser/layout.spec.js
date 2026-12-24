@@ -186,6 +186,12 @@ test.describe('the playground', () => {
       await page.keyboard.press('Space');
     }
     await expect(page.locator('.toy__verdict')).toContainText('Fooled');
+    // A whole row lights nothing, so there is no correction to blame.
+    for (const column of [4, 5]) {
+      await page.getByRole('switch', { name: new RegExp(`^Qubit row 3, column ${column}`) }).focus();
+      await page.keyboard.press('Space');
+    }
+    await expect(page.locator('.toy__verdict')).toContainText('no check is lit');
     await page.getByRole('button', { name: 'Run 2,000 trials' }).click();
     await expect(page.locator('.toy__panel .toy__result')).toContainText('% of trials');
   });
@@ -225,6 +231,20 @@ test.describe('keyboard', () => {
     await page.getByRole('link', { name: 'Hopfield Networks & TSP' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hopfield Networks & TSP');
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('Back returns to the same place in the list', async ({ page }) => {
+    await page.goto('/work');
+    const title = page.getByRole('link', { name: 'Hopfield Networks & TSP' });
+    await title.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(500);
+    await title.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hopfield Networks & TSP');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test('history back and forward keep the URL and the heading in agreement', async ({ page }) => {

@@ -128,6 +128,11 @@ red travels (water, cloud), green sways (branches), blue breathes (light).
 Anything outside the mask is still, so a rock never wobbles. The cat is the one
 picture that uses its supplied loop, cut out of its background.
 
+The stills are 427 to 736px wide and are drawn larger than that, so the shader
+also sharpens them. Breathing works in square cells that can show their edges,
+so blue stays off flat skies and never crosses a single glowing thing: the pine's
+moon once lost a slice to a cell boundary.
+
 **Print, Pixels, Wireframe.** The three controls under the home print redraw the
 same picture. The pointer carries a small lens of the next state. These are the
 only controls on it, set as plain text with an underline; there is no panel.
@@ -264,6 +269,9 @@ architecture the visitor walks through rather than something that reappears on
 every hop. `prefers-reduced-motion` removes it. There is no smooth scrolling:
 the only in-page anchor is the skip link, and animating a skip link
 desynchronises focus from scroll position.
+
+Back returns to the place the reader left, so a trip from the Work list into a
+project does not lose their row. A followed link starts at the top.
 
 ## Focus
 

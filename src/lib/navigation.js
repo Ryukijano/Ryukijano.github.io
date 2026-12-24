@@ -42,6 +42,8 @@ export function navigate(to) {
   const [pathname, search] = to.split('?');
   const next = normalizePath(pathname) + (search ? `?${search}` : '');
   if (normalizePath(window.location.pathname) + window.location.search === next) return;
+  // Leave a mark on the page being left, so Back returns to the same place.
+  window.history.replaceState({ y: window.scrollY }, '');
   window.history.pushState({}, '', next);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }

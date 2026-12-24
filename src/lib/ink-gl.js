@@ -30,7 +30,11 @@ vec2 shift(vec2 u,vec4 m,vec4 f,float ph){
 vec3 art(sampler2D s,sampler2D k,vec4 f,vec2 u,float lod){
   vec4 m=texture(k,u);
   float a=fract(t*.16),b=fract(a+.5);
-  vec3 c=mix(textureLod(s,shift(u,m,f,a),lod).rgb,textureLod(s,shift(u,m,f,b),lod).rgb,abs(a*2.-1.));
+  vec2 ua=shift(u,m,f,a),ub=shift(u,m,f,b);
+  float x=abs(a*2.-1.);
+  vec3 c=mix(textureLod(s,ua,lod).rgb,textureLod(s,ub,lod).rgb,x);
+  // The stills are drawn larger than life; put back the edge that costs them.
+  if(lod<.5)c+=.7*(c-mix(textureLod(s,ua,1.5).rgb,textureLod(s,ub,1.5).rgb,x));
   vec2 g=floor(u*max(f.w,1.));
   float w=.5+.5*sin(t*(.8+1.4*h(g+3.))+6.28*h(g));
   return c*(1.+m.b*(w*.55-.2));

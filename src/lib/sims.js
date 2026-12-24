@@ -136,18 +136,21 @@ export function burgers(canvas) {
 export function tour(canvas) {
   let cities = [];
   let timer = 0;
-  const length = () =>
-    cities.reduce((sum, a, i) => {
-      const b = cities[(i + 1) % cities.length];
-      return sum + Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.5);
-    }, 0);
+  // Cities are stored as shares of the sheet, so distance needs its shape.
+  let tall = 0.5;
+  const measure = () => {
+    tall = canvas.clientHeight / canvas.clientWidth || 0.5;
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * tall);
+  const length = () => cities.reduce((sum, a, i) => sum + dist(a, cities[(i + 1) % cities.length]), 0);
   const deal = () => {
+    measure();
     cities = [];
     let tries = 0;
     while (cities.length < 32 && tries < 4000) {
       tries += 1;
       const p = [0.05 + 0.9 * Math.random(), 0.09 + 0.82 * Math.random()];
-      if (cities.every((q) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 0.5) > 0.07)) cities.push(p);
+      if (cities.every((q) => dist(p, q) > 0.07)) cities.push(p);
     }
   };
 
@@ -170,7 +173,6 @@ export function tour(canvas) {
 
   function improve() {
     const n = cities.length;
-    const dist = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.5);
     let gain = 1e-9;
     let swap = null;
     for (let i = 0; i < n - 1; i += 1) {
@@ -208,6 +210,7 @@ export function tour(canvas) {
     },
     solve(report, atOnce) {
       clearTimeout(timer);
+      measure();
       const before = length();
       let swaps = 0;
       const finish = () => {
