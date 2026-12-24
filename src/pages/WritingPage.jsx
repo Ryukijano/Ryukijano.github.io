@@ -12,7 +12,7 @@ export default function WritingPage() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="Writing" print="garden">
-          <p className="head__lede">One personal note so far, and the projects I wrote up at length.</p>
+          <p className="head__lede">One personal note so far, and the four projects that needed more than a paragraph.</p>
         </PageHead>
 
         <section className="band" aria-labelledby="notes">

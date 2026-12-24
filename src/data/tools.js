@@ -6,8 +6,8 @@ export const TOOLS = [
   {
     name: 'fframes',
     href: 'https://github.com/dmtrKovalenko/fframes',
-    what: 'Renders a video from Rust code, each frame an SVG scene, on the GPU.',
+    what: 'Makes video from Rust code: every frame is an SVG scene, rendered on the GPU.',
     needs: ['Rust', 'ffmpeg', 'Skia GPU'],
-    scope: 'Dmitriy Kovalenko’s library. This site’s agent can use it.',
+    scope: 'Dmitriy Kovalenko’s library, not mine.',
   },
 ];

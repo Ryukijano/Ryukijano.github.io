@@ -18,9 +18,13 @@ export default function AboutPage() {
               before any of this.
             </p>
             <p>
-              Games and graphics got me into computers. Now I keep coming back to video: whether a model can recognise
-              the phase of an operation, or guess what comes next. I still like the hands-on side, which means CUDA,
-              simulation and writing a quantum circuit by hand.
+              Games and graphics got me into computers. My day job is now with AIMS, the AI in Medicine and Surgery
+              group: tracking objects through video, making synthetic data to train on, and building the pipelines its
+              PhD students use. The question I keep coming back to is whether a model can tell which phase of an
+              operation it is watching, and guess what comes next.
+            </p>
+            <p>
+              The rest of the time it is CUDA, simulation and quantum circuits, some of them still written by hand.
             </p>
             <p>
               <Link href="/notes/beige-pc">The long version</Link> · <a href={CV_URL}>CV</a>
@@ -33,6 +37,7 @@ export default function AboutPage() {
             <h2>Now</h2>
             <p>{ACADEMIC_BIO.role}</p>
             <p>Co-founder of Quantum Buddies, with Sid Iliyasu and Dat Chi Le</p>
+            <p>NVIDIA GeForce Student Ambassador since 2023, running CUDA and AI workshops</p>
           </div>
           <div>
             <h2>Studied</h2>

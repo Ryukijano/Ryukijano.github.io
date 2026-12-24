@@ -60,7 +60,7 @@ export function routeMeta(pathname) {
     case 'writing':
       return {
         title: `Writing · ${SITE_NAME}`,
-        description: 'Notes and long write-ups by Gyanateet Dutta, on CUDA, quantum circuits, 3D reconstruction and surgical video.',
+        description: 'Long write-ups by Gyanateet Dutta on CUDA, quantum circuits and 3D reconstruction, and a note on how a beige PC led to surgical video.',
         canonical: '/writing',
       };
 
@@ -75,7 +75,7 @@ export function routeMeta(pathname) {
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'Tools an agent on this site can clone and run, including fframes, Dmitriy Kovalenko’s Rust video framework.',
+          'Other people’s software that Gyanateet Dutta points coding agents at, starting with fframes, Dmitriy Kovalenko’s Rust video framework.',
         canonical: '/tools',
       };
 
@@ -83,7 +83,7 @@ export function routeMeta(pathname) {
       return {
         title: `Pinned figures · ${SITE_NAME}`,
         description:
-          'Six case-study figures pinned to the sheet with their captions and scopes, plus three redrawn studies.',
+          'Six figures from Gyanateet Dutta’s projects, with their captions, and three drawing exercises.',
         canonical: '/figures',
       };
 

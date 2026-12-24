@@ -1,8 +1,8 @@
-Structure-from-motion rebuilds a scene in 3D from ordinary photographs. It works by finding the same points in pairs of images and solving for where the cameras must have been. On easy pairs, a modern matcher does this almost perfectly. On hard pairs it falls apart: two photos with little overlap, a big change in viewpoint, repeated textures such as windows on a façade, or two different buildings that look alike.
+Structure-from-motion rebuilds a scene in 3D from ordinary photographs. It finds the same points in pairs of images and works out where the cameras must have been standing. On easy pairs a modern matcher does this almost perfectly. On hard ones it can fall apart: two photos that barely overlap, a big change of viewpoint, a façade whose windows all look the same, or two different buildings that happen to look alike.
 
-The usual response is a better matcher. This project tries something else. It trains a small multimodal model to decide *how* to handle each pair: which tool to call, on which crop, and when to give up on a match that looks wrong. A frozen matcher applies one strategy to every pair; an agent can change strategy per pair.
+The usual answer is a better matcher. This project tries something else: a small multimodal model that decides *how* to handle each pair. Which tool should it call, on which part of the picture, and when should it give up on a match that looks wrong? The idea is Gabriele Berton's, posted publicly on LinkedIn on 3 July 2026 as number 11 of his research ideas. The implementation is mine.
 
-The idea is Gabriele Berton's. He posted it publicly on LinkedIn on 3 July 2026, as his research idea number 11, and he has not published a paper on it. This repository is my implementation, and it is still in progress.
+So far the agent loses. On 50 hard validation pairs it succeeds on 62%, and running LoFTR directly, with no agent at all, succeeds on 88%.
 
 ## What the agent can do
 
@@ -10,49 +10,59 @@ The agent talks to a small tool server over HTTP. It can:
 
 - **crop** a region of either image, to zoom in on the part that overlaps;
 - **match** two images or crops, with LoFTR, MASt3R or LightGlue;
-- **check for doppelgangers**, to catch two similar-looking but different places;
+- **check for doppelgangers**, places that look alike and are not the same;
 - **retrieve** related images;
 - **run SfM** with COLMAP; and
 - **inspect** the result.
 
-A rollout is capped at 10 tool calls and 15 turns, so the agent cannot solve a pair by brute force.
+Each attempt is capped at 10 tool calls and 15 turns, so it cannot grind its way to an answer.
 
 ## How it is rewarded
 
-The reward follows what structure-from-motion actually cares about, which is getting the camera pose right. The main term checks whether the recovered relative pose is within 5°, 10° and 20° of the truth, averaged as a pass or fail at each threshold. That is a coarse stand-in for the standard pose AUC. Smaller terms reward the inlier count and correctly formatted tool calls, and a penalty discourages invalid ones.
+The reward follows what structure-from-motion cares about, which is getting the camera pose right. The main term asks whether the recovered pose is within 5°, 10° and 20° of the truth, and averages the three answers. That is a coarse stand-in for pose AUC, the standard measure. Smaller terms reward the number of inliers and correctly formatted tool calls, and a penalty discourages invalid ones.
 
-The first design also charged a small cost for every tool call. The current configuration switches that off in favour of an accumulative tool coefficient, taken from PyVision-RL, which shapes tool use over the whole rollout rather than taxing each call.
+My first design charged a small cost for every call. The current one uses an accumulative tool coefficient instead, taken from PyVision-RL, which shapes tool use over the whole attempt.
 
-## Training
+## How it was trained
 
-The policy is `Qwen/Qwen3.5-2B` with a LoRA adapter (rank 32, α 64). It is trained with GRPO in groups of eight, with the clip-higher and dynamic-sampling changes from recent work. The current configuration uses S-GRPO. The repository carries both a custom GRPO loop and a VeRL configuration.
+The policy is `Qwen/Qwen3.5-2B` with a LoRA adapter (rank 32, α 64). It warms up on worked examples, then trains with GRPO in groups of eight. Three NVIDIA L40S GPUs on the University of Leeds cluster share the work:
 
-It runs on three NVIDIA L40S GPUs on the AIRE cluster:
-
-- one serves rollouts through vLLM;
-- one trains the LoRA adapter under FSDP;
+- one serves the attempts through vLLM;
+- one trains the adapter under FSDP;
 - one runs the matchers the agent calls.
 
-The training set is 1,535 hard pairs from MegaDepth, drawn from 102 scenes. The curriculum starts with medium pairs for 10 epochs, then medium and hard pairs for 20, then everything for 20, at a learning rate of 1 × 10⁻⁵.
+The training set is 1,535 hard pairs from MegaDepth, and all of them come from two places: 402 from St Peter's Basilica and 1,133 from the Brandenburg Gate. The agent has seen a great deal of both and nothing of anywhere else. Those are also the two scenes that make up [MegaDepth-1500](https://arxiv.org/abs/2305.15404), the test set most matching papers report, so an agent trained on them cannot be tested there.
 
-## Phase 0: an untrained agent is worse than no agent
+The run reached its two-day limit at about step 200, before it had converged.
 
-Before any training, I checked whether a capable model could simply be prompted to use the tools well. On a small, synthetic set of hard pairs it could not. The zero-shot agent averaged 8.9 inliers, against 12.4 for calling a matcher directly.
+## Before training: tools left in the box
 
-A second check on 12 real MegaDepth pairs showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. It had tools and did not use them. That result is the reason for the reinforcement learning, rather than prompting.
+Before training anything, I checked whether a capable model could simply be prompted to use the tools well. On a small synthetic set of hard pairs it could not. The zero-shot agent averaged 8.9 inliers, against 12.4 for calling a matcher directly.
 
-## Phase 1: the reward is rising
+A second check, on 12 real MegaDepth pairs, showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. It had been given tools and was not using them. That is why I went to reinforcement learning and not to a longer prompt.
 
-The Phase 1 run is under way. Over the first 30 logged steps, the mean reward rose from 0.374 to 0.496, with an epoch-one mean of 0.388. The run was resumed from its latest checkpoint after I fixed a logging bug.
+## After training: still behind
 
-These are the best matches the agent produced at steps 10, 20 and 30. They scored 432 inliers (85%), 540 inliers (93%) and 295 inliers (67%), with rewards of 0.58, 0.58 and 0.57.
+The reward did rise. Over the first 30 logged steps the mean went from 0.374 to 0.496. These are the best matches the agent produced at steps 10, 20 and 30, with 432 inliers (85%), 540 inliers (93%) and 295 inliers (67%).
 
 <!-- figure 1 -->
 
-A rising training reward is not an evaluation. I have not yet compared the trained policy against direct matching on held-out pairs, and until I have, there is no result to claim beyond "the policy is learning something the reward measures".
+A rising reward turned out to be a poor guide. The training reward includes a bonus of 0.5 for a valid first call, so an agent can score better by filling in the form correctly. On geometry alone, over the same 50 hard validation pairs, it comes last of three:
 
-## What comes next
+| Method | Success | Geometric reward |
+|---|---|---|
+| Trained agent | 62% | 0.595 |
+| LoFTR, run directly | 88% | 0.965 |
+| Oracle crop, then match | 90% | 1.111 |
 
-Phase 2 moves from pairs to whole scenes: the agent builds a reconstruction from a set of images instead of a single pair. That pipeline is implemented and passes its 180 tests, and it is being validated now. Phase 3, a proper benchmark against standard SfM on hard scenes, is planned.
+The last row is the one I keep looking at. Even when an oracle chooses the crop, success only moves from 88% to 90%, which is one pair in fifty. Better cropping was never going to win much here, so a fair test needs pairs that plain matching cannot already solve.
 
-The adapters from each stage are on Hugging Face: pair-level fine-tuning, the Phase 1 GRPO checkpoint, and scene-level fine-tuning.
+## What would count as a result
+
+I have also run the agent on whole scenes, where it builds a reconstruction from a set of images. I am not quoting that number. Two of the ten scenes had been used in training, the other eight had shaped my design decisions, and the baselines did not get the same budget.
+
+A result would be scenes the agent has never seen, the same budget for every method, and plain LoFTR as the thing to beat. I have not run that yet.
+
+One measurement does point somewhere useful. On 30 ScanNet scenes, VGGT's own pose head was a much stronger source of camera poses than LoFTR with RANSAC: a pose AUC at 20° of 0.772 against 0.353. That is provisional, because VGGT was trained partly on ScanNet and I cannot rule out that it has seen some of these scenes. If it holds up, it belongs in the agent's toolbox.
+
+The adapters and all of these numbers are on the [model card](https://huggingface.co/Ryukijano/agentic-sfm-qwen35-2b).

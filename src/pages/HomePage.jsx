@@ -98,9 +98,9 @@ export default function HomePage() {
           </div>
           <Story>
             <p>
-              That’s me at the beige PC. Games and graphics got me into computers, and I never got out. What stayed is
-              the part where a picture has to be built, whether it comes from photographs, a CUDA kernel or a surgical
-              video.
+              That’s me at the beige PC, wondering how the picture on the screen gets made. I still do, and the only
+              way I have found to answer it is to build one. So far I have tried it from ten photographs of a burnt
+              mill, from a CUDA kernel, and from a camera inside a patient.
             </p>
             <p>
               <Link href="/notes/beige-pc">Read the long version</Link>

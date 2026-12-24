@@ -17,7 +17,7 @@ export default function ToolsPage() {
             Tools
           </h1>
           <p className="print__lede print__lede--muted">
-            Things an agent on this site can clone and run. Each row names what it needs.
+            Other people’s software that I point my coding agents at, with what each one needs to run.
           </p>
         </header>
 

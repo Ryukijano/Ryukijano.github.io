@@ -1,51 +1,51 @@
-The small picture beside this note on the home page is me as a child, at a beige desktop computer. Games and graphics got me into computers, and I never got out.
+That is me in the small picture on the home page, sitting at a beige desktop computer.
 
-What has stayed with me is the part where a picture has to be built. Photogrammetry in Unreal, a CUDA kernel and a differential equation on the GPU are, to me, the same habit. Games never quite left the work, either: when I took the Hugging Face deep reinforcement-learning course, Doom and a walking ant were how I checked whether an [agent had learnt anything](/work/deep-rl-and-hugging-face).
+What stuck from those years was wanting to know how the picture gets made. Photogrammetry in Unreal, a CUDA kernel and a differential equation on the GPU are the same habit in different clothes. Games never quite left, either. When I took Hugging Face's deep reinforcement learning course, the way I found out whether an [agent had learnt anything](/work/deep-rl-and-hugging-face) was to watch it play Doom.
 
 ## Pictures as data
 
-The wave on the home page is that habit in one image. Read left to right, it is the same wave three times: painted, then encoded as RGB pixels, then drawn as a wireframe. It is a schematic, and its caption says so.
+The wave on the home page is that habit in one image. Read it from left to right and it is the same wave three times: painted, then turned into RGB pixels, then drawn as a wireframe.
 
-[Dalton Mills](/work/dalton-mills-vr-reconstruction) was a picture I had to build back from very little. The mill, in Keighley, was destroyed by fire in 2022. From September to December 2024 I worked on a VR reconstruction of it with the Science Museum Group's Congruence Engine and Leeds HELIX XR, alongside Alex Neish, Yuan Gao and Simon Popple. The [Leeds case study](https://digitaleducation.leeds.ac.uk/2025/01/08/reconstructing-dalton-mills-vr-and-ai-in-cultural-preservation/) records that we had ten photo stills to work from. No pre-fire laser scan exists to compare the model with, so its geometry can only be as faithful as those photographs.
+[Dalton Mills](/work/dalton-mills-vr-reconstruction) was a picture I had to build back from very little. The mill, in Keighley, was gutted by fire in March 2022. Over the winter of 2024–25 I worked on a VR reconstruction of it with the Science Museum Group's Congruence Engine and HELIX, the XR lab at Leeds, alongside Alex Neish, Yuan Gao and Simon Popple. We had [ten photo stills](https://digitaleducation.leeds.ac.uk/2025/01/08/reconstructing-dalton-mills-vr-and-ai-in-cultural-preservation/) to work from, and no laser scan from before the fire to check ourselves against.
 
-We rebuilt it with photogrammetry and NeRF methods in Unreal Engine 5, as a PCVR experience. As I told the case study, AI can be inaccurate, so we had to stick closely to the records.
+AI is good at this and dangerous at it for the same reason: it will fill any gap you leave with something plausible. So we stuck closely to the historical records. Even then, the model can only be as faithful as those ten photographs allow.
 
-The same question keeps coming back in smaller forms. [B3tt3r](/work/b3tt3r-3d-reconstruction) is two photographs and a surface that has to agree with both. My [agentic structure-from-motion](/work/agentic-structure-from-motion) work trains an agent to choose a geometric tool for each hard pair of photographs. The research idea is Gabriele Berton's, the implementation is mine, and it is still in progress.
+The same problem keeps coming back in smaller forms. [B3tt3r](/work/b3tt3r-3d-reconstruction) is two photographs and a surface that has to agree with both. My [agentic structure-from-motion](/work/agentic-structure-from-motion) project trains a small model to choose the right tool for each hard pair of photographs, following an idea of Gabriele Berton's. So far it loses to the plainest tool in its own box.
 
 ## What comes next in a clip
 
-A photograph is one moment. A clip has an order, and the question I keep asking of one is what comes next.
+A photograph is one moment. A clip has an order, and what I keep asking of one is what comes next.
 
-My [MSc thesis](/work/msc-thesis-surgical-video-prediction) at Leeds asked it literally: predict the next frames of a surgical clip. The model was a VAE–Transformer, and in my experiments it improved PSNR by 2.36 dB over the selected baselines. That is my own measurement on the JIGSAWS test set; longer-horizon drift and any effect downstream of the prediction fell outside the study.
+My [MSc thesis](/work/msc-thesis-surgical-video-prediction) at Leeds asked it literally: here is the start of a surgical clip, so draw the next frames. The model, a VAE and a Transformer, beat the baselines I chose by 2.36 dB PSNR on the JIGSAWS test set. That is my own measurement, and it says nothing about longer clips or about whether a prediction like that would help anyone.
 
 Then, from March to November 2025, I was a research intern with [AIMS](/work/aims-surgical-phase-detection), the AI in Medicine and Surgery group at Leeds. There the question became which phase of an operation a clip shows. Sharib Ali supervised me, and I worked with clinicians from Leeds Teaching Hospitals NHS Trust on video of endoscopic submucosal dissection.
 
-That work became the ISBI 2026 paper [Self-Supervised Vision Transformer for Surgical Phase Recognition in Endoscopic Submucosal Dissection](https://doi.org/10.1109/isbi61048.2026.11515812), with Aya Hammad, Thomas Archer, Qi Dou, Noor Mohammed and Sharib Ali. It pairs a self-supervised DINOv2 backbone, adapted by pretraining first on unannotated porcine video and then on human endoscopic video, with lightweight temporal models. It reports 89.5% accuracy on the patient test set and 90.0% on the porcine test set. Both are accuracies on the paper's own test sets for one procedure, and neither says how the model would do in an operating theatre.
+It became an ISBI 2026 paper, [Self-Supervised Vision Transformer for Surgical Phase Recognition in Endoscopic Submucosal Dissection](https://doi.org/10.1109/isbi61048.2026.11515812), with Aya Hammad, Thomas Archer, Qi Dou, Noor Mohammed and Sharib Ali. We took DINOv2, adapted it to unannotated porcine video and then to human endoscopy, and put a light temporal model on top. It reaches 89.5% accuracy on the patient test set and 90.0% on the porcine one. Those are the paper's own test sets, for one procedure, and a long way from an operating theatre.
 
-The scores matter less to me than the question behind them. Phase recognition is often treated as a classification problem, and I think it is more interesting as a question about representation learning:
+The scores matter less to me than the question behind them. Phase recognition is usually treated as classification, and I find it more interesting as a question about learning:
 
 > Can a model learn how a procedure evolves over time without depending entirely on dense labels and supervised temporal decoders?
 
-Surgical video is expensive to annotate, phase boundaries are not always clean, and a supervised temporal decoder can end up tied to one annotation protocol, dataset or surgeon's style. The DINOv2 route moves some of that burden off the temporal model and onto stronger self-supervised features.
+Surgical video is expensive to annotate, phase boundaries are not always clean, and a decoder trained on labels can end up tied to one protocol, one dataset or one surgeon's style. Starting from self-supervised features takes some of that weight off the labels.
 
-I also explored V-JEPA-2 and world-model-style representations, to see whether they could capture the temporal structure more naturally than a separately supervised decoder attached afterwards. The results were interesting, but the larger pretrained models are slower to run. The [paper's abstract](https://doi.org/10.1109/isbi61048.2026.11515812) puts its DINOv2 model at fourteen times fewer parameters than foundation models such as V-JEPA2. That is a parameter count, not a speed measurement.
+I also tried V-JEPA 2 and other world-model representations, to see whether they would pick up the order of events by themselves. The results were interesting, but the big pretrained models are slow to run. By the paper's count, our DINOv2 model has fourteen times fewer parameters than they do.
 
-Two smaller threads hang off the same question. [GOT-JEPA tool tracking](/work/got-jepa-surgical-tool-tracking) tries to keep each surgical tool identified as the camera moves; it is public code, with no benchmark score stated. A [Causal-JEPA reproduction](/work/causal-jepa-reproduction) asks what has to be masked before a model can plan. That is someone else's paper, and I claim none of its results.
+Two smaller threads hang off the same question. [GOT-JEPA tool tracking](/work/got-jepa-surgical-tool-tracking) tries to keep each surgical tool identified as the camera moves. And in the summer of 2026 I tried to [reproduce Causal-JEPA](/work/causal-jepa-reproduction), a world-model paper by other people. Its theory held up in my tests. Its headline gains did not, at least not on my setup.
 
 ## The hands-on side
 
-The hands-on side stays: CUDA, simulation and quantum circuits.
+I still like building things close to the metal: CUDA kernels, simulators, quantum circuits.
 
-On an NVIDIA DGX Spark I worked through [twenty-two small CUDA labs](/work/cuda-blackwell-labs), each built around one question and the number that answers it. All of them ran on that one machine with CUDA 13.0, and most of the numbers are single runs. The line I would keep from that write-up is its warning about the memory the CPU and GPU share: the 128 GB is not HBM. It is a great deal of memory for a desktop, but most CUDA advice is written for data-centre cards with several times its bandwidth, and not all of that advice carries over.
+On an NVIDIA DGX Spark I worked through [twenty-two small CUDA labs](/work/cuda-blackwell-labs), each built around one question and a number that answers it. The line I would keep from that write-up is a warning about the memory its CPU and GPU share: the 128 GB is not HBM. It is a great deal of memory for a desktop, but most CUDA advice is written for data-centre cards with several times its bandwidth, and some of that advice does not survive the trip.
 
-With Quantum Buddies, which I co-founded with Sid Iliyasu and Dat Chi Le, we built [H-cGQE](/work/h-cgqe-conditional-gqe): a Transformer that reads a molecule's Hamiltonian and proposes the operator sequence for a quantum circuit. The part of that write-up I would point to is where it did not work. Our own ablation found that reinforcement learning helped the smallest molecule, H₂, and made every larger one slightly worse. A later check suggests why: the cheap energy estimate it learnt from barely tracked the fully optimised energy, so the learning signal was mostly noise.
+With Quantum Buddies, which I co-founded with Sid Iliyasu and Dat Chi Le, I worked on [H-cGQE](/work/h-cgqe-conditional-gqe): a Transformer that reads a molecule's Hamiltonian and proposes a quantum circuit for it. The part of that write-up I would point you to is where it did not work. Reinforcement learning helped on the smallest molecule, H₂, and made every larger one slightly worse. The cheap energy estimate it was learning from barely tracked the real one, so it was learning mostly from noise.
 
 ## What I keep coming back to
 
 Two questions, mostly.
 
-The first is sparse labels. I want to know what a model learns from surgical video when only some of the frames are labelled, and whether that helps it recognise the phase of an operation or predict what comes next. The direction I would like surgical AI to take is models that learn from how a procedure unfolds, not just from its labels.
+The first is about labels. What does a model learn from surgical video when only some of the frames are labelled, and does that help it recognise a phase or predict what comes next? I would like surgical AI to learn from how a procedure unfolds, and not only from what someone has written beside it.
 
-The second is whether a learned model can design a quantum circuit worth running for molecular simulation. H-cGQE has not answered that yet: the test that would, on molecules the model has never seen, is still open. I still like writing a circuit by hand, too.
+The second is whether a model can design a quantum circuit worth running. H-cGQE has not answered that. The test that would, on molecules it has never seen, is still to be done. In the meantime I like writing a circuit by hand.
 
-These days I am a research technician at the University of Leeds. The habit is still the one from the beige PC: I like the part where a picture has to be built.
+These days I am a research technician at the University of Leeds. The habit is still the one from the beige PC: show me a picture, and I want to know how to build it.

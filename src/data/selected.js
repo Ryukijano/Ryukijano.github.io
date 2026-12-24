@@ -10,7 +10,7 @@ export const SELECTED = [
     title: 'Which phase of the operation is this?',
     number: '89.5%',
     scope: 'accuracy on the paper’s patient test set, for one procedure',
-    text: 'I trained a self-supervised model to tell from endoscopic video, where labels are scarce and the boundaries are not always clean. It became my first-author paper at IEEE ISBI 2026.',
+    text: 'I trained a self-supervised model to answer that from endoscopic video, where expert labels are scarce. It became my first-author paper at IEEE ISBI 2026.',
   },
   {
     slug: 'h-cgqe-conditional-gqe',
@@ -18,7 +18,7 @@ export const SELECTED = [
     title: 'A Transformer that writes quantum circuits',
     number: '0.63 mHa',
     scope: 'from exact on one 8-qubit methyl-iodide test; the starting state is already within 1.04',
-    text: 'It reads a molecule’s Hamiltonian and proposes the circuit. Our own ablation showed where it fails too.',
+    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up spends as long on where it fails as on where it works.',
   },
   {
     slug: 'cuda-blackwell-labs',
@@ -26,7 +26,7 @@ export const SELECTED = [
     title: 'Twenty-two CUDA labs on one desktop',
     number: '980 GB/s',
     scope: 'reads inside the L2 cache; about 200 GB/s once the data outgrows it',
-    text: 'From a memory probe to hand-written FP4 tensor-core instructions, on a DGX Spark.',
+    text: 'What a DGX Spark can really do, one question at a time, from its memory system down to an FP4 instruction written by hand.',
   },
   {
     slug: 'msc-thesis-surgical-video-prediction',
@@ -34,7 +34,7 @@ export const SELECTED = [
     title: 'Guessing the next frames of surgery',
     number: '+2.36 dB',
     scope: 'PSNR over the baselines I chose, on the JIGSAWS test set',
-    text: 'My MSc thesis: a VAE and a Transformer that predict a surgical clip at 22 frames a second.',
+    text: 'My MSc thesis. A VAE shrinks each frame, a Transformer guesses what follows, and it runs at 22 frames a second.',
   },
   {
     slug: 'dalton-mills-vr-reconstruction',
@@ -42,6 +42,6 @@ export const SELECTED = [
     title: 'A burnt mill, rebuilt in VR',
     number: '10 photos',
     scope: 'were all we had to work from; no scan from before the fire exists',
-    text: 'Dalton Mills in Keighley was destroyed by fire in 2022. We rebuilt it in Unreal Engine 5 with the Science Museum Group.',
+    text: 'Dalton Mills in Keighley was gutted by fire in 2022. We rebuilt it in Unreal Engine 5, with the Science Museum Group, so that you can move around inside it again.',
   },
 ];

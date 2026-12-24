@@ -27,6 +27,5 @@ export const PLATE = {
     },
   ],
   alt: 'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.',
-  caption:
-    'A schematic of one wave, from woodblock print through RGB pixels to wireframe.',
+  caption: 'One wave, three ways: a woodblock print, RGB pixels and a wireframe.',
 };

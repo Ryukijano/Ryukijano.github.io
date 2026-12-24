@@ -61,11 +61,11 @@ export default function PlaygroundPage() {
           <ul role="list" className="lines">
             <li>
               <Link href="/figures">Pinned figures</Link>
-              <span>Six figures from the case studies, and three drawings</span>
+              <span>Six figures from the projects, and three drawings</span>
             </li>
             <li>
               <Link href="/tools">Tools</Link>
-              <span>Things an agent on this site can clone and run</span>
+              <span>Other people’s software that I point my coding agents at</span>
             </li>
           </ul>
         </section>

@@ -363,9 +363,10 @@ plainly that they are not.
 
 Decisions not yet made, kept here so they are not mistaken for defects.
 
-**Credits for the prints.** The twenty pictures were collected by the owner.
-Their artists and reuse terms have not been confirmed, and need to be before the
-redesign is published. Replacing one means changing its file, its line in
+**Credits for the prints.** The twenty pictures were collected by the owner, who
+approved their use on the site on 24 December 2026. Their artists are not
+identified, so nothing on the site names one. If an artist turns up, credit
+them, or replace the picture: change its file, its line in
 `scripts/make-prints.mjs` and its entry in `src/data/prints.js`.
 
 **Not open:** `--color-seal-bright`. It is decorative on exactly one

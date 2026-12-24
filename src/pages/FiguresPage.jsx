@@ -32,14 +32,10 @@ export default function FiguresPage() {
           <Link href="/playground">Playground</Link>
         </p>
         <header>
-          <p className="print__kicker">Pinned pictures</p>
-          <h1 className="print__title" style={{ marginTop: '0.75rem' }}>
-            Pinned figures
-          </h1>
+          <h1 className="print__title">Pinned figures</h1>
           <p className="print__lede print__lede--muted">
-            The same figures, pinned to the sheet instead of hung in it. Six come from the
-            case studies with their captions and scopes untouched; three are studies I
-            redrew after pinned references, and they are not results.
+            Six figures from the projects, gathered on one sheet with the captions they have at
+            home. The last three are drawing exercises, not results.
           </p>
         </header>
 
@@ -54,10 +50,6 @@ export default function FiguresPage() {
             />
           ))}
         </div>
-
-        <p className="pi-label" style={{ marginTop: 'var(--space-6)' }}>
-          Six figures kept with their captions and scopes. Three studies, drawn from geometry.
-        </p>
 
         <nav className="print__foot" aria-label="Other pages">
           <Link href="/work">Work</Link>

@@ -10,7 +10,7 @@ export const PUBLICATIONS = [
     doi: '10.1109/isbi61048.2026.11515812',
     pdfUrl: null,
     codeUrl: 'https://github.com/Ryukijano/DINOEndo',
-    note: 'The paper reports 89.5% accuracy on the patient test set and 90.0% on the porcine test set.',
+    note: '89.5% accuracy on the patient test set and 90.0% on the porcine one.',
     bibtex: `@inproceedings{dutta2026selfsupervised,
   title={Self-Supervised Vision Transformer for Surgical Phase Recognition in Endoscopic Submucosal Dissection},
   author={Dutta, Gyanateet and Hammad, Aya and Archer, Thomas and Dou, Qi and Mohammed, Noor and Ali, Sharib},
@@ -29,7 +29,7 @@ export const PUBLICATIONS = [
     doi: null,
     pdfUrl: 'https://arxiv.org/abs/2401.08588',
     codeUrl: 'https://github.com/Ryukijano/ESRGAN_AND_YOLOV7',
-    note: 'Submitted November 2023. Unreviewed preprint.',
+    note: 'Preprint, not peer reviewed. Submitted in November 2023.',
     bibtex: `@article{rout2024pothole,
   title={Improved Pothole Detection Using YOLOv7 and ESRGAN},
   author={Rout, Nirmal Kumar and Dutta, Gyanateet and Sinha, Varun and Dey, Arghadeep and Mukherjee, Subhrangshu and Gupta, Gopal},
@@ -50,7 +50,7 @@ export const PUBLICATIONS = [
     doi: null,
     pdfUrl: 'https://arxiv.org/abs/2202.13746',
     codeUrl: null,
-    note: 'Unreviewed preprint.',
+    note: 'Preprint, not peer reviewed.',
     bibtex: `@article{dutta2022tsp,
   title={Solving The Travelling Salesmen Problem using HNN and HNN-SA algorithms},
   author={Dutta, Gyanateet},
@@ -64,60 +64,18 @@ export const PUBLICATIONS = [
 ];
 
 export const RESEARCH_TIMELINE = [
-  {
-    year: 2026,
-    title: 'H-cGQE for the GIC advanced-materials track',
-    org: 'Quantum Buddies',
-    desc: 'Conditional circuit generation for molecular quantum simulation.',
-  },
-  {
-    year: 2026,
-    title: 'Self-supervised ViT for surgical phase recognition',
-    org: 'IEEE ISBI',
-    desc: 'Peer-reviewed conference paper on endoscopic submucosal dissection.',
-  },
-  {
-    year: 2025,
-    title: 'Research technician',
-    org: 'University of Leeds',
-    desc: 'University of Leeds.',
-  },
-  {
-    year: 2025,
-    title: 'AIMS research intern (Mar–Nov)',
-    org: 'AI in Medicine and Surgery',
-    desc: 'Research intern, AI in Medicine and Surgery (AIMS).',
-  },
-  {
-    year: 2025,
-    title: 'Bradford Quantum Hackathon (teammate-reported prizes) and YQuantum 2025, Quantum Rings virtual track',
-    org: null,
-    desc: 'Hackathon notes with Quantum Buddies. YQuantum was a virtual-track win, not the Yale Grand Prize.',
-  },
-  {
-    year: 2024,
-    title: 'Dalton Mills reconstruction',
-    org: 'Science Museum Group / HELIX XR',
-    desc: 'Heritage reconstruction with the Science Museum Group and HELIX XR.',
-  },
-  {
-    year: 2024,
-    title: 'MSc Advanced Computer Science (Artificial Intelligence)',
-    org: 'University of Leeds',
-    desc: 'Self-reported dates 2023–2024.',
-  },
-  {
-    year: 2024,
-    title: 'Improved Pothole Detection Using YOLOv7 and ESRGAN',
-    org: 'arXiv:2401.08588',
-    desc: 'Unreviewed preprint; submitted November 2023.',
-  },
-  {
-    year: 2022,
-    title: 'Solving The Travelling Salesmen Problem using HNN and HNN-SA algorithms',
-    org: 'arXiv:2202.13746',
-    desc: 'Unreviewed preprint.',
-  },
+  { year: 2026, title: 'First-author paper on surgical phase recognition', org: 'IEEE ISBI' },
+  { year: 2026, title: 'H-cGQE, for the Global Industry Challenge', org: 'Quantum Buddies' },
+  { year: 2025, title: 'Research technician, from November', org: 'AIMS, University of Leeds' },
+  { year: 2025, title: 'First place in the healthcare track', org: 'Bradford Quantum Hackathon' },
+  { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon', org: 'City of London' },
+  { year: 2025, title: 'First place in the Quantum Rings virtual challenge', org: 'YQuantum' },
+  { year: 2025, title: 'Research intern, March to November', org: 'AIMS, University of Leeds' },
+  { year: 2024, title: 'Research assistant on the Dalton Mills reconstruction', org: 'HELIX XR, University of Leeds' },
+  { year: 2024, title: 'MSc Advanced Computer Science (Artificial Intelligence)', org: 'University of Leeds' },
+  { year: 2023, title: 'Preprint on pothole detection', org: 'arXiv:2401.08588' },
+  { year: 2023, title: 'B.Tech Computer Science', org: 'KIIT University' },
+  { year: 2022, title: 'First preprint, on Hopfield networks', org: 'arXiv:2202.13746' },
 ];
 
 export const EDUCATION = [
@@ -125,15 +83,20 @@ export const EDUCATION = [
     years: '2023–2024',
     title: 'MSc Advanced Computer Science (Artificial Intelligence)',
     org: 'University of Leeds',
-    note: 'Completed. Self-reported dates.',
+  },
+  {
+    years: '2019–2023',
+    title: 'B.Tech Computer Science',
+    org: 'KIIT University, Bhubaneswar',
+    note: 'CGPA 9.23 out of 10.',
   },
 ];
 
 export const RESEARCH_INTERESTS = [
-  'Sparse-label surgical phase detection',
-  'Surgical video prediction',
-  'Image-based 3D reconstruction',
-  'Hybrid quantum–classical algorithms',
+  'Surgical video with few labels',
+  'world models',
+  '3D reconstruction from photographs',
+  'quantum circuits for chemistry',
 ];
 
 export const ACADEMIC_PROFILES = {
@@ -150,9 +113,9 @@ export const ACADEMIC_PROFILES = {
 
 export const ACADEMIC_BIO = {
   name: 'Gyanateet Dutta',
-  role: 'Research technician · University of Leeds',
+  role: 'Research technician, AI in Medicine and Surgery, University of Leeds',
   statement:
-    'I’m interested in what models learn from surgical video when only some frames are labelled, and whether that helps with phase recognition or predicting what comes next. In quantum computing, I want to know whether learned models can design circuits worth running for molecular simulation.',
+    'I work on two questions: what a model can learn from surgical video when only a few of the frames are labelled, and whether a model can design a quantum circuit worth running.',
 };
 
 export const HOME_BIO = {

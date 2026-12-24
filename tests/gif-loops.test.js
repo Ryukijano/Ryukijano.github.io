@@ -112,7 +112,7 @@ describe('GIF loops', () => {
     const blackwell = readFileSync(new URL('../src/content/cuda-blackwell-labs.md', import.meta.url), 'utf8');
     const forge = readFileSync(new URL('../src/content/quantumforge.md', import.meta.url), 'utf8');
     expect(blackwell.indexOf('<!-- figure 2 -->')).toBeGreaterThan(blackwell.indexOf('The 128 GB is not HBM'));
-    expect(forge.indexOf('<!-- figure 2 -->')).toBeGreaterThan(forge.indexOf('That crossover is the honest summary'));
+    expect(forge.indexOf('<!-- figure 2 -->')).toBeGreaterThan(forge.indexOf('That crossover sums it up'));
     const cliff = projectFigures(findProject('cuda-blackwell-labs'))[1];
     const spiral = projectFigures(findProject('quantumforge'))[1];
     expect(cliff.src).toBe('/assets/media/blackwell-cliff.gif');

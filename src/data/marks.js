@@ -8,6 +8,6 @@ export const GLITCH_WAVE = {
   width: 640,
   height: 360,
   alt: 'Ink wave lines and a row of overlapping crests, drawn twice so the second pass slips and returns.',
-  caption: 'Hatched wave lines and a band of seigaiha, split apart the way a second block misregisters, then settled back into one impression.',
-  scope: 'Decoration. Not a result, and nothing in the loop is a measurement.',
+  caption: 'A wave printed twice, slightly out of register, until the two impressions settle into one.',
+  scope: 'Decoration, not a result.',
 };

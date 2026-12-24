@@ -25,8 +25,8 @@ export const GALLERY_STUDIES = [
     width: 640,
     height: 360,
     alt: 'A spiral tunnel of concentric rings with one thread winding out.',
-    caption: 'Study I — a spiral tunnel, redrawn after a pinned reference.',
-    scope: 'A drawing exercise from geometry. Not a result from any project.',
+    caption: 'Study I: a spiral tunnel, redrawn after a pinned reference.',
+    scope: 'A drawing exercise. Not a result from any project.',
   },
   {
     id: 'study-wave',
@@ -34,8 +34,8 @@ export const GALLERY_STUDIES = [
     width: 640,
     height: 360,
     alt: 'Parallel wave lines running across the sheet, one picked out.',
-    caption: 'Study II — wave lines, redrawn after a pinned reference.',
-    scope: 'A drawing exercise from geometry. Not a result from any project.',
+    caption: 'Study II: wave lines, redrawn after a pinned reference.',
+    scope: 'A drawing exercise. Not a result from any project.',
   },
   {
     id: 'study-circuit-tree',
@@ -43,7 +43,7 @@ export const GALLERY_STUDIES = [
     width: 640,
     height: 360,
     alt: 'A tree of circuit traces rising from one root pad to square ends.',
-    caption: 'Study III — a circuit tree, redrawn after a pinned reference.',
-    scope: 'A drawing exercise from geometry. Not a result from any project.',
+    caption: 'Study III: a circuit tree, redrawn after a pinned reference.',
+    scope: 'A drawing exercise. Not a result from any project.',
   },
 ];
