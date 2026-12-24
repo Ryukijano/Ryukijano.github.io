@@ -13,7 +13,7 @@ import { useTheme } from '../lib/motion';
 const HERO_STILLS = Object.entries(HERO).map(([stock, id]) => ({ stock, id, alt: HERO_ALT[stock] }));
 
 function Selected({ item }) {
-  const figure = projectFigures(findProject(item.slug))[0];
+  const figure = projectFigures(findProject(item.slug))[(item.figure ?? 1) - 1];
   return (
     <li className="pick">
       <div className="pick__figure">

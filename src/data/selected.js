@@ -1,7 +1,8 @@
 /**
  * The five projects on the home page. Each opens with one number, and the line
  * under it says what that number is and is not. Both repeat what the case
- * study states, and the picture is one of its figures, held still.
+ * study states, and the picture is one of its figures, held still: the first,
+ * unless `figure` says which.
  */
 export const SELECTED = [
   {
@@ -23,6 +24,7 @@ export const SELECTED = [
   {
     slug: 'cuda-blackwell-labs',
     still: '/assets/media/cuda-blackwell-home.webp',
+    figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',
     number: '980 GB/s',
     scope: 'reads inside the L2 cache; about 200 GB/s once the data outgrows it',
