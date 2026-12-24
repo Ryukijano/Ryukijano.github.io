@@ -1,7 +1,7 @@
 /**
  * The five projects on the home page. Each opens with one number, and the line
  * under it says what that number is and is not. Both repeat what the case
- * study states; the figure is the case study's first, held at one frame.
+ * study states, and the picture is one of its figures, held still.
  */
 export const SELECTED = [
   {
@@ -18,11 +18,11 @@ export const SELECTED = [
     title: 'A Transformer that writes quantum circuits',
     number: '0.15 mHa',
     scope: 'from exact on H₂; on larger molecules it has not yet beaten its starting point',
-    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up covers where that works, where it stops, and a best result that turned out to be a rounding error.',
+    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up covers where that works, why it stops there, and a best result that turned out to be a rounding error.',
   },
   {
     slug: 'cuda-blackwell-labs',
-    still: '/assets/media/cuda-blackwell-bandwidth.webp',
+    still: '/assets/media/cuda-blackwell-home.webp',
     title: 'Twenty-two CUDA labs on one desktop',
     number: '980 GB/s',
     scope: 'reads inside the L2 cache; about 200 GB/s once the data outgrows it',

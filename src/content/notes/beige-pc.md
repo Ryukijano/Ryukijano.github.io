@@ -38,7 +38,7 @@ I still like building things close to the metal: CUDA kernels, simulators, quant
 
 On an NVIDIA DGX Spark I worked through [twenty-two small CUDA labs](/work/cuda-blackwell-labs), each built around one question and a number that answers it. The line I would keep from that write-up is a warning about the memory its CPU and GPU share: the 128 GB is not HBM. It is a great deal of memory for a desktop, but most CUDA advice is written for data-centre cards with several times its bandwidth, and some of that advice does not survive the trip.
 
-With Quantum Buddies, which I co-founded with Sid Iliyasu and Dat Chi Le, I worked on [H-cGQE](/work/h-cgqe-conditional-gqe): a Transformer that reads a molecule's Hamiltonian and proposes a quantum circuit for it. The part of that write-up I would point you to is where it did not work. It finds the right circuit for H₂, the smallest molecule there is. On anything larger it has not moved past its starting point, and the best number we had turned out to be a rounding error.
+With Quantum Buddies, which I co-founded with Sid Iliyasu and Dat Chi Le, I worked on [H-cGQE](/work/h-cgqe-conditional-gqe): a Transformer that reads a molecule's Hamiltonian and proposes a quantum circuit for it. The part of that write-up I would point you to is where it did not work. It finds the right circuit for H₂, the smallest molecule there is. On anything larger it never moved off its starting point, because we had given it the wrong half of the operators, and the best number we had turned out to be a rounding error.
 
 ## What I keep coming back to
 
