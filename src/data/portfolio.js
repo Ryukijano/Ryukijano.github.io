@@ -501,7 +501,7 @@ export const DATA = {
         featured: true,
         featuredOrder: 1,
         role: "Team member, Quantum Buddies",
-        note: "The 0.63 mHa result is one controlled comparison: methyl iodide in an 8-qubit active space, measured against the exact answer in that space. The Hartree–Fock state the circuit starts from is already within 1.04 mHa there. How the model does on molecules it has never seen is still open.",
+        note: "The 0.15 mHa on the home page is H₂ at its usual bond length. On larger molecules the runs have not beaten the Hartree–Fock state they start from, and how the model does on molecules it has never seen is still open.",
         figure: {
           kind: "image",
           src: "/assets/media/h-cgqe-gic2026.gif",

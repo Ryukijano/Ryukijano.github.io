@@ -348,7 +348,7 @@ describe('the moving prints', () => {
       return `${p.fullDesc} ${p.note} ${p.desc}`;
     };
     expect(said('aims-surgical-phase-detection')).toContain('89.5%');
-    expect(said('h-cgqe-conditional-gqe')).toContain('0.63 mHa');
+    expect(said('h-cgqe-conditional-gqe')).toContain('0.15 mHa');
     expect(said('cuda-blackwell-labs')).toContain('980 GB/s');
     expect(said('msc-thesis-surgical-video-prediction')).toContain('2.36 dB');
   });

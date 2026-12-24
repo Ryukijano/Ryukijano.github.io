@@ -16,9 +16,9 @@ export const SELECTED = [
     slug: 'h-cgqe-conditional-gqe',
     still: '/assets/media/h-cgqe-gic2026-home.webp',
     title: 'A Transformer that writes quantum circuits',
-    number: '0.63 mHa',
-    scope: 'from exact on one 8-qubit methyl-iodide test; the starting state is already within 1.04',
-    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up spends as long on where it fails as on where it works.',
+    number: '0.15 mHa',
+    scope: 'from exact on H₂; on larger molecules it has not yet beaten its starting point',
+    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up covers where that works, where it stops, and a best result that turned out to be a rounding error.',
   },
   {
     slug: 'cuda-blackwell-labs',
