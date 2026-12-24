@@ -1,25 +1,33 @@
 import { useEffect, useRef } from 'react';
 import { findNote } from './data/notes';
-import { DATA, findProject } from './data/portfolio';
+import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
 import { routeMeta } from './lib/routeMeta';
 import { PathContext, usePath } from './lib/usePath';
-import AcademicPage from './pages/AcademicPage';
+import AboutPage from './pages/AboutPage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import FiguresPage from './pages/FiguresPage';
 import HomePage from './pages/HomePage';
 import NotePage from './pages/NotePage';
-import PersonaPage from './pages/PersonaPage';
+import PlaygroundPage from './pages/PlaygroundPage';
+import ResearchPage from './pages/ResearchPage';
 import ToolsPage from './pages/ToolsPage';
 import WorkPage from './pages/WorkPage';
+import WritingPage from './pages/WritingPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Page({ route }) {
   switch (route.kind) {
-    case 'academic':
-      return <AcademicPage />;
     case 'work':
-      return <WorkPage />;
+      return <WorkPage initial={route.subject} />;
+    case 'research':
+      return <ResearchPage />;
+    case 'playground':
+      return <PlaygroundPage />;
+    case 'writing':
+      return <WritingPage />;
+    case 'about':
+      return <AboutPage />;
     case 'tools':
       return <ToolsPage />;
     case 'figures':
@@ -28,8 +36,6 @@ function Page({ route }) {
       return <CaseStudyPage project={findProject(route.slug)} />;
     case 'note':
       return <NotePage note={findNote(route.slug)} />;
-    case 'persona':
-      return DATA[route.persona] ? <PersonaPage data={DATA[route.persona]} /> : <NotFoundPage />;
     case 'home':
       return <HomePage />;
     default:

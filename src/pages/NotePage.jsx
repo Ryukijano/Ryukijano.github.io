@@ -31,7 +31,7 @@ export default function NotePage({ note }) {
 
       <article id="main" tabIndex={-1} className="route print__body note">
         <p className="print__crumb">
-          <Link href="/">Home</Link>
+          <Link href="/writing">Writing</Link>
         </p>
 
         <div className="note__kicker pi-label">

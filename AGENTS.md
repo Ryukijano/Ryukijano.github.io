@@ -34,14 +34,15 @@ figure states what its result rests on. That restraint is the personality.
 
 ```
 src/
-  data/          portfolio.js, publications.js, plate.js — all the content
+  data/          portfolio.js, selected.js, prints.js, publications.js, … — all the content
   content/       long-form notes and case studies
-  lib/           navigation, usePath, Link, routeMeta
-  pages/         Home, Work, CaseStudy, Persona, Academic, Notes, Tools, …
-  components/    SiteNav, KanagawaPlate, Atmosphere
+  lib/           navigation, usePath, Link, routeMeta, ink-gl (print shader), sims, surface
+  pages/         Home, Work, CaseStudy, Research, Playground, Writing, About, …
+  components/    SiteNav, SiteFooter, Print, Playground, Story, Atmosphere
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
+  make-prints.mjs    cuts the moving prints and their motion masks
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
@@ -72,7 +73,7 @@ with `rel="noopener noreferrer"`.
 npm install
 npm run dev          # localhost:5173
 npm run video        # Remotion Studio, from video/ (npm install there first)
-npm test             # design tokens, focus ring, link health, asset budget
+npm test             # design tokens, link health, surface code, assets
 npm run build        # client build, SSR build, prerender, budget check
 npm run lint
 npx playwright test  # layout and accessibility across ten viewports
@@ -89,6 +90,8 @@ Remotion agent skills live in `.agents/skills/`.
 ## House rules for agents
 
 - Content goes in `src/data/` or `src/content/`, never inline in a component.
+- The decorative prints are never evidence. No caption ties one to research.
+- Use one name, Gyanateet Dutta. File work by subject, not by handle.
 - Use the existing classes. A new one needs a reason that is not "this page is
   different".
 - No new colour, radius, easing or font family. If you need one, it is a

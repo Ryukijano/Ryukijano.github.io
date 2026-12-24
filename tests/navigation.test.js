@@ -44,6 +44,15 @@ describe('resolveRoute', () => {
     }
   });
 
+  it('opens the old profile pages as the work page, filtered', () => {
+    expect(resolveRoute('/persona/ryukijano')).toEqual({ kind: 'work', subject: 'graphics' });
+    expect(resolveRoute('/persona/yana')).toEqual({ kind: 'work', subject: 'ai' });
+    expect(resolveRoute('/persona/gyanateet')).toEqual({ kind: 'work', subject: 'ai' });
+    expect(resolveRoute('/persona/ryoushi')).toEqual({ kind: 'work', subject: 'quantum' });
+    expect(resolveRoute('/persona/nobody')).toEqual({ kind: 'unknown' });
+    expect(resolveRoute('/academic')).toEqual({ kind: 'research' });
+  });
+
   it('still 404s a slug that never existed', () => {
     const route = resolveRoute('/work/not-a-project.html');
     expect(route.slug).toBe('not-a-project');

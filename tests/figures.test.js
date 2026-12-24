@@ -28,8 +28,12 @@ describe('the /figures route', () => {
     );
   });
 
-  it('is reachable from the site nav', () => {
-    expect(page()).toMatch(/<a[^>]*href="\/figures"[^>]*>\s*Figures\s*<\/a>/);
+  it('is reachable from the Playground, which is in the site nav', () => {
+    const playground = readFileSync(join(DIST, 'playground.html'), 'utf8');
+    const main = playground.slice(playground.indexOf('<main'), playground.indexOf('</main>'));
+    expect(main).toContain('href="/figures"');
+    const nav = page().slice(page().indexOf('<nav'), page().indexOf('</nav>'));
+    expect(nav).toContain('href="/playground"');
   });
 });
 

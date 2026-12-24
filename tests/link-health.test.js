@@ -15,7 +15,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
+import sharp from 'sharp';
+import { PRINTS } from '../src/data/prints.js';
+import { SELECTED } from '../src/data/selected.js';
+import { SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
 import { allRoutes, routeMeta } from '../src/lib/routeMeta.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -58,9 +61,7 @@ describe('internal links', () => {
     expect(broken).toEqual([]);
   });
 
-  it('PersonaPage\'s independently derived slugs still match allProjects()', () => {
-    // PersonaPage does `/work/${projectSlug(project.title)}`; the catalogue
-    // uses allProjects()[].slug. If those ever diverge, persona links 404.
+  it('every slug is the one its title gives', () => {
     const drifted = allProjects().filter((p) => projectSlug(p.title) !== p.slug);
     expect(drifted.map((p) => p.title)).toEqual([]);
   });
@@ -83,11 +84,13 @@ describe('internal links', () => {
     expect(allProjects().filter((p) => !p.slug).map((p) => p.title)).toEqual([]);
   });
 
-  it('resolves the case study a persona link actually points at, in the right lane', () => {
-    // A shared title across two lanes would resolve to a real page -- the
-    // wrong one. Only a lane check catches that.
+  it('files each project under one subject, and lists that subject first', () => {
+    const known = SUBJECTS.map(({ id }) => id);
     for (const p of allProjects()) {
-      expect(findProject(projectSlug(p.title)).laneId, p.title).toBe(p.laneId);
+      expect(findProject(projectSlug(p.title)).subject, p.title).toBe(p.subject);
+      expect(p.subjects[0], p.title).toBe(p.subject);
+      expect(new Set(p.subjects).size, p.title).toBe(p.subjects.length);
+      expect(known, p.title).toEqual(expect.arrayContaining(p.subjects));
     }
   });
 });
@@ -172,20 +175,31 @@ describe('the prerender manifest', () => {
   });
 
   it('gives each route its own title', () => {
-    const titles = allRoutes().map((r) => routeMeta(r).title);
-    // 4 persona URLs collapse to 3 people, so allow that one overlap.
-    expect(new Set(titles).size).toBeGreaterThanOrEqual(allRoutes().length - 1);
+    // Old addresses show the page that replaced them, so they share its title.
+    const current = allRoutes().filter((r) => routeMeta(r).canonical === r);
+    expect(new Set(current.map((r) => routeMeta(r).title)).size).toBe(current.length);
   });
 
-  it('canonicalises the /persona/gyanateet alias to /persona/yana', () => {
-    expect(routeMeta('/persona/gyanateet').canonical).toBe('/persona/yana');
-    expect(routeMeta('/persona/yana').canonical).toBe('/persona/yana');
-  });
-
-  it('keeps the alias out of the sitemap', () => {
+  it('keeps every old address as a real page that defers to its replacement', () => {
     const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
-    expect(sitemap).not.toContain('/persona/gyanateet');
-    expect(sitemap).toContain('/persona/yana');
+    const old = [['/academic', '/research'], ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => [`/persona/${slug}`, '/work'])];
+    expect(old).toHaveLength(5);
+    for (const [from, to] of old) {
+      expect(resolves(from), from).toBe(true);
+      expect(routeMeta(from).canonical, from).toBe(to);
+      expect(sitemap).not.toContain(`${from}<`);
+    }
+  });
+
+  it('uses one name: no page shows the three old profile names', () => {
+    for (const { file, html } of pages) {
+      const words = html
+        .replace(/<script[\s\S]*?<\/script>/g, '')
+        .replace(/(?:href|src|content|srcset|data-[\w-]+)="[^"]*"/g, '');
+      expect(words, file).not.toMatch(/\b(?:Yana|Ryoushi)\b/);
+      // The GitHub account is still called Ryukijano, so repository names may be.
+      expect(words, file).not.toMatch(/\bRyukijano\b(?!\/)/);
+    }
   });
 
   it('lists every note in the sitemap, at its canonical URL', () => {
@@ -198,9 +212,11 @@ describe('the prerender manifest', () => {
     }
   });
 
-  it('links the home bio to the beige-PC note', () => {
+  it('opens the home page on a real project and links the story note', () => {
     const home = readFileSync(join(DIST, 'index.html'), 'utf8');
-    expect(home).toMatch(/class="folio__bio"><a href="\/notes\/beige-pc">That’s me at the beige PC<\/a>/);
+    const main = home.slice(home.indexOf('<main'));
+    expect(main.match(/href="([^"]+)"/)[1]).toBe('/work/aims-surgical-phase-detection');
+    expect(main).toContain('href="/notes/beige-pc"');
   });
 
   it('renders 404.html from a not-found route, not from the home page', () => {
@@ -210,14 +226,9 @@ describe('the prerender manifest', () => {
     expect(notFound).toMatch(/This path isn(&#x27;|')t on the site/);
   });
 
-  it('preloads the plate on the home page only', () => {
-    // It was preloaded everywhere, costing each text-only case study 286 KB
-    // of an image that page never displays. The FONT preload is on every page
-    // by design, so this looks for the image one specifically.
-    const withPlate = pages
-      .filter((p) => /rel="preload"[^>]*as="image"/.test(p.html))
-      .map((p) => p.file);
-    expect(withPlate).toEqual(['index.html']);
+  it('preloads the opening print on the home page only', () => {
+    const withPrint = pages.filter((p) => /l\.rel = 'preload'/.test(p.html)).map((p) => p.file);
+    expect(withPrint).toEqual(['index.html']);
   });
 
   it('preloads the display serif on every page', () => {
@@ -306,5 +317,39 @@ describe('case-study figures', () => {
       }
       }
     }
+  });
+});
+
+describe('the moving prints', () => {
+  it('puts all twenty supplied pictures somewhere on the site', () => {
+    const seen = new Set();
+    for (const { html } of pages) {
+      for (const m of html.matchAll(/src="\/assets\/prints\/([a-z]+)(?:-still)?\.webp"/g)) seen.add(m[1]);
+    }
+    expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
+    expect(seen.size).toBe(20);
+  });
+
+  it('declares each still at its real size, beside its motion mask', async () => {
+    for (const [id, { w, h }] of Object.entries(PRINTS)) {
+      const meta = await sharp(join(DIST, `assets/prints/${id}.webp`)).metadata();
+      expect([meta.width, meta.height], id).toEqual([w, h]);
+      expect(existsSync(join(DIST, `assets/prints/${id}-motion.png`)), id).toBe(true);
+    }
+  });
+
+  it('shows only facts on the home page that the case study also states', () => {
+    for (const { slug, still } of SELECTED) {
+      expect(findProject(slug), slug).toBeTruthy();
+      expect(existsSync(join(DIST, still.slice(1))), still).toBe(true);
+    }
+    const said = (slug) => {
+      const p = findProject(slug);
+      return `${p.fullDesc} ${p.note} ${p.desc}`;
+    };
+    expect(said('aims-surgical-phase-detection')).toContain('89.5%');
+    expect(said('h-cgqe-conditional-gqe')).toContain('0.63 mHa');
+    expect(said('cuda-blackwell-labs')).toContain('980 GB/s');
+    expect(said('msc-thesis-surgical-video-prediction')).toContain('2.36 dB');
   });
 });

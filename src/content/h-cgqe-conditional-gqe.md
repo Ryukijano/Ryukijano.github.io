@@ -1,4 +1,4 @@
-Finding the ground-state energy of a molecule is one of the problems quantum computers are meant to be good at. The hard part is not running a circuit but choosing which one: the circuit has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST challenge at GIC 2026, our team, Ryoushi / Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
+Finding the ground-state energy of a molecule is one of the problems quantum computers are meant to be good at. The hard part is not running a circuit but choosing which one: the circuit has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST challenge at GIC 2026, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
 This write-up covers what we built, what the results show, and where they are weaker than they first look.
 

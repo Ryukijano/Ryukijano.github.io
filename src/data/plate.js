@@ -1,17 +1,6 @@
-// Keep these values aligned with the folio media queries in index.css.
-export const PLATE_HEIGHT_BUDGET_REM = 33;
-export const PLATE_MIN_WIDTH_PX = 900;
-export const PLATE_MIN_HEIGHT_PX = 800;
+/** The Kanagawa plate, on the home and about pages beside the story. */
 export const PLATE_ASPECT = [3923, 2160];
-
-const ASPECT = (PLATE_ASPECT[0] / PLATE_ASPECT[1]).toFixed(4);
-const HUNG = `(min-width: ${PLATE_MIN_WIDTH_PX}px) and (min-height: ${PLATE_MIN_HEIGHT_PX}px)`;
-
-const PLATE_SIZES =
-  `${HUNG} and (min-aspect-ratio: 4/3) ` +
-    `calc((100vh - ${PLATE_HEIGHT_BUDGET_REM}rem) * ${ASPECT}), ` +
-  `${HUNG} calc(100vw - 3rem), ` +
-  'calc(100vw - 4rem)';
+const PLATE_SIZES = '(min-width: 900px) 60vw, 100vw';
 
 export const PLATE = {
   src: '/assets/images/kanagawa-plate-1200.jpg',
@@ -40,5 +29,4 @@ export const PLATE = {
   alt: 'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.',
   caption:
     'A schematic of one wave, from woodblock print through RGB pixels to wireframe.',
-  highlight: 'schematic',
 };

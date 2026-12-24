@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from '../lib/Link';
+import { useHeld } from '../lib/motion';
 
 /**
  * A figure pinned to the sheet: the same block, sheet, caption slip and
@@ -11,6 +12,7 @@ export default function PinnedFigure({ figure, art, index, from }) {
   const flip = index % 2 === 0;
   const { kind, src, poster, sources = [], width, height, alt, caption, scope } = figure;
   const [playing, setPlaying] = useState(false);
+  const held = useHeld();
 
   return (
     <figure className={`plate plate--pinned${flip ? ' plate--flip' : ''}`}>
@@ -53,7 +55,7 @@ export default function PinnedFigure({ figure, art, index, from }) {
             {sources.map((source) => (
               <source key={source.srcSet} type={source.type} srcSet={source.srcSet} sizes={source.sizes} />
             ))}
-            <img src={src} alt={alt} width={width} height={height} decoding="async" loading="lazy" />
+            <img src={held && poster ? poster : src} alt={alt} width={width} height={height} decoding="async" loading="lazy" />
           </picture>
         )}
         {/* The still is the default under reduced motion, not the only option:

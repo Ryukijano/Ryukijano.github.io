@@ -67,7 +67,7 @@ export const RESEARCH_TIMELINE = [
   {
     year: 2026,
     title: 'H-cGQE for the GIC advanced-materials track',
-    org: 'Ryoushi / Quantum Buddies',
+    org: 'Quantum Buddies',
     desc: 'Conditional circuit generation for molecular quantum simulation.',
   },
   {
@@ -156,9 +156,55 @@ export const ACADEMIC_BIO = {
 };
 
 export const HOME_BIO = {
-  name: 'Gyanateet “Yana” Dutta',
-  statement:
-    'That’s me at the beige PC. Games and graphics got me into computers, and I never got out. I keep coming back to video: whether a model can recognise the phase of an operation, or guess what comes next. The hands-on side stays: CUDA, simulation and quantum circuits.',
-  // The words in the statement that open the long version.
-  story: { text: 'That’s me at the beige PC', href: '/notes/beige-pc' },
+  name: 'Gyanateet Dutta',
+  statement: 'I work on surgical video and robot learning at the University of Leeds. Games and graphics got me into computing.',
+  // The first link on the page is a piece of work, not a menu.
+  first: {
+    lead: 'Start with the ISBI 2026 paper on',
+    text: 'naming the phase of an operation from its video',
+    href: '/work/aims-surgical-phase-detection',
+  },
 };
+
+/** Everywhere else, grouped by what the reader will find there. */
+export const ELSEWHERE = [
+  {
+    label: 'Code and models',
+    links: [
+      { label: 'GitHub', href: ACADEMIC_PROFILES.github },
+      { label: 'Hugging Face', href: ACADEMIC_PROFILES.huggingface },
+      { label: 'Weights & Biases', href: ACADEMIC_PROFILES.wandb },
+      { label: 'Devpost', href: 'https://devpost.com/Ryukijano' },
+    ],
+  },
+  {
+    label: 'Quantum Buddies',
+    links: [
+      { label: 'Website', href: 'https://quantum-buddies.github.io' },
+      { label: 'GitHub', href: 'https://github.com/Quantum-Buddies' },
+    ],
+  },
+  {
+    label: 'Research profiles',
+    links: [
+      { label: 'Google Scholar', href: ACADEMIC_PROFILES.googleScholar },
+      { label: 'ORCID', href: ACADEMIC_PROFILES.orcid },
+    ],
+  },
+  {
+    label: 'Music, games and video',
+    links: [
+      { label: 'Know Me (Project 1)', href: 'https://soundcloud.com/user-294342891/know-me-project-1' },
+      { label: 'SoundCloud', href: 'https://soundcloud.com/user-294342891/sets/running-wild-1' },
+      { label: 'YouTube', href: 'https://www.youtube.com/channel/UCf1XZKm0A_LoZj6Y22fIfcg' },
+      { label: 'Twitch', href: 'https://www.twitch.tv/ryukijano13' },
+    ],
+  },
+  {
+    label: 'Say hello',
+    links: [
+      { label: 'LinkedIn', href: ACADEMIC_PROFILES.linkedin },
+      { label: 'X', href: ACADEMIC_PROFILES.x },
+    ],
+  },
+];

@@ -1,18 +1,9 @@
 // --- Content Data ---
 export const DATA = {
-  ryukijano: {
-    id: 'ryukijano',
-    title: "Ryukijano",
-    subtitle: "Graphics & systems",
+  graphics: {
+    id: 'graphics',
+    title: "Graphics & Systems",
     desc: "Games, graphics, and the part where a picture has to be built: Unreal, CUDA, and a differential equation on the GPU.",
-    fullDesc: "Games and graphics got me into computers, and I still like the part where a picture has to be built. Photogrammetry in Unreal, CUDA, and a differential equation on the GPU are the same habit. From September to December 2024 that included the Dalton Mills reconstruction with the Science Museum Group and Leeds HELIX XR.",
-    tags: ["CUDA", "C++", "Three.js", "Unreal Engine", "PyTorch"],
-    socials: [
-      { link: "https://www.twitch.tv/ryukijano13", label: "Twitch" },
-      { link: "https://www.youtube.com/channel/UCf1XZKm0A_LoZj6Y22fIfcg", label: "YouTube" },
-      { link: "https://soundcloud.com/user-294342891/sets/running-wild-1", label: "SoundCloud" },
-      { link: "https://github.com/Ryukijano", label: "GitHub" },
-    ],
     projects: [
       { 
         title: "Dalton Mills VR Reconstruction", 
@@ -197,19 +188,8 @@ export const DATA = {
   },
   ai: {
     id: 'ai',
-    title: "Gyanateet",
-    subtitle: "Computer vision",
+    title: "AI & Robotics",
     desc: "Surgical video, and what a model can tell from a clip when only some of the frames are labelled.",
-    fullDesc: "I keep coming back to video. Whether a model can recognise the phase of an operation, or guess what comes next, when only some of the frames are labelled. From March to November 2025 that meant DINOv2 models for endoscopic submucosal dissection, with AIMS at Leeds.",
-    tags: ["PyTorch", "JAX", "Computer Vision", "Hugging Face", "TensorFlow"],
-    socials: [
-      { link: "https://orcid.org/0009-0008-0480-9241", label: "ORCID" },
-      { link: "https://scholar.google.com/citations?user=fEb6N9sAAAAJ", label: "Google Scholar" },
-      { link: "https://x.com/gyanateet", label: "X" },
-      { link: "https://doi.org/10.1109/isbi61048.2026.11515812", label: "ISBI 2026" },
-      { link: "https://wandb.ai/ryukijano", label: "W&B" },
-      { link: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", label: "LinkedIn" },
-    ],
     projects: [
       { 
         title: "AIMS: Surgical Phase Detection", 
@@ -266,7 +246,7 @@ export const DATA = {
         featured: true,
         featuredOrder: 2,
         role: "Entrant, SageBio MVA Hackathon 2026",
-        note: "The scorer’s result covers Track 1 only and is not a final placing. The hackathon closes on 24 October 2026; every entrant works on the same genome, so the gene and variants stay off this page until then.",
+        note: "The scorer’s result covers Track 1 only and is not a final placing. The hackathon closed on 24 October 2026, and the gene and variants are not given here.",
         links: [
           { href: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026", label: "Hackathon" },
         ],
@@ -500,23 +480,15 @@ export const DATA = {
       },
     ]
   },
-  ryoushi: {
-    id: 'ryoushi',
-    title: "Ryoushi",
-    subtitle: "Quantum algorithms",
+  quantum: {
+    id: 'quantum',
+    title: "Quantum Computing",
     desc: "Circuits I want to know are worth running, written in Qiskit, PennyLane, and cuQuantum, with Quantum Buddies.",
-    fullDesc: "I want to know whether a learned model can design a circuit worth running, and I still like writing the circuit by hand. The work is in Qiskit, PennyLane, and cuQuantum. I co-founded Quantum Buddies with Sid Iliyasu and Dat Chi Le.",
-    tags: ["Qiskit", "PennyLane", "Quantum ML", "Python", "CuQuantum"],
-    socials: [
-      { link: "https://quantum-buddies.github.io", label: "Quantum Buddies" },
-      { link: "https://devpost.com/Ryukijano", label: "Devpost" },
-      { link: "https://github.com/Quantum-Buddies", label: "QBuddies GitHub" },
-    ],
     projects: [
       {
         title: "H-cGQE: Conditional GQE",
         desc: "A Hamiltonian-conditioned Transformer that proposes quantum circuits for molecules, trained with quality-diversity RL for GIC 2026.",
-        fullDesc: "For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, Ryoushi / Quantum Buddies developed H-cGQE for molecular quantum-circuit design. A Transformer reads the molecule's Hamiltonian and proposes operator sequences, reinforcement learning with a quality-diversity archive supplies the learning signal, and L-BFGS-B optimises the continuous angles. The implementation uses CUDA-Q simulation with selected quantum-hardware checks.",
+        fullDesc: "For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, Quantum Buddies developed H-cGQE for molecular quantum-circuit design. A Transformer reads the molecule's Hamiltonian and proposes operator sequences, reinforcement learning with a quality-diversity archive supplies the learning signal, and L-BFGS-B optimises the continuous angles. The implementation uses CUDA-Q simulation with selected quantum-hardware checks.",
         link: "https://github.com/Quantum-Buddies/Conditional_GQE",
         links: [
           { href: "https://github.com/Quantum-Buddies/Conditional_GQE", label: "Code" },
@@ -525,7 +497,7 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 1,
-        role: "Team member, Ryoushi / Quantum Buddies",
+        role: "Team member, Quantum Buddies",
         note: "The reported 0.63 mHa result is from a controlled 8-qubit methyl-iodide active-space comparison. The reference is CASCI/FCI within that active space, where the Hartree–Fock state alone is 1.04 mHa from exact; held-out molecule generalisation remains open.",
         figure: {
           kind: "image",
@@ -624,7 +596,7 @@ export const DATA = {
         year: 2025,
         featured: true,
         featuredOrder: 1,
-        role: 'Competitor, team Ryoushi / Quantum Buddies',
+        role: 'Competitor, Quantum Buddies',
         note: 'Built and evaluated during the hackathon; prize results as reported by teammates.',
         figure: {
           kind: 'image',
@@ -757,18 +729,38 @@ export const DATA = {
 
 export const CV_URL = '/resume/Gyanateet_Dutta_Resume_updated.pdf';
 
-export const PERSONA_BY_SLUG = {
-  ryukijano: 'ryukijano',
+/** The three subjects, which are also the filters on /work. */
+export const SUBJECTS = [
+  { id: 'graphics', label: 'Graphics & Systems' },
+  { id: 'ai', label: 'AI & Robotics' },
+  { id: 'quantum', label: 'Quantum Computing' },
+];
+
+/** Links from when the subjects were three profile pages. They still open. */
+export const SUBJECT_BY_OLD_SLUG = {
+  ryukijano: 'graphics',
   gyanateet: 'ai',
   yana: 'ai',
-  ryoushi: 'ryoushi',
+  ryoushi: 'quantum',
 };
 
-export const LANES = [
-  { id: 'ryukijano', slug: 'ryukijano', label: 'Systems', stage: 'Real world', kicker: 'Ryukijano', handle: 'Ryukijano' },
-  { id: 'ai', slug: 'yana', label: 'Vision', stage: 'Encoding', kicker: 'Gyanateet', handle: 'Yana' },
-  { id: 'ryoushi', slug: 'ryoushi', label: 'Quantum', stage: 'Digital', kicker: 'Ryoushi', handle: 'Ryoushi' },
-];
+/** Work that belongs to more than the subject it is filed under. */
+const ALSO_IN = {
+  'dalton-mills-vr-reconstruction': ['ai'],
+  'aws-ai-ml-scholar': ['ai'],
+  'physics-informed-neural-networks': ['ai'],
+  'b3tt3r-3d-reconstruction': ['ai'],
+  'agentic-structure-from-motion': ['ai'],
+  'pcos-edge-agent': ['ai'],
+  'cuda-kernel-development': ['quantum'],
+  'multiview-diffusion-3d': ['graphics'],
+  'lgm-3d-model-generation': ['graphics'],
+  'h-cgqe-conditional-gqe': ['ai'],
+  'quantumforge': ['graphics'],
+  'iquhack-2026-nvidia-labs': ['graphics'],
+  'bradford-quantum-hackathon-2025': ['ai'],
+  'quantum-continuous-thought-machines': ['ai'],
+};
 
 export function projectSlug(title) {
   return title
@@ -779,15 +771,17 @@ export function projectSlug(title) {
 }
 
 export function allProjects() {
-  return LANES.flatMap((lane) =>
-    DATA[lane.id].projects.map((project) => ({
-      ...project,
-      slug: projectSlug(project.title),
-      laneId: lane.id,
-      laneLabel: lane.label,
-      laneKicker: lane.kicker,
-      personaSlug: lane.slug,
-    })),
+  return SUBJECTS.flatMap((subject) =>
+    DATA[subject.id].projects.map((project) => {
+      const slug = projectSlug(project.title);
+      return {
+        ...project,
+        slug,
+        subject: subject.id,
+        subjectLabel: subject.label,
+        subjects: [subject.id, ...(ALSO_IN[slug] ?? [])],
+      };
+    }),
   );
 }
 
@@ -801,11 +795,7 @@ export function projectYear(project) {
     : null;
 }
 
-export function projectLane(project) {
-  if (typeof project?.lane === 'string' && project.lane.trim()) return project.lane;
-  if (typeof project?.laneLabel === 'string' && project.laneLabel.trim()) return project.laneLabel;
-  return '';
-}
+export const projectSubject = (project) => project?.subjectLabel ?? '';
 
 export function isFeatured(project) {
   return project?.featured === true;
@@ -836,7 +826,7 @@ export function byYearDescWhenPresent(a, b) {
 
 export function relatedProjects(project, limit = 5) {
   return allProjects()
-    .filter((item) => item.slug !== project.slug && item.laneId === project.laneId)
+    .filter((item) => item.slug !== project.slug && item.subject === project.subject)
     .sort((a, b) => byYearDescWhenPresent(a, b) || withinYear(a, b))
     .slice(0, limit);
 }

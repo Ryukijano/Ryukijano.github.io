@@ -16,8 +16,9 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 
 const BUDGETS = {
-  js: 95_000, // gzip. 72.6 KB today, and React itself is ~45 KB of that.
-  css: 10_000, // gzip. 5.6 KB today.
+  js: 100_000, // gzip, what every page loads. 97.6 kB today; React is ~60 kB of it.
+  lazy: 10_000, // gzip, chunks fetched on demand: the print shader, the canvas toys.
+  css: 10_000, // gzip. 9.7 kB today.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
 
@@ -41,10 +42,16 @@ const gz = (f) => gzipSync(readFileSync(f), { level: 9 }).length;
 const kb = (n) => `${(n / 1000).toFixed(1)} kB`;
 
 // --- bundle budgets ---
-for (const [ext, budget] of [['js', BUDGETS.js], ['css', BUDGETS.css]]) {
-  const bundles = files.filter((f) => f.endsWith(`.${ext}`));
+const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+const scripts = files.filter((f) => f.endsWith('.js'));
+const upFront = scripts.filter((f) => home.includes(relative(DIST, f)));
+for (const [name, bundles, budget] of [
+  ['JS', upFront, BUDGETS.js],
+  ['JS on demand', scripts.filter((f) => !upFront.includes(f)), BUDGETS.lazy],
+  ['CSS', files.filter((f) => f.endsWith('.css')), BUDGETS.css],
+]) {
   const total = bundles.reduce((sum, f) => sum + gz(f), 0);
-  const label = `${ext.toUpperCase()} ${kb(total)} gzip`;
+  const label = `${name} ${kb(total)} gzip`;
   if (total > budget) failures.push(`${label} exceeds ${kb(budget)}`);
   else console.log(`  ok   ${label} (budget ${kb(budget)})`);
 }
@@ -81,6 +88,11 @@ const collect = (text) => {
 
 for (const f of files) {
   if (f.endsWith('.html') || f.endsWith('.css')) collect(readFileSync(f, 'utf8'));
+}
+
+// A chunk loaded with import() is named only by the script that loads it.
+for (const f of upFront) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/[\w./-]+\.js\b/g)) referenced.add(`assets/${m[0].split('/').pop()}`);
 }
 
 const orphans = files

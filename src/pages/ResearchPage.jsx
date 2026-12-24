@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Atmosphere from '../components/Atmosphere';
+import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { CV_URL } from '../data/portfolio';
@@ -11,7 +11,6 @@ import {
   RESEARCH_INTERESTS,
   RESEARCH_TIMELINE,
 } from '../data/publications';
-import Link from '../lib/Link';
 
 function CopyBibtex({ text }) {
   const [copied, setCopied] = useState(false);
@@ -76,42 +75,42 @@ function PublicationEntry({ pub }) {
 }
 
 const HEADER_LINKS = [
-  { href: CV_URL, label: 'CV', external: true },
-  { href: '/work', label: 'Work', external: false },
-  { href: ACADEMIC_PROFILES.orcid, label: 'ORCID', external: true },
-  { href: ACADEMIC_PROFILES.googleScholar, label: 'Google Scholar', external: true },
-  { href: ACADEMIC_PROFILES.github, label: 'GitHub', external: true },
+  { href: CV_URL, label: 'CV' },
+  { href: ACADEMIC_PROFILES.orcid, label: 'ORCID' },
+  { href: ACADEMIC_PROFILES.googleScholar, label: 'Google Scholar' },
+  { href: ACADEMIC_PROFILES.github, label: 'GitHub' },
 ].filter((item) => item.href);
 
-export default function AcademicPage() {
+export default function ResearchPage() {
   return (
-    <div className="print">
-      <Atmosphere variant="quiet" />
+    <div className="home">
       <SiteNav />
 
-      <main id="main" tabIndex={-1} className="route print__body print__body--narrow">
-        <h1 className="print__name">{ACADEMIC_BIO.name}</h1>
-        <p className="print__lede">{ACADEMIC_BIO.statement}</p>
-        <p className="print__role">{ACADEMIC_BIO.role}</p>
-
-        <p className="print__links">
-          {HEADER_LINKS.map((item, index) => {
-            const link = item.external ? (
-              <a href={item.href} target="_blank" rel="noopener noreferrer">
-                {item.label}
-              </a>
-            ) : (
-              <Link href={item.href}>{item.label}</Link>
-            );
-
-            return (
+      <main id="main" tabIndex={-1} className="route">
+        <PageHead title="Research" print="cloud">
+          <p className="head__lede">{ACADEMIC_BIO.statement}</p>
+          <p className="print__role">{ACADEMIC_BIO.role}</p>
+          <p className="print__links">
+            {HEADER_LINKS.map((item, index) => (
               <span key={item.label}>
                 {index > 0 ? <span aria-hidden="true"> · </span> : null}
-                {link}
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {item.label}
+                </a>
               </span>
-            );
-          })}
-        </p>
+            ))}
+          </p>
+        </PageHead>
+        <div className="band sheet">
+
+        <section className="print__section">
+          <h2>Papers</h2>
+          <ul role="list" className="print__pubs">
+            {PUBLICATIONS.map((pub) => (
+              <PublicationEntry key={pub.title} pub={pub} />
+            ))}
+          </ul>
+        </section>
 
         <section className="print__section">
           <h2>Research interests</h2>
@@ -133,15 +132,6 @@ export default function AcademicPage() {
         </section>
 
         <section className="print__section">
-          <h2>Selected publications</h2>
-          <ul role="list" className="print__pubs">
-            {PUBLICATIONS.map((pub) => (
-              <PublicationEntry key={pub.title} pub={pub} />
-            ))}
-          </ul>
-        </section>
-
-        <section className="print__section">
           <h2>Timeline</h2>
           <ul role="list" className="print__timeline">
             {RESEARCH_TIMELINE.map((entry) => (
@@ -155,6 +145,7 @@ export default function AcademicPage() {
             ))}
           </ul>
         </section>
+        </div>
       </main>
       <SiteFooter />
     </div>

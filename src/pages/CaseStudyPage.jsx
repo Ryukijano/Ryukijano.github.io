@@ -1,11 +1,16 @@
 import Atmosphere from '../components/Atmosphere';
 import PinnedFigure from '../components/PinnedFigure';
+import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { projectLane, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { stripFor } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
 import NotFoundPage from './NotFoundPage';
+
+// One margin motif per subject, in the same box, ink and opacity.
+const MOTIF = { ai: 'film', quantum: 'lattice' };
 
 function labelFromHref(href) {
   try {
@@ -95,17 +100,20 @@ export default function CaseStudyPage({ project }) {
   if (!project) return <NotFoundPage />;
 
   const year = projectYear(project);
-  const lane = projectLane(project);
+  const subject = projectSubject(project);
   const tags = Array.isArray(project.tags) ? project.tags.filter(Boolean) : [];
   const links = collectLinks(project);
   const { body, scope } = splitScope(project.fullDesc || project.desc || '');
   const aside = project.note || scope;
   const related = relatedProjects(project);
   const plates = projectFigures(project);
+  const all = allProjects();
+  const index = all.findIndex((item) => item.slug === project.slug);
+  const next = all[(index + 1) % all.length];
 
   return (
     <div className="print">
-      <Atmosphere variant="quiet" />
+      <Atmosphere variant="quiet" motif={MOTIF[project.subject]} />
       <SiteNav />
 
       <article id="main" tabIndex={-1} className="route print__body print__body--narrow">
@@ -113,10 +121,14 @@ export default function CaseStudyPage({ project }) {
           <Link href="/work">Work</Link>
         </p>
 
-        {year != null || lane ? (
+        {year != null || subject ? (
           <p className="cartouche">
             {year != null ? <span>{year}</span> : null}
-            {lane ? <span>{lane}</span> : null}
+            {subject ? (
+              <span>
+                <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
+              </span>
+            ) : null}
             {article ? <span>{article.minutes} min read</span> : null}
           </p>
         ) : null}
@@ -192,6 +204,13 @@ export default function CaseStudyPage({ project }) {
           </section>
         ) : null}
       </article>
+      <nav className="next" aria-label="Next project">
+        <Link href={`/work/${next.slug}`}>
+          <span>Next project</span>
+          <strong>{next.title}</strong>
+        </Link>
+        <Print id={stripFor(index)} className="strip strip--short" lens />
+      </nav>
       <SiteFooter />
     </div>
   );

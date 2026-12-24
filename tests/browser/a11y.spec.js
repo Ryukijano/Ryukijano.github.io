@@ -3,8 +3,7 @@
  *
  * Types, not all 28 routes: the 21 case studies are one component rendering
  * one data shape, so auditing them all costs three times the runtime for no
- * extra signal. Both viewport projects run, because above and below 899px the
- * home page exposes genuinely different link sets.
+ * extra signal. Both viewport projects run, because the layout changes at 899px.
  *
  * WCAG 2.1 A + AA only. Not `best-practice`, whose `region` and
  * `landmark-one-main` opinions argue with a hand-built print layout and
@@ -19,9 +18,11 @@ const PAGES = [
   ['case study', '/work/aims-surgical-phase-detection'],
   ['gallery', '/figures'],
   ['note', '/notes/beige-pc'],
-  ['academic', '/academic'],
-  ['persona (film)', '/persona/yana'],
-  ['persona (lattice)', '/persona/ryoushi'],
+  ['research', '/research'],
+  ['playground', '/playground'],
+  ['writing', '/writing'],
+  ['about', '/about'],
+  ['old profile address', '/persona/ryoushi'],
   ['not found', '/nope'],
 ];
 
@@ -58,7 +59,7 @@ for (const [name, path] of PAGES) {
     await page.evaluate(() => document.fonts.ready);
     // Without this axe returns `incomplete` -- not a pass, not a failure --
     // for essentially all body text, because .atmo composites over it.
-    await page.addStyleTag({ content: '.atmo, .folio__sheet-grain { display: none !important }' });
+    await page.addStyleTag({ content: '.atmo { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -73,7 +74,7 @@ for (const [name, path] of PAGES) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: '.atmo, .folio__sheet-grain { display: none !important }' });
+    await page.addStyleTag({ content: '.atmo { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -98,7 +99,7 @@ test('lists keep their list semantics', async ({ page }) => {
   // Tailwind's preflight sets `list-style: none` on every ul, which drops the
   // `list` role in Safari/VoiceOver -- so a reader cannot tell where the
   // publication list starts or how long it is. role="list" restores it.
-  for (const path of ['/work', '/academic', '/persona/ryoushi']) {
+  for (const path of ['/', '/work', '/research', '/writing', '/playground']) {
     await page.goto(path);
     const uls = await page.locator('ul').count();
     const roled = await page.locator('ul[role="list"]').count();

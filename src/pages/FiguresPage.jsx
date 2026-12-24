@@ -29,7 +29,7 @@ export default function FiguresPage() {
 
       <main id="main" tabIndex={-1} className="route print__body print__body--wide">
         <p className="print__crumb">
-          <Link href="/work">Work</Link>
+          <Link href="/playground">Playground</Link>
         </p>
         <header>
           <p className="print__kicker">Pinned pictures</p>
@@ -64,7 +64,7 @@ export default function FiguresPage() {
           <span aria-hidden="true"> · </span>
           <Link href="/tools">Tools</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/academic">Academic</Link>
+          <Link href="/research">Research</Link>
           <span aria-hidden="true"> · </span>
           <Link href="/">Home</Link>
         </nav>

@@ -1,145 +1,114 @@
-import { Fragment, useState } from 'react';
-import KanagawaPlate from '../components/KanagawaPlate';
+import { SurfaceCode } from '../components/Playground';
+import Print from '../components/Print';
+import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { PLATE } from '../data/plate';
-import { LANES } from '../data/portfolio';
-import { HOME_BIO, EDUCATION } from '../data/publications';
+import Story from '../components/Story';
+import { findProject, projectFigures } from '../data/portfolio';
+import { HERO, HERO_ALT } from '../data/prints';
+import { HOME_BIO } from '../data/publications';
+import { SELECTED } from '../data/selected';
 import Link from '../lib/Link';
+import { useTheme } from '../lib/motion';
 
+const HERO_STILLS = Object.entries(HERO).map(([stock, id]) => ({ stock, id, alt: HERO_ALT[stock] }));
 
-const ROOMS = LANES.map((lane) => ({
-  id: lane.id,
-  lane: lane.stage,
-  handle: lane.handle,
-  to: `/persona/${lane.slug}`,
-}));
-
-function laneClass(id, active) {
-  return ['folio__lane', active === id ? 'is-on' : ''].filter(Boolean).join(' ');
-}
-
-function Linked({ text, link }) {
-  const at = link ? text.indexOf(link.text) : -1;
-  if (at < 0) return text;
+function Selected({ item }) {
+  const figure = projectFigures(findProject(item.slug))[0];
   return (
-    <>
-      {text.slice(0, at)}
-      <Link href={link.href}>{link.text}</Link>
-      {text.slice(at + link.text.length)}
-    </>
-  );
-}
-
-function Marked({ text, highlight }) {
-  const at = highlight ? text.indexOf(highlight) : -1;
-  if (at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <span className="folio__mark">{highlight}</span>
-      {text.slice(at + highlight.length)}
-    </>
+    <li className="pick">
+      <Link href={`/work/${item.slug}`} className="pick__link">
+        <div className="pick__figure">
+          <img
+            src={item.still}
+            alt={figure.alt}
+            width={figure.width}
+            height={figure.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="pick__text">
+          <h3 className="pick__title">{item.title}</h3>
+          <p>{item.text}</p>
+        </div>
+        <p className="pick__result">
+          <strong>{item.number}</strong> {item.scope}
+        </p>
+      </Link>
+    </li>
   );
 }
 
 export default function HomePage() {
-  const [lane, setLane] = useState(null);
-  const degree = EDUCATION[0];
-
+  const theme = useTheme();
+  const { first } = HOME_BIO;
 
   return (
-    <div className="folio">
-      <SiteNav overlay hideWordmark />
-
-      <main id="main" tabIndex={-1} className="route folio__stage">
-        <figure className="folio__print">
-          <KanagawaPlate
-            src={PLATE.src}
-            sources={PLATE.sources}
-            alt={PLATE.alt}
-            width={PLATE.width}
-            height={PLATE.height}
-          >
-            <div className="folio__thirds">
-              {ROOMS.map((room, index) => (
-                <Link
-                  key={room.id}
-                  href={room.to}
-                  className={laneClass(room.id, lane)}
-                  aria-label={`${room.lane}: ${room.handle}`}
-                  onMouseEnter={() => setLane(room.id)}
-                  onMouseLeave={() => setLane(null)}
-                  onFocus={() => setLane(room.id)}
-                  onBlur={() => setLane(null)}
-                >
-                  <span className={index > 0 ? 'folio__chip folio__chip--after' : 'folio__chip'}>
-                    {index > 0 ? <span className="folio__arrow" aria-hidden="true" /> : null}
-                    {room.lane}
-                    <span className="folio__chip-who">{room.handle}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            <nav className="folio__key" aria-label="Lanes">
-              {ROOMS.map((room, index) => (
-                <Fragment key={room.id}>
-                  {index > 0 ? <span className="folio__key-arrow" aria-hidden="true" /> : null}
-                  <Link href={room.to} className="folio__key-lane">
-                    <span className="folio__key-stage">{room.lane}</span>
-                    <span className="folio__key-who">{room.handle}</span>
-                  </Link>
-                </Fragment>
-              ))}
-            </nav>
-          </KanagawaPlate>
-
-          <figcaption className="folio__slip">
-            <div className="folio__slip-head">
-              <img
-                className="folio__portrait"
-                src="/assets/images/portrait.webp"
-                alt="Gyanateet as a child, at a beige desktop computer"
-                width={256}
-                height={256}
-                decoding="async"
-              />
-              <h1 className="folio__name">{HOME_BIO.name}</h1>
-              <span className="seal" aria-hidden="true">
-                G
-              </span>
-            </div>
-            {degree ? <p className="folio__degree">{degree.title}</p> : null}
-            <nav className="folio__handles" aria-label="Profiles">
-              {ROOMS.map((room, index) => (
-                <span key={room.id}>
-                  {index > 0 ? (
-                    <span className="folio__handles-rule" aria-hidden="true">
-                      /
-                    </span>
-                  ) : null}
-                  <Link
-                    href={room.to}
-                    className={lane === room.id ? 'is-on' : undefined}
-                    onMouseEnter={() => setLane(room.id)}
-                    onMouseLeave={() => setLane(null)}
-                    onFocus={() => setLane(room.id)}
-                    onBlur={() => setLane(null)}
-                  >
-                    {room.handle}
-                  </Link>
-                </span>
-              ))}
-            </nav>
-            <p className="folio__bio">
-              <Linked text={HOME_BIO.statement} link={HOME_BIO.story} />
+    <div className="home">
+      <SiteNav />
+      <main id="main" tabIndex={-1} className="route">
+        <section className="hero">
+          <div className="hero__text">
+            <h1 className="hero__name">
+              Gyanateet <br />
+              Dutta
+            </h1>
+            <p className="hero__lede">{HOME_BIO.statement}</p>
+            <p className="hero__first">
+              {first.lead} <Link href={first.href}>{first.text}</Link>.
             </p>
-            <p className="folio__caption">
-              <Marked text={PLATE.caption} highlight={PLATE.highlight} />
+          </div>
+          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens />
+        </section>
+
+        <section className="band" aria-labelledby="selected">
+          <div className="band__head">
+            <h2 id="selected">Selected work</h2>
+            <Link href="/work">All projects</Link>
+          </div>
+          <ul role="list" className="picks">
+            {SELECTED.map((item) => (
+              <Selected key={item.slug} item={item} />
+            ))}
+          </ul>
+        </section>
+
+        <Print id="savanna" className="strip" lens />
+
+        <section className="band" aria-labelledby="play">
+          <div className="band__head">
+            <h2 id="play">Try to fool the decoder</h2>
+            <Link href="/playground">More in the playground</Link>
+          </div>
+          <p className="band__lede">
+            Quantum computers fix errors they are not allowed to look at. Each circle is a qubit. Flip a few, and a
+            decoder will guess what you did from the parity checks that light up. Two flips never beat it. Three can.
+          </p>
+          <SurfaceCode />
+          <p className="caption">
+            A distance-five surface code with bit-flip errors only and perfect checks, decoded exactly in your browser.
+            Real devices have noisier checks. My{' '}
+            <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="story">
+          <div className="band__head">
+            <h2 id="story">A picture is something you build</h2>
+          </div>
+          <Story>
+            <p>
+              That’s me at the beige PC. Games and graphics got me into computers, and I never got out. What stayed is
+              the part where a picture has to be built, whether it comes from photographs, a CUDA kernel or a surgical
+              video.
             </p>
-          </figcaption>
-        </figure>
+            <p>
+              <Link href="/notes/beige-pc">Read the long version</Link>
+            </p>
+          </Story>
+        </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -13,7 +13,7 @@ test('nothing is requested from a third-party origin', async ({ page }) => {
     const host = new URL(r.url()).host;
     if (!host.startsWith('127.0.0.1') && !host.startsWith('localhost')) external.push(r.url());
   });
-  for (const route of ['/', '/work', '/academic', '/figures', '/work/aims-surgical-phase-detection', '/notes/beige-pc']) {
+  for (const route of ['/', '/work', '/research', '/playground', '/figures', '/work/aims-surgical-phase-detection', '/notes/beige-pc']) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
   }
@@ -25,7 +25,7 @@ test('all five faces load, and none of the dropped ones are requested', async ({
   page.on('response', (r) => {
     if (r.url().endsWith('.woff2')) fonts.push(r.url().split('/').pop());
   });
-  await page.goto('/academic'); // the only page that uses the serif italic
+  await page.goto('/research'); // the only page that uses the serif italic
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() =>
     Promise.all([
@@ -44,8 +44,8 @@ test('all five faces load, and none of the dropped ones are requested', async ({
 });
 
 test('the display serif is preloaded, and only it', async ({ page }) => {
-  // Preloading all five would put 122 kB of font in front of the plate, which
-  // is the LCP element on the home page.
+  // Preloading all five would put 122 kB of font in front of the opening
+  // print, which is the LCP element on the home page.
   await page.goto('/');
   const preloaded = await page.$$eval('link[rel="preload"][as="font"]', (ls) =>
     ls.map((l) => l.getAttribute('href')),
@@ -53,59 +53,42 @@ test('the display serif is preloaded, and only it', async ({ page }) => {
   expect(preloaded).toEqual(['/fonts/source-serif-4-upright-var.woff2']);
 });
 
-test('the plate is fetched once, as AVIF, at a tier that fits', async ({ page }) => {
-  // A preload describing a different source than <picture> accepts downloads
-  // the plate twice; a `sizes` that overstates the layout downloads a tier too
-  // large. The old sizes claimed 1400px where the truth is 966px.
-  const fetched = [];
-  page.on('response', (r) => {
-    if (/kanagawa-plate/.test(r.url())) fetched.push(r.url().split('/').pop());
+for (const [colorScheme, wanted, other] of [['light', 'cove', 'pine'], ['dark', 'pine', 'cove']]) {
+  test(`the ${colorScheme} stock fetches its own opening print, once, and not the other`, async ({ page }) => {
+    const fetched = [];
+    page.on('request', (r) => {
+      const print = r.url().match(/prints\/(\w+)\.webp/);
+      if (print) fetched.push(print[1]);
+    });
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    await expect
+      .poll(() => page.locator(`.ink__still--${colorScheme}`).evaluate((el) => el.complete && el.naturalWidth))
+      .toBeGreaterThan(0);
+    expect(fetched.filter((id) => id === wanted)).toHaveLength(1);
+    expect(fetched).not.toContain(other);
   });
-  await page.goto('/');
-  await page.locator('.folio__sheet img').evaluate(
-    (el) => el.complete || new Promise((r) => { el.onload = r; }),
-  );
-  expect(fetched).toHaveLength(1);
-  expect(fetched[0]).toMatch(/\.avif$/);
+}
 
-  const cssWidth = (await page.locator('.folio__sheet').boundingBox()).width;
-  const chosen = Number(fetched[0].match(/-(\d+)\.avif/)[1]);
-  const needed = cssWidth * (await page.evaluate(() => window.devicePixelRatio));
-
-  // The right assertion is "the narrowest tier that still covers the need",
-  // not a fixed ratio: 800w is the ladder's floor, so a viewport needing less
-  // than that correctly gets 800w rather than a tier that does not exist.
-  const TIERS = [800, 1000, 1200, 1800, 2000, 2600];
-  const expected = TIERS.find((t) => t >= needed) ?? TIERS.at(-1);
-  expect(chosen, `fetched ${chosen}w for ${Math.round(needed)}px of need`).toBe(expected);
-});
-
-test('layout does not shift while the fonts swap', async ({ page }) => {
-  // Case-study pages are entirely text, so a fallback with the wrong metrics
-  // moves every line. The 'Source Serif Fallback' face overrides size-adjust,
-  // ascent and descent to match Source Serif 4.
-  await page.goto('/work/aims-surgical-phase-detection');
-  const cls = await page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        let total = 0;
-        new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) if (!e.hadRecentInput) total += e.value;
-        }).observe({ type: 'layout-shift', buffered: true });
-        setTimeout(() => resolve(total), 1200);
-      }),
-  );
-  expect(cls, `cumulative layout shift was ${cls}`).toBeLessThan(0.02);
-});
-
-test('the plate reserves its box before the bytes land', async ({ page }) => {
-  // Aborted rather than hung: a request that never settles also never fires
-  // `load`, so the navigation would time out instead of testing anything.
-  await page.route('**/kanagawa-plate-*', (r) => r.abort());
-  await page.goto('/');
-  const box = await page.locator('.folio__sheet').boundingBox();
-  expect(box.width / box.height).toBeCloseTo(3923 / 2160, 1);
-});
+for (const route of ['/', '/work/aims-surgical-phase-detection']) {
+  test(`${route} does not shift while the fonts swap`, async ({ page }) => {
+    // Case-study pages are entirely text, so a fallback with the wrong metrics
+    // moves every line. The 'Source Serif Fallback' face overrides size-adjust,
+    // ascent and descent to match Source Serif 4.
+    await page.goto(route);
+    const cls = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries()) if (!e.hadRecentInput) total += e.value;
+          }).observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => resolve(total), 1200);
+        }),
+    );
+    expect(cls, `cumulative layout shift was ${cls}`).toBeLessThan(0.02);
+  });
+}
 
 test('project demos load as looping GIFs with a still poster', async ({ page }) => {
   const routes = [
@@ -202,4 +185,51 @@ test('the pothole case study shows the paper figures', async ({ page }) => {
   await expect(images.nth(2)).toHaveAttribute('src', /pothole-detect\.webp$/);
   // The same Figure 4 frames, alternated in place.
   await expect(images.nth(3)).toHaveAttribute('src', /pothole-blink\.gif$/);
+});
+
+test('reduced motion draws nothing until the reader asks', async ({ page }) => {
+  await page.goto('/');
+  const print = page.locator('.hero__print');
+  await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
+  await print.getByRole('button', { name: 'Wireframe' }).click();
+  await expect(print.locator('canvas.is-drawn')).toBeVisible();
+  // A view was asked for, not motion: the picture changes and then holds.
+  const sheet = print.locator('.ink__sheet');
+  const a = await sheet.screenshot();
+  await page.waitForTimeout(600);
+  expect((await sheet.screenshot()).equals(a), 'the print moved without being asked').toBe(true);
+});
+
+test('a print moves, and Pause stops every print', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const print = page.locator('.hero__print');
+  await expect(print.locator('canvas.is-drawn')).toBeVisible();
+  const sheet = print.locator('.ink__sheet');
+  const a = await sheet.screenshot();
+  await page.waitForTimeout(700);
+  expect((await sheet.screenshot()).equals(a), 'the print should be moving').toBe(false);
+  await print.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForTimeout(150);
+  const b = await sheet.screenshot();
+  await page.waitForTimeout(500);
+  expect((await sheet.screenshot()).equals(b), 'the print should hold').toBe(true);
+  await expect(page.locator('.ledge__cat img')).toHaveCount(1);
+  await ctx.close();
+});
+
+test('the still stays when the shader cannot run', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
+  await expect(page.locator('.ink__still--light')).toBeVisible();
+  await ctx.close();
 });

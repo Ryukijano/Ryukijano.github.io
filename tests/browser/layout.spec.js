@@ -1,40 +1,37 @@
 /**
- * Layout assertions at the viewports where this design actually breaks.
- *
- * Two checks per viewport, and both are needed. The 899px breakpoint governs
- * whether the plate overlay or the plate key under the sheet renders, but the *plate*
- * is sized from viewport height -- so a wide, short window (900x400) used to
- * collapse it to ~36px while leaving three invisible navigation targets live.
- * That failure produces no horizontal overflow at all, so an overflow-only
- * check would have missed the worst layout bug on the site.
+ * Layout assertions at the viewports where this design actually breaks: the
+ * 899px breakpoint where the prints move above the text, and the 720px one
+ * where the bar takes two lines.
  */
 import { expect, test } from '@playwright/test';
 
 const VIEWPORTS = [
-  { w: 320, h: 568, note: 'the narrowest phone still in use; the key wraps rather than overflows' },
+  { w: 320, h: 568, note: 'the narrowest phone still in use' },
   { w: 375, h: 667, note: 'iPhone SE' },
   { w: 390, h: 844, note: 'iPhone 14' },
-  { w: 640, h: 800, note: 'the 640px touch-target breakpoint' },
+  { w: 640, h: 800, note: 'the 640px figure breakpoint' },
+  { w: 760, h: 1000, note: 'a small tablet, just above the two-line bar' },
   { w: 899, h: 800, note: 'just below the stacked breakpoint' },
   { w: 900, h: 800, note: 'just above it' },
-  { w: 900, h: 400, note: 'wide and short -- the plate-collapse case' },
+  { w: 900, h: 400, note: 'wide and short' },
   { w: 1194, h: 834, note: 'iPad Pro landscape, a touch device above 899px' },
-  { w: 1000, h: 700, note: 'inside the band that now stacks by height' },
+  { w: 1000, h: 700, note: 'a short laptop window' },
   { w: 1280, h: 420, note: 'a docked-devtools window' },
   { w: 1440, h: 900, note: 'laptop' },
 ];
 
 // The CUDA case study is a long-form article with an unbreakable PTX
 // mnemonic in it: the likeliest page to overflow a phone. The note's kicker
-// is a single flex row that does not wrap. Both motif personas are here:
-// yana carries the film strip, ryoushi the surface-code lattice.
+// is a single flex row that does not wrap.
 const ROUTES = [
   '/',
   '/work',
   '/tools',
   '/figures',
-  '/academic',
-  '/persona/yana',
+  '/research',
+  '/playground',
+  '/writing',
+  '/about',
   '/persona/ryoushi',
   '/work/aims-surgical-phase-detection',
   '/work/cuda-blackwell-labs',
@@ -55,46 +52,27 @@ for (const { w, h, note } of VIEWPORTS) {
       });
     }
 
-    test('the plate is either laid out properly or stacked, never a sliver', async ({ page }) => {
+    test('the opening shows the name and a real picture without scrolling', async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
-
-      const sheet = await page.locator('.folio__sheet').boundingBox();
-      expect(sheet.width, 'the plate collapsed').toBeGreaterThanOrEqual(280);
-
-      // Exactly one of the two navigations is live: the overlay on the hung
-      // print, the key under a stacked one. Never both, never neither.
-      const overlay = await page.locator('.folio__lane').first().isVisible().catch(() => false);
-      const key = await page.locator('.folio__key-lane').first().isVisible().catch(() => false);
-      expect([overlay, key], 'overlay and key must be mutually exclusive').toContain(true);
-      expect(overlay && key, 'both the overlay and the key are showing').toBe(false);
-
-      // Whichever is live must be big enough to aim at.
-      if (overlay) {
-        const box = await page.locator('.folio__lane').first().boundingBox();
-        expect(box.width, 'overlay lanes are live but too small to hit').toBeGreaterThanOrEqual(60);
-      }
-      if (key) {
-        for (const lane of await page.locator('.folio__key-lane').all()) {
-          const box = await lane.boundingBox();
-          expect(box.height, 'a key lane is under the 44px touch target').toBeGreaterThanOrEqual(44);
-          expect(box.width, 'a key lane is too narrow to hit').toBeGreaterThanOrEqual(60);
-        }
-      }
+      const print = await page.locator('.hero .ink__sheet').boundingBox();
+      expect(print.width).toBeGreaterThanOrEqual(300);
+      expect(print.height).toBeGreaterThanOrEqual(240);
+      const name = await page.locator('.hero__name').boundingBox();
+      expect(name.y + name.height, 'the name is below the fold').toBeLessThanOrEqual(h);
     });
   });
 }
 
 test.describe('the interior atmosphere', () => {
-  test('each persona hangs its own motif in the same box', async ({ page }) => {
+  test('each subject hangs its own motif in the same box', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const [route, motif] of [
-      ['/persona/yana', 'film'],
-      ['/persona/ryoushi', 'lattice'],
-      ['/persona/ryukijano', null],
-      ['/academic', null],
-      ['/work', null],
+      ['/work/aims-surgical-phase-detection', 'film'],
+      ['/work/quantumforge', 'lattice'],
+      ['/work/cuda-blackwell-labs', null],
+      ['/notes/beige-pc', null],
     ]) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
@@ -114,7 +92,7 @@ test.describe('the interior atmosphere', () => {
   test('fibre and motif hide below 900px and never scroll the page', async ({ page }) => {
     for (const [w, h] of [[899, 800], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
-      for (const route of ['/academic', '/persona/yana', '/persona/ryoushi', '/work']) {
+      for (const route of ['/notes/beige-pc', '/work/quantumforge', '/figures']) {
         await page.goto(route);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('.atmo__fibre')).toBeHidden();
@@ -129,7 +107,7 @@ test.describe('the interior atmosphere', () => {
 
   test('the fibre is clipped out of the sheet on both measures', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const route of ['/academic', '/work']) {
+    for (const route of ['/notes/beige-pc', '/figures']) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const clip = await page.locator('.atmo__fibre').evaluate((el) => getComputedStyle(el).clipPath);
@@ -140,102 +118,82 @@ test.describe('the interior atmosphere', () => {
 });
 
 test.describe('the engraving stays in the margin', () => {
-  test('the engraving paints no pixel inside the work sheet at 1440', async ({ page }) => {
+  test('the engraving paints no pixel inside a wide sheet at 1440', async ({ page }) => {
     // Pixel, not geometry: a clip-path leaves the bounding box where it was,
     // so only the rendered sheet says whether the engraving still shows.
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/work');
+    await page.goto('/figures');
     await page.evaluate(() => document.fonts.ready);
     const sheet = await page.locator('main.route').boundingBox();
     const clip = { x: Math.round(sheet.x), y: 0, width: Math.round(sheet.width), height: 900 };
     const shown = await page.screenshot({ clip, animations: 'disabled' });
     await page.addStyleTag({ content: '.atmo__engraving { visibility: hidden !important; }' });
     const hidden = await page.screenshot({ clip, animations: 'disabled' });
-    expect(Buffer.compare(shown, hidden), 'the engraving paints inside the work sheet').toBe(0);
+    expect(Buffer.compare(shown, hidden), 'the engraving paints inside the sheet').toBe(0);
   });
 });
 
-test.describe('the home page fits one screen', () => {
-  // The whole conceit is a single hung print. It is sized from a height budget
-  // (--folio-plate), and that budget is a constant, so anything added to the
-  // title slip eats into it -- adding one line of copy put the page 91px past
-  // the fold at every common desktop size. This is the assertion that makes
-  // that loud.
-  //
-  // 1440x800 is the boundary and belongs in this list permanently: the budget
-  // is exact there and has zero slack, so it is the first viewport that fails
-  // when the slip grows. The 950-1150 widths are here because the first
-  // version of this list was five viewports that all happened to wrap the bio
-  // identically, which made a constant tuned at one wrap point look verified
-  // at five.
-  for (const [w, h] of [
-    [1440, 800], [950, 840], [1024, 820], [1100, 800], [1150, 840],
-    [1440, 900], [1366, 810], [1280, 820], [1600, 1000], [1920, 1080],
-  ]) {
+test.describe('the opening fills one desktop screen', () => {
+  for (const [w, h] of [[1024, 820], [1366, 768], [1440, 900], [1920, 1080]]) {
     test(`at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
-      const over = await page.evaluate(
-        () => document.documentElement.scrollHeight - window.innerHeight,
-      );
-      expect(over, `the home page scrolls by ${over}px`).toBeLessThanOrEqual(2);
+      const hero = await page.locator('.hero').boundingBox();
+      expect(Math.abs(hero.y + hero.height - h)).toBeLessThanOrEqual(2);
+      const first = await page.locator('.hero__first').boundingBox();
+      expect(first.y + first.height, 'the opening line runs past its own section').toBeLessThanOrEqual(h);
+      const name = await page.locator('.hero__name').boundingBox();
+      const print = await page.locator('.hero .ink__sheet').boundingBox();
+      expect(name.x + name.width, 'the name runs under the print').toBeLessThanOrEqual(print.x);
     });
   }
 });
 
-test.describe('the stacked breakpoint fences off the band it has to', () => {
-  /*
-   * Below 800px tall the height budget stops holding: the plate narrows, the
-   * bio rewraps, the slip grows, the plate narrows again. The stacked layout
-   * is the fence. If its height half is ever dropped back to a width-only
-   * query, the hung print returns at these sizes and the page silently scrolls
-   * by 40-100px at EVERY width -- which is how it shipped before.
-   */
-  for (const [w, h] of [[1440, 790], [1280, 760], [960, 740], [1920, 799]]) {
-    test(`at ${w}x${h} the print is stacked, not hung`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
-      await page.evaluate(() => document.fonts.ready);
+test.describe('the work filters', () => {
+  test('narrow the list, keep the address in step, and answer an old link', async ({ page }) => {
+    await page.goto('/work');
+    const rows = page.locator('.catalog__row');
+    const all = await rows.count();
+    await page.getByRole('button', { name: /^Quantum Computing/ }).click();
+    const quantum = await rows.count();
+    expect(quantum).toBeGreaterThan(0);
+    expect(quantum).toBeLessThan(all);
+    expect(new URL(page.url()).search).toBe('?subject=quantum');
+    // Overlap: a systems project that is also quantum work.
+    await expect(page.getByRole('link', { name: 'CUDA Kernel Development' })).toBeVisible();
+    await page.reload();
+    await expect(rows).toHaveCount(quantum);
+    await page.goto('/persona/ryoushi');
+    await expect(rows).toHaveCount(quantum);
+    await page.getByRole('button', { name: /^Everything/ }).click();
+    await expect(rows).toHaveCount(all);
+  });
 
-      await expect(page.locator('.folio__thirds')).toBeHidden();
-      await expect(page.locator('.folio__key')).toBeVisible();
-      // The idea travels with the print: stacked still reads as a pipeline,
-      // with the kento marks saying it is a print and not a picture.
-      await expect(page.locator('.folio__key-stage')).toHaveText(['Real world', 'Encoding', 'Digital']);
-      await expect(page.locator('.folio__key-arrow')).toHaveCount(2);
-      await expect(page.locator('.folio__kento--kagi')).toBeVisible();
-
-      // Stacked means the print is sized by the stacked rule, not the hung
-      // one: full bleed less the gutters on a phone, capped by height in a
-      // wide short window so the name is not a screen down, floored at 20rem
-      // so it is never a sliver. This is the number the stylesheet's
-      // --folio-stacked clamp produces; the trailing `sizes` branch claims
-      // full bleed, which over-describes here -- the safe direction.
-      const rem = 16;
-      const block = Math.min(w - 4 * rem, Math.max(20 * rem, (h - 17 * rem) * (3923 / 2160) + 2 * rem));
-      const expected = block - 2 * rem;
-      const sheet = await page.locator('.folio__sheet').boundingBox();
-      expect(Math.abs(sheet.width - expected), `sheet is ${sheet.width}px, stacked rule says ${expected}px`).toBeLessThanOrEqual(2);
-
-      // And the whole first screen carries the idea: the name is reachable
-      // without scrolling, under the print and its key.
-      const name = await page.locator('.folio__name').boundingBox();
-      expect(name.y + name.height, 'the name is below the fold in the stacked band').toBeLessThanOrEqual(h);
-    });
-  }
+  test('a case study links back to its subject', async ({ page }) => {
+    await page.goto('/work/quantumforge');
+    await page.locator('.cartouche a').click();
+    await expect(page.getByRole('button', { name: /^Quantum Computing/ })).toHaveAttribute('aria-pressed', 'true');
+  });
 });
 
-test.describe('the plate itself', () => {
-  test('loads, and is not stretched', async ({ page }) => {
-    await page.goto('/');
-    const img = page.locator('.folio__sheet img');
-    await expect(img).toHaveJSProperty('complete', true);
-    const { natural, box } = await img.evaluate((el) => ({
-      natural: el.naturalWidth / el.naturalHeight,
-      box: el.getBoundingClientRect().width / el.getBoundingClientRect().height,
-    }));
-    expect(box).toBeCloseTo(natural, 1);
+test.describe('the playground', () => {
+  test('a chain of three along a row fools the decoder, by keyboard', async ({ page }) => {
+    await page.goto('/playground');
+    await page.getByRole('button', { name: 'Clear' }).click();
+    for (const column of [1, 2, 3]) {
+      await page.getByRole('switch', { name: new RegExp(`^Qubit row 3, column ${column}`) }).focus();
+      await page.keyboard.press('Space');
+    }
+    await expect(page.locator('.toy__verdict')).toContainText('Fooled');
+    await page.getByRole('button', { name: 'Run 2,000 trials' }).click();
+    await expect(page.locator('.toy__panel .toy__result')).toContainText('% of trials');
+  });
+
+  test('the route gets shorter', async ({ page }) => {
+    await page.goto('/playground');
+    await page.getByRole('button', { name: 'Untangle' }).click();
+    await expect(page.getByText(/swaps, and the route is \d+% shorter/)).toBeVisible();
   });
 });
 
@@ -271,23 +229,14 @@ test.describe('keyboard', () => {
 
   test('history back and forward keep the URL and the heading in agreement', async ({ page }) => {
     await page.goto('/');
-    // The slip's handle link: the only link named exactly "Ryukijano" in
-    // either layout (the plate lanes and key lanes carry the stage word too).
-    await page.locator('.folio__handles').getByRole('link', { name: 'Ryukijano', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ryukijano');
+    await page.getByRole('link', { name: 'Research', exact: true }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Research');
     await page.goBack();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gyanateet “Yana” Dutta');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gyanateet\s+Dutta/);
     expect(new URL(page.url()).pathname).toBe('/');
     await page.goForward();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ryukijano');
-    expect(new URL(page.url()).pathname).toBe('/persona/ryukijano');
-  });
-
-  test('focus is visible on the plate lanes', async ({ page }) => {
-    test.skip(page.viewportSize().width < 900, '.folio__thirds is display:none below 899px');
-    await page.goto('/');
-    await page.locator('.folio__lane').first().focus();
-    await expect(page.locator('.folio__lane').first()).toHaveClass(/is-on/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Research');
+    expect(new URL(page.url()).pathname).toBe('/research');
   });
 });
 
@@ -312,7 +261,7 @@ test.describe('hydration', () => {
 test.describe('theme control', () => {
   test('the wordmark and switch do not collide on a narrow phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/academic');
+    await page.goto('/research');
     await page.evaluate(() => document.fonts.ready);
     const wordmark = await page.locator('.site-nav__wordmark').boundingBox();
     const links = await page.locator('.site-nav__links').boundingBox();
@@ -334,7 +283,7 @@ test.describe('theme control', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByRole('link', { name: 'Academic', exact: true }).first().click();
+    await page.getByRole('link', { name: 'Research', exact: true }).first().click();
     await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

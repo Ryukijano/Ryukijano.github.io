@@ -66,7 +66,7 @@ export default function NotFoundPage() {
           <span aria-hidden="true"> · </span>
           <Link href="/work">Work</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/academic">Academic</Link>
+          <Link href="/research">Research</Link>
         </nav>
       </main>
     </div>

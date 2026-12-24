@@ -16,13 +16,20 @@ function applyTheme(theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101b2b' : '#f4f2ed');
 }
 
-export default function SiteNav({ overlay = false, hideWordmark = false }) {
+const LINKS = [
+  { href: '/work', label: 'Work', also: ['/persona/'] },
+  { href: '/research', label: 'Research', also: ['/academic'] },
+  { href: '/playground', label: 'Playground', also: ['/tools', '/figures'] },
+  { href: '/writing', label: 'Writing', also: ['/notes/'] },
+  { href: '/about', label: 'About', also: [] },
+];
+
+const isActive = (path, { href, also }) =>
+  path === href || path.startsWith(`${href}/`) || also.some((prefix) => path.startsWith(prefix));
+
+export default function SiteNav() {
   const path = usePath();
   const [theme, setTheme] = useState('light');
-  const workActive = path === '/work' || path.startsWith('/work/');
-  const toolsActive = path === '/tools';
-  const figuresActive = path === '/figures';
-  const academicActive = path === '/academic';
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-color-scheme: dark)');
@@ -45,43 +52,31 @@ export default function SiteNav({ overlay = false, hideWordmark = false }) {
   }
 
   return (
-    <nav aria-label="Site" className={`site-nav${overlay ? ' site-nav--veil' : ''}`}>
+    <nav aria-label="Site" className="site-nav">
       <a className="skip" href="#main">
         Skip to content
       </a>
       <div className="site-nav__bar">
-        {hideWordmark ? (
-          <span aria-hidden="true" />
-        ) : (
-          <Link href="/" className="site-nav__wordmark">
-            Gyanateet Dutta
-          </Link>
-        )}
+        <Link href="/" className="site-nav__wordmark">
+          Gyanateet Dutta
+          <span className="seal" aria-hidden="true">
+            G
+          </span>
+        </Link>
         <div className="site-nav__links">
-          <Link href="/work" aria-current={workActive ? 'page' : undefined} className={workActive ? 'is-active' : ''}>
-            Work
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link href="/tools" aria-current={toolsActive ? 'page' : undefined} className={toolsActive ? 'is-active' : ''}>
-            Tools
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link
-            href="/academic"
-            aria-current={academicActive ? 'page' : undefined}
-            className={academicActive ? 'is-active' : ''}
-          >
-            Academic
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link
-            href="/figures"
-            aria-current={figuresActive ? 'page' : undefined}
-            className={figuresActive ? 'is-active' : ''}
-          >
-            Figures
-          </Link>
-          <span aria-hidden="true">·</span>
+          {LINKS.map((link) => {
+            const active = isActive(path, link);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={active ? 'is-active' : ''}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
           <a href={CV_URL}>CV</a>
           <button
             type="button"

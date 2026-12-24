@@ -46,7 +46,7 @@ export default function ToolsPage() {
           <span aria-hidden="true"> · </span>
           <Link href="/figures">Figures</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/academic">Academic</Link>
+          <Link href="/research">Research</Link>
           <span aria-hidden="true"> · </span>
           <Link href="/">Home</Link>
         </nav>
