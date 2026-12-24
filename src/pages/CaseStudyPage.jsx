@@ -165,7 +165,7 @@ export default function CaseStudyPage({ project }) {
           <dl className="print__meta">
             {tags.length > 0 ? (
               <div>
-                <dt>Stack</dt>
+                <dt>Built with</dt>
                 <dd>{tags.join(', ')}</dd>
               </div>
             ) : null}
@@ -189,7 +189,7 @@ export default function CaseStudyPage({ project }) {
 
         {related.length > 0 ? (
           <section className="print__section">
-            <h2 className="print__also">Also</h2>
+            <h2>Also</h2>
             <ul role="list" className="work-also">
               {related.map((item) => {
                 const itemYear = projectYear(item);

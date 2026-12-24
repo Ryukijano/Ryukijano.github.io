@@ -7,7 +7,7 @@
 export const SELECTED = [
   {
     slug: 'aims-surgical-phase-detection',
-    still: '/assets/media/esd-comparison-home.webp',
+    still: '/assets/media/esd-comparison-poster.webp',
     title: 'Which phase of the operation is this?',
     number: '89.5%',
     scope: 'accuracy on the paper’s patient test set, for one procedure',

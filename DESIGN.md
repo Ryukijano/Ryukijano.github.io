@@ -175,9 +175,12 @@ by `tests/link-health.test.js`, along with dimensions (so nothing shifts), alt
 text, and a 700 kB cap per asset.
 
 The animated figures from the earlier field-note design remain part of the
-project record. They are delivered as looping GIFs with still posters.
-Reduced-motion mode swaps each GIF for its poster inside the same `<picture>`,
-so the alt text survives and the GIF is never fetched on its own — but the
+project record. They are delivered as looping GIFs with still posters. The
+surgical-phase figure is a looping WebP instead, because a GIF's palette turned
+the endoscope frames blotchy; it is sharper and smaller. The recorder's
+on-screen text is blacked out in it, as it must be in any clinical capture.
+Reduced-motion mode swaps each loop for its poster inside the same `<picture>`,
+so the alt text survives and the loop is never fetched on its own — but the
 still carries a square play chip, visible only under reduced motion, that
 drops the poster source and starts the loop on demand. The still is the
 default there, not the only option. Most explain a method and are labelled

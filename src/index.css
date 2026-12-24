@@ -606,23 +606,6 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   border-bottom: var(--hairline);
 }
 
-.print__also {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.04em;
-  color: var(--color-ink-muted);
-}
-
-.print__also::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-rule);
-}
-
 .print__section > p,
 .print__stack {
   margin-top: 1rem;
@@ -797,7 +780,14 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   overflow-wrap: anywhere;
 }
 
-.article a {
+/* A link in a line of plain text has only its underline to say so. */
+.article a,
+.print__meta a,
+.print__crumb a,
+.print__foot a,
+.print__pubs a,
+.work-also a,
+figcaption a {
   text-decoration-line: underline;
 }
 

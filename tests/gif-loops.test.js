@@ -1,5 +1,5 @@
 /**
- * Every deployed GIF loops, and a method loop does not hold its first frame.
+ * Every deployed loop loops, and a method loop does not hold its first frame.
  *
  * Recorded and computed figures the stop-motion plan leaves alone may still
  * hold frame one. The new plates, and the Hopfield tour after its recut, may
@@ -7,6 +7,7 @@
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { GLITCH_WAVE } from '../src/data/marks.js';
 import { allProjects, findProject, projectFigures } from '../src/data/portfolio.js';
@@ -94,6 +95,20 @@ describe('GIF loops', () => {
       if (info.first > CAP_CS && !LONG_FIRST.has(name)) held.push(`${name} ${info.first * 10}ms`);
     }
     expect(held).toEqual([]);
+  });
+
+  it('a figure that moves as WebP loops the same way, and has a still', async () => {
+    const moving = [];
+    for (const figure of allProjects().flatMap(projectFigures)) {
+      if (!figure.src.endsWith('.webp')) continue;
+      const { pages = 1, loop, delay } = await sharp(join(MEDIA, figure.src.split('/').pop())).metadata();
+      if (pages === 1) continue;
+      moving.push(figure.src);
+      expect(loop, figure.src).toBe(0);
+      expect(delay[0], figure.src).toBeLessThanOrEqual(CAP_CS * 10);
+      expect(figure.poster, figure.src).toBeTruthy();
+    }
+    expect(moving).toEqual(['/assets/media/esd-comparison.webp']);
   });
 
   it('ships the five new plates under the figure cap, with still posters', () => {

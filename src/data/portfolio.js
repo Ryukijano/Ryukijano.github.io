@@ -30,13 +30,14 @@ export const DATA = {
           caption: 'Solid lines are what the photographs could show. The dashed ones had to be guessed.',
           scope: 'A schematic of a mill, not a survey of this one. The camera positions are illustrative.',
         },
-        tags: ["Unreal Engine 5", "MASt3R", "Spann3R", "Gaussian Splatting", "NeRF", "VR"]
+        tags: ["Unreal Engine 5", "MASt3R", "Spann3R", "Gaussian splatting", "NeRF"]
       },
       { 
         title: "AWS AI/ML Scholar", 
         desc: "A PPO agent learning to hold a racing line in AWS DeepRacer. Top 15% of the 2022–23 scholarship league.",
         fullDesc: "DeepRacer gives you a simulated car, a track and an empty reward function. What the car learns depends almost entirely on what you write there. I spent July 2022 to June 2023 on the AWS AI & ML Scholarship doing exactly that with PPO agents, and finished in the top 15% of its league. Scope: The league runs in the AWS simulator, not on a physical car.",
         link: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", 
+        links: [{ href: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", label: "LinkedIn" }],
         year: 2023,
         figure: {
           kind: 'image',
@@ -48,7 +49,7 @@ export const DATA = {
           caption: 'The same oval, lap after lap, until the line runs smooth.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["AWS", "DeepRacer", "PPO", "Reinforcement Learning"]
+        tags: ["AWS DeepRacer", "PPO"]
       },
       { 
         title: "Physics-Informed Neural Networks", 
@@ -65,7 +66,7 @@ export const DATA = {
           caption: 'Burgers’ equation with ν = 0.01/π, drawn one time slice at a time: the sine wave steepens into a shock at x = 0.',
           scope: 'The exact solution, by the Cole–Hopf transform, computed for this figure. It is what the networks aim for, not their output.',
         },
-        tags: ["CUDA", "PINNs", "CFD", "Scientific Computing"]
+        tags: ["PyTorch", "CUDA C++"]
       },
       {
         title: "B3tt3r: 3D Reconstruction",
@@ -93,7 +94,7 @@ export const DATA = {
             scope: 'Drawn to show the method: not a capture from B3tt3r, and not a measured reconstruction.',
           },
         ],
-        tags: ["3D Vision", "Stereo Matching", "Python", "Deep Learning"]
+        tags: ["MASt3R", "Spann3R", "PyTorch"]
       },
       {
         title: "Agentic structure-from-motion",
@@ -115,7 +116,7 @@ export const DATA = {
           caption: 'The agent’s matches at training steps 10, 20 and 30. Green lines passed the geometric check; red ones failed it.',
           scope: 'Three single training episodes, saved in Ryukijano/agentic-sfm. They show what the agent does, not how good it is.',
         },
-        tags: ["SfM", "COLMAP", "LoFTR", "Reinforcement Learning"]
+        tags: ["Qwen3.5-2B", "GRPO", "LoFTR", "MASt3R", "LightGlue", "COLMAP"]
       },
       {
         title: "CUDA Blackwell Labs",
@@ -151,7 +152,7 @@ export const DATA = {
             scope: 'A drawing of the write-up’s figures, not a capture. The 8 MB bar is from a separate, deeper run; the other four are sequential reads. The line is the rated memory peak, 273 GB/s.',
           },
         ],
-        tags: ["CUDA 13", "Blackwell", "PTX", "Tensor Cores"]
+        tags: ["DGX Spark", "CUDA 13", "PTX", "cuBLASLt", "CUTLASS"]
       },
       {
         title: "PCOS edge agent",
@@ -165,7 +166,7 @@ export const DATA = {
           { href: "https://github.com/Ryukijano/pcos-edge-agent", label: "Code" },
           { href: "https://github.com/Ryukijano/pcos-edge-agent/releases/tag/v1.0.0", label: "Release 1.0.0" },
         ],
-        tags: ["LiteRT-LM", "Gemma 4", "Android", "Chrome Built-in AI"]
+        tags: ["LiteRT-LM", "Gemini Nano", "Gemma 4", "FunctionGemma 270M"]
       },
       {
         title: "CUDA Kernel Development",
@@ -182,7 +183,7 @@ export const DATA = {
           caption: 'One kernel, run by every cell of the grid at once.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["CUDA", "cuQuantum", "GPU Computing", "C++"]
+        tags: ["C++", "CUDA", "CUDA-Q", "cuQuantum"]
       }
     ]
   },
@@ -207,15 +208,15 @@ export const DATA = {
         ],
         figure: {
           kind: 'image',
-          src: '/assets/media/esd-comparison.gif',
+          src: '/assets/media/esd-comparison.webp',
           poster: '/assets/media/esd-comparison-poster.webp',
           width: 640,
           height: 481,
-          alt: 'Endoscopic frames beside DINOv2 patch-norm and centre-similarity maps through an ESD sequence.',
-          caption: 'Frames from one dissection, beside two views of DINOv2’s features: how strongly each patch responds, and how alike it is to the centre.',
-          scope: 'Selected frames from one sequence. A diagnostic, not a measure of accuracy.',
+          alt: 'One endoscopic frame in four rows, each beside three heat maps: patch norm, similarity to the centre, and change since the frame before.',
+          caption: 'Frames from one dissection. Each row is a different set of features for the same frame: how strongly each patch responds, how alike it is to the centre, and how much it has changed since the frame before.',
+          scope: 'Selected frames from one sequence, with the recorder’s on-screen text blacked out. A diagnostic, not a measure of accuracy.',
         },
-        tags: ["DINOv2", "V-JEPA", "Medical AI", "Self-Supervised Learning"]
+        tags: ["DINOv2", "PyTorch", "Jetson AGX Orin"]
       },
       {
         title: "GOT-JEPA surgical tool tracking",
@@ -235,7 +236,7 @@ export const DATA = {
           caption: 'Three boxes adrift, each of which has to keep its own identity.',
           scope: 'Generated illustration, not a capture. No clinical frames.',
         },
-        tags: ["GOT-JEPA", "CholecTrack20", "Tracking", "DINOv2"]
+        tags: ["DINOv2", "DETR", "CholecTrack20"]
       },
       {
         title: "MVA Rare Disease Hackathon 2026",
@@ -251,7 +252,7 @@ export const DATA = {
           { href: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026", label: "Hackathon" },
           { href: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026/discussions/37", label: "Results" },
         ],
-        tags: ["Genomics", "Ensembl VEP", "AlphaMissense", "Rare disease"]
+        tags: ["Ensembl VEP 116", "AlphaMissense", "SpliceAI"]
       },
       {
         title: "Causal-JEPA reproduction",
@@ -276,7 +277,7 @@ export const DATA = {
           { href: "https://arxiv.org/abs/2602.11389", label: "Paper" },
           { href: "https://huggingface.co/Ryukijano/cjepa-pusht-videosaur-planning", label: "Checkpoints (copies)" },
         ],
-        tags: ["JEPA", "World models", "Reproduction"]
+        tags: ["C-JEPA", "CLEVRER", "Push-T"]
       },
       { 
         title: "Gemma-Le: VLA Policy", 
@@ -294,11 +295,11 @@ export const DATA = {
           caption: 'Gemma-Le from end to end: one camera and one sentence go in, and fifty passes turn noise into eight steps for the arm.',
           scope: 'A schematic. The scene and the path are drawn, not a logged rollout.',
         },
-        tags: ["Robotics", "VLA", "Gemma 3", "Diffusion Policy"]
+        tags: ["LeRobot", "SigLIP", "Gemma 3 4B", "ScaleDP", "LoRA"]
       },
       { 
         title: "MSc Thesis: Surgical Video Prediction", 
-        desc: "My MSc thesis: guessing the next frames of a surgical video, 2.36 dB ahead of the baselines I chose and at 22 frames a second.",
+        desc: "Guessing the next frames of a surgical video, 2.36 dB ahead of the baselines I chose and at 22 frames a second.",
         fullDesc: "To guess the next frames of an operation, a model has to have learnt something about how the operation moves. That was the bet in my MSc thesis. A VAE squeezes each frame down to its content, its motion and the gesture being made, and a Transformer rolls that forward in time. On JIGSAWS, a dataset of surgical training tasks done with a robot, it beat the baselines I chose by 2.36 dB PSNR and ran at 22 frames a second in FP16.",
         link: "https://github.com/Ryukijano/vae-surgical-prediction", 
         year: 2025,
@@ -316,7 +317,7 @@ export const DATA = {
           caption: 'FET-VAE, the model in the thesis. Each frame becomes a code, the Transformer continues the code, and a decoder turns it back into frames.',
           scope: 'A schematic: the stitch and the values are drawn. The proportions follow the model, with 128 numbers for content, 64 for motion and 3 for gesture.',
         },
-        tags: ["VAE", "Transformer", "Video Prediction", "Medical AI"]
+        tags: ["VAE", "Transformer", "JIGSAWS"]
       },
       { 
         title: "JAX Diffusers Sprint", 
@@ -338,7 +339,7 @@ export const DATA = {
           caption: 'What a ControlNet does: you give it the edges, and it fills in the picture.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["JAX", "TPU v4", "ControlNet", "Diffusion Models"]
+        tags: ["JAX", "ControlNet", "TPU v4"]
       },
       {
         title: "Multiview diffusion 3D",
@@ -359,7 +360,7 @@ export const DATA = {
           caption: 'A clay cat, turned to show the sides that one photograph would miss.',
           scope: 'Generated illustration, not output from the demo.',
         },
-        tags: ["Diffusion", "Multiview", "Hugging Face", "Gradio"]
+        tags: ["PyTorch", "Gradio"]
       },
       {
         title: "Pothole Detection (arXiv)",
@@ -414,7 +415,7 @@ export const DATA = {
             scope: 'Frames and boxes from Figure 4 of Rout et al., arXiv:2401.08588.',
           },
         ],
-        tags: ["YOLOv7", "ESRGAN", "Computer Vision", "Published"]
+        tags: ["YOLOv7-tiny", "ESRGAN", "PNW dashcam set"]
       },
       {
         title: "Hopfield Networks & TSP",
@@ -432,7 +433,7 @@ export const DATA = {
           caption: 'A tangled tour through eleven dots shortens, one swap at a time, into the shortest loop.',
           scope: 'Untangled by a 2-opt search over these eleven points, not by the paper’s Hopfield network. The last loop is the shortest there is.',
         },
-        tags: ["Hopfield Networks", "Optimisation", "TSP", "Published"]
+        tags: ["Hopfield network", "simulated annealing"]
       },
       {
         title: "LGM: 3D Model Generation",
@@ -450,7 +451,7 @@ export const DATA = {
           caption: 'Four views of a cup, brought together into one object.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["3D Generation", "Gaussian Splatting", "Hugging Face", "Image-to-3D"]
+        tags: ["LGM", "Gaussian splatting"]
       },
       {
         title: "Deep RL & Hugging Face",
@@ -480,7 +481,7 @@ export const DATA = {
             scope: 'One recorded rollout from a course exercise, cropped and slowed to 8 frames a second.',
           },
         ],
-        tags: ["Deep RL", "DQN", "A2C", "PPO", "Hugging Face"]
+        tags: ["DQN", "REINFORCE", "A2C", "PPO", "ViZDoom", "PyBullet"]
       },
     ]
   },
@@ -512,7 +513,7 @@ export const DATA = {
           caption: "H₂ at 0.74 Å, start to finish: fifteen terms in, four operators out, and the energy sliding from Hartree–Fock to the floor as the angles are tuned.",
           scope: "The terms, the operators and the curve are the real ones, recomputed from the public archive. The order in which they light up is a schematic.",
         },
-        tags: ["GIC 2026", "CUDA-Q", "GNN", "Transformer", "QD-GRPO"],
+        tags: ["CUDA-Q", "qBraid", "DAPO", "QD-GRPO"],
       },
       {
         title: "QuantumForge",
@@ -545,7 +546,7 @@ export const DATA = {
             scope: 'A drawing, not a capture. The line is at 19 qubits, where the two simulators cross in the chart above.',
           },
         ],
-        tags: ["Rust", "rayon", "Qiskit", "VQE", "GQE"]
+        tags: ["Rust", "PyO3", "rayon"]
       },
       {
         title: "iQuHACK 2026 NVIDIA LABS",
@@ -569,13 +570,14 @@ export const DATA = {
           caption: 'A tabu search on the 13-bit problem, one flip at a time, from energy 302 down to 6: the Barker sequence.',
           scope: 'Computed for this figure from a random start. In the team’s workflow, samples from CUDA-Q provide the start instead.',
         },
-        tags: ["iQuHACK", "CUDA-Q", "LABS", "NVIDIA"]
+        tags: ["CUDA-Q", "tabu search"]
       },
       {
         title: "Quantum Buddies",
         desc: "The team behind most of my quantum work: Sid Iliyasu, Dat Chi Le and me, since 2025.",
         fullDesc: "Hackathon projects tend to die on Sunday night. Sid Iliyasu, Dat Chi Le and I started Quantum Buddies in 2025 so that ours would have somewhere to live. We share repositories for quantum machine learning, error correction, genomics and market simulation. Scope: Three people, independent of any lab.",
         link: "https://quantum-buddies.github.io",
+        links: [{ href: "https://quantum-buddies.github.io", label: "Website" }],
         isBanner: true,
         year: 2025,
         figure: {
@@ -588,13 +590,13 @@ export const DATA = {
           caption: 'Three names on one patch, joined by a circuit.',
           scope: 'A banner for the three of us, not a result.',
         },
-        tags: ["Quantum ML", "Research", "Open Source", "Collaboration"]
       },
       { 
         title: "Bradford Quantum Hackathon 2025", 
         desc: "Is this stretch of DNA a promoter? We asked two quantum tools built for language, and took first place in the healthcare track.",
         fullDesc: "A promoter is the stretch of DNA where a gene gets switched on. Telling promoters from ordinary sequence is a kind of reading, so we tried quantum tools made for reading: lambeq, which turns sentences into circuits, and Quixer, a quantum Transformer. The sequences came from GRCh38, the human reference genome. Quantum Buddies built it for the Bradford Quantum Hackathon in November 2025 and took first place in the healthcare track.",
         link: "https://quantumbradford2025.com/", 
+        links: [{ href: "https://quantumbradford2025.com/", label: "Hackathon" }],
         year: 2025,
         featured: true,
         featuredOrder: 1,
@@ -610,7 +612,7 @@ export const DATA = {
           caption: 'Sort the sequences into two groups, then ring the promoters.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["Genomics", "lambeq", "Quixer"]
+        tags: ["lambeq", "Quixer", "GRCh38"]
       },
       { 
         title: "YQuantum 2025 (Yale)", 
@@ -632,7 +634,7 @@ export const DATA = {
           caption: 'How Shor’s algorithm splits 15. The powers of 7 repeat every four steps, the Fourier transform makes that rhythm readable, and the factors follow.',
           scope: 'Worked out exactly for 15 and 7. These are not the counts from our run.',
         },
-        tags: ["Quantum Rings", "Shor's Algorithm", "Yale"]
+        tags: ["Quantum Rings"]
       },
       { 
         title: "NQCC UK Quantum Hackathon", 
@@ -654,13 +656,14 @@ export const DATA = {
           caption: 'Sample-based diagonalisation: keep the samples that have the right electrons, then let a classical computer solve the small matrix they leave.',
           scope: 'Computed for a toy model of one atom on a metal. None of this is our hackathon data.',
         },
-        tags: ["NQCC", "VQE", "SQD", "Rolls-Royce", "Materials Science"]
+        tags: ["VQE", "SQD"]
       },
       { 
         title: "City of London Quantum Hackathon", 
         desc: "Imagining what a market might do next with a quantum walk. Quantum Buddies was one of four finalists at the Lord Mayor’s hackathon in 2025.",
         fullDesc: "Pricing risk means imagining thousands of ways a market could go. We tried doing the imagining with quantum circuits: a circuit Born machine that learns the shape of the data, and a quantum-walk version of MCMC that samples from it. It took Quantum Buddies to Mansion House in autumn 2025, as one of four finalists in the hackathon the City of London Corporation ran with IBM. Scope: A hackathon prototype, run in simulation.",
         link: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", 
+        links: [{ href: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", label: "City of London report" }],
         year: 2025,
         figure: {
           kind: 'image',
@@ -672,7 +675,7 @@ export const DATA = {
           caption: 'A walker on a graph, choosing where to step next.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["Finalist", "QCBM", "Finance", "Quantum Walk MCMC"]
+        tags: ["Quantum circuit Born machine", "quantum-walk MCMC"]
       },
       {
         title: "Quantum Continuous Thought Machines",
@@ -689,7 +692,6 @@ export const DATA = {
           caption: 'The state goes round the loop and comes back as the start of the next step.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["QCTM", "Hybrid Quantum", "Recurrent Networks", "Reasoning"]
       },
       {
         title: "Quantum Error Correction",
@@ -706,7 +708,7 @@ export const DATA = {
           caption: 'The decoder sees only the four lit checks. Its correction is not the same as the errors, and still cancels them.',
           scope: 'An illustrative error pattern on a distance-5 surface code, paired by exhaustive search for this figure. Not output from Stim or PyMatching.',
         },
-        tags: ["QEC", "Surface Code", "Stim", "Error Correction"]
+        tags: ["Stim", "Qiskit"]
       },
       {
         title: "Qiskit on Qubit",
@@ -723,7 +725,7 @@ export const DATA = {
           caption: 'Three wires, one gate, and a measurement at the end.',
           scope: 'Generated illustration, not a capture.',
         },
-        tags: ["Qiskit", "Quantum Algorithms", "IBM Quantum", "Tutorials"]
+        tags: ["Qiskit"]
       },
     ]
   }

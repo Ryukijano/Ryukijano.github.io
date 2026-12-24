@@ -23,9 +23,14 @@ unreferenced, which is what keeps this boundary honest.
 
 Most case studies include a looping GIF. The pothole preprint uses the paper’s
 own figures (PNW dashcam samples, the ESRGAN–YOLOv7 pipeline, and LR vs SR
-detections) instead of a schematic GIF. ESD and the ViZDoom rollout are
-palette-reduced from the cropped captures. Each GIF keeps a WebP/AVIF poster
-so reduced-motion visitors see a still.
+detections) instead of a schematic GIF. The ViZDoom rollout is palette-reduced
+from a cropped capture. The surgical figure is an animated WebP, because a
+GIF's palette spoils endoscope frames. Each loop keeps a WebP/AVIF poster so
+reduced-motion visitors see a still.
+
+**Before adding a clinical capture,** black out whatever the recorder printed
+on it: date, time, patient line, device model and serial number. Check the
+still at full size as well as the loop.
 
 ## Figure format
 

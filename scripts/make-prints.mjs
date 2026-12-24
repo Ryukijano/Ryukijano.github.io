@@ -142,7 +142,3 @@ async function cutCat() {
 }
 
 await cutCat();
-
-/** A fuller frame of the surgical-phase loop, for its still on the home page. */
-const media = join(ROOT, 'public', 'assets', 'media');
-await sharp(join(media, 'esd-comparison.gif'), { page: 5 }).webp({ quality: 84 }).toFile(join(media, 'esd-comparison-home.webp'));

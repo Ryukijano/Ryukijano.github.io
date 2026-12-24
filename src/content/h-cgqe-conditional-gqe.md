@@ -46,7 +46,7 @@ Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside 
 
 ## Where it stops: anything larger
 
-Here is the same comparison for three larger ones, again in mHa.
+Here is the same comparison for three larger molecules, again in mHa.
 
 | Molecule | Hartree–Fock | After fine-tuning | After RL |
 |---|---|---|---|

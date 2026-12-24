@@ -90,7 +90,7 @@ for (const route of ['/', '/work/aims-surgical-phase-detection']) {
   });
 }
 
-test('project demos load as looping GIFs with a still poster', async ({ page }) => {
+test('project demos load as loops with a still poster', async ({ page }) => {
   const routes = [
     '/work/dalton-mills-vr-reconstruction',
     '/work/aims-surgical-phase-detection',
@@ -117,18 +117,18 @@ test('project demos load as looping GIFs with a still poster', async ({ page }) 
     expect(count, route).toBeGreaterThan(0);
     for (let i = 0; i < count; i += 1) {
       const gif = gifs.nth(i);
-      await expect(gif).toHaveAttribute('src', /\/assets\/media\/.+\.gif$/);
+      await expect(gif).toHaveAttribute('src', /\/assets\/media\/.+(?<!-poster)\.(gif|webp)$/);
       // Playwright runs with reduced-motion, so the same <img> shows the
       // poster and keeps its alt text rather than being hidden with it.
       await gif.scrollIntoViewIfNeeded();
       await expect(gif).toBeVisible();
       await expect(gif).toHaveAttribute('alt', /\S/);
       await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.(webp|avif)$/);
-      // The GIF itself is still deployed and served as a GIF.
+      // The loop itself is still deployed, and served as what it is.
       const src = await gif.getAttribute('src');
       const response = await page.request.get(src);
       expect(response.ok(), `${route} ${src}`).toBe(true);
-      expect(response.headers()['content-type'], `${route} ${src}`).toMatch(/gif/i);
+      expect(response.headers()['content-type'], `${route} ${src}`).toBe(`image/${src.split('.').pop()}`);
     }
   }
 });
