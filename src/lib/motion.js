@@ -36,6 +36,8 @@ export function setMotion(next) {
 
 /** Prints on this page and how much of each is on screen, in pixels. */
 const onScreen = new Map();
+/** The one whose Play the reader pressed, which leads for as long as it can be seen. */
+let asked = null;
 
 function cast() {
   let lead = null;
@@ -43,7 +45,13 @@ function cast() {
   for (const [entry, area] of onScreen) {
     if (area > most) [lead, most] = [entry, area];
   }
+  if (onScreen.get(asked)) lead = asked;
   for (const entry of onScreen.keys()) entry(entry === lead);
+}
+
+export function askFor(cue) {
+  asked = cue;
+  cast();
 }
 
 /** Calls `cue(true)` while `element` is the most visible print, else false. */
@@ -53,6 +61,7 @@ export function audition(element, cue) {
     ([entry]) => {
       const { width, height } = entry.intersectionRect;
       onScreen.set(cue, entry.isIntersecting ? width * height : 0);
+      if (asked === cue && !entry.isIntersecting) asked = null;
       cast();
     },
     { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] },

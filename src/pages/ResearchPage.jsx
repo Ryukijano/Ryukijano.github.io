@@ -2,15 +2,9 @@ import { useState } from 'react';
 import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
+import { ACADEMIC_BIO, ACADEMIC_PROFILES } from '../data/bio';
 import { CV_URL } from '../data/portfolio';
-import {
-  ACADEMIC_BIO,
-  ACADEMIC_PROFILES,
-  EDUCATION,
-  PUBLICATIONS,
-  RESEARCH_INTERESTS,
-  RESEARCH_TIMELINE,
-} from '../data/publications';
+import { EDUCATION, PUBLICATIONS, RESEARCH_INTERESTS, RESEARCH_TIMELINE } from '../data/publications';
 
 function CopyBibtex({ text }) {
   const [copied, setCopied] = useState(false);

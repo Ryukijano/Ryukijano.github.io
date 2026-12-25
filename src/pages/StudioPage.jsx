@@ -170,8 +170,9 @@ export default function StudioPage({ id = FIRST }) {
               How one is written
             </a>
           </div>
-          <p className="band__lede">
-            Run the pointer across one to draw it. The left edge is where it starts, and the right edge is where it ends.
+          <p className="band__lede for-pointers">
+            Run the pointer across one and it draws itself, from its first moment at the left edge to its last at the
+            right.
           </p>
           <Wall current={id} />
         </section>

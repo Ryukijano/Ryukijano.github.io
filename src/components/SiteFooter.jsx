@@ -1,5 +1,5 @@
 import { CV_URL } from '../data/portfolio';
-import { ACADEMIC_PROFILES } from '../data/publications';
+import { ACADEMIC_PROFILES } from '../data/bio';
 import { setMotion, useMotion } from '../lib/motion';
 
 const LINKS = [

@@ -16,9 +16,10 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 
 const BUDGETS = {
-  js: 100_000, // gzip, what every page loads. 97.7 kB today; React is ~60 kB of it.
-  lazy: 10_000, // gzip, chunks fetched on demand: the print shader, the canvas toys.
-  css: 10_000, // gzip. 9.7 kB today.
+  js: 100_000, // gzip, what every page loads. 99.8 kB today; React is ~60 kB of it.
+  chunk: 5_000, // gzip, for each script fetched on demand: a page, a drawing, a shader.
+  css: 10_000, // gzip. 8.9 kB today.
+  still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
 
@@ -47,13 +48,24 @@ const scripts = files.filter((f) => f.endsWith('.js'));
 const upFront = scripts.filter((f) => home.includes(relative(DIST, f)));
 for (const [name, bundles, budget] of [
   ['JS', upFront, BUDGETS.js],
-  ['JS on demand', scripts.filter((f) => !upFront.includes(f)), BUDGETS.lazy],
   ['CSS', files.filter((f) => f.endsWith('.css')), BUDGETS.css],
 ]) {
   const total = bundles.reduce((sum, f) => sum + gz(f), 0);
   const label = `${name} ${kb(total)} gzip`;
   if (total > budget) failures.push(`${label} exceeds ${kb(budget)}`);
   else console.log(`  ok   ${label} (budget ${kb(budget)})`);
+}
+
+// A page fetches one or two of these at a time, so each has a budget and the
+// number of them has none.
+for (const [name, bundles, budget] of [
+  ['scripts on demand', scripts.filter((f) => !upFront.includes(f)), BUDGETS.chunk],
+  ['drawing stills', files.filter((f) => f.endsWith('.svg') && f.includes('/drawings/')), BUDGETS.still],
+]) {
+  const sizes = bundles.map((f) => [gz(f), relative(DIST, f)]).sort(([a], [b]) => b - a);
+  const over = sizes.filter(([size]) => size > budget);
+  for (const [size, f] of over) failures.push(`${f} is ${kb(size)} gzip, over ${kb(budget)}`);
+  if (!over.length) console.log(`  ok   ${sizes.length} ${name}, the largest ${kb(sizes[0][0])} gzip (budget ${kb(budget)} each)`);
 }
 
 // --- no single huge asset ---
@@ -90,9 +102,15 @@ for (const f of files) {
   if (f.endsWith('.html') || f.endsWith('.css')) collect(readFileSync(f, 'utf8'));
 }
 
-// A chunk loaded with import() is named only by the script that loads it.
-for (const f of upFront) {
-  for (const m of readFileSync(f, 'utf8').matchAll(/[\w./-]+\.js\b/g)) referenced.add(`assets/${m[0].split('/').pop()}`);
+// A chunk loaded with import() is named only by the script that loads it, which
+// may itself have been loaded that way.
+const read = new Set(upFront);
+for (const f of read) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/[\w./-]+\.js\b/g)) {
+    const named = `assets/${m[0].split('/').pop()}`;
+    referenced.add(named);
+    if (scripts.includes(join(DIST, named))) read.add(join(DIST, named));
+  }
 }
 
 const orphans = files

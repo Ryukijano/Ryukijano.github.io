@@ -26,6 +26,19 @@ export const PLATE = {
       sizes: PLATE_SIZES,
     },
   ],
+  /** The plan `src/lib/press.js` builds it from, and what it does on the way. */
+  plan: '/assets/images/kanagawa-build.webp',
+  build: {
+    seconds: 14,
+    still: 14,
+    beats: [
+      { at: 0, say: 'The key block prints the outlines first.' },
+      { at: 1.6, say: 'Then one block for each colour, pale before dark, lined up on the corner mark.' },
+      { at: 5.2, say: 'The last block is black. The pixels light on it: red, then green, then blue.' },
+      { at: 9.3, say: 'The wireframe is traced: first the outlines, then the net between them.' },
+      { at: 11.5, say: 'Its cells fill in behind the lines, and the red signature goes on last.' },
+    ],
+  },
   alt: 'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.',
   caption: 'One wave, three ways: a woodblock print, RGB pixels and a wireframe.',
 };

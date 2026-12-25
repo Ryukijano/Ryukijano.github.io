@@ -1,11 +1,12 @@
-import { SurfaceCode } from '../components/Playground';
+import Drawing, { Wall } from '../components/Drawing';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
+import { SurfaceCode } from '../components/SurfaceCode';
+import { HOME_BIO } from '../data/bio';
 import { findProject, projectFigures } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
-import { HOME_BIO } from '../data/publications';
 import { SELECTED } from '../data/selected';
 import Link from '../lib/Link';
 import { useTheme } from '../lib/motion';
@@ -17,14 +18,18 @@ function Selected({ item }) {
   return (
     <li className="pick">
       <div className="pick__figure">
-        <img
-          src={item.still}
-          alt={figure.alt}
-          width={figure.width}
-          height={figure.height}
-          loading="lazy"
-          decoding="async"
-        />
+        {item.still ? (
+          <img
+            src={item.still}
+            alt={figure.alt}
+            width={figure.width}
+            height={figure.height}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <Drawing figure={figure} />
+        )}
       </div>
       <div className="pick__text">
         <h3 className="pick__title">
@@ -73,6 +78,35 @@ export default function HomePage() {
           </ul>
         </section>
 
+        <section className="band" aria-labelledby="story">
+          <div className="band__head">
+            <h2 id="story">A picture is something you build</h2>
+          </div>
+          <Story>
+            <p>
+              That’s me at the beige PC, wondering how the picture on the screen gets made. I still do, and the only
+              way I have found to answer it is to build one. So far I have tried it from ten photographs of a burnt
+              mill, from a CUDA kernel, and from a camera inside a patient.
+            </p>
+            <p>
+              <Link href="/notes/beige-pc">Read the long version</Link>
+            </p>
+          </Story>
+        </section>
+
+        <section className="band" aria-labelledby="wall">
+          <div className="band__head">
+            <h2 id="wall">Thirty drawings that draw themselves</h2>
+            <Link href="/studio">Open the studio</Link>
+          </div>
+          <p className="band__lede">
+            Every method on this site has a picture, and every picture is a small program that can draw any moment of
+            itself. <span className="for-pointers">Run the pointer across one and watch.</span> In the studio you can
+            turn the numbers inside them, and take a frame or a film away.
+          </p>
+          <Wall />
+        </section>
+
         <Print id="savanna" className="strip" lens />
 
         <section className="band" aria-labelledby="play">
@@ -90,22 +124,6 @@ export default function HomePage() {
             Real devices have noisier checks. My{' '}
             <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
           </p>
-        </section>
-
-        <section className="band" aria-labelledby="story">
-          <div className="band__head">
-            <h2 id="story">A picture is something you build</h2>
-          </div>
-          <Story>
-            <p>
-              That’s me at the beige PC, wondering how the picture on the screen gets made. I still do, and the only
-              way I have found to answer it is to build one. So far I have tried it from ten photographs of a burnt
-              mill, from a CUDA kernel, and from a camera inside a patient.
-            </p>
-            <p>
-              <Link href="/notes/beige-pc">Read the long version</Link>
-            </p>
-          </Story>
         </section>
       </main>
       <SiteFooter />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchScene } from '../kinetic';
-import { audition, useMotion, useTheme } from './motion';
+import { askFor, audition, useMotion, useTheme } from './motion';
 
 /** Puts the playhead at `t` without asking React, sixty times a second. */
 export function mark(rail, t) {
@@ -32,8 +32,11 @@ export function useDrawing(id, { paper } = {}) {
   const motion = useMotion();
   const [asked, setAsked] = useState({ motion, playing: null });
   if (asked.motion !== motion) setAsked({ motion, playing: null });
-  const playing = asked.playing ?? motion;
-  const onPlay = (next) => setAsked({ motion, playing: next });
+  const playing = lead && (asked.playing ?? motion);
+  const onPlay = (next) => {
+    setAsked({ motion, playing: next });
+    if (next) askFor(setLead);
+  };
 
   const theme = useTheme();
   const stock = paper ?? theme;
@@ -82,9 +85,9 @@ export function useDrawing(id, { paper } = {}) {
   useEffect(() => audition(box.current, setLead), []);
 
   useEffect(() => {
-    if (playing && lead) player.current?.play();
+    if (playing) player.current?.play();
     else player.current?.stop();
-  }, [playing, lead, scene]);
+  }, [playing, scene]);
 
   return {
     box,

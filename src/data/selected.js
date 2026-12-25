@@ -1,8 +1,8 @@
 /**
  * The five projects on the home page. Each opens with one number, and the line
  * under it says what that number is and is not. Both repeat what the case
- * study states, and the picture is one of its figures, held still: the first,
- * unless `figure` says which.
+ * study states, and the picture is one of its figures: the first, unless
+ * `figure` says which. A recorded figure is held `still` here; a drawn one runs.
  */
 export const SELECTED = [
   {
@@ -15,7 +15,6 @@ export const SELECTED = [
   },
   {
     slug: 'h-cgqe-conditional-gqe',
-    still: '/assets/media/h-cgqe-gic2026-home.webp',
     title: 'A Transformer that writes quantum circuits',
     number: '0.15 mHa',
     scope: 'from exact on H₂; on larger molecules it has not yet beaten its starting point',
@@ -23,7 +22,6 @@ export const SELECTED = [
   },
   {
     slug: 'cuda-blackwell-labs',
-    still: '/assets/media/cuda-blackwell-home.webp',
     figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',
     number: '980 GB/s',
@@ -32,7 +30,6 @@ export const SELECTED = [
   },
   {
     slug: 'msc-thesis-surgical-video-prediction',
-    still: '/assets/media/fetvae-prediction-home.webp',
     title: 'Guessing the next frames of surgery',
     number: '+2.36 dB',
     scope: 'PSNR over the baselines I chose, on the JIGSAWS test set',
@@ -40,7 +37,6 @@ export const SELECTED = [
   },
   {
     slug: 'dalton-mills-vr-reconstruction',
-    still: '/assets/media/dalton-mills-home.webp',
     title: 'A burnt mill, rebuilt in VR',
     number: '10 photos',
     scope: 'were all we had to work from; no scan from before the fire exists',

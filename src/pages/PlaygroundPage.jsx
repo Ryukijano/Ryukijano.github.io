@@ -1,7 +1,8 @@
 import PageHead from '../components/PageHead';
-import { Burgers, SurfaceCode, Tour } from '../components/Playground';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
+import { SurfaceCode } from '../components/SurfaceCode';
+import { Burgers, Tour } from '../components/Toys';
 import Link from '../lib/Link';
 
 export default function PlaygroundPage() {
@@ -60,12 +61,16 @@ export default function PlaygroundPage() {
           <h2 id="more">Also here</h2>
           <ul role="list" className="lines">
             <li>
+              <Link href="/studio">Kinetic Studio</Link>
+              <span>Thirty drawings that draw themselves, to stop, turn and take away</span>
+            </li>
+            <li>
               <Link href="/figures">Pinned figures</Link>
-              <span>Six figures from the projects, and three drawings</span>
+              <span>Six figures from the projects, and three drawing exercises</span>
             </li>
             <li>
               <Link href="/tools">Tools</Link>
-              <span>Other people’s software that I point my coding agents at</span>
+              <span>How a drawing is written, and other people’s software I use</span>
             </li>
           </ul>
         </section>

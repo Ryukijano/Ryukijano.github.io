@@ -238,7 +238,7 @@ export const DATA = {
       {
         title: "Multiview diffusion 3D",
         desc: "One prompt in, four views of the same object out. My copy of a demo from Hugging Face’s course on machine learning for 3D.",
-        fullDesc: "Before you can lift a picture into 3D you have to decide what the back looks like. Multi-view diffusion does that first: one prompt or photograph in, the same object from four sides out. This is my copy of the demo from Hugging Face’s Machine Learning for 3D course. It is offline for now, because it pins a version of PyTorch that Hugging Face’s shared GPUs no longer support. Scope: The app is Dylan Ebert’s, written for the course. The statue below was made in Google Flow, not by the demo.",
+        fullDesc: "Before you can lift a picture into 3D you have to decide what the back looks like. Multi-view diffusion does that first: one prompt or photograph in, the same object from four sides out. This is my copy of the demo from Hugging Face’s Machine Learning for 3D course. It is offline for now, because it pins a version of PyTorch that Hugging Face’s shared GPUs no longer support. Scope: The app is Dylan Ebert’s, written for the course. The drawing below shows the idea, not the demo’s output.",
         link: "https://huggingface.co/spaces/Ryukijano/Multiview_diffusion_3d",
         year: 2024,
         links: [

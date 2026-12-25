@@ -20,8 +20,9 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 const SSR = join(ROOT, 'dist-ssr', 'entry-server.js');
 
-const { render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT } =
+const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT } =
   await import(SSR);
+await fetchEveryPage();
 
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8');
 const articles = loadArticles();

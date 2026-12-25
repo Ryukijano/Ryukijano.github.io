@@ -1,8 +1,9 @@
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
+import { ACADEMIC_BIO, ELSEWHERE } from '../data/bio';
 import { CV_URL } from '../data/portfolio';
-import { ACADEMIC_BIO, EDUCATION, ELSEWHERE } from '../data/publications';
+import { EDUCATION } from '../data/publications';
 import Link from '../lib/Link';
 
 export default function AboutPage() {

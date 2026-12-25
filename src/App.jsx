@@ -2,39 +2,21 @@ import { useEffect, useRef } from 'react';
 import { findNote } from './data/notes';
 import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
+import { FETCHED } from './lib/pages';
 import { routeMeta } from './lib/routeMeta';
 import { PathContext, usePath } from './lib/usePath';
-import AboutPage from './pages/AboutPage';
 import CaseStudyPage from './pages/CaseStudyPage';
-import FiguresPage from './pages/FiguresPage';
 import HomePage from './pages/HomePage';
 import NotePage from './pages/NotePage';
-import PlaygroundPage from './pages/PlaygroundPage';
-import ResearchPage from './pages/ResearchPage';
-import StudioPage from './pages/StudioPage';
-import ToolsPage from './pages/ToolsPage';
 import WorkPage from './pages/WorkPage';
-import WritingPage from './pages/WritingPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Page({ route }) {
+  const Fetched = FETCHED[route.kind];
+  if (Fetched) return <Fetched id={route.drawing} />;
   switch (route.kind) {
     case 'work':
       return <WorkPage initial={route.subject} />;
-    case 'research':
-      return <ResearchPage />;
-    case 'playground':
-      return <PlaygroundPage />;
-    case 'writing':
-      return <WritingPage />;
-    case 'about':
-      return <AboutPage />;
-    case 'tools':
-      return <ToolsPage />;
-    case 'figures':
-      return <FiguresPage />;
-    case 'studio':
-      return <StudioPage id={route.drawing} />;
     case 'case-study':
       return <CaseStudyPage project={findProject(route.slug)} />;
     case 'note':

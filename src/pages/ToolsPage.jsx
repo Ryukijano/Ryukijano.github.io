@@ -1,6 +1,10 @@
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
+import Workbench from '../components/Workbench';
 import { TOOLS } from '../data/tools';
+import Link from '../lib/Link';
+
+const GUIDE = 'https://github.com/Ryukijano/ryukijano.github.io/tree/main/src/kinetic';
 
 const list = (items) => `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
@@ -12,11 +16,34 @@ export default function ToolsPage() {
         <header className="head__text">
           <h1 className="head__title">Tools</h1>
           <p className="head__lede">
-            Other people’s software that I point my coding agents at, with what each one needs to run.
+            How a drawing on this site is made, with one to take apart, and other people’s software that I use.
           </p>
         </header>
 
-        <section className="band">
+        <section className="band" aria-labelledby="own">
+          <div className="band__head">
+            <h2 id="own">A drawing is a small program</h2>
+            <Link href="/studio">The other thirty</Link>
+          </div>
+          <p className="band__lede">
+            It is handed a sheet of paper and a time, and it draws that moment. That is the whole contract, and it is
+            why one program can play on a page, be dragged backwards, print its own still and be rendered as a film.
+            This is all of the shortest one. Change a number and the sea will follow.
+          </p>
+          <Workbench />
+          <p className="caption">
+            <code>s</code> is the sheet, 640 by 400, and <code>t</code> is the time in seconds. There are five inks,{' '}
+            <code>paper</code>, <code>ink</code>, <code>muted</code>, <code>faint</code> and <code>seal</code>, so that
+            a drawing works on light paper and on dark. The rest is in{' '}
+            <a href={GUIDE} target="_blank" rel="noopener noreferrer">
+              the guide beside the code
+            </a>
+            .
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="others">
+          <h2 id="others">Other people’s</h2>
           <ul role="list" className="texts">
             {TOOLS.map((tool) => (
               <li key={tool.name}>

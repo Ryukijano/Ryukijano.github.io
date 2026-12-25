@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import App from './App.jsx';
 import { ArticleContext, LONG_FORM } from './lib/article.js';
 import { HERO, printSrc } from './data/prints.js';
+import { fetchEveryPage } from './lib/pages.js';
 import {
   allRoutes,
   routeMeta,
@@ -13,7 +14,8 @@ import {
 } from './lib/routeMeta.js';
 
 /**
- * Build-time entry. `scripts/prerender.mjs` calls render() once per route.
+ * Build-time entry. `scripts/prerender.mjs` waits for fetchEveryPage(), then
+ * calls render() once per route.
  *
  * This goes through Vite's SSR build rather than plain Node: the modules under
  * src/ use extensionless imports and JSX, neither of which bare Node ESM can
@@ -28,4 +30,4 @@ export function render(path, { articles = {}, notes = {} } = {}) {
   };
 }
 
-export { allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, SITE_NAME };
+export { fetchEveryPage, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, SITE_NAME };

@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Tailwind gives the reset and the theme. It is told not to read the source for
+   utilities, because it finds them in prose: every "table" and "shadow" in a
+   comment became a rule. The one in use is named here. */
+@import "tailwindcss" source(none);
+@source inline("whitespace-nowrap");
 
 /*
  * Self-hosted, same origin. Google Fonts cost two sequential round trips
@@ -528,10 +532,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   box-sizing: content-box;
 }
 
-/* One h1 per sheet, one size. A person's name on /academic and a project title
-   on /work/<slug> never share a page, so there is no hierarchy to draw between
-   them; the two class names mark what the heading is, not how big it is. */
-.print__name,
+/* One h1 per sheet, one size. */
 .print__title {
   font-family: var(--font-serif);
   font-size: var(--step-4);
@@ -1133,13 +1134,6 @@ figcaption a {
   color: var(--color-ink-muted);
 }
 
-.pi-figure {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ------------------------------------------------------------ note sheet */
 
 .note { max-width: var(--measure); }
@@ -1179,117 +1173,6 @@ figcaption a {
 .note > .pi-label:last-child {
   max-width: var(--measure-read);
   margin-top: var(--space-6);
-}
-
-.note__pull {
-  margin: var(--space-5) 0;
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--color-rule);
-  max-width: var(--measure-read);
-  font-size: var(--step-1);
-  line-height: 1.4;
-}
-
-/* --------------------------------------------------------- index entries */
-
-.entry {
-  display: block;
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.entry__top {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  font-size: var(--step--1);
-}
-
-.entry__top em {
-  margin-left: auto;
-  font-style: normal;
-  white-space: nowrap;
-}
-
-.entry__sub {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-  margin-top: 3px;
-  max-width: var(--measure-read);
-}
-
-.entry:hover .entry__top,
-.entry:focus-visible .entry__top {
-  color: var(--color-seal);
-  transform: translateX(2px);
-}
-
-/* ------------------------------------------------------------ collection */
-
-.coll {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline);
-}
-
-.coll__tick {
-  width: 2px;
-  flex: none;
-  align-self: stretch;
-  background: var(--color-rule);
-}
-
-.coll__body { flex: 1; font-size: var(--step--1); }
-
-.coll__sub {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-  margin-top: 3px;
-}
-
-.coll__lane { white-space: nowrap; }
-
-/* ---------------------------------------------------------------- ledger */
-
-.ledger {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--step--1);
-}
-
-.ledger th {
-  text-align: left;
-  font-weight: 400;
-  padding: 0 var(--space-3) var(--space-2) 0;
-  border-bottom: var(--hairline);
-  vertical-align: bottom;
-}
-
-.ledger td {
-  padding: var(--space-3) var(--space-3) var(--space-3) 0;
-  border-bottom: var(--hairline);
-  vertical-align: top;
-  color: var(--color-ink);
-}
-
-.ledger td.yr {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
-  white-space: nowrap;
-  width: 3.5rem;
-}
-
-.ledger td.rests {
-  font-family: var(--font-sans);
-  color: var(--color-ink-muted);
 }
 
 /* ======================================================== end paper-ink */
@@ -1593,7 +1476,7 @@ figcaption a {
 
 /* As large as the bench is wide or the window is tall, whichever is less. */
 .bench__sheet {
-  width: min(100%, var(--ratio) * (100svh - 15rem));
+  width: min(100%, var(--ratio) * max(24rem, 100svh - 22rem));
 }
 
 .bench__sheet .drawing {
@@ -1712,6 +1595,89 @@ figcaption a {
   .bench__record a {
     min-height: 44px;
     line-height: 44px;
+  }
+}
+
+/* The workbench: a program and its drawing, side by side. */
+
+.workbench {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5) 3.5rem;
+  align-items: start;
+}
+
+.workbench__sheet .drawing {
+  border: var(--hairline);
+}
+
+.workbench__code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.workbench label {
+  grid-column: 1 / -1;
+  color: var(--color-ink-muted);
+}
+
+.workbench textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: var(--space-4);
+  overflow: auto;
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+  border-radius: 0;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.75;
+  tab-size: 2;
+  white-space: pre;
+  resize: vertical;
+}
+
+.workbench__code button {
+  align-self: start;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.workbench__code button:hover {
+  color: var(--color-seal);
+}
+
+.workbench__code button:disabled {
+  visibility: hidden;
+}
+
+@media (max-width: 999px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The picture first: it is what the program is about. */
+  .workbench__sheet {
+    order: -1;
+  }
+
+  /* Smaller than this and a phone zooms the page when the reader taps it. */
+  .workbench textarea {
+    font-size: 1rem;
+  }
+
+  .workbench__code button {
+    min-height: 44px;
   }
 }
 
@@ -1964,56 +1930,43 @@ html:not([data-theme='dark']) .ink__still--dark {
   height: clamp(15rem, 38vw, 36rem);
 }
 
-/* Selected work: one large, then a list. */
+/* Selected work: one large, then four with a drawing each. */
 
 .picks {
   margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4.5rem 3.5rem;
 }
 
 .pick {
   position: relative;
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) 15rem;
-  gap: 1rem 2.5rem;
-  align-items: center;
-  padding: 1.75rem 0;
-  border-top: var(--hairline);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
 }
 
-.pick:last-child {
-  border-bottom: var(--hairline);
-}
-
-/* The title is the link, and its target covers the row. */
+/* The title is the link, and its target covers the whole of it. */
 .pick a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-/* Figures keep the white or paper ground they were drawn on. */
-.pick__figure {
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
+/* A capture keeps the white ground it was made on. */
+.pick__figure > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   background: #fffdf7;
   border: var(--hairline);
 }
 
-.pick__figure img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pick:first-child img {
-  object-fit: contain;
-}
-
 .pick__title {
-  font-size: var(--step-2);
+  font-size: var(--step-3);
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .pick a {
@@ -2033,6 +1986,11 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 .pick__result {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  max-width: 34rem;
   font-family: var(--font-sans);
   font-size: var(--step--1);
   line-height: 1.45;
@@ -2040,30 +1998,26 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 .pick__result strong {
-  display: block;
   font-family: var(--font-serif);
-  font-size: var(--step-3);
+  font-size: var(--step-4);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
+}
+
+.pick:first-child {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 900px) {
   .pick:first-child {
     grid-template: 'figure text' 1fr 'figure result' auto / minmax(0, 7fr) minmax(0, 5fr);
     gap: 1.5rem 3.5rem;
-    padding: 0 0 3.5rem;
-    border: 0;
   }
 
   .pick:first-child .pick__figure {
     grid-area: figure;
-    aspect-ratio: auto;
-  }
-
-  .pick:first-child .pick__text {
-    align-self: start;
   }
 
   .pick:first-child .pick__title {
@@ -2071,10 +2025,26 @@ html:not([data-theme='dark']) .ink__still--dark {
     line-height: 1.05;
   }
 
+  .pick:first-child .pick__result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
   .pick:first-child strong {
     font-size: var(--step-7);
-    line-height: 1;
-    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+}
+
+@media (hover: none) {
+  .for-pointers {
+    display: none;
   }
 }
 
@@ -2619,11 +2589,6 @@ html:not([data-theme='dark']) .ink__still--dark {
 
   .texts li > :last-child {
     text-align: left;
-  }
-
-  .pick {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.75rem 0 2.25rem;
   }
 
   .toy__verdict {

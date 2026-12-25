@@ -5,25 +5,14 @@
  * after another, the pixels light in rows as red, then green, then blue, and
  * the wires are traced from end to end before their cells fill in.
  *
- * `draw(p)` depends on p alone, so a reader can drag it and a film can take it
- * frame by frame. At p = 1 the canvas holds the picture itself, pixel for
- * pixel, scaled by the browser exactly as it scales the still underneath.
+ * `draw(t)` depends on t alone, so a reader can drag it and a film can take it
+ * frame by frame. At the end the canvas holds the picture itself, pixel for
+ * pixel, scaled by the browser exactly as it scales the still underneath. How
+ * long it runs and what it says on the way are in `src/data/plate.js`.
  *
  * Loaded on demand. The plan it follows, which block prints where and when
  * each wire is reached, is one small image from scripts/make-plate.mjs.
  */
-
-/** Seconds the build is timed for. draw() takes 0 to 1 whatever the pace. */
-export const SECONDS = 14;
-
-/** What is happening, short enough to read while it does. */
-export const BEATS = [
-  { at: 0, say: 'The key block prints the outlines first.' },
-  { at: 0.115, say: 'Then one block for each colour, pale before dark, lined up on the corner mark.' },
-  { at: 0.37, say: 'The last block is black. The pixels light on it: red, then green, then blue.' },
-  { at: 0.665, say: 'The wireframe is traced: first the outlines, then the net between them.' },
-  { at: 0.82, say: 'Its cells fill in behind the lines, and the red signature goes on last.' },
-];
 
 /**
  * The plate was photographed, so its grid of pixels bows a little. These give
@@ -277,9 +266,10 @@ export async function createPress(canvas, picture, build) {
   }
 
   return {
-    draw(p) {
+    /** The plate `t` seconds in. */
+    draw(t) {
       size();
-      gl.uniform1f(time, Math.min(1, Math.max(0, p)) * SECONDS);
+      gl.uniform1f(time, t);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy() {

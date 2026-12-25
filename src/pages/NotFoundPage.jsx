@@ -1,9 +1,11 @@
-import { useState } from 'react';
 import Atmosphere from '../components/Atmosphere';
+import Drawing from '../components/Drawing';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { GLITCH_WAVE } from '../data/marks';
+import { drawing } from '../data/drawings';
 import Link from '../lib/Link';
+
+const WAVES = drawing('study-wave');
 
 /**
  * The one not-found sheet. 404.html is prerendered from it, and a missing
@@ -11,7 +13,6 @@ import Link from '../lib/Link';
  * is the same markup React hydrates.
  */
 export default function NotFoundPage() {
-  const [playing, setPlaying] = useState(false);
   return (
     <div className="print">
       <Atmosphere variant="quiet" />
@@ -22,42 +23,12 @@ export default function NotFoundPage() {
           This path isn’t on the site.
         </h1>
         <figure className="plate">
-          <div
-            className="plate__sheet plate__sheet--loop"
-            style={{
-              aspectRatio: `${GLITCH_WAVE.width} / ${GLITCH_WAVE.height}`,
-              '--plate-poster': `url(${GLITCH_WAVE.poster})`,
-            }}
-          >
-            <picture>
-              {playing ? null : (
-                <source media="(prefers-reduced-motion: reduce)" srcSet={GLITCH_WAVE.poster} />
-              )}
-              <img
-                src={GLITCH_WAVE.src}
-                alt={GLITCH_WAVE.alt}
-                width={GLITCH_WAVE.width}
-                height={GLITCH_WAVE.height}
-                decoding="async"
-              />
-            </picture>
-            {/* The same play chip the figure loops carry: under reduced
-                motion the still is the default, not the only option. */}
-            <button
-              type="button"
-              className="plate__play"
-              hidden={playing}
-              aria-label="Play the loop"
-              onClick={() => setPlaying(true)}
-            >
-              Play
-            </button>
-          </div>
+          <Drawing figure={WAVES} />
           <figcaption className="plate__slip">
             <span className="plate__slug">Drawn</span>
             <span>
-              {GLITCH_WAVE.caption}
-              <em className="plate__scope"> {GLITCH_WAVE.scope}</em>
+              Thirteen lines of water, and no page under them.
+              <em className="plate__scope"> Decoration, not a result.</em>
             </span>
           </figcaption>
           <span className="plate__kento" aria-hidden="true" />

@@ -6,6 +6,7 @@
  */
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { DRAWINGS } from '../src/data/drawings.js';
 import { STOCKS } from '../src/kinetic/sheet.js';
 
 const SCENES = resolve(import.meta.dirname, '../src/kinetic/scenes');
@@ -26,7 +27,8 @@ export function printStills() {
       for (const id of ids) {
         const { default: scene } = await import(`${SCENES}/${id}.js`);
         for (const stock of Object.keys(STOCKS)) {
-          for (const small of [false, true]) {
+          // Only what hangs on the wall is ever seen small.
+          for (const small of DRAWINGS[id] ? [false, true] : [false]) {
             const source = drawSvg(scene, scene.still, { stock, small });
             this.emitFile({ type: 'asset', fileName: `${FOLDER}${id}-${stock}${small ? '-small' : ''}.svg`, source });
           }

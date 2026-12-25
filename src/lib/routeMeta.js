@@ -1,7 +1,7 @@
+import { ACADEMIC_BIO } from '../data/bio';
 import { DRAWINGS } from '../data/drawings';
 import { NOTES, findNote } from '../data/notes';
 import { DATA, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, projectSubject, projectYear } from '../data/portfolio';
-import { ACADEMIC_BIO } from '../data/publications';
 import { resolveRoute } from './navigation';
 
 export const SITE_NAME = 'Gyanateet Dutta';
@@ -76,7 +76,7 @@ export function routeMeta(pathname) {
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'Other people’s software that Gyanateet Dutta points coding agents at, starting with fframes, Dmitriy Kovalenko’s Rust video framework.',
+          'How a drawing on this site is made, with the whole of one to edit in the page, and the video software by other people that Gyanateet Dutta uses.',
         canonical: '/tools',
       };
 
@@ -84,7 +84,7 @@ export function routeMeta(pathname) {
       return {
         title: `Pinned figures · ${SITE_NAME}`,
         description:
-          'Six figures from Gyanateet Dutta’s projects, with their captions, and three drawing exercises.',
+          'Six figures from Gyanateet Dutta’s projects, most of them drawing themselves, with their captions, and three drawing exercises.',
         canonical: '/figures',
       };
 
