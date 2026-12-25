@@ -20,7 +20,7 @@ export const ACADEMIC_BIO = {
 
 export const HOME_BIO = {
   name: 'Gyanateet Dutta',
-  statement: 'I like to know how a picture is built, and what a model can learn by watching one move. Games and graphics got me into computing.',
+  statement: 'I like to know how a picture is built, and what a model can learn by watching it move. Games and graphics got me into computing.',
   // The first link on the page is a piece of work, not a menu.
   first: {
     lead: 'Start with the ISBI 2026 paper on',
