@@ -1,6 +1,6 @@
 Finding the ground-state energy of a molecule is one of the jobs quantum computers are meant to be good at. Before you can run anything, though, you have to choose a circuit, and it has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
-It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it has not yet moved off the starting line. This is how it was built, what it managed, and why it stopped there, which was not where I expected it.
+It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it has not yet moved off the starting line. This is how it was built, what it has managed, and what is still open.
 
 ## From GQE to a conditioned GQE
 
@@ -11,7 +11,7 @@ Plain GQE learns one molecule at a time. H-cGQE, the Hamiltonian-conditioned GQE
 - **An encoder reads the Hamiltonian** as its list of Pauli terms, embedded symbol by symbol.
 - **A decoder picks operators** from the pool, attending to that encoding at every step.
 
-The model is small, about 7.7 million parameters (256-dimensional, 8 heads, 4 layers). Its first pool of operators was the Pauli terms of the Hamiltonian itself. Later we rebuilt the pool from UCCSD, the standard set of chemical excitations, mapped to qubits with the Jordan–Wigner transform. That pool grows fast with the molecule, from 192 entries for H₂ on 4 qubits to 11,088 for N₂ on 20.
+The model is small, about 7.7 million parameters (256-dimensional, 8 heads, 4 layers). Its first pool of operators was the Pauli terms of the Hamiltonian itself. Later we built a second pool modelled on UCCSD, a standard set of chemical excitations, and mapped it to qubits with the Jordan–Wigner transform. That pool grows fast with the molecule, from 192 entries for H₂ on 4 qubits to 11,088 for N₂ on 20.
 
 We also built a chemical graph neural network, three layers of message passing over the molecule's bonds. In the final code it feeds a CUDA-Q GQE baseline, not the H-cGQE model itself.
 
@@ -44,7 +44,7 @@ On hydrogen, the smallest molecule there is, the model found something. These ar
 
 Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside it. Every circuit pairs a word such as `XYYX`, which moves both electrons at once, with a word of `Z`s. (The figure shows the one for 0.74 Å.) The error left at the longer bond lengths belongs to the optimiser and not to the circuits: tune the same five to convergence, and every one of them reaches the exact energy.
 
-## Where it stops: anything larger
+## Where it stops for now: anything larger
 
 Here is the same comparison for three larger molecules, again in mHa.
 
@@ -55,30 +55,6 @@ Here is the same comparison for three larger molecules, again in mHa.
 | N₂ | 126.60 | 126.56 | 126.77 |
 
 Fine-tuning moved these molecules by 0.04 mHa at the most, which is as good as nowhere. Reinforcement learning left them slightly worse.
-
-## The wrong half of the pool
-
-Going back through the runs for this article, I found out why, and it was not the Transformer.
-
-To move two electrons at once, you turn the state by four-letter words of `X` and `Y`. There are sixteen of them. Eight have an odd number of `Y`s and eight an even number, and the excitations chemists use are made only of the odd ones. Every word in our recorded circuits is even.
-
-The first pool could not have held anything else, because every term of a real Hamiltonian has an even number of `Y`s. The second pool was meant to cure the first, but the code that builds its double excitations picks the wrong eight of the sixteen. It has no word in common with the textbook list.
-
-That matters because an even word is a real matrix, and so is the Hamiltonian. Turn a real state by a real word and the part you add is imaginary, where the energy cannot feel it. [Tang and colleagues](https://arxiv.org/abs/1911.10205) say it in one line: the even strings "have no effect on the energy". From the Hartree–Fock state, every direction in our pool is flat. The training signal was flat for the same reason. It held the angles small and fixed, and it hardly tracked the energy after tuning (Spearman 0.23, p = 0.42).
-
-H₂ got away with it because of that second word. The `Z`s turn the phase of the new part until it is real, and then the energy can feel it. It is a neat trick, and nobody designed it.
-
-There is another slip on top. For a larger molecule the code pads the four letters with identities, which puts them on the first four orbitals. With four or more active electrons those are already full, so the operator can only take electrons out.
-
-The good news is how well the right half does. I gave the odd words to a plain greedy search, with no neural network in it: add the word with the steepest slope, retune every angle, repeat. These are its errors, in mHa.
-
-| Molecule | Hartree–Fock | One word | Two words |
-|---|---|---|---|
-| LiH, 1.6 Å | 1.82 | 0.99 | 0.21 |
-| Methyl iodide, 8 qubits | 1.04 | 0.51 | 0.01 |
-| Iodobenzene | 3.10 | 0.77 | 0.03 |
-
-So short, accurate circuits for these molecules exist. Our model was never given the words to write them.
 
 ## On real quantum hardware
 
@@ -94,6 +70,6 @@ We also tried fragmenting a molecule so a 12-qubit problem could be solved with 
 
 The engineering held up. A molecule goes in at one end, and a circuit comes out at the other, simulated on GPUs and tried on hardware from two vendors.
 
-The learning worked on H₂, and nowhere else had it been given a fair chance. The next version is clear enough: swap the pool for the odd words, put each one on the orbitals it is meant for, and train again. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
+The learning worked on H₂, which was among the molecules it trained on. On anything larger it has yet to beat the state it starts from, so that comes next. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
 
-The Hartree–Fock columns, the greedy search and the converged H₂ angles are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.
+The Hartree–Fock columns and the converged H₂ angles are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.

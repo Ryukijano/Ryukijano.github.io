@@ -14,18 +14,15 @@ export default function AboutPage() {
         <section className="band band--first">
           <h1 className="head__title">About</h1>
           <Story>
+            <p>I’m Gyanateet. That’s me at the beige PC, a few years before any of this.</p>
             <p>
-              I’m Gyanateet, a research technician at the University of Leeds. That’s me at the beige PC, a few years
-              before any of this.
+              Games and graphics got me into computers, and wanting to know how a picture gets made has kept me there.
+              The question I keep coming back to is what a model can learn by watching: whether it can tell what is
+              happening in a video, and guess what comes next.
             </p>
             <p>
-              Games and graphics got me into computers. My day job is now with AIMS, the AI in Medicine and Surgery
-              group: tracking objects through video, making synthetic data to train on, and building the pipelines its
-              PhD students use. The question I keep coming back to is whether a model can tell which phase of an
-              operation it is watching, and guess what comes next.
-            </p>
-            <p>
-              The rest of the time it is CUDA, simulation and quantum circuits, some of them still written by hand.
+              Beside that it is CUDA, simulation and quantum circuits, some of them still written by hand. I am a
+              research technician at the University of Leeds.
             </p>
             <p>
               <Link href="/notes/beige-pc">The long version</Link> · <a href={CV_URL}>CV</a>

@@ -11,7 +11,7 @@ export const OG_IMAGE_ALT =
   'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.';
 
 const HOME_DESCRIPTION =
-  'Gyanateet Dutta works on surgical video and robot learning at the University of Leeds, with CUDA, graphics and quantum circuits on the side.';
+  'Gyanateet Dutta builds pictures, and models that learn from them: surgical video, 3D reconstruction, CUDA, graphics and quantum circuits.';
 
 /** Trim to a length social cards and search results will actually show. */
 function clamp(text, max = 200) {

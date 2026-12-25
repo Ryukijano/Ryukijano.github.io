@@ -17,7 +17,7 @@ export const SELECTED = [
     title: 'A Transformer that writes quantum circuits',
     number: '0.15 mHa',
     scope: 'from exact on H₂; on larger molecules it has not yet beaten its starting point',
-    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up covers how it is built, where it works and why it stops there.',
+    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. The write-up covers how it is built, where it works and what is still open.',
   },
   {
     slug: 'cuda-blackwell-labs',

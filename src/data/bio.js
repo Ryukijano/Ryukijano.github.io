@@ -13,14 +13,14 @@ export const ACADEMIC_PROFILES = {
 
 export const ACADEMIC_BIO = {
   name: 'Gyanateet Dutta',
-  role: 'Research technician, AI in Medicine and Surgery, University of Leeds',
+  role: 'Research technician, University of Leeds',
   statement:
     'I work on two questions: what a model can learn from surgical video when only a few of the frames are labelled, and whether a model can design a quantum circuit worth running.',
 };
 
 export const HOME_BIO = {
   name: 'Gyanateet Dutta',
-  statement: 'I work on surgical video and robot learning at the University of Leeds. Games and graphics got me into computing.',
+  statement: 'I like to know how a picture is built, and what a model can learn by watching one move. Games and graphics got me into computing.',
   // The first link on the page is a piece of work, not a menu.
   first: {
     lead: 'Start with the ISBI 2026 paper on',

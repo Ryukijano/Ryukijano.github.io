@@ -66,7 +66,7 @@ export const PUBLICATIONS = [
 export const RESEARCH_TIMELINE = [
   { year: 2026, title: 'First-author paper on surgical phase recognition', org: 'IEEE ISBI' },
   { year: 2026, title: 'H-cGQE, for the Global Industry Challenge', org: 'Quantum Buddies' },
-  { year: 2025, title: 'Research technician, from November', org: 'AIMS, University of Leeds' },
+  { year: 2025, title: 'Research technician, from November', org: 'University of Leeds' },
   { year: 2025, title: 'First place in the healthcare track', org: 'Bradford Quantum Hackathon' },
   { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon', org: 'City of London' },
   { year: 2025, title: 'First place in the Quantum Rings virtual challenge', org: 'YQuantum' },
