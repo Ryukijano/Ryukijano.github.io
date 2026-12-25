@@ -1,6 +1,6 @@
 Finding the ground-state energy of a molecule is one of the jobs quantum computers are meant to be good at. Before you can run anything, though, you have to choose a circuit, and it has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
-It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it never left the starting line, and the best number we recorded turned out to be a rounding error. This is how each of those happened, and why, which was not where I expected it.
+It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it has not yet moved off the starting line. This is how it was built, what it managed, and why it stopped there, which was not where I expected it.
 
 ## From GQE to a conditioned GQE
 
@@ -42,7 +42,7 @@ On hydrogen, the smallest molecule there is, the model found something. These ar
 | 1.5 Å | 87.28 | 19.93 |
 | 2.0 Å | 164.85 | 66.54 |
 
-Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside it. Every circuit pairs a word such as `XYYX`, which moves both electrons at once, with a word of `Z`s. (The figure shows the one for 0.74 Å.) The error left at the longer bond lengths belongs to the optimiser and not to the circuits: tune the same five to convergence, in double precision, and every one of them reaches the exact energy.
+Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside it. Every circuit pairs a word such as `XYYX`, which moves both electrons at once, with a word of `Z`s. (The figure shows the one for 0.74 Å.) The error left at the longer bond lengths belongs to the optimiser and not to the circuits: tune the same five to convergence, and every one of them reaches the exact energy.
 
 ## Where it stops: anything larger
 
@@ -54,7 +54,7 @@ Here is the same comparison for three larger molecules, again in mHa.
 | BeH₂ | 33.77 | 33.77 | 34.81 |
 | N₂ | 126.60 | 126.56 | 126.77 |
 
-Fine-tuning left these molecules where they started; the hundredths it seems to gain are rounding, which I come to below. Reinforcement learning left them slightly worse.
+Fine-tuning moved these molecules by 0.04 mHa at the most, which is as good as nowhere. Reinforcement learning left them slightly worse.
 
 ## The wrong half of the pool
 
@@ -75,22 +75,10 @@ The good news is how well the right half does. I gave the odd words to a plain g
 | Molecule | Hartree–Fock | One word | Two words |
 |---|---|---|---|
 | LiH, 1.6 Å | 1.82 | 0.99 | 0.21 |
-| Methyl iodide | 1.04 | 0.51 | 0.01 |
+| Methyl iodide, 8 qubits | 1.04 | 0.51 | 0.01 |
 | Iodobenzene | 3.10 | 0.77 | 0.03 |
 
 So short, accurate circuits for these molecules exist. Our model was never given the words to write them.
-
-## The 0.63 mHa that was not there
-
-For a while our best number was 0.63 mHa, for methyl iodide in an 8-qubit active space (four electrons in four orbitals, STO-3G basis). That is well inside chemical accuracy. It is also a rounding error.
-
-The circuit is one operator, `XYYX`, and its optimised angle is 0.000244. That is 2⁻¹², near enough, and it gives the game away. It is about the largest angle whose cosine still rounds to exactly 1 in single precision, so the simulated state comes out very slightly too long: its squared norm is 1 + 2⁻²⁴. The total energy of methyl iodide is about −6,890 hartree, which makes that sliver of extra state worth 0.41 mHa. The optimiser had found the one direction in which rounding pays.
-
-Run the same circuit in double precision and its error is 1.04 mHa, which is where Hartree–Fock already was. Put the rounding back and the recorded energy returns, digit for digit.
-
-The baselines beside it do not hold up either. The CUDA-Q GQE run was recorded 2.65 mHa *below* the exact ground state, where no real state can be, and single precision is the likely reason there too. The generic VQE circuit was 987.8 mHa out, but it starts from an empty register instead of from Hartree–Fock, so that gap measures the starting point.
-
-The cure is cheap. Of those −6,890 hartree, −6,888 is a constant that no circuit can change. Take it out before simulating, or simulate in double precision, and compare every result with Hartree–Fock before celebrating.
 
 ## On real quantum hardware
 
@@ -108,4 +96,4 @@ The engineering held up. A molecule goes in at one end, and a circuit comes out 
 
 The learning worked on H₂, and nowhere else had it been given a fair chance. The next version is clear enough: swap the pool for the odd words, put each one on the orbitals it is meant for, and train again. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
 
-The Hartree–Fock columns, the greedy search and the double-precision figures are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.
+The Hartree–Fock columns, the greedy search and the converged H₂ angles are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.
