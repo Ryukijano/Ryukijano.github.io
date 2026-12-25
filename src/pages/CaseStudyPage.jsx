@@ -64,10 +64,6 @@ function paragraphs(text) {
   return [sentences.slice(0, cut).join(' '), sentences.slice(cut).join(' ')];
 }
 
-function Figure({ figure, index }) {
-  return <PinnedFigure figure={figure} index={index} />;
-}
-
 /**
  * A long-form case study: the compiled Markdown in chunks, with the project's
  * figures placed where the text calls for them (<!-- figure N -->). Figures
@@ -83,12 +79,12 @@ function Article({ article, plates }) {
         return (
           <div key={i}>
             <div className="print__body-copy article" dangerouslySetInnerHTML={{ __html: html }} />
-            {figure ? <Figure figure={figure} index={n} /> : null}
+            {figure ? <PinnedFigure figure={figure} index={n} /> : null}
           </div>
         );
       })}
       {plates.map((figure, index) =>
-        placed.has(index + 1) ? null : <Figure key={figure.src} figure={figure} index={index + 1} />,
+        placed.has(index + 1) ? null : <PinnedFigure key={index} figure={figure} index={index + 1} />,
       )}
     </>
   );
@@ -151,7 +147,7 @@ export default function CaseStudyPage({ project }) {
         ) : null}
 
         {article === null
-          ? plates.map((figure, index) => <Figure key={figure.src} figure={figure} index={index + 1} />)
+          ? plates.map((figure, index) => <PinnedFigure key={index} figure={figure} index={index + 1} />)
           : null}
 
         {aside ? (

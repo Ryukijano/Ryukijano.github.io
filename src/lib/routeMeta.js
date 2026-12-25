@@ -1,3 +1,4 @@
+import { DRAWINGS } from '../data/drawings';
 import { NOTES, findNote } from '../data/notes';
 import { DATA, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, projectSubject, projectYear } from '../data/portfolio';
 import { ACADEMIC_BIO } from '../data/publications';
@@ -87,6 +88,24 @@ export function routeMeta(pathname) {
         canonical: '/figures',
       };
 
+    case 'studio': {
+      if (!route.drawing) {
+        return {
+          title: `Kinetic Studio · ${SITE_NAME}`,
+          description:
+            'Thirty drawings that draw themselves, from Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away with its caption attached.',
+          canonical: '/studio',
+        };
+      }
+      const words = DRAWINGS[route.drawing];
+      if (!words) return notFoundMeta(pathname);
+      return {
+        title: `${words.name} · Kinetic Studio · ${SITE_NAME}`,
+        description: clamp(words.caption),
+        canonical: `/studio/${route.drawing}`,
+      };
+    }
+
     case 'case-study': {
       const project = allProjects().find((p) => p.slug === route.slug);
       if (!project) return notFoundMeta(pathname);
@@ -141,6 +160,8 @@ export function allRoutes() {
     '/about',
     '/tools',
     '/figures',
+    '/studio',
+    ...Object.keys(DRAWINGS).map((id) => `/studio/${id}`),
     // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
     ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => `/persona/${slug}`),

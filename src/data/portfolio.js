@@ -1,3 +1,5 @@
+import { drawing } from './drawings.js';
+
 // --- Content Data ---
 export const DATA = {
   graphics: {
@@ -20,16 +22,7 @@ export const DATA = {
         featuredOrder: 5,
         role: "Research assistant, HELIX XR, University of Leeds",
         note: "The geometry is only as good as ten photographs can make it, and no laser scan from before the fire exists to check it against.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/dalton-mills.gif',
-          poster: '/assets/media/dalton-mills-poster.webp',
-          width: 1280,
-          height: 800,
-          alt: 'A line drawing of a five-storey mill. Ten small cameras stand in front of it; the walls they face are solid ink, and the roof and the far end are dashed in red.',
-          caption: 'Solid lines are what the photographs could show. The dashed ones had to be guessed.',
-          scope: 'A schematic of a mill, not a survey of this one. The camera positions are illustrative.',
-        },
+        figure: drawing('mill'),
         tags: ["Unreal Engine 5", "MASt3R", "Spann3R", "Gaussian splatting", "NeRF"]
       },
       { 
@@ -39,16 +32,7 @@ export const DATA = {
         link: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", 
         links: [{ href: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", label: "LinkedIn" }],
         year: 2023,
-        figure: {
-          kind: 'image',
-          src: '/assets/media/deepracer-method.gif',
-          poster: '/assets/media/deepracer-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'An ink oval track on warm paper with a small dark mark on the line.',
-          caption: 'The same oval, lap after lap, until the line runs smooth.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('racing-line'),
         tags: ["AWS DeepRacer", "PPO"]
       },
       { 
@@ -56,16 +40,7 @@ export const DATA = {
         desc: "Neural networks that learn a flow by being marked down whenever they break the equation. Navier–Stokes and Burgers, in PyTorch and CUDA C++.",
         fullDesc: "A physics-informed network carries the equation in its loss: every time it breaks the physics, it pays. These notebooks try that on Navier–Stokes, Burgers’ equation and a few nonlinear relatives, in PyTorch and CUDA C++. Burgers is the good one to start with, because it has an exact solution and you can see precisely where a network goes wrong. Scope: Notebooks for learning the method, not yet checked against a CFD solver.",
         link: "https://github.com/Ryukijano/Physics-Based-DeepLearning",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/burgers-shock.gif',
-          poster: '/assets/media/burgers-shock-poster.webp',
-          width: 640,
-          height: 360,
-          alt: 'Forty-four stacked ink curves of Burgers’ equation, from a smooth sine wave at t = 0 to a sharp shock at x = 0 by t = 1.',
-          caption: 'Burgers’ equation with ν = 0.01/π, drawn one time slice at a time: the sine wave steepens into a shock at x = 0.',
-          scope: 'The exact solution, by the Cole–Hopf transform, computed for this figure. It is what the networks aim for, not their output.',
-        },
+        figure: drawing('burgers'),
         tags: ["PyTorch", "CUDA C++"]
       },
       {
@@ -73,27 +48,7 @@ export const DATA = {
         desc: "Two photographs in, one mesh out: MASt3R and Spann3R joined into a single pipeline.",
         fullDesc: "Give B3tt3r a stereo pair and it looks for one surface that both photographs can agree on. MASt3R and Spann3R share the work of matching the views and estimating depth, and a mesh comes out at the end. Scope: The two models run together. I have not benchmarked the result against either paper.",
         link: "https://github.com/Ryukijano/B3tt3r",
-        figures: [
-          {
-            kind: 'image',
-            src: '/assets/media/b3tt3r-illustration.webp',
-            width: 480,
-            height: 270,
-            alt: 'Two photographs of a brick mill beside a small grey paper model of a building on a white table.',
-            caption: 'Two photographs and a paper model: what goes in, and what should come out.',
-            scope: 'Generated illustration, not output from B3tt3r.',
-          },
-          {
-            kind: 'image',
-            src: '/assets/media/b3tt3r-turntable.gif',
-            poster: '/assets/media/b3tt3r-turntable-poster.webp',
-            width: 720,
-            height: 460,
-            alt: 'Two ink drawings of the same mill, seen from opposite sides, cycling through matched corners, a hatched depth, and a mesh.',
-            caption: 'One stereo pair, taken through three steps: matched corners, then depth, then a mesh.',
-            scope: 'Drawn to show the method: not a capture from B3tt3r, and not a measured reconstruction.',
-          },
-        ],
+        figure: drawing('stereo'),
         tags: ["MASt3R", "Spann3R", "PyTorch"]
       },
       {
@@ -141,16 +96,7 @@ export const DATA = {
             caption: 'Bandwidth against working-set size on the GB10, for sequential reads, writes and copies.',
             scope: 'From Project 02 of Ryukijano/cuda-blackwell-labs, one run on one machine. Everything above the dashed line comes from the L2 cache; the two zero points are sizes the run did not record.',
           },
-          {
-            kind: 'image',
-            src: '/assets/media/blackwell-cliff.gif',
-            poster: '/assets/media/blackwell-cliff-poster.webp',
-            width: 720,
-            height: 460,
-            alt: 'Ink bars of bandwidth against working-set size on a DGX Spark. 978.15 GB/s at 4 MB and 1,219.3 GB/s at 8 MB stand above a seal-red line at 273 GB/s; the bars then fall to 275.98, 211.56 and 201.70 GB/s.',
-            caption: 'The same cliff with its numbers on: fast while the data fits in cache, slow once it does not.',
-            scope: 'A drawing of the write-up’s figures, not a capture. The 8 MB bar is from a separate, deeper run; the other four are sequential reads. The line is the rated memory peak, 273 GB/s.',
-          },
+          drawing('cache-cliff'),
         ],
         tags: ["DGX Spark", "CUDA 13", "PTX", "cuBLASLt", "CUTLASS"]
       },
@@ -166,6 +112,7 @@ export const DATA = {
           { href: "https://github.com/Ryukijano/pcos-edge-agent", label: "Code" },
           { href: "https://github.com/Ryukijano/pcos-edge-agent/releases/tag/v1.0.0", label: "Release 1.0.0" },
         ],
+        figure: drawing('smallest-model'),
         tags: ["LiteRT-LM", "Gemini Nano", "Gemma 4", "FunctionGemma 270M"]
       },
       {
@@ -173,16 +120,7 @@ export const DATA = {
         desc: "My CUDA practice log: one small C++ kernel, one question at a time, with CUDA-Q and cuQuantum exercises alongside.",
         fullDesc: "I learn CUDA by writing small kernels that each do one thing, and this repository is the log. CUDA-Q and cuQuantum exercises sit beside the C++. A quantum state doubles in size with every qubit, so the two subjects run into each other quickly. Scope: Practice, not benchmarks. The measured work is in CUDA Blackwell Labs.",
         link: "https://github.com/Ryukijano/QuantumVice-M25-CUDAQuest",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/cuda-method.gif',
-          poster: '/assets/media/cuda-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'An ink grid of squares on warm paper, with a dark wave crossing the cells.',
-          caption: 'One kernel, run by every cell of the grid at once.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('warps'),
         tags: ["C++", "CUDA", "CUDA-Q", "cuQuantum"]
       }
     ]
@@ -226,16 +164,7 @@ export const DATA = {
         year: 2026,
         role: "Author, public repository",
         note: "Code only so far. There is no tracking clip or benchmark score to show yet.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/got-jepa-method.gif',
-          poster: '/assets/media/got-jepa-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'Three empty ink boxes inside a rectangle on warm paper, with short trails.',
-          caption: 'Three boxes adrift, each of which has to keep its own identity.',
-          scope: 'Generated illustration, not a capture. No clinical frames.',
-        },
+        figure: drawing('tool-tracks'),
         tags: ["DINOv2", "DETR", "CholecTrack20"]
       },
       {
@@ -252,6 +181,7 @@ export const DATA = {
           { href: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026", label: "Hackathon" },
           { href: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026/discussions/37", label: "Results" },
         ],
+        figure: drawing('uneven-split'),
         tags: ["Ensembl VEP 116", "AlphaMissense", "SpliceAI"]
       },
       {
@@ -262,16 +192,7 @@ export const DATA = {
         year: 2026,
         role: "Independent reproduction",
         note: "Not reproducing is not the same as being wrong. My encoder checkpoint, rollouts and settings may differ from the authors’, and the two planners ran in different codebases. It is their paper, and the checkpoints I host are copies of theirs.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/causal-jepa-method.gif',
-          poster: '/assets/media/causal-jepa-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'Five ink squares on warm paper, two of them covered by a darker block.',
-          caption: 'Cover two objects, then ask the model to draw them in from the rest.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('hidden-object'),
         links: [
           { href: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking", label: "Logbook" },
           { href: "https://arxiv.org/abs/2602.11389", label: "Paper" },
@@ -285,16 +206,7 @@ export const DATA = {
         fullDesc: "Gemma-Le is a swap: it takes NVIDIA’s Eagle model out of a vision-language-action policy and puts standard open parts in its place. SigLIP looks through a single camera, Gemma 3 4B reads the instruction, and ScaleDP, a diffusion transformer, turns noise into the next eight actions over 50 steps. It lives in a LeRobot fork and trained on simulated pick-and-place, on three L40 GPUs, with LoRA on the language model. The checkpoints are on Hugging Face. Scope: Simulation only, with no success rate published yet.",
         year: 2025,
         link: "https://huggingface.co/Ryukijano/gemma-groot", 
-        figure: {
-          kind: 'image',
-          src: '/assets/media/vla-diffusion.gif',
-          poster: '/assets/media/vla-diffusion-poster.webp',
-          width: 1280,
-          height: 800,
-          alt: 'A camera view and the words “put the cube in the bin” feed a stack of twelve layers. Eight scattered points settle into a path, and a robot arm follows it to the cube.',
-          caption: 'Gemma-Le from end to end: one camera and one sentence go in, and fifty passes turn noise into eight steps for the arm.',
-          scope: 'A schematic. The scene and the path are drawn, not a logged rollout.',
-        },
+        figure: drawing('noise-to-motion'),
         tags: ["LeRobot", "SigLIP", "Gemma 3 4B", "ScaleDP", "LoRA"]
       },
       { 
@@ -307,16 +219,7 @@ export const DATA = {
         featuredOrder: 4,
         role: 'MSc student, University of Leeds',
         note: "My own measurements, on the JIGSAWS test set. How far the predictions drift over longer clips, and whether they would help anyone in theatre, are outside the study. The code is public; the thesis itself is not deposited.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/fetvae-prediction.gif',
-          poster: '/assets/media/fetvae-prediction-poster.webp',
-          width: 1280,
-          height: 800,
-          alt: 'Three drawn frames of a needle passing through tissue become short codes for content, motion and gesture. A Transformer continues the codes, and three more frames are drawn from them in red.',
-          caption: 'FET-VAE, the model in the thesis. Each frame becomes a code, the Transformer continues the code, and a decoder turns it back into frames.',
-          scope: 'A schematic: the stitch and the values are drawn. The proportions follow the model, with 128 numbers for content, 64 for motion and 3 for gesture.',
-        },
+        figure: drawing('next-frames'),
         tags: ["VAE", "Transformer", "JIGSAWS"]
       },
       { 
@@ -329,16 +232,7 @@ export const DATA = {
         featuredOrder: 6,
         role: "Entrant",
         note: "I recorded an eighth-place finish. The sprint’s leaderboard ranks demos by likes and has moved since, so it no longer shows that. The model was not scored with FID.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/jax-method.gif',
-          poster: '/assets/media/jax-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'An ink outline of an arch on the left of a warm paper sheet, with strokes moving toward a second arch.',
-          caption: 'What a ControlNet does: you give it the edges, and it fills in the picture.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('edges-in'),
         tags: ["JAX", "ControlNet", "TPU v4"]
       },
       {
@@ -350,16 +244,7 @@ export const DATA = {
         links: [
           { href: "https://huggingface.co/spaces/Ryukijano/Multiview_diffusion_3d", label: "Demo (offline)" },
         ],
-        figure: {
-          kind: 'image',
-          src: '/assets/media/multiview-illustration.gif',
-          poster: '/assets/media/multiview-illustration-poster.webp',
-          width: 480,
-          height: 270,
-          alt: 'A small grey clay cat statue on a plain white surface, turning so another side comes into view.',
-          caption: 'A clay cat, turned to show the sides that one photograph would miss.',
-          scope: 'Generated illustration, not output from the demo.',
-        },
+        figure: drawing('four-views'),
         tags: ["PyTorch", "Gradio"]
       },
       {
@@ -423,16 +308,7 @@ export const DATA = {
         fullDesc: "A Hopfield network always rolls downhill to a low-energy state. Write the length of a route into that energy and, with luck, rolling downhill means finding a shorter route. I wrote this preprint as an undergraduate in 2022, trying a plain Hopfield network and then one with simulated annealing, which lets it climb back out of a bad route. Scope: Student experiments on a few chosen instances, in an unreviewed preprint.",
         link: "https://arxiv.org/abs/2202.13746",
         year: 2022,
-        figure: {
-          kind: 'image',
-          src: '/assets/media/hopfield-method.gif',
-          poster: '/assets/media/hopfield-method-poster.webp',
-          width: 480,
-          height: 270,
-          alt: 'Eleven ink dots on warm paper joined by a tangled closed path, which untangles step by step into a short loop through every dot.',
-          caption: 'A tangled tour through eleven dots shortens, one swap at a time, into the shortest loop.',
-          scope: 'Untangled by a 2-opt search over these eleven points, not by the paper’s Hopfield network. The last loop is the shortest there is.',
-        },
+        figure: drawing('hopfield-tour'),
         tags: ["Hopfield network", "simulated annealing"]
       },
       {
@@ -441,16 +317,7 @@ export const DATA = {
         fullDesc: "LGM, the Large Multi-View Gaussian Model, imagines an object from several sides and turns those views into a cloud of 3D Gaussians you can orbit. I hosted a copy of the whole pipeline, photograph in and splat out, from Hugging Face’s Machine Learning for 3D course. The demo page is no longer public, but the pipeline is still on the Hub. Scope: The model belongs to its authors and the pipeline to the course; I ran it and hosted it.",
         year: 2025,
         link: "https://huggingface.co/Ryukijano/LGM",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/lgm-method.gif',
-          poster: '/assets/media/lgm-method-poster.webp',
-          width: 480,
-          height: 270,
-          alt: 'Four small ink sketches of a cup around one larger ink cup on warm paper.',
-          caption: 'Four views of a cup, brought together into one object.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('splats'),
         tags: ["LGM", "Gaussian splatting"]
       },
       {
@@ -503,16 +370,7 @@ export const DATA = {
         featuredOrder: 1,
         role: "Team member, Quantum Buddies",
         note: "The 0.15 mHa on the home page is H₂ at its usual bond length. On larger molecules the runs have not beaten the Hartree–Fock state they start from, and how the model does on molecules it has never seen is still open.",
-        figure: {
-          kind: "image",
-          src: "/assets/media/h-cgqe-gic2026.gif",
-          poster: "/assets/media/h-cgqe-gic2026-poster.webp",
-          width: 1280,
-          height: 800,
-          alt: "The fifteen Pauli terms of H₂ feed a Transformer, which writes four operators onto four wires. Below, a ball rolls down an energy curve from Hartree–Fock to the exact value, and a reward returns to the Transformer.",
-          caption: "H₂ at 0.74 Å, start to finish: fifteen terms in, four operators out, and the energy sliding from Hartree–Fock to the floor as the angles are tuned.",
-          scope: "The terms, the operators and the curve are the real ones, recomputed from the public archive. The order in which they light up is a schematic.",
-        },
+        figure: drawing('molecule-to-circuit'),
         tags: ["CUDA-Q", "qBraid", "DAPO", "QD-GRPO"],
       },
       {
@@ -535,16 +393,7 @@ export const DATA = {
             caption: 'Time to run one circuit at 4 to 26 qubits, on a naive NumPy simulator, Qiskit Aer and QuantumForge. Lower is faster.',
             scope: 'Chart from Ryukijano/quantumforge, one run of the stress test on a local CPU.',
           },
-          {
-            kind: 'image',
-            src: '/assets/media/quantumforge-spiral.gif',
-            poster: '/assets/media/quantumforge-spiral-poster.webp',
-            width: 880,
-            height: 500,
-            alt: 'A Prussian-ink wireframe spiral on a qubit scale, crossing a vermilion line marked Aer at 19.',
-            caption: 'The spiral widens as qubits are added. At the red line, Qiskit Aer takes the lead.',
-            scope: 'A drawing, not a capture. The line is at 19 qubits, where the two simulators cross in the chart above.',
-          },
+          drawing('crossover'),
         ],
         tags: ["Rust", "PyO3", "rayon"]
       },
@@ -560,16 +409,7 @@ export const DATA = {
           { href: "https://github.com/Ryukijano/2026-NVIDIA", label: "Code" },
           { href: "https://iquhack.mit.edu/", label: "iQuHACK" },
         ],
-        figure: {
-          kind: 'image',
-          src: '/assets/media/labs-barker.gif',
-          poster: '/assets/media/labs-barker-poster.webp',
-          width: 640,
-          height: 360,
-          alt: 'Thirteen ink squares flip one at a time while twelve autocorrelation bars shrink, ending at the Barker sequence with every bar within ±1.',
-          caption: 'A tabu search on the 13-bit problem, one flip at a time, from energy 302 down to 6: the Barker sequence.',
-          scope: 'Computed for this figure from a random start. In the team’s workflow, samples from CUDA-Q provide the start instead.',
-        },
+        figure: drawing('labs'),
         tags: ["CUDA-Q", "tabu search"]
       },
       {
@@ -580,16 +420,7 @@ export const DATA = {
         links: [{ href: "https://quantum-buddies.github.io", label: "Website" }],
         isBanner: true,
         year: 2025,
-        figure: {
-          kind: 'image',
-          src: '/assets/media/quantum-buddies-patch.gif',
-          poster: '/assets/media/quantum-buddies-patch-poster.webp',
-          width: 640,
-          height: 360,
-          alt: 'A square patch lettered Gyanateet Dutta, Sid Iliyasu and Dat Chi Le, joined by one circuit line.',
-          caption: 'Three names on one patch, joined by a circuit.',
-          scope: 'A banner for the three of us, not a result.',
-        },
+        figure: drawing('three-names'),
       },
       { 
         title: "Bradford Quantum Hackathon 2025", 
@@ -602,16 +433,7 @@ export const DATA = {
         featuredOrder: 1,
         role: 'Competitor, Quantum Buddies',
         note: "Built and evaluated during the hackathon. My teammates reported a Grand Prix win as well.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/bradford-method.gif',
-          poster: '/assets/media/bradford-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'Two groups of short ink ticks on warm paper, with a circle drawn around one group.',
-          caption: 'Sort the sequences into two groups, then ring the promoters.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('promoter'),
         tags: ["lambeq", "Quixer", "GRCh38"]
       },
       { 
@@ -624,16 +446,7 @@ export const DATA = {
         featuredOrder: 2,
         role: 'Competitor, team Quantum Bits',
         note: "First among the virtual participants in the Quantum Rings challenge, which is separate from the Yale Grand Prize.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/shor-algorithm.gif',
-          poster: '/assets/media/shor-algorithm-poster.webp',
-          width: 1280,
-          height: 800,
-          alt: 'Powers of seven modulo fifteen repeat every four steps. After the Fourier transform four equal bars stand at 0, 1/4, 1/2 and 3/4, and two greatest common divisors give 15 = 3 × 5.',
-          caption: 'How Shor’s algorithm splits 15. The powers of 7 repeat every four steps, the Fourier transform makes that rhythm readable, and the factors follow.',
-          scope: 'Worked out exactly for 15 and 7. These are not the counts from our run.',
-        },
+        figure: drawing('period'),
         tags: ["Quantum Rings"]
       },
       { 
@@ -646,16 +459,7 @@ export const DATA = {
         featuredOrder: 8,
         role: 'Competitor, Rolls-Royce challenge',
         note: "Hackathon work on a four-qubit model, as one of the teams on the Rolls-Royce challenge.",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/sqd-krylov.gif',
-          poster: '/assets/media/sqd-krylov-poster.webp',
-          width: 1280,
-          height: 800,
-          alt: 'Bars for sixteen four-bit strings. Four of them survive, lines carry those into a four-by-four matrix, and the matrix opens into four energy levels with the lowest in red.',
-          caption: 'Sample-based diagonalisation: keep the samples that have the right electrons, then let a classical computer solve the small matrix they leave.',
-          scope: 'Computed for a toy model of one atom on a metal. None of this is our hackathon data.',
-        },
+        figure: drawing('samples-to-levels'),
         tags: ["VQE", "SQD"]
       },
       { 
@@ -665,16 +469,7 @@ export const DATA = {
         link: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", 
         links: [{ href: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", label: "City of London report" }],
         year: 2025,
-        figure: {
-          kind: 'image',
-          src: '/assets/media/city-method.gif',
-          poster: '/assets/media/city-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'An ink graph of nodes and edges on warm paper, with one dark dot on a node.',
-          caption: 'A walker on a graph, choosing where to step next.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('quantum-walk'),
         tags: ["Quantum circuit Born machine", "quantum-walk MCMC"]
       },
       {
@@ -682,32 +477,14 @@ export const DATA = {
         desc: "A quantum circuit with a memory: each step hands its state to the next, the way a recurrent network does.",
         fullDesc: "Most quantum machine-learning circuits answer in one pass. This one works in steps. A parameterised circuit sits inside a loop that carries a continuous state forward, so each pass starts from where the last one stopped, as in a recurrent network. Scope: An early prototype, with no benchmark yet.",
         link: "https://github.com/Ryukijano/quantum-continuous-thought-machines",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/qctm-method.gif',
-          poster: '/assets/media/qctm-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'A loop of ink squares on warm paper, some darker than the rest.',
-          caption: 'The state goes round the loop and comes back as the start of the next step.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('state-loop'),
       },
       {
         title: "Quantum Error Correction",
         desc: "Catching errors you are not allowed to look at: repetition and surface codes, simulated in Stim.",
         fullDesc: "Look directly at a qubit and you destroy what it holds, so an error-correcting code watches the parity checks around it and works backwards. These experiments build repetition and surface codes in Stim, add noise, and decode what the checks report. You can play against a small decoder in the Playground. Scope: Simulator experiments with established codes.",
         link: "https://github.com/Ryukijano/quantum-error-correction",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/surface-code-decode.gif',
-          poster: '/assets/media/surface-code-decode-poster.webp',
-          width: 640,
-          height: 360,
-          alt: 'A distance-5 surface code: three X errors light four checks, a matching joins them, and the errors and the correction together form a stabiliser.',
-          caption: 'The decoder sees only the four lit checks. Its correction is not the same as the errors, and still cancels them.',
-          scope: 'An illustrative error pattern on a distance-5 surface code, paired by exhaustive search for this figure. Not output from Stim or PyMatching.',
-        },
+        figure: drawing('surface-code'),
         tags: ["Stim", "Qiskit"]
       },
       {
@@ -715,16 +492,7 @@ export const DATA = {
         desc: "The notebooks I still open when I want a circuit in front of me: textbook algorithms, variational methods and a little quantum machine learning.",
         fullDesc: "Everyone who learns quantum computing ends up with a folder like this one. Mine is in Qiskit, and covers the textbook algorithms, variational methods and a little quantum machine learning. I still go back to it when I want to see a circuit rather than think about one. Scope: Personal study notes and tutorials.",
         link: "https://github.com/Ryukijano/Qiskit_on_Qubit",
-        figure: {
-          kind: 'image',
-          src: '/assets/media/qiskit-method.gif',
-          poster: '/assets/media/qiskit-method-poster.webp',
-          width: 400,
-          height: 225,
-          alt: 'Three ink circuit lines on warm paper with a box on the middle line, and a grey wash that sweeps down across their ends.',
-          caption: 'Three wires, one gate, and a measurement at the end.',
-          scope: 'Generated illustration, not a capture.',
-        },
+        figure: drawing('grover'),
         tags: ["Qiskit"]
       },
     ]

@@ -2,8 +2,9 @@
  * The same sheet, written out as SVG: the stills on the page, the frames the
  * scripts look at, and the vector copy the studio hands over.
  *
- * `letter(string, style)` may return `{ width, glyphs }` with each glyph as an
- * outline, for a renderer that has no fonts. Without it the lettering is text.
+ * `letter(string, style)` returns `{ width, glyphs }` with each glyph as an
+ * outline, for a renderer that has no fonts. Without it the lettering is text,
+ * and `measure(string, style)` says how wide it comes out.
  */
 import { FACES, FALLOFF } from './sheet.js';
 
@@ -58,7 +59,7 @@ class Pen {
   }
 }
 
-export function svgSurface({ letter } = {}) {
+export function svgSurface({ letter, measure = (string, style) => letter(string, style).width }) {
   const defs = [];
   const body = [];
   const alphas = [1];
@@ -120,7 +121,7 @@ export function svgSurface({ letter } = {}) {
       }
       body.push('</g>');
     },
-    measure: (string, style) => (letter ? letter(string, style).width : string.length * style.size * 0.6),
+    measure,
     open({ at, scale, turn, alpha, clip }) {
       alphas.push(alphas.at(-1) * alpha);
       let cut = '';

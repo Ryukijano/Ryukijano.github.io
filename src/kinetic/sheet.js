@@ -17,6 +17,9 @@ export const FACES = {
   serif: '"Source Serif 4", Palatino, serif',
 };
 
+/** How a figure is drawn when it is shown the size of a postcard. */
+export const POSTCARD = { heavy: 1.8, quiet: true };
+
 const parts = new Map();
 const rgb = (hex) => {
   if (!parts.has(hex)) parts.set(hex, [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)));
@@ -89,6 +92,7 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
       if (points.length > 2) shape(through(points, true), { fill: ink, alpha });
     },
 
+    /** `null` for the fill leaves a ring. */
     dot([x, y], r, fill = 'ink', style = {}) {
       if (r > 0) shape((pen) => pen.arc(x, y, r * Math.sqrt(heavy), 0, 2 * Math.PI), { fill, ...style });
     },
@@ -138,11 +142,19 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
 /** A pen for a 2-D canvas context. */
 export function canvasSurface(ctx) {
   const alphas = [1];
+  const glows = new Map();
+  /** The faces lettered in so far, for whoever has to wait for them. */
+  const faces = new Set();
   const set = (alpha) => {
     ctx.globalAlpha = alphas.at(-1) * alpha;
   };
-  const font = ({ size, face, weight, italic }) => `${italic ? 'italic ' : ''}${weight} ${size}px ${FACES[face]}`;
+  const font = ({ size, face, weight, italic }) => {
+    const cut = `${italic ? 'italic ' : ''}${weight} 20px ${FACES[face]}`;
+    faces.add(cut);
+    return cut.replace('20px', `${size}px`);
+  };
   return {
+    faces,
     path(trace, { fill, stroke, w, dash, cap, join, alpha }) {
       set(alpha);
       ctx.beginPath();
@@ -176,9 +188,12 @@ export function canvasSurface(ctx) {
       ctx.translate(x, y);
       ctx.rotate(turn);
       ctx.scale(rx, ry);
-      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-      for (const [at, share] of FALLOFF) glow.addColorStop(at, `${ink}${Math.round(255 * share).toString(16).padStart(2, '0')}`);
-      ctx.fillStyle = glow;
+      if (!glows.has(ink)) {
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        for (const [at, share] of FALLOFF) glow.addColorStop(at, `${ink}${Math.round(255 * share).toString(16).padStart(2, '0')}`);
+        glows.set(ink, glow);
+      }
+      ctx.fillStyle = glows.get(ink);
       ctx.beginPath();
       ctx.arc(0, 0, 1, 0, 2 * Math.PI);
       ctx.fill();

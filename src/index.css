@@ -1339,29 +1339,387 @@ figcaption a {
   background: var(--color-ink);
 }
 
-/* The redrawn studies print in the stock's own ink, both papers. The
-   picked-out line is muted ink: the seal has exactly two homes, and a
-   drawing is not one of them. */
-.study-art svg {
+/* --------------------------------------------------------- live drawings */
+
+/*
+ * A figure that draws itself: two stills, one for each stock, and a canvas over
+ * them once it moves. Under it a ruled margin to drag along, with a tick where
+ * each step begins, and the step in words. The pin that marks the place is the
+ * one that holds the figures up.
+ */
+.drawing {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+}
+
+.drawing__still,
+.drawing__live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-4);
+}
+
+.run__rule {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 1.75rem;
+}
+
+/* The pin is 10px wide, so its middle runs from 5px in to 5px short. */
+.run__rule i {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(5px + var(--at) * (100% - 10px));
+  width: 1px;
+  height: 11px;
+  background: var(--color-ink-muted);
+}
+
+.run input {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-.study-art .ink {
-  stroke: var(--color-ink);
+.run input:active {
+  cursor: grabbing;
 }
 
-.study-art .muted-stroke {
-  stroke: var(--color-ink-muted);
+.run__rule input {
+  position: absolute;
+  inset: 0;
 }
 
-.study-art .ink-fill {
-  fill: var(--color-ink);
+.run input::-webkit-slider-runnable-track {
+  height: 10px;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 0 50% / calc(5px + var(--at) * (100% - 10px)) 2px no-repeat,
+    linear-gradient(var(--color-rule) 0 0) 0 50% / 100% 1px no-repeat;
 }
 
-.study-art .muted-fill {
-  fill: var(--color-ink-muted);
+.run input::-moz-range-track {
+  height: 10px;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 0 50% / calc(5px + var(--at) * (100% - 10px)) 2px no-repeat,
+    linear-gradient(var(--color-rule) 0 0) 0 50% / 100% 1px no-repeat;
+}
+
+.run input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: var(--color-ink);
+}
+
+.run input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ink);
+}
+
+.run input:hover::-webkit-slider-thumb {
+  background: var(--color-seal);
+}
+
+.run input:hover::-moz-range-thumb {
+  background: var(--color-seal);
+}
+
+/* A drawing is sharp at any size, so where there is a margin it takes some. */
+@media (min-width: 1100px) {
+  .print__body--narrow .plate--live {
+    margin-inline: -6rem;
+  }
+}
+
+/* Room for the longest step, so the page keeps still while they change. */
+.run__say {
+  min-height: 3em;
+  line-height: 1.5;
+}
+
+.run__do {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
+
+.run__do button,
+.run__do a {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.run__do button:hover,
+.run__do a:hover {
+  color: var(--color-seal);
+}
+
+.run__knob {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: max-content minmax(6rem, 14rem);
+  gap: var(--space-4);
+  align-items: center;
+  height: 2.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+/* The number may go from one figure to three without pushing the rule along. */
+.run__knob b {
+  display: inline-block;
+  min-width: 3ch;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .run__say {
+    min-height: 4.5em;
+  }
+
+  .run__do {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+}
+
+/* The wall: every drawing the size of a postcard, on the bare paper. */
+
+/* Thirty hang in six columns, in five, in three or in two, and never leave a
+   gap at the end. */
+.wall {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
+@media (max-width: 1100px) {
+  .wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wall a {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.wall span {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+}
+
+.wall a:hover span,
+.wall a[aria-current] span {
+  color: var(--color-ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+
+/* The studio: a sheet on the bench, and its record beside it. */
+
+.studio__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 3.5rem;
+  align-items: end;
+  padding: 3rem var(--edge) 2.5rem;
+}
+
+.studio__head p {
+  max-width: var(--measure-read);
+}
+
+.bench {
+  display: grid;
+  grid-template: 'table words' 1fr 'run words' auto / minmax(0, 1fr) minmax(0, 24rem);
+  gap: 0 3.5rem;
+  padding: 0 var(--edge);
+}
+
+.bench__table {
+  grid-area: table;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-washi-deep);
+}
+
+/* As large as the bench is wide or the window is tall, whichever is less. */
+.bench__sheet {
+  width: min(100%, var(--ratio) * (100svh - 15rem));
+}
+
+.bench__sheet .drawing {
+  aspect-ratio: var(--ratio);
+}
+
+/* The bench may hold the other stock from the page's. */
+.bench__sheet[data-paper='dark'] .ink__still--light,
+.bench__sheet[data-paper='light'] .ink__still--dark {
+  display: none;
+}
+
+.bench__sheet[data-paper='light'] .ink__still--light,
+.bench__sheet[data-paper='dark'] .ink__still--dark {
+  display: block;
+}
+
+.bench__run {
+  grid-area: run;
+}
+
+.bench__words {
+  grid-area: words;
+}
+
+.bench__words h2 {
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.bench__words p {
+  margin-top: var(--space-3);
+}
+
+.bench__words .plate__scope {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.bench__record {
+  margin-top: var(--space-4);
+  border-bottom: var(--hairline);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.bench__record > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+  border-top: var(--hairline);
+  padding: 0.4rem 0;
+}
+
+.bench__record dt {
+  color: var(--color-ink-muted);
+}
+
+.bench__record dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+}
+
+.bench__record button,
+.bench__record a {
+  min-height: 1.9rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  line-height: 1.9rem;
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+.bench__record button[aria-pressed='false'] {
+  color: var(--color-ink-muted);
+  text-decoration-color: transparent;
+}
+
+.bench__record button[aria-pressed='true'] {
+  text-decoration-color: currentColor;
+}
+
+.bench__record button:hover,
+.bench__record a:hover {
+  color: var(--color-seal);
+}
+
+@media (max-width: 999px) {
+  .studio__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bench {
+    grid-template: 'table' 'run' 'words' / minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .bench__table {
+    margin: 0 calc(-1 * var(--edge));
+    padding: var(--space-4) var(--edge);
+  }
+
+  .bench__words {
+    margin-top: var(--space-5);
+  }
+
+  .bench__record button,
+  .bench__record a {
+    min-height: 44px;
+    line-height: 44px;
+  }
+}
+
+/* Without a script there is nothing to run, and the still stands alone. */
+@media (scripting: none) {
+  .run {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------- gallery */

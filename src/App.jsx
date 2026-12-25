@@ -11,6 +11,7 @@ import HomePage from './pages/HomePage';
 import NotePage from './pages/NotePage';
 import PlaygroundPage from './pages/PlaygroundPage';
 import ResearchPage from './pages/ResearchPage';
+import StudioPage from './pages/StudioPage';
 import ToolsPage from './pages/ToolsPage';
 import WorkPage from './pages/WorkPage';
 import WritingPage from './pages/WritingPage';
@@ -32,6 +33,8 @@ function Page({ route }) {
       return <ToolsPage />;
     case 'figures':
       return <FiguresPage />;
+    case 'studio':
+      return <StudioPage id={route.drawing} />;
     case 'case-study':
       return <CaseStudyPage project={findProject(route.slug)} />;
     case 'note':

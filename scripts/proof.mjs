@@ -5,7 +5,7 @@
  */
 import { H, W } from '../src/kinetic/geometry.js';
 import { makeSheet } from '../src/kinetic/sheet.js';
-import { defaults } from './draw-svg.mjs';
+import { defaults, prepare } from './draw-svg.mjs';
 import { letter } from './lettering.mjs';
 
 const EDGE = 6;
@@ -66,7 +66,7 @@ export function proof(scene, t, { stock = 'light', knobs = defaults(scene) } = {
     },
     stock,
   );
-  scene.draw(s, t, scene.setup?.(knobs), knobs);
+  scene.draw(s, t, prepare(scene, knobs), knobs);
 
   const seen = words.filter((word) => word.alpha > 0.5);
   for (const word of seen) {

@@ -1,6 +1,6 @@
 import { SUBJECT_BY_OLD_SLUG } from '../data/portfolio';
 
-const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools', 'figures'];
+const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools', 'figures', 'studio'];
 
 export function normalizePath(pathname) {
   if (!pathname) return '/';
@@ -28,6 +28,9 @@ export function resolveRoute(pathname) {
   if (path.startsWith('/notes/')) {
     const slug = path.split('/')[2] || '';
     return { kind: 'note', slug };
+  }
+  if (path.startsWith('/studio/')) {
+    return { kind: 'studio', drawing: path.split('/')[2] };
   }
   if (path.startsWith('/persona/')) {
     const slug = path.split('/')[2] || '';
