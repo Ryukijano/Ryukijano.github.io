@@ -1,6 +1,6 @@
 Finding the ground-state energy of a molecule is one of the jobs quantum computers are meant to be good at. Before you can run anything, though, you have to choose a circuit, and it has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
-It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it never left the starting line, and the best number we recorded turned out to be a rounding error. This is an account of all three, and of the reason, which was not where I expected it.
+It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it never left the starting line, and the best number we recorded turned out to be a rounding error. This is how each of those happened, and why, which was not where I expected it.
 
 ## From GQE to a conditioned GQE
 

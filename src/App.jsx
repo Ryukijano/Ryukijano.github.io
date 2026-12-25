@@ -6,15 +6,12 @@ import { routeMeta } from './lib/routeMeta';
 import { PathContext, usePath } from './lib/usePath';
 import CaseStudyPage from './pages/CaseStudyPage';
 import HomePage from './pages/HomePage';
-import WorkPage from './pages/WorkPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Page({ route }) {
   const Fetched = FETCHED[route.kind];
-  if (Fetched) return <Fetched id={route.drawing ?? route.slug} />;
+  if (Fetched) return <Fetched id={route.drawing ?? route.slug ?? route.subject} />;
   switch (route.kind) {
-    case 'work':
-      return <WorkPage initial={route.subject} />;
     case 'case-study':
       return <CaseStudyPage project={findProject(route.slug)} />;
     case 'home':

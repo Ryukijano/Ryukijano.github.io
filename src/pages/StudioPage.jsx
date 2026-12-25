@@ -169,7 +169,7 @@ export default function StudioPage({ id = FIRST }) {
         <header className="studio__head">
           <h1 className="head__title">Kinetic Studio</h1>
           <p>
-            Thirty drawings, and the bench they were made on. Each is a small program that can draw any moment of itself,
+            Thirty-one drawings, and the bench they were made on. Each is a small program that can draw any moment of itself,
             so you can stop it, turn it, and take a frame or a film away with its caption attached.
           </p>
         </header>

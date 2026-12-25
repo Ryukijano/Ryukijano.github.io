@@ -27,7 +27,7 @@ function byYear(projects) {
   return [...groups].sort(([a], [b]) => rank(b) - rank(a)).map(([year, rows]) => [year, rows.sort(withinYear)]);
 }
 
-export default function WorkPage({ initial = null }) {
+export default function WorkPage({ id: initial = null }) {
   const [subject, setSubject] = useState(initial);
   const [year, setYear] = useState(null);
   const list = useRef(null);

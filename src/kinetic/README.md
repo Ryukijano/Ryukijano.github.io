@@ -12,6 +12,9 @@ svg.js        the same sheet written out as SVG
 pace.js       how fast it goes by, so that every sentence can be read
 plate.js      the figure with its words printed round it, for a frame or a film
 player.js     runs one on the page
+take.js       hands one over from the studio, as a frame, as shapes or as a film
+rewrite.js    runs a reader's own version of one, on the Tools page
+index.js      fetches a scene by its id
 scenes/       one file per drawing; its name is its id
 ```
 

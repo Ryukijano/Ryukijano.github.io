@@ -1,9 +1,9 @@
-import { MyComposition } from "./Composition";
+import { Plate } from "./Plate";
+import { Reel } from "./Reel";
 
-export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <MyComposition />
-    </>
-  );
-};
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Reel />
+    <Plate />
+  </>
+);

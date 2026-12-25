@@ -31,7 +31,8 @@ const escaped = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;'
 
 describe('the register', () => {
   it('has an entry for every program but the one on the Tools page, and no other', () => {
-    expect(hung).toHaveLength(30);
+    // One over a multiple of 2, 3, 5 and 6: the wall's last row is one drawing and an invitation.
+    expect(hung.length % 30).toBe(1);
     expect([...Object.keys(DRAWINGS), EXAMPLE.scene].sort()).toEqual(programs.sort());
     expect(EXAMPLE.scene).toBe('sunrise');
     for (const words of [EXAMPLE.name, EXAMPLE.alt]) expect(words).toMatch(/\S/);
@@ -136,7 +137,7 @@ describe('where they hang', () => {
     expect(page('studio')).toContain(`data-drawing="${hung[0][0]}"`);
   });
 
-  it('and all thirty are on the wall, in order, in the studio and at home', () => {
+  it('and all of them are on the wall, in order, in the studio and at home', () => {
     const tiles = (html) => [...html.slice(html.indexOf('<ul role="list" class="wall')).matchAll(/<a href="\/studio\/([\w-]+)"([^>]*)>/g)].slice(0, hung.length);
     const names = (html) => tiles(html).map(([, id]) => id);
     for (const path of ['index', 'studio', ...hung.map(([id]) => `studio/${id}`)]) {

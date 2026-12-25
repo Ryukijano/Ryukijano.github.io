@@ -1,6 +1,6 @@
 /**
  * Pages whose script is fetched when they are first wanted, so that the ones
- * people land on (the home page, the work and its case studies) do not carry
+ * people land on (the home page and the case studies) do not carry
  * them. A page has to be here before it is rendered: the build, the first load
  * and every change of address wait for `fetchPage`.
  */
@@ -12,6 +12,7 @@ const LATE = {
   research: () => import('../pages/ResearchPage'),
   studio: () => import('../pages/StudioPage'),
   tools: () => import('../pages/ToolsPage'),
+  work: () => import('../pages/WorkPage'),
   writing: () => import('../pages/WritingPage'),
 };
 

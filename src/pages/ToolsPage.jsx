@@ -23,7 +23,7 @@ export default function ToolsPage() {
         <section className="band" aria-labelledby="own">
           <div className="band__head">
             <h2 id="own">A drawing is a small program</h2>
-            <Link href="/studio">The other thirty</Link>
+            <Link href="/studio">All the drawings</Link>
           </div>
           <p className="band__lede">
             It is handed a sheet of paper and a time, and it draws that moment. That is the whole contract, and it is
@@ -43,7 +43,7 @@ export default function ToolsPage() {
         </section>
 
         <section className="band" aria-labelledby="others">
-          <h2 id="others">Other people’s</h2>
+          <h2 id="others">Other people’s software</h2>
           <ul role="list" className="texts">
             {TOOLS.map((tool) => (
               <li key={tool.name}>

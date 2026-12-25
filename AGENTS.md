@@ -36,13 +36,18 @@ figure states what its result rests on. That restraint is the personality.
 src/
   data/          portfolio.js, selected.js, prints.js, publications.js, … — all the content
   content/       long-form notes and case studies
-  lib/           navigation, usePath, Link, routeMeta, ink-gl (print shader), sims, surface
-  pages/         Home, Work, CaseStudy, Research, Playground, Writing, About, …
-  components/    SiteNav, SiteFooter, Print, Playground, Story, Atmosphere
+  kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
+  lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
+  pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, Writing, About, …
+  components/    SiteNav, SiteFooter, Print, Plate, Drawing, PinnedFigure, SurfaceCode, Workbench, …
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
+  print-stills.mjs   prints the still of every drawing, on both stocks
+  print-cards.mjs    prints the picture each shared link carries
+  look.mjs           a contact sheet of one drawing, to look at while making it
   make-prints.mjs    cuts the moving prints and their motion masks
+  make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
@@ -67,23 +72,33 @@ and `dist/content/notes/<slug>.json`, and adds it to the sitemap. Notes take
 no figures. Internal links in the Markdown navigate in-app; external ones open
 with `rel="noopener noreferrer"`.
 
+## Drawing a figure
+
+Read `src/kinetic/README.md`. A drawing is one file in `src/kinetic/scenes/` and
+one entry in `src/data/drawings.js` (name, alt, caption, scope), shown with
+`drawing('<id>')` in a project's `figure` or `figures`. Look at it with
+`node scripts/look.mjs <id>` on both stocks before calling it done. The build
+prints its stills and share card, and it joins the studio and the wall by itself.
+The number of drawings is written out in a few headings: `grep -ri thirty-one src`.
+
 ## Commands
 
 ```sh
 npm install
 npm run dev          # localhost:5173
 npm run video        # Remotion Studio, from video/ (npm install there first)
-npm test             # design tokens, link health, surface code, assets
+npm test             # design tokens, link health, drawings, surface code, assets
 npm run build        # client build, SSR build, prerender, budget check
 npm run lint
-npx playwright test  # layout and accessibility across ten viewports
+npx playwright test  # layout, motion and accessibility across ten viewports
 ```
 
 `npm run build` must come before `npm test` in CI, because the link-health
 test asserts against `dist/`.
 
-`video/` is a separate Remotion 4.0.539 project (the blank template). It is
-not imported by the site, so it never enters the GitHub Pages bundle. Install
+`video/` is a separate Remotion 4.0.539 project that films the drawings; see
+`video/README.md`. It imports from `src/kinetic`, never the other way round, so
+it never enters the GitHub Pages bundle. Install
 its dependencies with `npm install --prefix video` before `npm run video`.
 Remotion agent skills live in `.agents/skills/`.
 
@@ -91,6 +106,8 @@ Remotion agent skills live in `.agents/skills/`.
 
 - Content goes in `src/data/` or `src/content/`, never inline in a component.
 - The decorative prints are never evidence. No caption ties one to research.
+- A drawing that shows a quantity computes it. One that does not says it is a
+  schematic, and invents nothing that looks like a result.
 - Use one name, Gyanateet Dutta. File work by subject, not by handle.
 - Use the existing classes. A new one needs a reason that is not "this page is
   different".

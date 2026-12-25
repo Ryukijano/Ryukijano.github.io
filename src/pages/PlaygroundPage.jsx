@@ -62,7 +62,7 @@ export default function PlaygroundPage() {
           <ul role="list" className="lines">
             <li>
               <Link href="/studio">Kinetic Studio</Link>
-              <span>Thirty drawings that draw themselves, to stop, turn and take away</span>
+              <span>Thirty-one drawings that draw themselves, to stop, turn and take away</span>
             </li>
             <li>
               <Link href="/figures">Pinned figures</Link>

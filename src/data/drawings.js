@@ -52,6 +52,12 @@ export const DRAWINGS = {
     scope: 'A schematic: the sizes of the stones and the holes are invented. In the project fixed rules make the choice, and check for patterns such as email addresses and card numbers. A name in plain text can get through, and you can also ask for the cloud yourself.',
   },
   // AI & Robotics
+  phases: {
+    name: 'Where a phase ends',
+    alt: 'A picture scroll stretched between two rollers, with the stomach wall running across it like a coast. The same small domed growth appears again and again along it: marked, lifted on a swell, cut round, and floating free over a clean bed. A round window like a full moon passes over each, and under it a ribbon is woven in dots, waves, slashes and lozenges, with one stretch in red where two of the weaves tangle.',
+    caption: 'An operation, unrolled like a picture scroll. The model weaves a new pattern for each phase, and where one phase runs into the next the ribbon takes a while to make up its mind.',
+    scope: 'A schematic, drawn by hand: not a real operation, and the wavering is not the model’s output. Four everyday words stand in for the phases. The model itself is shown the endoscope’s view from inside the stomach, never the wall cut through like this.',
+  },
   'tool-tracks': {
     name: 'The lost tool',
     alt: 'The round view of an endoscope, cut into a field of solid ink, with three tools in silhouette over an engraved ground: a grasper marked with a circle, a hook with a triangle, scissors with a square. The ground slides, the grasper leaves the view, and a dashed outline keeps its place outside until it comes back.',

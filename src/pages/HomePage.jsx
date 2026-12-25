@@ -18,18 +18,7 @@ function Selected({ item }) {
   return (
     <li className="pick">
       <div className="pick__figure">
-        {item.still ? (
-          <img
-            src={item.still}
-            alt={figure.alt}
-            width={figure.width}
-            height={figure.height}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <Drawing figure={figure} />
-        )}
+        <Drawing figure={figure} />
       </div>
       <div className="pick__text">
         <h3 className="pick__title">
@@ -96,7 +85,7 @@ export default function HomePage() {
 
         <section className="band" aria-labelledby="wall">
           <div className="band__head">
-            <h2 id="wall">Thirty drawings that draw themselves</h2>
+            <h2 id="wall">Thirty-one drawings that draw themselves</h2>
             <Link href="/studio">Open the studio</Link>
           </div>
           <p className="band__lede">

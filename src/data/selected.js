@@ -2,12 +2,11 @@
  * The five projects on the home page. Each opens with one number, and the line
  * under it says what that number is and is not. Both repeat what the case
  * study states, and the picture is one of its figures: the first, unless
- * `figure` says which. A recorded figure is held `still` here; a drawn one runs.
+ * `figure` says which.
  */
 export const SELECTED = [
   {
     slug: 'aims-surgical-phase-detection',
-    still: '/assets/media/esd-comparison-poster.webp',
     title: 'Which phase of the operation is this?',
     number: '89.5%',
     scope: 'accuracy on the paper’s patient test set, for one procedure',

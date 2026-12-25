@@ -1,54 +1,40 @@
-# Remotion video
+# Films of the drawings
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+A [Remotion](https://www.remotion.dev) project that films the programs in
+`../src/kinetic`. Nothing is drawn here: the scenes, their inks, their pace and
+the plate printed round them are the site's own, so a film and the page can
+never show two versions of one figure.
 
-Welcome to your Remotion project!
+| composition | what it is |
+|---|---|
+| `Reel-wide` | the 52-second film, 1920 by 1080, for YouTube and X |
+| `Reel-tall` | the same film, 1080 by 1920, for a phone |
+| `Plate` | any one drawing as a finished plate, with its caption and scope |
 
-## Commands
+All of them run at 60 frames a second and are silent.
 
-**Install Dependencies**
+```sh
+npm install --prefix video     # once
+npm run video                  # Remotion Studio, to look and scrub
 
-```console
-npm i --loglevel=error
+cd video
+npx remotion render Reel-wide out/reel-wide.mp4
+npx remotion render Plate out/walk.mp4 \
+  --props='{"scene":"quantum-walk","stock":"dark","format":"1:1"}'
+npm run lint                   # eslint and the type checker
 ```
 
-**Start Preview**
+`scene` is a file name from `src/kinetic/scenes`, `stock` is `light` or `dark`,
+and `format` is one of the shapes in `src/kinetic/plate.js`.
 
-```console
-npm run dev
-```
+## Changing the reel
 
-**Render video**
+`src/Reel.tsx` lists the excerpts: which drawing, from which moment to which, the
+sentence under it and its scope. Keep the scope. A film travels without the page
+that explains it. Look at a few frames with `npx remotion still` before
+rendering the whole of it.
 
-```console
-npx remotion render
-```
+## Licence
 
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Remotion is free for individuals and small companies. Larger ones need a
+[licence](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).

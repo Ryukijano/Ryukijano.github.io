@@ -420,6 +420,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .site-nav__links a {
+  padding: 0.25rem 0.3rem;
+  margin-inline: -0.3rem;
   text-decoration-line: underline;
   text-decoration-color: transparent;
 }
@@ -435,7 +437,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 
 .site-nav__theme {
   margin-left: 0.15rem;
-  padding: 0.1rem 0.25rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.4rem;
   background: transparent;
   border: var(--hairline);
   font-family: var(--font-sans);
@@ -448,7 +451,12 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   color: var(--color-seal);
 }
 
+/* On a phone it is two rows, too much of a small window to hold on to. */
 @media (max-width: 720px) {
+  .site-nav {
+    position: static;
+  }
+
   .site-nav__bar {
     height: auto;
     flex-direction: column;
@@ -1323,16 +1331,16 @@ figcaption a {
   background: var(--color-seal);
 }
 
-/* A drawing is sharp at any size, so where there is a margin it takes some. A
-   longer edge leans half as far, or a horizon in it looks like a mistake. */
+/* A drawing has a rule to drag and sentences to read under it, so it hangs
+   straight. It is sharp at any size, and where there is a margin it takes some. */
+.plate--live,
+.plate--live.plate--flip {
+  --pin-tilt: 0deg;
+}
+
 @media (min-width: 1100px) {
   .print__body--narrow .plate--live {
-    --pin-tilt: -0.7deg;
     margin-inline: -6rem;
-  }
-
-  .print__body--narrow .plate--live.plate--flip {
-    --pin-tilt: 0.6deg;
   }
 }
 
@@ -1412,8 +1420,8 @@ figcaption a {
 
 /* The wall: every drawing the size of a postcard, on the bare paper. */
 
-/* Thirty hang in six columns, in five, in three or in two, and never leave a
-   gap at the end. */
+/* In six columns, in five, in three or in two, thirty-one leave one drawing on
+   the last row, and an invitation has the rest of it. */
 .wall {
   margin-top: var(--space-6);
   display: grid;
@@ -1449,7 +1457,13 @@ figcaption a {
   }
 }
 
-.wall a {
+.wall__own {
+  grid-column: 2 / -1;
+  align-self: center;
+  max-width: 22rem;
+}
+
+.wall li:not(.wall__own) a {
   display: block;
   font-family: var(--font-sans);
   font-size: var(--step--1);
@@ -2356,6 +2370,8 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 .ledge nav a {
+  min-width: 1.5rem;
+  padding-block: 0.25rem;
   text-decoration-line: underline;
 }
 
@@ -2377,7 +2393,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 .toy {
   margin-top: var(--space-5);
   display: grid;
-  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(34rem, 55%)) minmax(0, 1fr);
   gap: 2rem 3.5rem;
   align-items: center;
   font-family: var(--font-sans);

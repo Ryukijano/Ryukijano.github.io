@@ -80,7 +80,7 @@ describe('the program to rewrite', () => {
     expect(html).toMatch(/<button type="button" disabled="">Put it back<\/button>/);
   });
 
-  it('is not one of the thirty, so it hangs nowhere else', () => {
+  it('is not in the register, so it hangs nowhere else', () => {
     expect(DRAWINGS).not.toHaveProperty([EXAMPLE.scene]);
     expect(existsSync(join(DIST, `studio/${EXAMPLE.scene}.html`))).toBe(false);
   });

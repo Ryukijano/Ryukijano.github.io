@@ -8,18 +8,36 @@ const at = (n) => PAD + n * STEP;
 
 /** Click a qubit to flip it; the decoder sees only the checks that light. */
 export function SurfaceCode() {
-  const [errors, setErrors] = useState(() => new Set([6, 11, 18]));
+  const [errors, set] = useState(() => new Set([6, 11, 18]));
+  const [touched, setTouched] = useState(false);
+  const setErrors = (next) => {
+    setTouched(true);
+    set(next);
+  };
+  // One stop for the Tab key, and the arrow keys go from qubit to qubit.
+  const [here, setHere] = useState(0);
+  const step = (event) => {
+    const [dr, dc] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key] ?? [];
+    if (dr === undefined) return;
+    event.preventDefault();
+    const [r, c] = [Math.floor(here / D) + dr, (here % D) + dc];
+    if (Math.min(r, c) < 0 || Math.max(r, c) >= D) return;
+    setHere(r * D + c);
+    event.currentTarget.parentNode.querySelector(`[data-qubit="${r * D + c}"]`).focus();
+  };
   const [rate, setRate] = useState(5);
   const [trial, setTrial] = useState(null);
   const lit = useMemo(() => syndrome(errors), [errors]);
   const fix = useMemo(() => decode(lit), [lit]);
   const fooled = isLogicalError(errors, fix);
 
-  const verdict = !errors.size
+  const verdict = !touched
+    ? 'Three qubits are flipped, and the decoder has found a repair that works. Flip some more to beat it.'
+    : !errors.size
     ? 'No errors. Flip a qubit to start.'
     : fooled
       ? lit.length
-        ? 'Fooled. Every check is quiet again, but the correction completed a chain from side to side, and the stored bit is flipped.'
+        ? 'Fooled. The correction would quiet every check, but it completes a chain from side to side and flips the stored bit.'
         : 'Fooled. Your chain already runs from side to side, so no check is lit, the decoder does nothing, and the stored bit is flipped.'
       : lit.length
         ? 'Corrected. The decoder never saw your errors, only the lit checks, and the stored bit survived.'
@@ -39,7 +57,7 @@ export function SurfaceCode() {
 
   return (
     <div className="toy">
-      <svg className="toy__board" viewBox={`0 0 ${SIDE} ${SIDE}`} role="group" aria-label="A distance-five surface code. Each of the 25 qubits is a switch.">
+      <svg className="toy__board" viewBox={`0 0 ${SIDE} ${SIDE}`} role="group" aria-label="A distance-five surface code. Each of the 25 qubits is a switch. The arrow keys go from one to the next.">
         {CHECKS.map((check, i) => {
           const on = lit.includes(i);
           const [r, c] = check.at;
@@ -67,11 +85,14 @@ export function SurfaceCode() {
               key={q}
               className={`qubit${flipped ? ' is-flipped' : ''}${fix.has(q) ? ' is-fixed' : ''}`}
               role="switch"
-              tabIndex={0}
+              tabIndex={q === here ? 0 : -1}
+              data-qubit={q}
+              onFocus={() => setHere(q)}
               aria-checked={flipped}
               aria-label={`Qubit row ${Math.floor(q / D) + 1}, column ${(q % D) + 1}${fix.has(q) ? ', corrected' : ''}`}
               onClick={() => setErrors(toggle(errors, q))}
               onKeyDown={(event) => {
+                step(event);
                 if (event.key !== ' ' && event.key !== 'Enter') return;
                 event.preventDefault();
                 setErrors(toggle(errors, q));

@@ -346,15 +346,12 @@ describe('the moving prints', () => {
 });
 
 describe('the selected work on the home page', () => {
-  it('shows a figure the case study has: a drawing live, a recording held still', () => {
-    for (const { slug, still, figure = 1 } of SELECTED) {
+  it('shows a drawing the case study has', () => {
+    for (const { slug, figure = 1 } of SELECTED) {
       const shown = projectFigures(findProject(slug) ?? {})[figure - 1];
-      expect(shown, slug).toBeTruthy();
-      if (shown.kind === 'drawing') expect(still, slug).toBeUndefined();
-      else expect(still, slug).toBe(shown.poster ?? shown.src);
+      // Never a recording: somebody's body is not to be set going by scrolling past it.
+      expect(shown?.kind, slug).toBe('drawing');
     }
-    // One real operation, and four things that draw themselves.
-    expect(SELECTED.filter(({ still }) => still).map(({ slug }) => slug)).toEqual(['aims-surgical-phase-detection']);
   });
 
   it('states only facts that the case study also states', () => {

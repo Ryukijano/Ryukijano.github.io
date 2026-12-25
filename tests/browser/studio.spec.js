@@ -1,6 +1,6 @@
 /**
  * The studio: one drawing on the bench, five sheets and two papers to print it
- * on, three ways to take it home, and all thirty on the wall. Its script is
+ * on, three ways to take it home, and every drawing on the wall. Its script is
  * fetched when it is wanted, so getting there and back is tested here as well.
  */
 import { readFile } from 'node:fs/promises';
@@ -110,7 +110,7 @@ test.describe('the bench', () => {
   });
 });
 
-test('each of the thirty is the same picture live as it is printed', async ({ page }) => {
+test('each of them is the same picture live as it is printed', async ({ page }) => {
   // One program and two pens: SVG for the still, and a canvas for everything
   // else. Where they part, the figure jumps as the canvas takes over.
   test.setTimeout(90_000);

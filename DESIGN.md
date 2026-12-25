@@ -16,9 +16,12 @@ The light stock stays washi. The dark stock answers the owner's request for a
 night setting: indigo-black paper, warm ink, and the same single vermilion seal.
 Neither uses a blurred shadow, and the grain stays *under* the text.
 
-The home page adds one idea: **one picture, three ways**. The owner's plate
-runs a wave from woodblock print through pixels to wireframe, and every moving
-print on the site can be seen in the same three states. See *The moving prints*.
+The home page adds one idea: **a picture is something you build**. The owner's
+plate runs a wave from woodblock print through pixels to wireframe, and it now
+builds itself in front of the reader, each third by its own method. Everything
+else that moves follows from that. Every moving print can be seen in the same
+three states, and every method figure is a program that draws itself. See *The
+moving prints* and *Drawings that draw themselves*.
 
 One name is used throughout, Gyanateet Dutta. The site once split the work
 between three handles; projects are now filed by subject (Graphics & Systems,
@@ -67,13 +70,17 @@ Nothing else. `tests/tokens.test.js` walks every rule that references
 `--color-seal` and fails on any selector that is neither of those, because an
 accent that starts appearing elsewhere stops meaning either.
 
+Inside a drawing the seal has the same job in another form: it picks out the one
+thing the caption points to. If two things are red, neither is. On a printed
+plate, a share card or a film it also signs the sheet, as an artist's seal does.
+
 ## Type — three families, one scale
 
 - **Source Serif 4** — body and display. The site's voice. Keeps its `opsz`
   axis: 41.6px display against 17px body is real optical work.
 - **IBM Plex Sans** — UI and metadata. Weight 400 only.
-- **IBM Plex Mono** — kickers, subject labels, tabular years, BibTeX. Never runs
-  prose. `font-variant-numeric: tabular-nums` everywhere a year appears.
+- **IBM Plex Mono** — kickers, subject labels, tabular years, BibTeX, code, and
+  the lettering inside a drawing. Never runs prose. `font-variant-numeric: tabular-nums` everywhere a year appears.
 
 A 1.25 modular scale on a 17px body, `--step--2` (0.72rem) through `--step-5`
 (3.24rem). The tests assert the ratio holds at 1.25 ± 0.02 from `--step--1`
@@ -137,15 +144,18 @@ moon once lost a slice to a cell boundary.
 same picture. The pointer carries a small lens of the next state. These are the
 only controls on it, set as plain text with an underline; there is no panel.
 
-**One at a time.** Only the most visible print on the page is drawn, and Pause
-stops all of them, the cat and the case-study GIFs included. Under
+**One at a time.** Only the most visible picture on the page moves, prints and
+drawings alike. Two that are seen equally well take turns, a loop each, and one
+the reader points at or presses Play on goes first. Pause stops all of them, the
+cat and the case-study loops included. Under
 `prefers-reduced-motion` nothing moves until the reader presses Play, and asking
 for Pixels or Wireframe changes the picture without starting motion.
 
 **The still is the picture.** Every print is an ordinary `<img>` in the HTML and
 the canvas is laid over it once it has drawn. With no WebGL, no JavaScript or a
 lost context the still stays. The shader is a separate chunk, fetched when a
-print is first due to move, and has its own 10 kB budget with the toys.
+print is first due to move, under the 5 kB that any script fetched on demand
+may weigh.
 
 The home page's two stills are one per stock, and only the one in use is
 fetched: a script in the head preloads it, since a plain preload tag cannot know
@@ -159,6 +169,77 @@ the page, says what it leaves out, and links to the project it comes from.
 `tests/surface.test.js` checks the claim the first one makes: every one- and
 two-qubit error is corrected, and a row of three is not. The home page carries
 that toy alone.
+
+## The Kanagawa plate
+
+The plate beside the story makes itself once, the first time it is well on
+screen, and then stays finished. The print goes down a block at a time, the
+pixels light red, green, then blue, and the wireframe is traced before its cells
+fill. After that it has the same rule, Play and sentences as any drawing.
+
+`src/lib/press.js` builds it from the finished photograph and one small plan
+that `scripts/make-plate.mjs` read out of it, so its last frame is the picture,
+pixel for pixel. With no WebGL2, no JavaScript or a slow graphics card, the still
+is there from the start and the button is disabled.
+
+## Drawings that draw themselves
+
+Every method figure is a small program in `src/kinetic/scenes`: it is given a
+sheet of paper and a time, and draws that moment. They replaced a set of looping
+GIFs and generated illustrations. A program is sharp at any size, prints on both
+stocks, can be stopped and dragged, says what it is doing in words, and can be
+checked: where a figure shows a quantity it computes it from its definition.
+
+- **They are prints, not diagrams in boxes.** One large subject, a mass of solid
+  ink, pencil before ink, one seal. `src/kinetic/README.md` has the rules.
+- **Every step can be read.** Under a figure runs one sentence for each step, and
+  a step too short for its sentence is slowed until it is not (`pace.js`:
+  seventeen letters a second). No step is ever hurried.
+- **The still is the picture.** The build prints each drawing's still from the
+  same program, once per stock, and the live canvas is laid over it. Without
+  JavaScript, or under reduced motion, the still is the whole figure.
+- **A live figure hangs straight.** It has a rule to drag and sentences to read,
+  so it takes the fastener and the offset edge of a pinned figure, not the tilt.
+- **Small ones lose their lettering.** On the home page and the wall, a drawing
+  drops the words nobody could read at that size and carries heavier lines.
+
+**The studio** (`/studio`, and `/studio/<id>` for each) is one drawing on a
+bench. Its numbers can be turned, and a frame or a film of it can be taken away
+on either stock and in five shapes. Everything it hands over in a shape other
+than the bare figure has the caption, the scope and the name printed on it, so a
+picture that leaves the site takes its evidence with it.
+
+**The wall** is all of them as postcards, on the studio page and at home. They
+hold still until pointed at, and then follow the pointer from first moment to
+last. Its columns are 6, 5, 3 and 2. There are thirty-one drawings, so the last
+row is always one drawing and an invitation to write the next. Keep the count
+one over a multiple of 30, or rethink that row.
+
+**The Tools page** prints the whole program of the shortest drawing and lets the
+reader rewrite it. What they type runs in their own tab and goes nowhere. A
+mistake is named, a loop that never ends is stopped, and the last version that
+worked stays on the sheet.
+
+**Films** are rendered from the same programs by `video/`. A film leaves the site
+without the page that explains it, so every excerpt carries its scope too.
+
+**Share cards.** The picture a link carries is printed by the build: the page's
+own figure, its name and its address, 1200 by 630.
+
+## Weight
+
+`scripts/check-budget.mjs` fails the build over any of these, all gzipped.
+
+| what | budget |
+|---|---|
+| scripts every page loads | 100 kB |
+| each script fetched on demand | 5 kB |
+| the stylesheet | 10 kB |
+| each printed still | 20 kB |
+
+The home page and the case studies are in the first of those, since people land
+on them. Every other page is fetched when it is wanted (`src/lib/pages.js`), and
+so is each drawing, the shaders, the studio's exporter and the Tools compiler.
 
 ## Figures
 
@@ -174,21 +255,18 @@ because it qualifies one image rather than the whole project. This is enforced
 by `tests/link-health.test.js`, along with dimensions (so nothing shifts), alt
 text, and a 700 kB cap per asset.
 
-The animated figures from the earlier field-note design remain part of the
-project record. They are delivered as looping GIFs with still posters. The
-surgical-phase figure is a looping WebP instead, because a GIF's palette turned
-the endoscope frames blotchy; it is sharper and smaller. The recorder's
-on-screen text is blacked out in it, as it must be in any clinical capture.
-Reduced-motion mode swaps each loop for its poster inside the same `<picture>`,
-so the alt text survives and the loop is never fetched on its own — but the
-still carries a square play chip, visible only under reduced motion, that
-drops the poster source and starts the loop on demand. The still is the
-default there, not the only option. Most explain a method and are labelled
-as schematics. The surgical-phase figure is a model diagnostic from selected
-ESD frames. Four are computed for the page: the Hopfield tour, Burgers'
-equation, the LABS search and the surface-code decode. Six more are line
-drawings from one script, three of which carry computed numbers. Each says so in
-its scope, and `media/README.md` records how it was made.
+There are two kinds. A **drawing** says in its scope whether it is computed or a
+schematic. A **recording** is material from the project itself: the Doom and Ant
+rollouts, the surgical diagnostic, the pothole frames, the write-ups' own charts.
+Recordings that move are loops with still posters. Reduced-motion mode swaps each
+for its poster inside the same `<picture>`, so the alt text survives and the loop
+is never fetched on its own, and a square play chip starts it on demand.
+
+The surgical figure is a looping WebP, because a GIF's palette turned the
+endoscope frames blotchy. The recorder's on-screen text is blacked out in it, as
+it must be in any clinical capture. It stays in its case study: the home page
+shows that paper's drawing instead, since somebody's body is not to be set going
+by scrolling past it.
 
 `media/README.md` has the shape of the `figure:` field, the encode notes,
 and — usefully — a list of which images in `media/` are *not* real evidence.
@@ -293,7 +371,8 @@ Each page carries one `h1`. `.print__title` (a project, on `/work/<slug>`) is
 ## Phones
 
 At 899px and below the print moves above the text, so a picture and the name are
-both on the first screen, down to 320×568. At 720px the nav takes two lines: the
+both on the first screen, down to 320×568. At 720px the nav stops following the
+reader down the page, because two rows are too much of a small window to hold. There it also takes two lines: the
 wordmark, then the links. IBM Plex Sans has a metric-matched fallback for the
 same reason the serif does: the wider system sans wrapped those links to a third
 line until the font arrived, and pushed the page down.
@@ -314,7 +393,7 @@ pinned cards with three redrawn studies.
 ### The pinned-figure treatment
 
 Each figure keeps its block, sheet, caption slip and scope line, and gains a
-fastener and a tilt:
+fastener and, unless it is a live drawing, a tilt:
 
 - **Alternating rotation**, odd figures −1.4deg, even figures +1.2deg. Within
   ±1–2deg the caption baseline still reads straight.
@@ -337,23 +416,17 @@ offset and the 640px fence.
 
 ### The gallery (`/figures`)
 
-Six case-study cards, staggered and overlapping, each reusing its case
-study's poster — the still, never a GIF mid-frame — and each keeping its
+Six case-study cards, staggered and overlapping, each a live drawing or, for
+a recording, its poster (never a loop mid-frame), and each keeping its
 caption and scope line word for word, with a link back to its case study.
 Overlap may touch card edges only: no caption or scope line sits under
 another card, which `tests/browser/figures.spec.js` asserts with bounding
 boxes rather than by eye. Below the narrow breakpoint the cards stack in one
 column with no overlap and no tilt.
 
-Three study cards join them: the red spiral tunnel, the blue wave lines and
-the circuit tree, redrawn as flat SVGs in the stock's ink and muted ink —
-square caps and joins, no blur, no copied pixels. The picked-out line in each
-is `--color-ink-muted`, not the seal: the one-accent rule is asserted in
-`tests/tokens.test.js`, and a third home for the seal would fail the suite
-rather than bend a guideline. Each study is captioned as a redrawn study
-after a pinned reference, and its scope line says it is not a result. The
-SVG sources live in `media/` and are inlined so they print in the stock's
-own tokens on both papers; `media/README.md` records how each was drawn.
+Three study cards join them: a spiral tunnel, a field of wave lines and a
+circuit tree, each redrawn from a reference picture as a drawing like the rest.
+Each is captioned as a redrawn study, and its scope line says it is not a result.
 
 The rule this bends is *a figure sits after the prose that claims it, as
 evidence*. The gallery shows figures with no prose around them. It is allowed

@@ -360,24 +360,22 @@ test.describe('left to play', () => {
     await expect.poll(() => moving(page)).toEqual([name]);
   });
 
-  test('the selected work runs on the home page, except the operation, and Pause holds it', async ({ page }) => {
+  test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
     await page.goto('/');
     const picks = page.locator('.pick__figure');
     await expect(picks).toHaveCount(5);
-    // Somebody's body is not to be set going by scrolling past it.
-    await expect(picks.first().locator('img')).toHaveAttribute('src', /esd-comparison-poster\.webp$/);
-    await expect(picks.locator('.drawing')).toHaveCount(4);
+    await expect(picks.locator('.drawing')).toHaveCount(5);
     await expect(picks.locator('.run')).toHaveCount(0);
     const ids = await picks.locator('.drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing));
     // One from each row, going down the page.
-    for (const id of [ids[0], ids[2]]) {
+    for (const id of [ids[0], ids[1], ids[3]]) {
       await drawing(page, id).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(live(page, id)).toBeVisible();
       await runs(live(page, id));
     }
     await page.getByRole('button', { name: 'Pause the pictures' }).click();
-    await live(page, ids[2]).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await rests(live(page, ids[2]));
+    await live(page, ids[3]).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await rests(live(page, ids[3]));
   });
 
   test('every drawn pick on the home page runs when the reader comes to it', async ({ page }) => {
@@ -420,7 +418,7 @@ test.describe('the wall', () => {
   test('a tile draws itself under the mouse, first moment at the left and last at the right', async ({ page }) => {
     await page.goto('/studio');
     const tiles = page.locator('.wall .drawing');
-    await expect(tiles).toHaveCount(30);
+    await expect(tiles).toHaveCount(Object.keys(DRAWINGS).length);
     const place = Object.keys(DRAWINGS).indexOf('quantum-walk');
     const tile = tiles.nth(place);
     await tile.scrollIntoViewIfNeeded();

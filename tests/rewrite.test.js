@@ -95,6 +95,22 @@ describe('a program that fails later on', () => {
     expect(onFault).toHaveBeenCalledTimes(1);
   });
 
+  it('stops one that draws nothing at all, however it is written', () => {
+    const endless = ['while (true) {}', 'while(true);', 'do {} while (true);', 'for (;;) {}', 'for (let k = 0; k < 3; ) {}', 'let k = 0; for (k = 0; k < 9; k -= 1) { k += 0; }', "const f = (x) => x; for (let k = f('a;b'); f(true); f((k, 1))) {}"];
+    for (const text of endless) {
+      expect(compile(text, scene, never), text).toEqual({ error: 'It does not run yet: that loop does not end.' });
+    }
+  });
+
+  it('counts only what is a loop, and leaves words about one alone', () => {
+    const text = "// while (this) runs, for (that;;)\ns.text('while (a; b) for (;;)', 20, 30); /* for (a;b;c) */ for (const k of [1, 2]) s.dot([k, 9], 4, 'ink');";
+    const { error, draw } = compile(text, scene, never);
+    expect(error).toBeNull();
+    const said = vi.fn();
+    draw({ text: said, dot() {} }, 1);
+    expect(said).toHaveBeenCalledExactlyOnceWith('while (a; b) for (;;)', 20, 30);
+  });
+
   it('does the same for a loop that ends when it is tried, and not later', () => {
     const onFault = vi.fn();
     const { error, draw } = compile("for (let k = 0; k < (t > 5.6 && t < 5.9 ? Infinity : 3); k += 1) s.dot([k, 9], 4, 'ink');", scene, onFault);

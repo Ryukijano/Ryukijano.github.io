@@ -133,7 +133,7 @@ export const DATA = {
       { 
         title: "AIMS: Surgical Phase Detection", 
         desc: "Naming the phase of an endoscopic operation from its video, with a self-supervised DINOv2 model. My first-author paper at ISBI 2026.",
-        fullDesc: "An endoscopic submucosal dissection moves through a series of phases, and the line between one and the next is not always clean. Labelling it takes someone who knows the procedure, so labels are scarce. As a research intern with AIMS at Leeds, from March to November 2025, I trained a model that learns as much as it can before it sees one: DINOv2, adapted first on unannotated porcine video and then on human endoscopy, with a light temporal model on top. It reached 89.5% accuracy on the patient test set and 90.0% on the porcine one, with fourteen times fewer parameters than foundation models such as V-JEPA 2. I also got the pipeline running in real time on an NVIDIA Jetson AGX Orin. The work became my first-author paper at IEEE ISBI 2026.",
+        fullDesc: "An endoscopic submucosal dissection moves through a series of phases, and the line between one and the next is not always clean. Labelling it takes someone who knows the procedure, so labels are scarce. As a research intern with AIMS at Leeds, from March to November 2025, I trained a model that learns from unlabelled video first, so that it needs fewer labels afterwards: DINOv2, adapted on porcine video and then on human endoscopy, with a light temporal model on top. It reached 89.5% accuracy on the patient test set and 90.0% on the porcine one, with fourteen times fewer parameters than foundation models such as V-JEPA 2. I also got the pipeline running in real time on an NVIDIA Jetson AGX Orin. The work became my first-author paper at IEEE ISBI 2026.",
         link: "https://github.com/Ryukijano/DINOEndo", 
         year: 2025,
         featured: true,
@@ -144,16 +144,19 @@ export const DATA = {
           { href: 'https://doi.org/10.1109/isbi61048.2026.11515812', label: 'Paper' },
           { href: 'https://github.com/Ryukijano/DINOEndo', label: 'Code' },
         ],
-        figure: {
-          kind: 'image',
-          src: '/assets/media/esd-comparison.webp',
-          poster: '/assets/media/esd-comparison-poster.webp',
-          width: 640,
-          height: 481,
-          alt: 'One endoscopic frame in four rows, each beside three heat maps: patch norm, similarity to the centre, and change since the frame before.',
-          caption: 'Frames from one dissection. Each row is a different set of features for the same frame: how strongly each patch responds, how alike it is to the centre, and how much it has changed since the frame before.',
-          scope: 'Selected frames from one sequence, with the recorder’s on-screen text blacked out. A diagnostic, not a measure of accuracy.',
-        },
+        figures: [
+          drawing('phases'),
+          {
+            kind: 'image',
+            src: '/assets/media/esd-comparison.webp',
+            poster: '/assets/media/esd-comparison-poster.webp',
+            width: 640,
+            height: 481,
+            alt: 'One endoscopic frame in four rows, each beside three heat maps: patch norm, similarity to the centre, and change since the frame before.',
+            caption: 'Frames from one dissection. Each row is a different set of features for the same frame: how strongly each patch responds, how alike it is to the centre, and how much it has changed since the frame before.',
+            scope: 'Selected frames from one sequence, with the recorder’s on-screen text blacked out. A diagnostic, not a measure of accuracy.',
+          },
+        ],
         tags: ["DINOv2", "PyTorch", "Jetson AGX Orin"]
       },
       {

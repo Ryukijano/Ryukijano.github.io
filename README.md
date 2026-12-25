@@ -14,9 +14,14 @@ print, with *kento* registration marks in the paper margin.
 Work is filed under three subjects, and a project may belong to more than one:
 Graphics & Systems, AI & Robotics, and Quantum Computing.
 
-The large pictures move. A small WebGL shader animates each still, and the home
-print can be redrawn as pixels or wireframe. They pause, and they stay still for
-readers who ask for reduced motion.
+The method figures draw themselves. Each is a small program that is given a sheet
+of paper and a time, and draws that moment, so the same code plays on the page,
+prints its own still, hands over a frame or a film in the studio (`/studio`) and
+is rendered by Remotion. `src/kinetic/README.md` says how to write one.
+
+The large prints move too. A small WebGL shader animates each still, and the home
+print can be redrawn as pixels or wireframe. Everything pauses, and stays still
+for readers who ask for reduced motion.
 
 Each project includes a short note about its evaluation scope or available
 evidence.
@@ -30,15 +35,20 @@ dependency, because the site has a dozen route shapes and no dynamic data.
 ```
 src/
   data/          portfolio.js, selected.js, prints.js, publications.js, … — all the content
-  lib/           navigation, usePath, Link, routeMeta
-  pages/         Home, Work, CaseStudy, Research, Playground, Writing, About, …
-  components/    SiteNav, SiteFooter, Print, Playground, Story, Atmosphere
+  content/       long-form notes and case studies
+  kinetic/       the drawings, and what runs, prints and films them
+  lib/           navigation, pages, usePath, Link, routeMeta, motion, shaders
+  pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, …
+  components/    SiteNav, SiteFooter, Print, Plate, Drawing, SurfaceCode, …
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
+  print-stills.mjs   prints the still of every drawing, on both stocks
+  print-cards.mjs    prints the picture each shared link carries
   make-prints.mjs    cuts the moving prints and their motion masks
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy — see media/README.md
+video/         Remotion project that films the drawings — see video/README.md
 ```
 
 ## Development
@@ -48,7 +58,7 @@ npm install
 npm run dev        # localhost:5173
 npm run build      # client build, SSR build, then prerender
 npm run preview    # serve dist/
-npm test           # design tokens, link health, asset budget
+npm test           # design tokens, link health, drawings, asset budget
 npm run lint
 ```
 
