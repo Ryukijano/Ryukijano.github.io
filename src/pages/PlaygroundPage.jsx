@@ -20,11 +20,11 @@ export default function PlaygroundPage() {
           <h2 id="surface">Fool the decoder</h2>
           <p className="band__lede">
             Flip a qubit and its neighbouring checks light up. The decoder sees only the lights and picks the shortest
-            explanation. Distance five means any two flips are always repaired, so try three in a row.
+            explanation. Distance five means any two flips are always repaired, so try three side by side in one row.
           </p>
           <SurfaceCode />
           <p className="caption">
-            Bit-flip errors only, perfect checks, exact minimum-weight matching. Real devices have noisier checks. My{' '}
+            Bit-flip errors only, perfect checks, exact minimum-weight matching. Real devices have noisy checks. My{' '}
             <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
           </p>
         </section>

@@ -1,3 +1,4 @@
+import { findNote } from '../data/notes';
 import Atmosphere from '../components/Atmosphere';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -19,7 +20,8 @@ function followInternal(event) {
  * A note: the quietest sheet, for reading rather than evidence. The markup is
  * the note shape in .opencode/skills/paper-ink/references/route-shapes.md.
  */
-export default function NotePage({ note }) {
+export default function NotePage({ id }) {
+  const note = findNote(id);
   const article = useNote(note?.slug);
 
   if (!note) return <NotFoundPage />;

@@ -27,11 +27,11 @@ export default {
   seconds: 17,
   still: 13.4,
   beats: [
-    { at: 0, say: 'Somewhere on this stretch of DNA there may be a promoter, where a gene is switched on.' },
-    { at: 1.2, say: 'A window slides along and irons the helix flat, so that the letters can be read.' },
-    { at: 4.8, say: 'A always faces T, and G always faces C. A small quantum circuit does the reading.' },
-    { at: 9.2, say: 'Once all of it is read, the window goes back to the stretch that looks like a switch.' },
-    { at: 12, say: 'TATAAA is a spelling found just ahead of many genes.' },
+    { at: 0, say: 'Somewhere on this stretch of DNA a gene may be switched on.' },
+    { at: 1.8, say: 'A window slides along and irons the helix flat, so the letters can be read.' },
+    { at: 4.8, say: 'A always faces T, and G faces C. A small quantum circuit does the reading.' },
+    { at: 9.2, say: 'At the end the window goes back to the stretch that looks like a switch.' },
+    { at: 12, say: 'TATAAA sits just ahead of some genes. Most human ones do without it.' },
   ],
 
   draw(s, t) {

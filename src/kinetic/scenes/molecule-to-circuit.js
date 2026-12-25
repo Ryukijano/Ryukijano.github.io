@@ -84,11 +84,11 @@ export default {
   seconds: 15,
   still: 12.6,
   beats: [
-    { at: 0, say: 'Hydrogen, two atoms 0.74 ångströms apart, comes down to fifteen terms.' },
-    { at: 2, say: 'A Transformer reads all of them each time it writes an operator onto the four wires.' },
-    { at: 6.4, say: 'Turn the first operator and the energy changes. The flat ground opens into a valley.' },
-    { at: 8.6, say: 'So the state slides down from Hartree–Fock, the usual first guess, towards the exact energy in red.' },
-    { at: 11.2, say: 'It stops 0.147 millihartree above that line, which nothing can go below.' },
+    { at: 0, say: 'A hydrogen molecule comes down to fifteen terms.' },
+    { at: 2, say: 'A Transformer reads them all each time it writes an operator on the wires.' },
+    { at: 6.4, say: 'Two Z operators shift a phase, and the flat ground opens into a valley.' },
+    { at: 8.6, say: 'The state slides down from Hartree–Fock, the usual first guess.' },
+    { at: 11.2, say: 'It stops 0.147 millihartree above the line no circuit can go below.' },
   ],
   small: { at: [0, 20] },
 
@@ -136,9 +136,14 @@ export default {
     for (const { word, x, begun, used } of words) {
       const set = move(t, begun + 0.5, 0.45) * on;
       s.line([[x, WIRES[used[0]]], [x, WIRES[used.at(-1)]]], { stroke: ink(set) });
+      // The two that shift the phase make a quarter turn while the valley opens.
+      const phase = word === 'IZII' ? open : 0;
       for (const q of used) {
         const solid = word[q] !== 'Z';
-        s.shape((pen) => pen.rect(x - 9.5, WIRES[q] - 9.5, 19, 19), { fill: solid ? s.mix('paper', 'ink', set) : 'paper', stroke: ink(set), join: 'miter' });
+        s.group({ at: [x, WIRES[q]], turn: (Math.PI / 2) * phase }, () => {
+          const half = 9.5 + 3 * Math.sin(Math.PI * phase);
+          s.shape((pen) => pen.rect(-half, -half, 2 * half, 2 * half), { fill: solid ? s.mix('paper', 'ink', set) : 'paper', stroke: ink(set), w: 2 + 1.5 * Math.sin(Math.PI * phase), join: 'miter' });
+        });
         s.text(word[q], x, WIRES[q] + 6.3, { size: 18, anchor: 'middle', fill: solid ? 'paper' : 'ink', alpha: set });
       }
     }

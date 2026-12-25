@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { findNote } from './data/notes';
 import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
 import { FETCHED } from './lib/pages';
@@ -7,20 +6,17 @@ import { routeMeta } from './lib/routeMeta';
 import { PathContext, usePath } from './lib/usePath';
 import CaseStudyPage from './pages/CaseStudyPage';
 import HomePage from './pages/HomePage';
-import NotePage from './pages/NotePage';
 import WorkPage from './pages/WorkPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Page({ route }) {
   const Fetched = FETCHED[route.kind];
-  if (Fetched) return <Fetched id={route.drawing} />;
+  if (Fetched) return <Fetched id={route.drawing ?? route.slug} />;
   switch (route.kind) {
     case 'work':
       return <WorkPage initial={route.subject} />;
     case 'case-study':
       return <CaseStudyPage project={findProject(route.slug)} />;
-    case 'note':
-      return <NotePage note={findNote(route.slug)} />;
     case 'home':
       return <HomePage />;
     default:

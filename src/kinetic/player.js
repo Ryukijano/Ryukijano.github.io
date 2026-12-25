@@ -1,4 +1,5 @@
 import { H, W } from './geometry.js';
+import { pace as tempo } from './pace.js';
 import { POSTCARD, STOCKS, canvasSurface, makeSheet } from './sheet.js';
 
 /** Past two dots to a pixel nobody sees the difference, and every frame pays for it. */
@@ -33,9 +34,10 @@ export function paintOn(ctx, surface, moment, width, small = false) {
  * or is dragged.
  *
  * A moment may bring its own `size` and `paint(s, moment)`, for a sheet with
- * more on it than the figure.
+ * more on it than the figure. `onRound` is called each time a playing drawing
+ * comes back to the moment of its still.
  */
-export function perform(box, scene, { stock, small = false, onTime }) {
+export function perform(box, scene, { stock, small = false, onTime, onRound }) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const surface = canvasSurface(ctx);
@@ -48,6 +50,8 @@ export function perform(box, scene, { stock, small = false, onTime }) {
   let wide = box.clientWidth;
   let frame = 0;
   let last = 0;
+  let gone = false;
+  const rate = tempo(scene);
 
   function draw() {
     const width = Math.round(wide * sharp);
@@ -58,14 +62,20 @@ export function perform(box, scene, { stock, small = false, onTime }) {
     if (pace > SLOW && sharp > 1) [sharp, pace] = [Math.max(1, sharp * 0.75), 0];
   }
 
-  // Drawn once out of sight to learn which faces it letters in, and the still
-  // stays up until they are here: no frame is ever shown in a stand-in font.
+  // Drawn out of sight to learn which faces it letters in, and the still stays
+  // up until they are here: no frame is ever shown in a stand-in font. The still
+  // has all the lettering, and the moment asked for may have none.
   const prepare = async () => {
-    const before = surface.faces.size;
-    draw();
-    if (surface.faces.size > before) await Promise.all([...surface.faces].map((face) => document.fonts.load(face)));
+    const { t } = moment;
+    for (const at of [scene.still, t]) {
+      moment.t = at;
+      draw();
+    }
+    await Promise.all([...surface.faces].map((face) => document.fonts.load(face)));
   };
   const show = () => {
+    // The reader may have left while it was waiting for its lettering.
+    if (gone) return;
     draw();
     if (!canvas.isConnected) box.append(canvas);
     onTime?.(moment.t);
@@ -79,10 +89,12 @@ export function perform(box, scene, { stock, small = false, onTime }) {
 
   function step(now) {
     frame = requestAnimationFrame(step);
+    const before = moment.t;
     // A tab that has been away does not make up the time.
-    moment.t = (moment.t + Math.min(100, now - (last || now)) / 1000) % scene.seconds;
+    moment.t = (before + (rate(before) * Math.min(100, now - (last || now))) / 1000) % scene.seconds;
     last = now;
     show();
+    if (before < scene.still && moment.t >= scene.still) onRound?.();
   }
 
   const player = {
@@ -91,7 +103,7 @@ export function perform(box, scene, { stock, small = false, onTime }) {
     async play() {
       if (frame) return;
       frame = -1;
-      await prepare();
+      if (!canvas.isConnected) await prepare();
       if (frame === -1) [last, frame] = [0, requestAnimationFrame(step)];
     },
     stop() {
@@ -115,6 +127,7 @@ export function perform(box, scene, { stock, small = false, onTime }) {
       onTime?.(moment.t);
     },
     destroy() {
+      gone = true;
       player.stop();
       watch.disconnect();
       canvas.remove();

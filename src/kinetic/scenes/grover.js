@@ -27,11 +27,11 @@ export default {
   seconds: SECONDS,
   still: 13.6,
   beats: [
-    { at: 0, say: 'Eight places, all equally likely. One of them, in red, is the one we want.' },
-    { at: 1.5, say: 'First the search turns the marked post upside down, and the average, the water, drops.' },
-    { at: 3.1, say: 'Then every post changes places with its reflection. The one far below comes up far above.' },
+    { at: 0, say: 'Eight places, all equally likely. The red one is the one we want.' },
+    { at: 1.5, say: 'The marked post is turned over, and the average, the water, drops.' },
+    { at: 3.1, say: 'Then every post is reflected in the water, and the low one comes up high.' },
     { at: 5.6, say: 'A second round lifts the chance of finding it from 78.1% to 94.5%.' },
-    { at: 9.4, say: 'A third is one too many. The water is now so low that the marked post falls to 33.0%.' },
+    { at: 9.4, say: 'A third is one too many. The water is so low that the chance falls to 33.0%.' },
   ],
   knobs: [{ id: 'marked', label: 'Marked place', min: 1, max: PLACES, step: 1, value: 6 }],
 

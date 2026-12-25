@@ -9,7 +9,7 @@ const at = (n) => PAD + n * STEP;
 /** Click a qubit to flip it; the decoder sees only the checks that light. */
 export function SurfaceCode() {
   const [errors, setErrors] = useState(() => new Set([6, 11, 18]));
-  const [rate, setRate] = useState(8);
+  const [rate, setRate] = useState(5);
   const [trial, setTrial] = useState(null);
   const lit = useMemo(() => syndrome(errors), [errors]);
   const fix = useMemo(() => decode(lit), [lit]);
@@ -31,7 +31,10 @@ export function SurfaceCode() {
       const sample = disturb(rate / 100);
       if (isLogicalError(sample, decode(syndrome(sample)))) lost += 1;
     }
-    setTrial({ rate, share: lost / 20 });
+    const share = lost / 20;
+    // Two thousand trials are a sample, so a gap within two standard errors says nothing.
+    const close = Math.abs(share - rate) < 2 * Math.sqrt((share * (100 - share)) / 2000);
+    setTrial({ rate, share, close });
   }
 
   return (
@@ -103,7 +106,11 @@ export function SurfaceCode() {
         <p className="toy__result" role="status">
           {trial
             ? `At ${trial.rate}% noise the stored bit was lost in ${trial.share.toFixed(1)}% of trials. ${
-                trial.share < trial.rate ? 'Better than one bare qubit.' : 'Worse than one bare qubit.'
+                trial.close
+                  ? 'Too close to call against one bare qubit.'
+                  : trial.share < trial.rate
+                    ? 'Better than one bare qubit.'
+                    : 'Worse than one bare qubit.'
               }`
             : ''}
         </p>

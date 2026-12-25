@@ -101,10 +101,10 @@ export default {
   seconds: 16,
   still: 12.5,
   beats: [
-    { at: 0, say: 'Eleven islands, and one boat that must call at each of them once and come home.' },
-    { at: FIRST, say: 'Its route is a tangle. Take two legs, swap their ends, and keep the swap that saves the most.' },
-    { at: 6.6, say: 'Swap by swap it gets shorter. The line below is the same route, pulled straight.' },
-    { at: SAIL, say: 'Now no swap helps. Of the 1,814,400 ways round, this is the shortest.' },
+    { at: 0, say: 'Eleven islands, and one boat to call at each of them once and come home.' },
+    { at: FIRST, say: 'The route is a tangle. Each time, swap the two legs that save the most.' },
+    { at: 6.6, say: 'Swap by swap it gets shorter. Below is the same route, pulled straight.' },
+    { at: SAIL, say: 'Now no swap helps, and of 1,814,400 ways round this is the shortest.' },
   ],
 
   setup: () => ({ steps: untangle(START), islands: ISLANDS.map(island).sort((a, b) => a.y - b.y) }),

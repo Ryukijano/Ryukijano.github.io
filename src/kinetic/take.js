@@ -3,6 +3,7 @@
  * film. All of it is made in the browser, by the program that is on the bench.
  */
 import { H, W } from './geometry.js';
+import { pace } from './pace.js';
 import { paintOn } from './player.js';
 import { STOCKS, canvasSurface, makeSheet } from './sheet.js';
 import { svgSurface } from './svg.js';
@@ -35,16 +36,27 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
+/** Paints a moment, and again if it had to wait for a face it is lettered in. */
+async function paintLettered(ctx, surface, moment, width) {
+  paintOn(ctx, surface, moment, width);
+  await Promise.all([...surface.faces].map((face) => document.fonts.load(face)));
+  paintOn(ctx, surface, moment, width);
+}
+
 export async function takePng(moment, name) {
   const ctx = document.createElement('canvas').getContext('2d', { alpha: false });
-  paintOn(ctx, canvasSurface(ctx), { ...moment }, moment.paint ? 2 * moment.size[0] : WIDE);
+  await paintLettered(ctx, canvasSurface(ctx), { ...moment }, moment.paint ? 2 * moment.size[0] : WIDE);
   save(await new Promise((done) => ctx.canvas.toBlob(done, 'image/png')), `${name}.png`);
 }
 
 /** Shapes and live text, with the fonts it is set in carried inside the file. */
 export async function takeSvg(moment, name) {
-  const { scene, stock, t, data, knobs, size = [W, H], paint } = moment;
-  const pen = canvasSurface(document.createElement('canvas').getContext('2d'));
+  const copy = { ...moment };
+  const ctx = document.createElement('canvas').getContext('2d');
+  const pen = canvasSurface(ctx);
+  // Painted first, because the lettering is measured with the faces it is set in.
+  await paintLettered(ctx, pen, copy, W);
+  const { scene, stock, t, data, knobs, size = [W, H], paint } = copy;
   const used = new Set();
   const surface = svgSurface({ measure: pen.measure });
   const { text } = surface;
@@ -53,7 +65,7 @@ export async function takeSvg(moment, name) {
     text(string, x, y, style);
   };
   const s = makeSheet(surface, stock);
-  if (paint) paint(s, moment);
+  if (paint) paint(s, copy);
   else scene.draw(s, t, data, knobs);
 
   const style = (await Promise.all([...used].map(fontFace))).join('');
@@ -66,7 +78,7 @@ const KINDS = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.42E01F', '
 export const filmKind = () => KINDS.find((kind) => window.MediaRecorder?.isTypeSupported(kind)) ?? null;
 
 /**
- * Films one loop from its first moment, at the speed it plays, and calls
+ * Films one loop from its first moment, at the pace it plays, and calls
  * `onTime` as it goes. Stops early, and keeps nothing, when `signal` says so.
  */
 export async function takeFilm(moment, name, { onTime, signal }) {
@@ -76,6 +88,9 @@ export async function takeFilm(moment, name, { onTime, signal }) {
   const surface = canvasSurface(ctx);
   const film = { ...moment, t: 0 };
   const width = film.paint ? film.size[0] : FILM;
+  const rate = pace(film.scene);
+  // The still has all the lettering, so it is painted first, and never filmed.
+  await paintLettered(ctx, surface, { ...film, t: film.scene.still }, width);
   paintOn(ctx, surface, film, width);
 
   const tape = new MediaRecorder(canvas.captureStream(60), { mimeType: kind, videoBitsPerSecond: 16_000_000 });
@@ -90,7 +105,7 @@ export async function takeFilm(moment, name, { onTime, signal }) {
       // Out of sight the browser stops drawing, so the tape stops with it.
       const gap = now - (last || now);
       last = now;
-      film.t += Math.min(100, gap) / 1000;
+      film.t += (rate(film.t) * Math.min(100, gap)) / 1000;
       if (signal.aborted || film.t >= film.scene.seconds) return done();
       paintOn(ctx, surface, film, width);
       onTime(film.t);

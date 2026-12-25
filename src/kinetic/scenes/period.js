@@ -44,11 +44,11 @@ export default {
   seconds: 16,
   still: 13.6,
   beats: [
-    { at: 0, say: 'Multiply by the same number again and again, and keep only the remainder after dividing by 15.' },
-    { at: 3.4, say: 'The remainders fall into a rhythm: the same few, in the same order, for ever.' },
-    { at: 5, say: 'A quantum Fourier transform adds the whole rhythm up, and the chances gather into equal piers.' },
-    { at: 9, say: 'There is one pier for each beat of the rhythm, so where they stand gives the period away.' },
-    { at: 11.2, say: 'Two common divisors turn the period into the factors: 15 is 3 times 5.' },
+    { at: 0, say: 'Multiply by the same number over and over, and keep the remainder after 15.' },
+    { at: 3.4, say: 'The remainders fall into a rhythm that repeats for ever.' },
+    { at: 5, say: 'A quantum Fourier transform adds it all up, and the chances gather into piers.' },
+    { at: 9, say: 'One pier for each beat of the rhythm. A run lands on one, so it takes a few.' },
+    { at: 11.2, say: 'Half a period in, the numbers either side of the remainder share 3 and 5 with 15.' },
   ],
   knobs: [{ id: 'base', label: 'Multiply by', min: 7, max: 11, step: 4, value: 7 }],
 

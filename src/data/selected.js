@@ -25,7 +25,7 @@ export const SELECTED = [
     figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',
     number: '980 GB/s',
-    scope: 'reads inside the L2 cache; about 200 GB/s once the data outgrows it',
+    scope: 'copied inside the L2 cache, reads and writes counted together; about 200 GB/s once the data outgrows it',
     text: 'What a DGX Spark can really do, one question at a time, from its memory system down to an FP4 instruction written by hand.',
   },
   {

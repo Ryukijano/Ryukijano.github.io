@@ -34,19 +34,21 @@ export function setMotion(next) {
   announce();
 }
 
-/** Prints on this page and how much of each is on screen, in pixels. */
+/** Prints on this page, how much of each is on screen, in pixels, and when it last had a turn. */
 const onScreen = new Map();
-/** The one whose Play the reader pressed, which leads for as long as it can be seen. */
+/** Prints shown within this much of each other are seen equally well. */
+const LEVEL = 0.9;
+let turns = 0;
+/** The one whose Play the reader pressed, or that they point at, which leads for as long as it can be seen. */
 let asked = null;
 
 function cast() {
-  let lead = null;
-  let most = 0;
-  for (const [entry, area] of onScreen) {
-    if (area > most) [lead, most] = [entry, area];
-  }
-  if (onScreen.get(asked)) lead = asked;
-  for (const entry of onScreen.keys()) entry(entry === lead);
+  const most = Math.max(...[...onScreen.values()].map(({ area }) => area));
+  const level = [...onScreen].filter(([, { area }]) => area > 0 && area >= LEVEL * most);
+  // Of those, the one that has waited longest.
+  let [lead] = level.sort(([, a], [, b]) => a.turn - b.turn)[0] ?? [];
+  if (onScreen.get(asked)?.area) lead = asked;
+  for (const cue of onScreen.keys()) cue(cue === lead);
 }
 
 export function askFor(cue) {
@@ -54,13 +56,22 @@ export function askFor(cue) {
   cast();
 }
 
+/** Has had its turn, so a neighbour that is seen as well goes next. */
+export function giveWay(cue) {
+  if (!onScreen.has(cue)) return;
+  turns += 1;
+  onScreen.get(cue).turn = turns;
+  cast();
+}
+
 /** Calls `cue(true)` while `element` is the most visible print, else false. */
 export function audition(element, cue) {
-  onScreen.set(cue, 0);
+  const print = { area: 0, turn: 0 };
+  onScreen.set(cue, print);
   const observer = new IntersectionObserver(
     ([entry]) => {
       const { width, height } = entry.intersectionRect;
-      onScreen.set(cue, entry.isIntersecting ? width * height : 0);
+      print.area = entry.isIntersecting ? width * height : 0;
       if (asked === cue && !entry.isIntersecting) asked = null;
       cast();
     },

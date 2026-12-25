@@ -1,11 +1,13 @@
 import { W, box, clamp, curve, lerp, move, random } from '../geometry.js';
 
 /**
- * Read bandwidth on a DGX Spark against the size of the data, as a sea cliff.
+ * How fast a DGX Spark copies data, against how much of it there is, as a sea
+ * cliff. Reads and writes are counted together.
  * It is to scale from the bottom of the land, which is nought: four GB/s to a
  * unit of the sheet, a stratum every 50, and the sea at the 273 GB/s that the
- * memory is rated for. The five readings are exact and evenly spaced, and the
- * land between them is drawn. The one at 8 MB is from a separate, deeper run.
+ * memory is rated for. The five readings lettered below are exact and evenly
+ * spaced. The one at 8 MB is from a finer run, which also fixes the fall at 10,
+ * 12 and 14; the rest of the land is drawn.
  */
 const FLOOR = 354;
 const y = (rate) => FLOOR - rate / 4;
@@ -15,8 +17,8 @@ const READINGS = [['4 MB', 978.15, 76], ['8 MB', 1219.3, 207], ['16 MB', 275.98,
 const next = random(4);
 const shake = (v) => v + 2.6 * (next() - 0.5);
 const profile = [
-  [-24, 950], [30, 966], [76, 978.15], [98, 1012], [114, 1078], [132, 1104], [150, 1172], [176, 1196], [207, 1219.3], [236, 1212], [251, 1186], [255, 1120],
-  [246, 1040], [249, 930], [242, 850], [251, 700], [247, 600], [256, 470], [259, 392], [271, 330], [294, 292], [338, 275.98], [370, 258], [410, 224], [469, 211.56], [540, 207], [600, 201.7], [664, 198],
+  [-24, 950], [30, 966], [76, 978.15], [98, 1012], [114, 1078], [132, 1104], [150, 1172], [176, 1196], [207, 1219.3], [226, 1212], [237, 1186], [241, 1120],
+  [233, 1040], [238, 930], [232, 850], [241, 700], [238, 600], [249, 471], [264, 440], [284, 402], [299, 362], [313, 325], [338, 275.98], [370, 258], [410, 224], [469, 211.56], [540, 207], [600, 201.7], [664, 198],
 ].map(([x, rate]) => [x, y(rate)]);
 const land = profile.flatMap((a, k) => {
   const b = profile[k + 1];
@@ -62,11 +64,11 @@ export default {
   still: 12.6,
   small: { at: [0, 46] },
   beats: [
-    { at: 0, say: 'The height of the land is how fast a DGX Spark reads. Further right, there is more data.' },
-    { at: 0.9, say: 'The red line is 273 GB/s, the most the memory itself is rated for.' },
-    { at: 2.8, say: 'Small data stands far above that line, because it is read from cache.' },
-    { at: 7.2, say: 'Between 8 and 16 MB the ground gives way.' },
-    { at: 9.8, say: 'After that the reads come from memory, and stay just under water.' },
+    { at: 0, say: 'Height is speed. Further right, there is more data to copy.' },
+    { at: 1.4, say: 'The red line is 273 GB/s, all that the memory is rated for.' },
+    { at: 3.2, say: 'At 4 and 8 MB the land stands far above it, because the data fits in cache.' },
+    { at: 7.2, say: 'Between 8 and 10 MB the ground gives way.' },
+    { at: 9.8, say: 'After that it comes from memory, at about three-quarters of the rated speed.' },
   ],
 
   draw(s, t) {
@@ -84,8 +86,8 @@ export default {
     s.line(surface, { p: flood, stroke: 'seal', w: 2.8, alpha: on });
 
     // The ink follows the traveller to the brink, then goes over it.
-    const x = lerp(-16, 226, move(t, 2.6, 4));
-    const reached = lerp(lerp(x, 252, move(t, 6.3, 0.7)), 668, move(t, 7.6, 3.2));
+    const x = lerp(-16, 218, move(t, 2.6, 4));
+    const reached = lerp(lerp(x, 240, move(t, 6.3, 0.7)), 668, move(t, 7.6, 3.2));
     s.fill(under, 'paper');
     s.line(land, { stroke: 'faint', w: 1.2 });
     s.group({ clip: [[-30, 0], ...torn.map(([a, b]) => [reached + a, b]), [-30, FLOOR]] }, () => {
@@ -127,7 +129,7 @@ export default {
     for (const [size, , at] of READINGS) s.text(size, at, 384, { anchor: 'middle' });
     const say = (string, at, up, start) => s.text(string, at, up, { size: 34, fill: 'paper', anchor: 'middle', alpha: move(t, start, 0.6) * on });
     say('978', 78, 154, 4.9);
-    say('1,219', 190, 108, 6.9);
+    say('1,219', 182, 108, 6.9);
     say('202', 600, FLOOR - 12, 10.6);
     s.text('273 GB/s', 392, SEA - 13, { size: 22, fill: 'seal', alpha: move(t, 1.6, 0.8) * on });
   },

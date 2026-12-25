@@ -80,8 +80,41 @@ test.describe('the pinned treatment on a case study', () => {
   });
 });
 
+test.describe('a drawing on a case study', () => {
+  // Beside the capture that is figure 1 there.
+  const ROUTE = '/work/quantumforge';
+  const measure = (plate) =>
+    plate.evaluate((el) => ({ transform: getComputedStyle(el).transform, wide: el.offsetWidth, column: el.parentElement.clientWidth }));
+
+  test('takes some of the margin where there is one, and leans half as far', async ({ page }) => {
+    // It is sharp at any size, and a longer edge at the same slant makes a
+    // horizon in it look like a mistake.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [route, n, lean] of [[ROUTE, 1, 0.6], ['/work/city-of-london-quantum-hackathon', 0, -0.7]]) {
+      await page.goto(route);
+      const { transform, wide, column } = await measure(page.locator('.plate--pinned').nth(n));
+      expect(tiltOf(transform), route).toBeCloseTo(lean, 2);
+      expect(wide, `${route} is ${wide}px in a column of ${column}px`).toBeGreaterThan(column + 100);
+    }
+    await page.goto(ROUTE);
+    const capture = await measure(page.locator('.plate--pinned').first());
+    expect(tiltOf(capture.transform)).toBeCloseTo(-1.4, 2);
+    expect(capture.wide).toBeLessThanOrEqual(capture.column);
+  });
+
+  test('is an ordinary plate where there is no margin to take', async ({ page }) => {
+    for (const [width, lean] of [[1099, 1.2], [390, 0]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(ROUTE);
+      const { transform, wide, column } = await measure(page.locator('.plate--live'));
+      expect(tiltOf(transform), `${width}px`).toBeCloseTo(lean, 2);
+      expect(wide, `${width}px`).toBeLessThanOrEqual(column);
+    }
+  });
+});
+
 test.describe('the gallery', () => {
-  test('shows six stills and three studies, each with a caption and a scope', async ({ page }) => {
+  test('shows six figures and three studies, each with a caption and a scope', async ({ page }) => {
     await page.goto('/figures');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pinned figures');
 
@@ -93,18 +126,35 @@ test.describe('the gallery', () => {
       await expect(card.locator('.plate__slip')).not.toBeEmpty();
       await expect(card.locator('.plate__scope')).not.toBeEmpty();
     }
-    // Stills only: no loops, no video, no GIF anywhere on the page.
-    await expect(page.locator('.gallery img')).toHaveCount(6);
+    // Stills to begin with, all of them: seven drawings printed on both stocks
+    // and two captures, with no canvas, no loop and no GIF anywhere on the page.
+    await expect(cards.locator('.drawing')).toHaveCount(7);
+    await expect(page.locator('.gallery img')).toHaveCount(16);
     for (const img of await page.locator('.gallery img').all()) {
-      await expect(img).toHaveAttribute('src', /-poster\.(webp|avif)$|\.webp$/);
+      await expect(img).toHaveAttribute('src', /-poster\.(webp|avif)$|\.webp$|\/drawings\/[\w-]+-(light|dark)\.svg$/);
     }
-    await expect(page.locator('.gallery video, .gallery picture source')).toHaveCount(0);
+    await expect(page.locator('canvas, .gallery video, .gallery picture source, .plate__play')).toHaveCount(0);
     const gif = await page.evaluate(() => document.documentElement.innerHTML.includes('.gif'));
     expect(gif).toBe(false);
+    // Each card shows one picture, the one for the stock in use, with its words.
+    for (const card of await cards.all()) {
+      await expect(card.locator('img').filter({ visible: true })).toHaveCount(1);
+      await expect(card.getByRole('img')).toHaveCount(1);
+    }
     // The studies name themselves as studies.
-    await expect(page.locator('.gallery svg[role="img"]')).toHaveCount(3);
     const scopes = await page.locator('.gallery .plate__scope').allTextContents();
     expect(scopes.filter((s) => /Not a result/.test(s))).toHaveLength(3);
+  });
+
+  test('every drawing in it can be run and dragged, and neither capture', async ({ page }) => {
+    await page.goto('/figures');
+    const cards = page.locator('.gallery .plate--pinned');
+    for (const card of await cards.all()) {
+      const drawn = await card.locator('.drawing').count();
+      await expect(card.getByRole('slider', { name: /^Drag through: / })).toHaveCount(drawn);
+      await expect(card.getByRole('button')).toHaveCount(drawn);
+      await expect(card.getByRole('link', { name: 'Open in the studio' })).toHaveCount(drawn);
+    }
   });
 
   test('every case-study card links back to its case study', async ({ page }) => {

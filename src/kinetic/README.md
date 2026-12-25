@@ -9,6 +9,9 @@ hands over, and the film rendered by Remotion.
 geometry.js   points, easing, curves, hatching, repeatable random numbers
 sheet.js      the sheet a drawing is made on, its five inks, and a canvas pen
 svg.js        the same sheet written out as SVG
+pace.js       how fast it goes by, so that every sentence can be read
+plate.js      the figure with its words printed round it, for a frame or a film
+player.js     runs one on the page
 scenes/       one file per drawing; its name is its id
 ```
 
@@ -85,10 +88,10 @@ These are prints, not diagrams in boxes.
 A figure is evidence only for what it computes. If it shows a quantity, compute
 it in the file from its definition and say in the comment above it from what. If
 it is a schematic, invent nothing that looks like a result: no plausible
-percentages, no fake axes. The scope line in `src/data/portfolio.js` says which
+percentages, no fake axes. The scope line in `src/data/drawings.js` says which
 of the two it is, and the beats must not say more than it does.
 
-Beats are plain sentences in the present tense, under 110 characters, British
+Beats are plain sentences in the present tense, under 88 characters, British
 spelling. Read them aloud. They should make sense to someone who has not read
 the page, and they carry the drawing for anyone who cannot see it.
 

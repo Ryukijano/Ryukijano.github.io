@@ -13,7 +13,7 @@ test('nothing is requested from a third-party origin', async ({ page }) => {
     const host = new URL(r.url()).host;
     if (!host.startsWith('127.0.0.1') && !host.startsWith('localhost')) external.push(r.url());
   });
-  for (const route of ['/', '/work', '/research', '/playground', '/figures', '/work/aims-surgical-phase-detection', '/notes/beige-pc']) {
+  for (const route of ['/', '/work', '/research', '/playground', '/figures', '/studio', '/tools', '/work/aims-surgical-phase-detection', '/work/city-of-london-quantum-hackathon', '/notes/beige-pc']) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
   }
@@ -63,7 +63,7 @@ for (const [colorScheme, wanted, other] of [['light', 'cove', 'pine'], ['dark', 
     await page.emulateMedia({ colorScheme });
     await page.goto('/');
     await expect
-      .poll(() => page.locator(`.ink__still--${colorScheme}`).evaluate((el) => el.complete && el.naturalWidth))
+      .poll(() => page.locator(`.hero .ink__still--${colorScheme}`).evaluate((el) => el.complete && el.naturalWidth))
       .toBeGreaterThan(0);
     expect(fetched.filter((id) => id === wanted)).toHaveLength(1);
     expect(fetched).not.toContain(other);
@@ -90,42 +90,29 @@ for (const route of ['/', '/work/aims-surgical-phase-detection']) {
   });
 }
 
-test('project demos load as loops with a still poster', async ({ page }) => {
-  const routes = [
-    '/work/dalton-mills-vr-reconstruction',
-    '/work/aims-surgical-phase-detection',
-    '/work/gemma-le-vla-policy',
-    '/work/msc-thesis-surgical-video-prediction',
-    '/work/deep-rl-and-hugging-face',
-    '/work/h-cgqe-conditional-gqe',
-    '/work/yquantum-2025-yale',
-    '/work/nqcc-uk-quantum-hackathon',
-    '/work/quantum-error-correction',
-    '/work/physics-informed-neural-networks',
-    '/work/iquhack-2026-nvidia-labs',
-    '/work/cuda-blackwell-labs',
-    '/work/quantumforge',
-    '/work/b3tt3r-3d-reconstruction',
-    '/work/quantum-buddies',
-  ];
+/** The recorded figures that move, and how many each case study has. */
+const LOOPS = [
+  ['/work/agentic-structure-from-motion', 1],
+  ['/work/aims-surgical-phase-detection', 1],
+  ['/work/pothole-detection-arxiv', 1],
+  ['/work/deep-rl-and-hugging-face', 2],
+];
 
-  for (const route of routes) {
+test('recorded loops load with a still poster', async ({ page }) => {
+  for (const [route, count] of LOOPS) {
     await page.goto(route);
-    // Deep RL carries two demos; every other route here carries one.
-    const gifs = page.locator('.plate__sheet--loop img');
-    const count = await gifs.count();
-    expect(count, route).toBeGreaterThan(0);
-    for (let i = 0; i < count; i += 1) {
-      const gif = gifs.nth(i);
-      await expect(gif).toHaveAttribute('src', /\/assets\/media\/.+(?<!-poster)\.(gif|webp)$/);
+    const loops = page.locator('.plate__sheet--loop img');
+    await expect(loops, route).toHaveCount(count);
+    for (const loop of await loops.all()) {
+      await expect(loop).toHaveAttribute('src', /\/assets\/media\/.+(?<!-poster)\.(gif|webp)$/);
       // Playwright runs with reduced-motion, so the same <img> shows the
       // poster and keeps its alt text rather than being hidden with it.
-      await gif.scrollIntoViewIfNeeded();
-      await expect(gif).toBeVisible();
-      await expect(gif).toHaveAttribute('alt', /\S/);
-      await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.(webp|avif)$/);
+      await loop.scrollIntoViewIfNeeded();
+      await expect(loop).toBeVisible();
+      await expect(loop).toHaveAttribute('alt', /\S/);
+      await expect.poll(() => loop.evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.(webp|avif)$/);
       // The loop itself is still deployed, and served as what it is.
-      const src = await gif.getAttribute('src');
+      const src = await loop.getAttribute('src');
       const response = await page.request.get(src);
       expect(response.ok(), `${route} ${src}`).toBe(true);
       expect(response.headers()['content-type'], `${route} ${src}`).toBe(`image/${src.split('.').pop()}`);
@@ -133,10 +120,10 @@ test('project demos load as loops with a still poster', async ({ page }) => {
   }
 });
 
-test('reduced motion stills carry a play chip that starts the loop', async ({ page }) => {
+test('reduced motion stills carry a play chip that starts that loop, and no other', async ({ page }) => {
   // One route for the expensive painted-frames check; the swap itself is
   // the same mechanism on every loop.
-  await page.goto('/work/cuda-blackwell-labs');
+  await page.goto('/work/deep-rl-and-hugging-face');
   const sheet = page.locator('.plate__sheet--loop').first();
   const gif = sheet.locator('img');
   const play = sheet.locator('.plate__play');
@@ -151,28 +138,36 @@ test('reduced motion stills carry a play chip that starts the loop', async ({ pa
   await page.waitForTimeout(1200);
   const b = await page.screenshot({ clip });
   expect(a.equals(b), 'loop should paint changing frames after play').toBe(false);
-});
 
-test('the 404 loop carries the same play chip', async ({ page }) => {
-  await page.goto('/no-such-route');
-  const sheet = page.locator('.plate__sheet--loop');
-  const gif = sheet.locator('img');
-  const play = sheet.locator('.plate__play');
-  await gif.scrollIntoViewIfNeeded();
-  await expect(play).toBeVisible();
-  await play.click();
-  await expect(play).toBeHidden();
-  await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/glitch-wave\.gif$/);
+  const other = page.locator('.plate__sheet--loop').nth(1);
+  await other.scrollIntoViewIfNeeded();
+  await expect(other.locator('.plate__play')).toBeVisible();
+  await expect.poll(() => other.locator('img').evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.webp$/);
 });
 
 test('the play chip stays hidden under normal motion', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
-  await page.goto('/work/cuda-blackwell-labs');
+  await page.goto('/work/deep-rl-and-hugging-face');
   const gif = page.locator('.plate__sheet--loop img').first();
   await gif.scrollIntoViewIfNeeded();
   await expect(page.locator('.plate__play').first()).toBeHidden();
   await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/\.gif$/);
+  await ctx.close();
+});
+
+test('Pause in the footer puts every recorded loop back on its still', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  await page.goto('/work/deep-rl-and-hugging-face');
+  const loops = page.locator('.plate__sheet--loop img');
+  await expect(loops).toHaveCount(2);
+  for (const loop of await loops.all()) await expect(loop).toHaveAttribute('src', /\.gif$/);
+  await page.getByRole('button', { name: 'Pause the pictures' }).click();
+  // A GIF cannot be stopped where it is, so its poster stands in for it.
+  for (const loop of await loops.all()) await expect(loop).toHaveAttribute('src', /-poster\.(webp|avif)$/);
+  await page.getByRole('button', { name: 'Play the pictures' }).click();
+  for (const loop of await loops.all()) await expect(loop).toHaveAttribute('src', /\.gif$/);
   await ctx.close();
 });
 
@@ -192,7 +187,8 @@ test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   const print = page.locator('.hero__print');
   await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.waitForTimeout(500);
-  await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
+  // Neither a print nor a drawing.
+  await expect(page.locator('canvas')).toHaveCount(0);
   await print.getByRole('button', { name: 'Wireframe' }).click();
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
   // A view was asked for, not motion: the picture changes and then holds.
@@ -230,7 +226,13 @@ test('the still stays when the shader cannot run', async ({ browser }) => {
   await page.goto('/');
   await page.waitForTimeout(800);
   await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
-  await expect(page.locator('.ink__still--light')).toBeVisible();
+  await expect(page.locator('.hero .ink__still--light')).toBeVisible();
+  // Nor can a drawing, and it keeps its still as well.
+  const drawing = page.locator('.picks .drawing').first();
+  await drawing.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(drawing.locator('.ink__still--light')).toBeVisible();
   await ctx.close();
 });
 
@@ -245,7 +247,7 @@ test('a lost drawing context leaves the still, and the print comes back', async 
     el.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
   });
   await expect(page.locator('.hero canvas[data-first]')).toHaveCount(0);
-  await expect(page.locator('.ink__still--light')).toBeVisible();
+  await expect(page.locator('.hero .ink__still--light')).toBeVisible();
   await expect(canvas).toBeVisible();
   await ctx.close();
 });

@@ -14,12 +14,14 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
+import { DRAWINGS } from '../src/data/drawings.js';
 import { PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
 import { SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
-import { allRoutes, routeMeta } from '../src/lib/routeMeta.js';
+import { OG_IMAGE, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 
@@ -36,7 +38,8 @@ beforeAll(() => {
   pages = walk(DIST)
     .filter((f) => f.endsWith('.html'))
     .map((f) => ({ file: f.slice(DIST.length), html: readFileSync(f, 'utf8') }));
-  expect(pages.length).toBeGreaterThan(20); // anti-vacuity: 28 routes + 404
+  // Anti-vacuity: every route, the 404, and /work again as a directory index.
+  expect(pages).toHaveLength(allRoutes().length + 2);
 });
 
 /** A route resolves if the prerender step wrote a file for it. */
@@ -115,22 +118,43 @@ describe('static assets the pages reference', () => {
     expect(readFileSync(cv).subarray(0, 4).toString()).toBe('%PDF');
   });
 
-  it('the OG image is the 1200x630 it declares', () => {
-    // A wrong-sized card letterboxes in Slack and Twitter and nothing else
-    // in the suite would notice.
-    const buf = readFileSync(join(DIST, 'assets/images/og-plate.jpg'));
-    let i = 2;
-    let dims = null;
-    while (i < buf.length - 9) {
-      if (buf[i] !== 0xff) { i += 1; continue; }
-      const marker = buf[i + 1];
-      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-        dims = { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
-        break;
-      }
-      i += 2 + buf.readUInt16BE(i + 2);
+});
+
+describe('the picture a shared link carries', () => {
+  const meta = (html, name) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)">`))?.[1];
+  const cardOf = (html) => meta(html, 'og:image');
+
+  it('is there on every page, and is the 1200 by 630 it declares', async () => {
+    // A wrong-sized card letterboxes in Slack and Twitter, a missing one shows
+    // nothing, and nothing else in the suite would notice either.
+    const cards = new Map();
+    for (const { file, html } of pages) {
+      const card = cardOf(html);
+      expect(card, file).toMatch(new RegExp(`^${ORIGIN}/assets/.+\\.jpg$`));
+      expect(meta(html, 'twitter:image'), file).toBe(card);
+      expect([meta(html, 'og:image:width'), meta(html, 'og:image:height')], file).toEqual(['1200', '630']);
+      expect(meta(html, 'og:image:alt'), file).toMatch(/\S.*\.$/);
+      cards.set(card, file);
     }
-    expect(dims).toEqual({ w: 1200, h: 630 });
+    for (const [card, file] of cards) {
+      const path = join(DIST, card.slice(ORIGIN.length));
+      expect(existsSync(path), `${file} -> ${card}`).toBe(true);
+      const { format, width, height } = await sharp(path).metadata();
+      expect({ format, width, height }, card).toEqual({ format: 'jpeg', width: 1200, height: 630 });
+    }
+  });
+
+  it('is its own for a project, a drawing and the studio, and the plate for the rest', () => {
+    const own = new Map();
+    for (const { file, html } of pages) {
+      const card = cardOf(html).slice(ORIGIN.length);
+      if (/^(?:studio|studio\/[\w-]+|work\/(?!index)[\w-]+)\.html$/.test(file)) own.set(file, card);
+      else expect(card, file).toBe(OG_IMAGE);
+    }
+    expect(own.size).toBe(1 + Object.keys(DRAWINGS).length + allProjects().length);
+    for (const [file, card] of own) expect(card, file).toMatch(/^\/assets\/cards\/[\w-]+\.jpg$/);
+    // No two share one, or a link to one project would show another.
+    expect(new Set(own.values()).size).toBe(own.size);
   });
 });
 
@@ -247,74 +271,56 @@ describe('the prerender manifest', () => {
 });
 
 describe('case-study figures', () => {
-  it('keeps the project demos in their case studies', () => {
-    const withFigures = allProjects()
-      .filter((project) => projectFigures(project).length)
-      .map((project) => project.title);
+  const figures = () => allProjects().flatMap((project) => projectFigures(project).map((figure) => [project.title, figure]));
 
-    expect(withFigures).toHaveLength(29);
-    expect(withFigures).toEqual(
-      expect.arrayContaining([
-        'Dalton Mills VR Reconstruction',
-        'AWS AI/ML Scholar',
-        'Physics-Informed Neural Networks',
-        'B3tt3r: 3D Reconstruction',
-        'Agentic structure-from-motion',
-        'CUDA Blackwell Labs',
-        'CUDA Kernel Development',
-        'GOT-JEPA surgical tool tracking',
-        'Causal-JEPA reproduction',
-        'JAX Diffusers Sprint',
-        'Multiview diffusion 3D',
-        'Hopfield Networks & TSP',
-        'LGM: 3D Model Generation',
-        'AIMS: Surgical Phase Detection',
-        'Gemma-Le: VLA Policy',
-        'MSc Thesis: Surgical Video Prediction',
-        'Pothole Detection (arXiv)',
-        'Deep RL & Hugging Face',
-        'H-cGQE: Conditional GQE',
-        'QuantumForge',
-        'iQuHACK 2026 NVIDIA LABS',
-        'Bradford Quantum Hackathon 2025',
-        'YQuantum 2025 (Yale)',
-        'NQCC UK Quantum Hackathon',
-        'City of London Quantum Hackathon',
-        'Quantum Continuous Thought Machines',
-        'Quantum Error Correction',
-        'Qiskit on Qubit',
-        'Quantum Buddies',
-      ]),
-    );
+  it('gives every project at least one', () => {
+    // It was 29 of 31 until each method figure became a drawing. A project
+    // added without one should say so here, not as a page of bare text.
+    expect(allProjects().filter((project) => !projectFigures(project).length).map(({ title }) => title)).toEqual([]);
   });
 
   it('every figure declares dimensions, alt text and its own scope', () => {
     // A figure without dimensions shifts the page; one without a scope note
     // oversells the work, which is the opposite of this site's whole stance.
-    for (const p of allProjects()) {
-      for (const f of projectFigures(p)) {
-      expect(f.kind, p.title).toMatch(/^(image|video)$/);
-      expect(typeof f.width, p.title).toBe('number');
-      expect(typeof f.height, p.title).toBe('number');
-      expect(f.alt, p.title).toBeTruthy();
-      expect(f.caption, p.title).toBeTruthy();
-      expect(f.scope, p.title).toBeTruthy();
-      if (/\.gif$/i.test(f.src) || f.kind === 'video') expect(f.poster, p.title).toBeTruthy();
-      }
+    for (const [title, f] of figures()) {
+      expect(f.kind, title).toMatch(/^(image|drawing)$/);
+      expect(typeof f.width, title).toBe('number');
+      expect(typeof f.height, title).toBe('number');
+      expect(f.alt, title).toBeTruthy();
+      expect(f.caption, title).toBeTruthy();
+      expect(f.scope, title).toBeTruthy();
+      if (/\.gif$/i.test(f.src)) expect(f.poster, title).toBeTruthy();
     }
+  });
+
+  it('a drawing names its program, and no file: the stills are printed from it', () => {
+    const drawn = figures().filter(([, { kind }]) => kind === 'drawing');
+    expect(drawn.length).toBeGreaterThan(20);
+    for (const [title, f] of drawn) {
+      expect(DRAWINGS, title).toHaveProperty([f.scene]);
+      expect([f.width, f.height], title).toEqual([640, 400]);
+      expect(f, title).not.toHaveProperty('src');
+      expect(f, title).not.toHaveProperty('poster');
+    }
+    for (const [title, f] of figures()) if (f.kind === 'image') expect(f.src, title).toMatch(/^\/assets\/media\//);
   });
 
   it('no figure asset is heavy enough to undo the site\'s restraint', () => {
     // doom_ppo.gif was 7.8 MB. A multi-megabyte figure on a case study would
-    // cost more than the figure adds.
+    // cost more than the figure adds. A drawing is text, so it counts zipped.
     const CAP = 700_000;
-    for (const p of allProjects()) {
-      for (const f of projectFigures(p)) {
+    const DRAWN_CAP = 20_000;
+    for (const [title, f] of figures()) {
       for (const path of [f.src, f.poster].filter(Boolean)) {
         const file = join(DIST, path.slice(1));
-        expect(existsSync(file), `${p.title}: ${path}`).toBe(true);
-        expect(statSync(file).size, `${p.title}: ${path}`).toBeLessThan(CAP);
+        expect(existsSync(file), `${title}: ${path}`).toBe(true);
+        expect(statSync(file).size, `${title}: ${path}`).toBeLessThan(CAP);
       }
+      if (f.kind !== 'drawing') continue;
+      for (const kind of ['light', 'dark', 'light-small', 'dark-small']) {
+        const path = `assets/drawings/${f.scene}-${kind}.svg`;
+        expect(existsSync(join(DIST, path)), `${title}: ${path}`).toBe(true);
+        expect(gzipSync(readFileSync(join(DIST, path))).length, `${title}: ${path}`).toBeLessThan(DRAWN_CAP);
       }
     }
   });
@@ -337,19 +343,35 @@ describe('the moving prints', () => {
       expect(existsSync(join(DIST, `assets/prints/${id}-motion.png`)), id).toBe(true);
     }
   });
+});
 
-  it('shows only facts on the home page that the case study also states', () => {
-    for (const { slug, still } of SELECTED) {
-      expect(findProject(slug), slug).toBeTruthy();
-      expect(existsSync(join(DIST, still.slice(1))), still).toBe(true);
+describe('the selected work on the home page', () => {
+  it('shows a figure the case study has: a drawing live, a recording held still', () => {
+    for (const { slug, still, figure = 1 } of SELECTED) {
+      const shown = projectFigures(findProject(slug) ?? {})[figure - 1];
+      expect(shown, slug).toBeTruthy();
+      if (shown.kind === 'drawing') expect(still, slug).toBeUndefined();
+      else expect(still, slug).toBe(shown.poster ?? shown.src);
     }
-    const said = (slug) => {
-      const p = findProject(slug);
-      return `${p.fullDesc} ${p.note} ${p.desc}`;
+    // One real operation, and four things that draw themselves.
+    expect(SELECTED.filter(({ still }) => still).map(({ slug }) => slug)).toEqual(['aims-surgical-phase-detection']);
+  });
+
+  it('states only facts that the case study also states', () => {
+    // Each number as its case study words it.
+    const stated = {
+      'aims-surgical-phase-detection': ['89.5%', '89.5%'],
+      'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
+      'cuda-blackwell-labs': ['980 GB/s', '980 GB/s'],
+      'msc-thesis-surgical-video-prediction': ['+2.36 dB', '2.36 dB'],
+      'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],
     };
-    expect(said('aims-surgical-phase-detection')).toContain('89.5%');
-    expect(said('h-cgqe-conditional-gqe')).toContain('0.15 mHa');
-    expect(said('cuda-blackwell-labs')).toContain('980 GB/s');
-    expect(said('msc-thesis-surgical-video-prediction')).toContain('2.36 dB');
+    expect(SELECTED.map(({ slug }) => slug)).toEqual(Object.keys(stated));
+    for (const { slug, number } of SELECTED) {
+      const [here, there] = stated[slug];
+      expect(number, slug).toBe(here);
+      const { fullDesc, note, desc } = findProject(slug);
+      expect(`${fullDesc} ${note} ${desc}`, slug).toContain(there);
+    }
   });
 });

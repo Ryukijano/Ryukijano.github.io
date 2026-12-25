@@ -133,8 +133,12 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
     group({ at = [0, 0], scale = 1, turn = 0, alpha = 1, clip }, body) {
       if (alpha <= 0) return;
       surface.open({ at, scale, turn, alpha, clip: clip && through(clip, true) });
-      body();
-      surface.close();
+      // A program under revision may stop half way, and the next frame starts clean.
+      try {
+        body();
+      } finally {
+        surface.close();
+      }
     },
   };
 }
@@ -174,7 +178,7 @@ export function canvasSurface(ctx) {
     },
     wash(trace, a, from, b, to, alpha) {
       set(alpha);
-      const gradient = ctx.createLinearGradient(...a, ...b);
+      const gradient = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
       gradient.addColorStop(0, from);
       gradient.addColorStop(1, to);
       ctx.beginPath();

@@ -5,6 +5,7 @@ import SiteNav from '../components/SiteNav';
 import Transport from '../components/Transport';
 import { DRAWINGS } from '../data/drawings';
 import { allProjects, projectFigures } from '../data/portfolio';
+import { watching } from '../kinetic/pace';
 import Link from '../lib/Link';
 import { useDrawing } from '../lib/useDrawing';
 import NotFoundPage from './NotFoundPage';
@@ -22,12 +23,14 @@ function Choice({ label, options, value, onChoose }) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd role="group" aria-label={label}>
-        {options.map((option) => (
-          <button key={option} type="button" aria-pressed={option === value} onClick={() => onChoose(option)}>
-            {option}
-          </button>
-        ))}
+      <dd>
+        <div role="group" aria-label={label}>
+          {options.map((option) => (
+            <button key={option} type="button" aria-pressed={option === value} onClick={() => onChoose(option)}>
+              {option}
+            </button>
+          ))}
+        </div>
       </dd>
     </div>
   );
@@ -39,6 +42,9 @@ function Bench({ id }) {
   const [sheet, setSheet] = useState(kept.sheet);
   const [paper, setPaper] = useState(kept.paper);
   const { box, player, scene, stock, controls } = useDrawing(id, { paper });
+  // The printed sheet on the bench. Nothing is handed over until it is the one asked for.
+  const [laid, setLaid] = useState(null);
+  const ready = scene && (sheet === FIGURE || sheet === laid);
 
   useEffect(() => {
     Object.assign(kept, { sheet, paper });
@@ -49,14 +55,17 @@ function Bench({ id }) {
   useEffect(() => {
     if (!scene) return undefined;
     if (sheet === FIGURE) {
-      player.current?.set({ size: undefined, paint: undefined });
+      // The still is this sheet already, unless another has been on the bench.
+      if (player.current?.moment.paint) player.current.set({ size: undefined, paint: undefined });
       return undefined;
     }
     let gone = false;
     import('../kinetic/plate').then(({ FORMATS, printPlate }) => {
       const address = `ryukijano.github.io/studio/${id}`;
       const paint = (s, moment) => printPlate(s, moment, { format: sheet, words, address });
-      if (!gone) player.current?.set({ size: FORMATS[sheet].size, paint });
+      if (gone) return;
+      player.current?.set({ size: FORMATS[sheet].size, paint });
+      setLaid(sheet);
     });
     return () => {
       gone = true;
@@ -90,7 +99,7 @@ function Bench({ id }) {
         </div>
       </div>
       <div className="bench__run" data-printed={sheet !== FIGURE}>
-        <Transport {...controls} name={words.name} />
+        <Transport {...controls} name={words.name} turns={words.turns} />
       </div>
       <div className="bench__words">
         <h2>{words.name}</h2>
@@ -116,23 +125,25 @@ function Bench({ id }) {
           />
           <div>
             <dt>Take</dt>
-            <dd role="group" aria-label="Take">
-              <button type="button" disabled={!scene} onClick={() => take('png')}>
-                PNG
-              </button>
-              <button type="button" disabled={!scene} onClick={() => take('svg')}>
-                SVG
-              </button>
-              {filming === 0 ? (
-                <button type="button" onClick={() => cut.current.abort()}>
-                  Stop filming
+            <dd>
+              <div role="group" aria-label="Take">
+                <button type="button" disabled={!ready} onClick={() => take('png')}>
+                  PNG
                 </button>
-              ) : (
-                <button type="button" disabled={!scene} onClick={() => take('film')}>
-                  Film{scene ? `, ${Math.round(scene.seconds)} s` : ''}
+                <button type="button" disabled={!ready} onClick={() => take('svg')}>
+                  SVG
                 </button>
-              )}
-              <span role="status">{typeof filming === 'string' ? filming : null}</span>
+                {filming === 0 ? (
+                  <button type="button" onClick={() => cut.current.abort()}>
+                    Stop filming
+                  </button>
+                ) : (
+                  <button type="button" disabled={!ready} onClick={() => take('film')}>
+                    Film{scene ? `, ${Math.round(watching(scene))} s` : ''}
+                  </button>
+                )}
+                <span role="status">{typeof filming === 'string' ? filming : null}</span>
+              </div>
             </dd>
           </div>
           <div>
@@ -150,7 +161,7 @@ function Bench({ id }) {
 }
 
 export default function StudioPage({ id = FIRST }) {
-  if (!DRAWINGS[id]) return <NotFoundPage />;
+  if (!Object.hasOwn(DRAWINGS, id)) return <NotFoundPage />;
   return (
     <div className="home">
       <SiteNav />

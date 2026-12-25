@@ -20,11 +20,11 @@ My warning to myself about this chip is one line long: no TMEM, no WGMMA, no DSM
 
 ## Memory before compute
 
-Project 02 measures bandwidth, and most of what follows depends on it. I swept the working set from a few megabytes up to gigabytes, for sequential reads, writes and copies.
+Project 02 measures bandwidth, and most of what follows depends on it. I swept the working set from 1 KB up to gigabytes, for sequential reads, writes and copies.
 
-While the data fits in cache, the GPU reads far faster than the memory's rated peak. At a 4 MB working set, sequential reads ran at 978.15 GB/s and coalesced access at 980.34 GB/s. A deeper run reached 1,219.3 GB/s at 8 MB. Those numbers come from the L2 cache, not from LPDDR5X.
+While the data fits in cache, the GPU moves it far faster than the memory's rated peak. The kernel copies an array, and I count the bytes it reads and the bytes it writes together. At a 4 MB working set, sequential access ran at 978.15 GB/s and coalesced access at 980.34 GB/s. A deeper run reached 1,219.3 GB/s at 8 MB. Those numbers come from the L2 cache, not from LPDDR5X.
 
-Then the cliff. At 16 MB, sequential reads fell to 275.98 GB/s. By 64 MB they had settled at 211.56 GB/s, and at 4 GB they were 201.70 GB/s, about three-quarters of the 273 GB/s peak. The drop arrives between 8 MB and 16 MB, well before the 24 MB that the spec sheet gives for L2. I have recorded where it happens, but not why.
+Then the cliff. At 16 MB, sequential access fell to 275.98 GB/s. By 64 MB it had settled at 211.56 GB/s, and at 4 GB it was 201.70 GB/s, about three-quarters of the 273 GB/s peak. The deeper run puts the drop between 8 MB and 10 MB, where it has already lost more than half, well before the 24 MB that the spec sheet gives for L2. I have recorded where it happens, but not why.
 
 <!-- figure 1 -->
 

@@ -82,11 +82,11 @@ export default {
   seconds: SECONDS,
   still: 7.4,
   beats: [
-    { at: 0, say: 'Three tools under one camera. Each is given a mark of its own.' },
+    { at: 0, say: 'Three tools under one camera, each with a mark of its own.' },
     { at: 2.6, say: 'The camera drifts, and one tool slides out of view.' },
     { at: 5.2, say: 'Its place is kept. The outline moves exactly as far as the ground does.' },
     { at: 10.2, say: 'The camera turns back, and a tool comes in.' },
-    { at: 12, say: 'It is close to where one was expected, so it is not a stranger. It keeps its mark.' },
+    { at: 12, say: 'It is near the outline and looks the same, so it keeps its mark.' },
   ],
 
   setup() {

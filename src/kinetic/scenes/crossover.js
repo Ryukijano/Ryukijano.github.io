@@ -32,9 +32,9 @@ export default {
   seconds: 18,
   still: 11.8,
   beats: [
-    { at: 0, say: 'Four qubits need a list of sixteen numbers. The sheet on the right has a cell for each.' },
-    { at: 1.4, say: 'Every extra qubit doubles the list, so each new sheet is twice the size of the last.' },
-    { at: 6, say: 'Up to eighteen qubits, my simulator gets through the list before Qiskit Aer does.' },
+    { at: 0, say: 'Four qubits are a list of sixteen numbers, one to a cell.' },
+    { at: 1.8, say: 'Every extra qubit doubles the list, so each sheet is twice the last.' },
+    { at: 6, say: 'In one test my simulator beats Qiskit Aer at every size up to eighteen.' },
     { at: 9.6, say: 'The nineteenth sheet holds 524,288 numbers, and here Aer takes the lead.' },
     { at: 12.4, say: 'Seven more, and the nineteenth is the size of a stamp.' },
   ],
@@ -89,7 +89,7 @@ export default {
 
     s.fill(at(0, 0, ...CELL), s.tint(0.98 * on));
 
-    const count = (2 ** Math.min(now, LAST)).toLocaleString('en-GB');
+    const count = (2 ** Math.min(Math.round(q), LAST)).toLocaleString('en-GB');
     const face = { size: 46, face: 'serif', italic: true };
     const slip = box(24, 320, s.measure(count, face) + 34, 56);
     s.fill(slip, 'paper', { alpha: on });

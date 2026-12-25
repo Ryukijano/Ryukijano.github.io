@@ -76,10 +76,10 @@ export default {
   seconds: 18,
   still: 12,
   beats: [
-    { at: 0, say: 'Two photographs of one building, taken from different sides.' },
+    { at: 0, say: 'Two photographs of one building, taken from two places.' },
     { at: 2.9, say: 'First, the same corners are found in both.' },
-    { at: 6.6, say: 'Two lines of sight cross at one place, and that gives the distance: the nearer, the more ink.' },
-    { at: 9, say: 'Pull each pair together and the corners stand up in space, with one mesh between them.' },
+    { at: 6.6, say: 'Then every point gets a distance: the nearer it is, the more ink.' },
+    { at: 9, say: 'Where the two lines of sight to a corner cross, it stands up in space.' },
     { at: 13.2, say: 'Walk round it and the back is open, because neither camera saw it.' },
   ],
 

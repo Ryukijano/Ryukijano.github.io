@@ -76,7 +76,7 @@ export const DATA = {
       {
         title: "CUDA Blackwell Labs",
         desc: "Twenty-two small labs on one DGX Spark, each built around a question and a number, from the memory system down to a hand-written FP4 instruction.",
-        fullDesc: "Twenty-two small CUDA projects on an NVIDIA DGX Spark, from a hardware probe to an FP4 tensor-core instruction written by hand. Reads ran at about 980 GB/s inside the L2 cache and about 200 GB/s outside it.",
+        fullDesc: "Twenty-two small CUDA projects on an NVIDIA DGX Spark, from a hardware probe to an FP4 tensor-core instruction written by hand. Data copied at about 980 GB/s inside the L2 cache, reads and writes counted together, and at about 200 GB/s outside it.",
         link: "https://github.com/Ryukijano/cuda-blackwell-labs",
         year: 2026,
         featured: true,
@@ -103,7 +103,7 @@ export const DATA = {
       {
         title: "PCOS edge agent",
         desc: "Sends each request to the smallest model that can answer it, across Chrome, Android, iOS and a Pixel Watch, with the cloud as a last resort.",
-        fullDesc: "Most assistants start in the cloud. PCOS, the Personal Context Operating System, starts at the other end. A deterministic broker gathers context from the browser, the phone, the watch and PiecesOS memory, then hands each task to the smallest model that can manage it: Gemini Nano in Chrome, Gemma 4 through LiteRT-LM on Android and iOS, FunctionGemma 270M for tool calls, a 12B model on the desktop. Only what none of them can do goes to the cloud, after personal details are stripped and the payload is checked. On Qualcomm phones it downloads the NPU build for that chip, and falls back to the GPU and then the CPU. Version 1.0.0 shipped in July 2026.",
+        fullDesc: "Most assistants start in the cloud. PCOS, the Personal Context Operating System, starts at the other end. A deterministic broker gathers context from the browser, the phone, the watch and PiecesOS memory, then hands each task to the smallest model that can manage it: Gemini Nano in Chrome, Gemma 4 through LiteRT-LM on Android and iOS, FunctionGemma 270M for tool calls, a 12B model on the desktop. What none of them can do goes to the cloud, after the personal details the code can recognise are stripped and the payload is checked. You can also ask for the cloud yourself. On Qualcomm phones it downloads the NPU build for that chip, and falls back to the GPU and then the CPU. Version 1.0.0 shipped in July 2026.",
         link: "https://github.com/Ryukijano/pcos-edge-agent",
         year: 2026,
         role: "Author, public repository",
@@ -203,7 +203,7 @@ export const DATA = {
       { 
         title: "Gemma-Le: VLA Policy", 
         desc: "A compact robot policy built from open parts: SigLIP sees, Gemma 3 reads the instruction, and a diffusion transformer chooses the motion.",
-        fullDesc: "Gemma-Le is a swap: it takes NVIDIA’s Eagle model out of a vision-language-action policy and puts standard open parts in its place. SigLIP looks through a single camera, Gemma 3 4B reads the instruction, and ScaleDP, a diffusion transformer, turns noise into the next eight actions over 50 steps. It lives in a LeRobot fork and trained on simulated pick-and-place, on three L40 GPUs, with LoRA on the language model. The checkpoints are on Hugging Face. Scope: Simulation only, with no success rate published yet.",
+        fullDesc: "Gemma-Le is a swap: it takes NVIDIA’s Eagle model out of a vision-language-action policy and puts standard open parts in its place. SigLIP looks through a single camera, Gemma 3 4B reads the instruction, and ScaleDP, a diffusion transformer, turns noise, pass by pass, into the next few actions. It lives in a LeRobot fork and trained on simulated pick-and-place, on three L40 GPUs, with LoRA on the language model. The checkpoints are on Hugging Face. Scope: Simulation only, with no success rate published yet.",
         year: 2025,
         link: "https://huggingface.co/Ryukijano/gemma-groot", 
         figure: drawing('noise-to-motion'),
@@ -224,15 +224,15 @@ export const DATA = {
       },
       { 
         title: "JAX Diffusers Sprint", 
-        desc: "Three weeks, borrowed TPUs and one ControlNet: my entry to the 2023 JAX Diffusers sprint from Hugging Face and Google.",
-        fullDesc: "In spring 2023 Hugging Face and Google lent TPUs to teams with an idea for a ControlNet: pick a way to steer a diffusion model, train it in JAX, and ship a demo before access ended on 1 May. Mine was CatCon, trained on TPU v4 to steer images towards anime-style realism.",
+        desc: "Three weeks, borrowed TPUs and one ControlNet: a team entry to the 2023 JAX Diffusers sprint from Hugging Face and Google.",
+        fullDesc: "In spring 2023 Hugging Face and Google lent TPUs to teams with an idea for a ControlNet: pick a way to steer a diffusion model, train it in JAX, and ship a demo before access ended on 1 May. Ours was CatCon, trained on a TPU v4. You show it a patch of one picture, and it steers the next towards the same artist’s hand. My teammate Cognomen published the model.",
         link: "https://github.com/Ryukijano/CatCon-Controlnet-WD-1-5-b2", 
         year: 2023,
         featured: true,
         featuredOrder: 6,
-        role: "Entrant",
+        role: "Entrant, with Cognomen",
         note: "I recorded an eighth-place finish. The sprint’s leaderboard ranks demos by likes and has moved since, so it no longer shows that. The model was not scored with FID.",
-        figure: drawing('edges-in'),
+        figure: drawing('same-hand'),
         tags: ["JAX", "ControlNet", "TPU v4"]
       },
       {

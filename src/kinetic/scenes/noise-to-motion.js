@@ -90,9 +90,9 @@ export default {
   beats: [
     { at: 0, say: 'One camera looks at the table, and one sentence says what to do.' },
     { at: 2.6, say: 'The policy starts from noise: eight points, scattered anywhere.' },
-    { at: 4.4, say: 'Fifty passes nudge them, a little each time, until they line up as a way to reach.' },
-    { at: 9.2, say: 'Now they are eight steps. The arm bends its joints so that its hand keeps to them.' },
-    { at: 12.2, say: 'The hand closes on the cube and lifts it.' },
+    { at: 4.4, say: 'Pass after pass nudges them, until they line up into a way to reach the cube.' },
+    { at: 9.2, say: 'Now they are eight steps, and the arm bends its joints to follow them.' },
+    { at: 12.2, say: 'The hand closes on the cube and lifts it. Then the policy looks again.' },
   ],
 
   setup: denoise,
@@ -154,7 +154,7 @@ export default {
     s.group({ alpha: 1 - back }, () => arm(s, [x, y - lift], 1 - move(t, 12.2, 0.5)));
     s.group({ alpha: back }, () => arm(s, REST, 1));
 
-    const said = '“put the cube in the bin”';
+    const said = '“pick up the cube”';
     const words = { face: 'serif', italic: true, size: 27, fill: 'paper' };
     const spoken = said.slice(0, Math.round(said.length * clamp((t - 0.8) / 1.4)));
     if (spoken) s.text(spoken, 320 - s.measure(said, words) / 2, 350, { ...words, alpha: (1 - move(t, 3, 0.4) + move(t, 9.2, 0.4)) * (1 - back) });

@@ -14,7 +14,8 @@ const START = '---------+---';
 // six, and of two equally good, the one on the shorter way home. Only the turns
 // are kept: every energy shown is worked out below, from the signs on the sheet.
 const TURNS = [6, 8, 2, 9, 3, 0, 7, 4, 6, 10, 1, 12];
-const STARTS = [7.8, 8.9, 10, 11, 11.4, 11.8, 12.2, 12.6, 13, 13.4, 13.8, 14.25];
+// The fourth waits, on a dead end that takes a moment to notice.
+const STARTS = [7.8, 8.9, 10, 11.8, 12.1, 12.4, 12.7, 13, 13.3, 13.6, 13.9, 14.25];
 /** When the copy sets off on its `k`th place. The first three are slow enough to follow. */
 const passes = (k) => (k < 4 ? 0.7 + 1.1 * k : 4.2 + 0.21 * (k - 3));
 
@@ -44,11 +45,11 @@ export default {
   still: 16.4,
   beats: [
     { at: 0, say: 'Thirteen signs hang in a row, each one ink or paper.' },
-    { at: 1.8, say: 'A copy slides along, a place at a time, and each pass weaves a row: ink where the two agree.' },
-    { at: 6.4, say: 'Take mismatches from matches, and the rest is left over at the edge. Squared and added: 302.' },
-    { at: 7.8, say: 'A search turns over one sign at a time, always the turn that leaves the least.' },
-    { at: 11, say: 'It may not undo what it has just done, so it can climb out of a dead end.' },
-    { at: 15, say: 'Six loose stitches, the fewest that thirteen signs can leave. This is the Barker sequence.' },
+    { at: 1.8, say: 'A copy slides along, and each pass weaves a row: ink where the two agree.' },
+    { at: 6.2, say: 'What will not cancel is left at the edge. Squared and added: 302.' },
+    { at: 7.8, say: 'A search turns over one sign at a time, whichever leaves the least.' },
+    { at: 11, say: 'It may not undo what it just did, so it can climb out of a dead end.' },
+    { at: 15, say: 'Six, the fewest that thirteen signs can leave: the Barker sequence.' },
   ],
 
   setup: () => {
@@ -60,7 +61,7 @@ export default {
 
   draw(s, t, { states, loose }) {
     const on = move(t, 0.2, 0.9) * (1 - move(t, 17.1, 0.8));
-    const turned = TURNS.map((_, n) => clamp((t - STARTS[n]) / (n < 3 ? 0.95 : n < 11 ? 0.4 : 0.8)));
+    const turned = TURNS.map((_, n) => clamp((t - STARTS[n]) / (n < 3 ? 0.95 : n < 11 ? 0.3 : 0.75)));
     const pencil = (ink) => s.mix('faint', ink, on);
     const hang = (j, y) => LEFT + j * WIDE + 3 * ((y - TOP) / 340) ** 1.5 * Math.sin((Math.PI * t) / 3 + j * 0.5);
 

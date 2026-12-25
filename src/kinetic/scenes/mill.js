@@ -57,8 +57,11 @@ const tower = {
 const shade = hatch(tower.front, 5, 0.9);
 const ring = (y, r) => [[22 - r, y, 8 - r], [22 + r, y, 8 - r], [22 + r, y, 8 + r]].map(see);
 const stack = [[0, 1.8], [26.6, 1.2], [26.6, 1.6], [28, 1.6]].map(([y, r]) => ring(y, r));
+// From the yard the eaves hide the chimney up to here.
+const hidden = ring(19.6, 1.36);
 const chimney = {
-  front: [...stack.map((r) => r[0]), ...stack.map((r) => r[1]).reverse()],
+  front: [hidden[0], ...stack.slice(1).map((r) => r[0]), ...stack.slice(1).map((r) => r[1]).reverse(), hidden[1]],
+  foot: [stack[0][0], hidden[0], hidden[1], stack[0][1]],
   side: [...stack.map((r) => r[1]), ...stack.map((r) => r[2]).reverse()],
 };
 const roof = [[0, EAVES, 0], [LONG, EAVES, 0], [LONG, RIDGE, DEEP / 2], [0, RIDGE, DEEP / 2]].map(see);
@@ -108,10 +111,10 @@ export default {
   still: 12.8,
   small: { at: [5, -1], scale: 1.05 },
   beats: [
-    { at: 0, say: 'A mill stands blank in the landscape. Ten cameras are set up in front of it.' },
-    { at: 1.4, say: 'Each photograph fixes the piece of wall it was pointed at.' },
-    { at: 8.4, say: 'Between them they give one good wall, and nothing of the roof or the far end.' },
-    { at: 9.6, say: 'Everything dashed in red had to be guessed.' },
+    { at: 0, say: 'A mill stands blank, with ten cameras set up in front of it.' },
+    { at: 2, say: 'Each photograph fixes the piece of wall it was pointed at.' },
+    { at: 8, say: 'They give one good wall, and nothing of the roof or the end wall.' },
+    { at: 9.6, say: 'Everything dashed in red has to come from old records, or be guessed.' },
   ],
 
   draw(s, t) {
@@ -141,6 +144,7 @@ export default {
     s.lines(setts, { stroke: s.tint(0.32), w: 1.3 });
 
     guess(chimney.side, 11.2);
+    guess(chimney.foot, 11.2);
     face(chimney.front, 1, developed(6));
     guess(tower.side, 10.4);
     guess(tower.slope, 10.6);

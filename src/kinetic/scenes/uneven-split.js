@@ -116,11 +116,11 @@ export default {
   seconds: 18,
   still: 14.9,
   beats: [
-    { at: 0, say: 'Before a cell divides, each chromosome is copied, and the pair must be held from both sides.' },
-    { at: 1.7, say: 'One pair is still loose, so a checkpoint makes the cell wait for it.' },
-    { at: 3.4, say: 'Now every pair is held. They part, and each new cell gets one copy of everything.' },
-    { at: SECOND, say: 'In this cell the checkpoint lets go too early, with one pair held from one side only.' },
-    { at: 12, say: 'Both of its copies go the same way: one cell has one too many, the other one too few.' },
+    { at: 0, say: 'Each chromosome has been copied, and each pair must be held from both sides.' },
+    { at: 1.7, say: 'One pair is still loose, so a checkpoint makes the cell wait.' },
+    { at: 3.4, say: 'Now every pair is held. They part, and each new cell gets one of everything.' },
+    { at: SECOND, say: 'This time the checkpoint lets go early, with one pair held from one side.' },
+    { at: 12, say: 'Both its copies go the same way: one cell has one too many, the other too few.' },
   ],
 
   draw(s, t) {

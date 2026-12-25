@@ -97,7 +97,7 @@ export function routeMeta(pathname) {
           canonical: '/studio',
         };
       }
-      const words = DRAWINGS[route.drawing];
+      const words = Object.hasOwn(DRAWINGS, route.drawing) && DRAWINGS[route.drawing];
       if (!words) return notFoundMeta(pathname);
       return {
         title: `${words.name} · Kinetic Studio · ${SITE_NAME}`,

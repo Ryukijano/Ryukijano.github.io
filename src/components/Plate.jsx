@@ -22,7 +22,14 @@ export default function Plate() {
   const now = useRef({ t: build.still, frame: 0, last: 0, slow: 0 });
   const [beat, setBeat] = useState(build.beats.length - 1);
   const [playing, setPlaying] = useState(false);
+  const [able, setAble] = useState(true);
   const motion = useMotion();
+  // The switch in the footer is about this one as well.
+  const [before, setBefore] = useState(motion);
+  if (before !== motion) {
+    setBefore(motion);
+    setPlaying(false);
+  }
 
   const show = (t) => {
     now.current.t = t;
@@ -39,8 +46,10 @@ export default function Plate() {
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.visibility = 'hidden';
     box.current.append(canvas);
-    const { createPress } = await import('../lib/press');
+    const [{ createPress }, { pace }] = await Promise.all([import('../lib/press'), import('../kinetic/pace')]);
+    now.current.rate = pace(build);
     const made = await createPress(canvas, still.current, PLATE.plan).catch(() => null);
+    if (!made) setAble(false);
     if (!made || !box.current || press.current) {
       made?.destroy();
       canvas.remove();
@@ -67,7 +76,7 @@ export default function Plate() {
       clock.last = time;
       // Without a graphics card it would stutter, so it is left as it was.
       clock.slow = gap > TOO_SLOW ? clock.slow + 1 : 0;
-      const t = clock.slow > 5 && clock.first ? build.seconds : clock.t + Math.min(100, gap) / 1000;
+      const t = clock.slow > 5 && clock.first ? build.seconds : clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
       show(Math.min(build.seconds, t));
       if (t >= build.seconds) setPlaying(false);
       else clock.frame = requestAnimationFrame(step);
@@ -84,14 +93,16 @@ export default function Plate() {
     };
   }, [playing]);
 
-  const play = (next) => {
+  const play = async (next) => {
     now.current.first = false;
+    if (next && !(await ready())) return;
     if (next && now.current.t >= build.seconds) show(0);
     setPlaying(next);
   };
 
-  // Once, by itself, when most of it can be seen; and finished if the reader
-  // leaves before it is.
+  // Once, by itself, when most of it can be seen, and again from where it was if
+  // the reader stopped every picture and then let them go on. Finished if they
+  // leave before it is.
   const started = useRef(false);
   useEffect(() => {
     const seen = new IntersectionObserver(
@@ -104,6 +115,8 @@ export default function Plate() {
             show(0);
             setPlaying(true);
           });
+        } else if (entry.intersectionRatio > 0.6 && motion && now.current.first && now.current.t < build.seconds) {
+          setPlaying(true);
         } else if (!entry.isIntersecting && now.current.first && now.current.t < build.seconds) {
           setPlaying(false);
           show(build.seconds);
@@ -150,6 +163,7 @@ export default function Plate() {
         scene={build}
         beat={beat}
         playing={playing}
+        disabled={!able}
         onPlay={play}
         onSeek={(t) => {
           play(false);

@@ -11,13 +11,14 @@ const PRINT = box(24, 24, 592, 352);
 // The plank: the line the stones roll along, half its depth, its right end, and its front edge.
 const [LINE, HALF, END, EDGE] = [144, 104, 478, 29];
 const HOLES = [
-  { name: 'watch', x: 62, r: 13.5 },
+  { name: 'tools', x: 62, r: 13.5 },
   { name: 'browser', x: 153, r: 22.5 },
   { name: 'phone', x: 246, r: 33.5 },
   { name: 'desktop', x: 348, r: 46 },
 ];
-const STONES = [[11.5, 0.3], [20, 1.3], [30.5, 2.8], [42.5, 4.7], [54, 6.4]].map(([r, start]) => ({ r, start, hole: HOLES.find((hole) => hole.r > r) }));
-const [PACE, WAIT, REST] = [170, 460, [440, LINE + HALF - 24]];
+// Each by its size, when it sets off and how fast it rolls. The first is slow enough to look at.
+const STONES = [[11.5, 0, 52], [20, 1.9, 170], [30.5, 3.1, 170], [42.5, 4.7, 170], [54, 6.4, 170]].map(([r, start, pace]) => ({ r, start, pace, hole: HOLES.find((hole) => hole.r > r) }));
+const [WAIT, REST] = [460, [440, LINE + HALF - 24]];
 
 /** Puffs of cloud, back to front. The last stone falls in after the first few of them. */
 const [BEHIND, PUFFS] = [5, [
@@ -52,10 +53,10 @@ export default {
   still: 11.6,
   beats: [
     { at: 0, say: 'Each stone is a request. The mark on it is something personal.' },
-    { at: 1.6, say: 'A small stone drops into the first hole. The watch can take it.' },
+    { at: 1.6, say: 'A small one drops into the first hole: the smallest model can take it.' },
     { at: 4.4, say: 'A bigger one rolls over the small holes until one is wide enough.' },
-    { at: 9, say: 'The last is too big for them all. Its mark is taken off, and stays here.' },
-    { at: 11.8, say: 'Only the bare stone goes on to the cloud.' },
+    { at: 9, say: 'The last fits none of them. Its mark is taken off, and stays here.' },
+    { at: 11.8, say: 'The bare stone goes on to the cloud.' },
   ],
 
   setup() {
@@ -107,15 +108,15 @@ export default {
       else print(box(-0.36, -0.36, 0.72, 0.72), 'faint');
     };
     const picked = move(t, 9.4, 0.6);
-    STONES.forEach(({ r, start, hole }) => {
+    STONES.forEach(({ r, start, pace, hole }) => {
       const to = hole ? hole.x : WAIT;
-      const trip = (to + r + 8) / PACE;
+      const trip = (to + r + 8) / pace;
       const lands = start + trip;
       // How much of the trip is left, in seconds. A hole stops a stone; the last one has to slow down.
       const left = Math.min(trip, lands - t);
       const rest = hole || left > 0.5 ? Math.max(0, left) : 0.5 * Math.max(0, left + 0.5) ** 2;
       const going = hole ? 0 : move(t, 12, 1.3);
-      const x = to - PACE * rest + 100 * going;
+      const x = to - pace * rest + 100 * going;
       const sunk = hole ? move(t, lands - 0.05, 0.25) : 0;
       s.group({ clip: PRINT, alpha: hole ? 1 - back : 1 }, () => {
         if (!sunk) s.group({ clip: box(0, LINE - HALF, END, 2 * HALF) }, () => s.dot([x + 8, LINE + 10], r, 'ink'));

@@ -123,8 +123,8 @@ export default {
   still: 7.9,
   beats: [
     { at: 0, say: 'Four pictures of one cat, one from each side.' },
-    { at: 1.6, say: 'Each patch of each picture becomes a soft blob, with a place of its own in space.' },
-    { at: 6.4, say: 'Laid down from the farthest to the nearest, about a thousand make a cat you can walk round.' },
+    { at: 1.6, say: 'Each patch of each picture becomes a soft blob with a place in space.' },
+    { at: 6.4, say: 'Laid down from far to near, about a thousand make a cat you can walk round.' },
     { at: 10.4, say: 'Most of the angles it turns through are in none of the four pictures.' },
   ],
   setup: () => (cat ??= blobs()),

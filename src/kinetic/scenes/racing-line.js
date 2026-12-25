@@ -73,9 +73,9 @@ export default {
   seconds: 17,
   still: 15.6,
   beats: [
-    { at: 0, say: 'A track from above, laid out like a dry garden, and one small car.' },
-    { at: 1, say: 'On the first lap the line wanders from edge to edge.' },
-    { at: 4.1, say: 'After each lap, every point of the line moves to where it bends the least.' },
+    { at: 0, say: 'A track from above, laid out like a dry garden.' },
+    { at: 1.5, say: 'On the first lap the line wanders from edge to edge.' },
+    { at: 4.1, say: 'After each lap, every point moves to where the line bends least.' },
     { at: 7.2, say: 'The wobble goes first, and the line keeps to the middle of the road.' },
     { at: 10.3, say: 'Then it finds the corners: wide, in close, and wide again.' },
   ],

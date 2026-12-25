@@ -7,6 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { normalizePath, resolveRoute } from '../src/lib/navigation.js';
+import { routeMeta } from '../src/lib/routeMeta.js';
+import { DRAWINGS } from '../src/data/drawings.js';
 import { allProjects } from '../src/data/portfolio.js';
 import { NOTES } from '../src/data/notes.js';
 
@@ -18,6 +20,8 @@ describe('normalizePath', () => {
     expect(normalizePath('/index.html')).toBe('/');
     expect(normalizePath('/work/index.html')).toBe('/work');
     expect(normalizePath('/figures.html')).toBe('/figures');
+    expect(normalizePath('/studio.html')).toBe('/studio');
+    expect(normalizePath('/studio/quantum-walk.html')).toBe('/studio/quantum-walk');
     expect(normalizePath('/404.html')).toBe('/404');
   });
 
@@ -44,6 +48,17 @@ describe('resolveRoute', () => {
     }
   });
 
+  it('puts every drawing on the bench under both spellings, and opens the studio on none', () => {
+    for (const drawing of Object.keys(DRAWINGS)) {
+      expect(resolveRoute(`/studio/${drawing}`)).toEqual({ kind: 'studio', drawing });
+      expect(resolveRoute(`/studio/${drawing}.html`)).toEqual({ kind: 'studio', drawing });
+      expect(routeMeta(`/studio/${drawing}.html`).canonical).toBe(`/studio/${drawing}`);
+    }
+    // The page itself decides which drawing comes first.
+    expect(resolveRoute('/studio')).toEqual({ kind: 'studio' });
+    expect(resolveRoute('/studio/')).toEqual({ kind: 'studio' });
+  });
+
   it('opens the old profile pages as the work page, filtered', () => {
     expect(resolveRoute('/persona/ryukijano')).toEqual({ kind: 'work', subject: 'graphics' });
     expect(resolveRoute('/persona/yana')).toEqual({ kind: 'work', subject: 'ai' });
@@ -56,5 +71,8 @@ describe('resolveRoute', () => {
   it('still 404s a slug that never existed', () => {
     const route = resolveRoute('/work/not-a-project.html');
     expect(route.slug).toBe('not-a-project');
+    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/studio/not-a-drawing', '/studio/sunrise', '/nowhere']) {
+      expect(routeMeta(lost), lost).toMatchObject({ title: 'Not found · Gyanateet Dutta', canonical: null, noindex: true });
+    }
   });
 });

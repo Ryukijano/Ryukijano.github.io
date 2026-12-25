@@ -7,6 +7,7 @@
 const LATE = {
   about: () => import('../pages/AboutPage'),
   figures: () => import('../pages/FiguresPage'),
+  note: () => import('../pages/NotePage'),
   playground: () => import('../pages/PlaygroundPage'),
   research: () => import('../pages/ResearchPage'),
   studio: () => import('../pages/StudioPage'),

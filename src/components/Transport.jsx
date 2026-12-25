@@ -7,10 +7,11 @@ const NUDGE = 0.25;
  * doing, which is also what carries it for anyone who cannot see it.
  *
  * It takes its full size before the drawing has arrived, so nothing moves on the
- * page when it does. `scene` is the drawing, or the plate: anything with
+ * page when it does: `turns` is how many numbers the drawing will let the reader
+ * turn. `scene` is the drawing, or the plate: anything with
  * `seconds`, `still` and `beats`.
  */
-export default function Transport({ rail, name, scene, beat, playing, onPlay, onSeek, knobs, onTurn, children }) {
+export default function Transport({ rail, name, scene, beat, playing, onPlay, onSeek, knobs, onTurn, turns = 0, disabled = false, children }) {
   const { seconds = 1, still = 0, beats = [] } = scene ?? {};
   return (
     <div className="run">
@@ -27,7 +28,7 @@ export default function Transport({ rail, name, scene, beat, playing, onPlay, on
           step="0.01"
           defaultValue={still}
           style={{ '--at': still / seconds }}
-          disabled={!scene}
+          disabled={!scene || disabled}
           aria-label={`Drag through: ${name}`}
           aria-valuetext={beats[beat]?.say}
           onChange={(event) => onSeek(Number(event.target.value))}
@@ -39,13 +40,16 @@ export default function Transport({ rail, name, scene, beat, playing, onPlay, on
           }}
         />
       </div>
-      <p className="run__say">{beats[beat]?.say}</p>
+      <p className="run__say">
+        <span>{beats[beat]?.say}</span>
+      </p>
       <p className="run__do">
-        <button type="button" onClick={() => onPlay(!playing)} aria-label={`${playing ? 'Pause' : 'Play'}: ${name}`}>
+        <button type="button" disabled={disabled} onClick={() => onPlay(!playing)} aria-label={`${playing ? 'Pause' : 'Play'}: ${name}`}>
           {playing ? 'Pause' : 'Play'}
         </button>
         {children}
       </p>
+      {scene ? null : Array.from({ length: turns }, (_, k) => <span key={k} className="run__knob" />)}
       {scene?.knobs?.map((knob) => (
         <Knob key={knob.id} knob={knob} value={knobs[knob.id]} onTurn={(value) => onTurn({ ...knobs, [knob.id]: value })} />
       ))}

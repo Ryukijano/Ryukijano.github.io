@@ -112,11 +112,11 @@ export default {
   seconds: 17,
   still: 13,
   beats: [
-    { at: 0, say: 'Four qubits have sixteen possible readings, one to a column. Repeat, and they pile up like grain.' },
-    { at: 3.9, say: 'Only four have one electron of each spin, a hole above the line and a hole below. Those fall through.' },
-    { at: 5.6, say: 'Those four strings make a small matrix, small enough for an ordinary computer.' },
-    { at: 7.6, say: 'Turn the matrix until only its diagonal is left, and it opens into energy levels.' },
-    { at: 10.6, say: 'The lowest is the ground state. Whatever stayed behind on the sieve was a misreading.' },
+    { at: 0, say: 'Four qubits have sixteen readings, one to a column. They pile up like grain.' },
+    { at: 3.9, say: 'Only four have one electron of each spin. Those fall through.' },
+    { at: 5.6, say: 'Those four strings make a matrix small enough for an ordinary computer.' },
+    { at: 7.6, say: 'Turn it until only the diagonal is left, and it opens into energy levels.' },
+    { at: 10.6, say: 'The lowest is the ground state. What stayed on the sieve was misread.' },
   ],
 
   setup: () => ({ seen, levels, weights, grains: pour() }),

@@ -63,9 +63,9 @@ export default {
   still: 14.6,
   beats: [
     { at: 0, say: 'The state of one qubit is a point on a ball.' },
-    { at: 1, say: 'One step of the circuit is two turns, each about its own fixed axis.' },
-    { at: 3.6, say: 'The next step makes the same two turns, starting from wherever the last one stopped.' },
-    { at: 7.4, say: 'Wipe the state before each step, as on the small ball, and it retraces one short path for ever.' },
+    { at: 1.5, say: 'One step of the circuit is two turns, each about its own axis.' },
+    { at: 3.6, say: 'The next step makes the same two turns from where the last one stopped.' },
+    { at: 7.4, say: 'Wipe the state before each step, as on the small ball, and it only repeats.' },
     { at: 11.6, say: 'Remember it, and twelve identical steps wind a whole net.' },
   ],
   knobs: [{ id: 'angle', label: 'Size of each turn', min: 95, max: 130, step: 1, value: 119, unit: '°' }],

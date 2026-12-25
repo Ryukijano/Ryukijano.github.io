@@ -120,8 +120,8 @@ export default function HomePage() {
           </p>
           <SurfaceCode />
           <p className="caption">
-            A distance-five surface code with bit-flip errors only and perfect checks, decoded exactly in your browser.
-            Real devices have noisier checks. My{' '}
+            A distance-five surface code with bit-flip errors only and perfect checks, decoded by exact minimum-weight matching.
+            Real devices have noisy checks. My{' '}
             <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
           </p>
         </section>

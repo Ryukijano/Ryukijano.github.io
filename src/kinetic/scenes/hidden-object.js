@@ -57,10 +57,10 @@ export default {
   still: 10.9,
   beats: [
     { at: 0, say: 'Four equal balls roll and knock together.' },
-    { at: 1.7, say: 'However they knock, the point where all four balance keeps to a straight line.' },
-    { at: 3.2, say: 'Now mist comes down over one of them.' },
-    { at: 5, say: 'A ball turns with nothing near it. Something we cannot see has pushed it.' },
-    { at: 6.8, say: 'The other three have to balance with it, and that says where it is and where it went.' },
+    { at: 1.7, say: 'The point where all four balance keeps to a straight line.' },
+    { at: 3.2, say: 'Now mist closes over one of them.' },
+    { at: 5, say: 'A ball turns with nothing near it. Something unseen has pushed it.' },
+    { at: 6.8, say: 'All four must balance, so the three in view say where the fourth is.' },
     { at: 11.8, say: 'The mist lifts, and there it is.' },
   ],
 

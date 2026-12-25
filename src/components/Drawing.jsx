@@ -26,15 +26,15 @@ export function Stills({ id, alt, small = false }) {
  * build from the same program, so the figure is there before the script and
  * without it; a canvas takes over from them when it moves.
  */
-export default function Drawing({ figure: { scene: id, name, alt }, controls = false }) {
-  const { box, controls: handles } = useDrawing(id);
+export default function Drawing({ figure: { scene: id, name, alt, turns }, controls = false }) {
+  const { box, controls: handles } = useDrawing(id, { pointed: !controls });
   return (
     <>
       <div ref={box} className="drawing" data-drawing={id}>
         <Stills id={id} alt={alt} />
       </div>
       {controls ? (
-        <Transport {...handles} name={name}>
+        <Transport {...handles} name={name} turns={turns}>
           <Link href={`/studio/${id}`}>Open in the studio</Link>
         </Transport>
       ) : null}

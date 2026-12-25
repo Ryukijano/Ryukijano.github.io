@@ -42,10 +42,10 @@ export default {
   seconds: 16,
   still: 7,
   beats: [
-    { at: 0, say: 'One prompt goes in, and four pictures begin as nothing but noise.' },
+    { at: 0, say: 'One sentence goes in, and four pictures begin as noise.' },
     { at: 2.4, say: 'The noise is cleared from all four together, a little at a time.' },
-    { at: 5, say: 'The rough shape comes first, the same in each, and then the ears, the tail and the eyes.' },
-    { at: 8.8, say: 'Made together, they agree: one cat, one collar, seen from four sides.' },
+    { at: 4.6, say: 'First the rough shape, then the ears, the tail and the eyes.' },
+    { at: 8.8, say: 'Made together, they agree: one cat, one collar, four sides.' },
     { at: 11.4, say: 'Even the back, which nobody described, belongs to the same cat.' },
   ],
   setup: () => (pictures ??= squares(194)),

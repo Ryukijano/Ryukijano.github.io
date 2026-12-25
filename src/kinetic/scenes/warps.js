@@ -30,11 +30,11 @@ export default {
   seconds: 17,
   still: 13.5,
   beats: [
-    { at: 0, say: 'An NVIDIA GPU runs threads in groups of 32 that move together, named warps after the loom.' },
-    { at: 2, say: 'Each thread works out one point of this picture. Some need one step and some need twenty-four.' },
-    { at: 4.8, say: 'A thread that finishes early waits, in red, until the slowest of its 32 is done.' },
+    { at: 0, say: 'An NVIDIA GPU runs its threads in groups of 32 that move together: warps.' },
+    { at: 2, say: 'Each thread works out one point. Some need one step, some need twenty-four.' },
+    { at: 4.8, say: 'A thread that finishes early waits, in red, for the slowest of its 32.' },
     { at: 10, say: 'So the ink is work and the red is waiting, both drawn to scale.' },
-    { at: 12.6, say: 'Groups of 8 by 4 wait less than rows of 32, because near points need much the same time.' },
+    { at: 12.6, say: 'Here a group is a row of 32. Blocks of 8 by 4 would wait less.' },
   ],
   knobs: [
     { id: 'rows', label: 'Rows in a group of 32', min: 1, max: 4, step: 3, value: 1 },

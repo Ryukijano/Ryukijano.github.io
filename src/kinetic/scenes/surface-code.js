@@ -26,12 +26,12 @@ export default {
   seconds: 16,
   still: 11.6,
   beats: [
-    { at: 0, say: 'A quantum memory, drawn as a cloth: twenty-five knots hold one bit between them.' },
-    { at: 2, say: 'Three knots slip. Nobody may look at a knot, but the paper tiles around it notice.' },
-    { at: 4.6, say: 'Four of them ring, and that is all the decoder is allowed to see.' },
-    { at: 6.4, say: 'It picks three knots that would explain the ringing. Two are not the ones that slipped.' },
-    { at: 9.2, say: 'What the two leave between them is the four corners of one patch, and a whole patch changes nothing.' },
-    { at: 12.6, say: 'The tiles fall quiet, and the bit is as it was.' },
+    { at: 0, say: 'A quantum memory, drawn as a cloth: twenty-five knots hold one qubit.' },
+    { at: 2, say: 'Three knots slip. Nobody may look at them, but the tiles around them notice.' },
+    { at: 4.6, say: 'Four tiles ring, and that is all the decoder is allowed to see.' },
+    { at: 6.4, say: 'It picks three knots that would explain the ringing. Two are wrong.' },
+    { at: 9.2, say: 'What is left over is the four corners of one patch, and that changes nothing.' },
+    { at: 12.6, say: 'The tiles fall quiet, and the qubit is as it was.' },
   ],
 
   setup: () => {

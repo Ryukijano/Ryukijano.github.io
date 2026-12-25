@@ -10,6 +10,8 @@ const STEPS = 44;
 const HALF = 137;
 const ROW = 6.6;
 const TOP = 72;
+/** How tall a certainty stands. The first rows are nearly that sure, so they are cut to fit under the names. */
+const CERTAIN = 118;
 
 /** Chances after each step, for a coin turned by `angle` (45° is the Hadamard coin). */
 function quantum(angle) {
@@ -58,7 +60,7 @@ function ridge(row, step, middle) {
   const y = TOP + ROW * step;
   const points = [[middle - HALF, y]];
   for (let x = -step - 2; x <= step + 2; x += 2) {
-    if (Math.abs(x) < STEPS) points.push([middle + place(x), y - 118 * (row.get(x) ?? 0)]);
+    if (Math.abs(x) < STEPS) points.push([middle + place(x), Math.max(4, y - CERTAIN * (row.get(x) ?? 0))]);
   }
   points.push([middle + HALF, y]);
   return points;
@@ -70,9 +72,9 @@ export default {
   still: 12.4,
   beats: [
     { at: 0, say: 'Two walkers start in the middle of a line. Time runs down the page.' },
-    { at: 1.6, say: 'The left one tosses a coin at every step, and mostly wanders near home.' },
-    { at: 4.6, say: 'The right one turns a quantum coin instead, and its paths cancel in the middle.' },
-    { at: 9.4, say: 'So the coin walk spreads with the square root of time, and the quantum walk with time itself.' },
+    { at: 2, say: 'The left one tosses a coin at every step, and mostly stays near home.' },
+    { at: 4.6, say: 'The right one turns a quantum coin, and its paths mostly cancel in the middle.' },
+    { at: 9.4, say: 'One spreads with the square root of time, the other with time itself.' },
   ],
   knobs: [{ id: 'coin', label: 'Quantum coin', min: 15, max: 75, step: 1, value: 45, unit: '°' }],
 

@@ -4,6 +4,7 @@
  * where the bar takes two lines.
  */
 import { expect, test } from '@playwright/test';
+import { settle } from './live.js';
 
 const VIEWPORTS = [
   { w: 320, h: 568, note: 'the narrowest phone still in use' },
@@ -22,11 +23,14 @@ const VIEWPORTS = [
 
 // The CUDA case study is a long-form article with an unbreakable PTX
 // mnemonic in it: the likeliest page to overflow a phone. The note's kicker
-// is a single flex row that does not wrap.
+// is a single flex row that does not wrap. Of the thirty benches in the studio,
+// the one for the warps has the longest label on its knob.
 const ROUTES = [
   '/',
   '/work',
   '/tools',
+  '/studio',
+  '/studio/warps',
   '/figures',
   '/research',
   '/playground',
@@ -35,6 +39,7 @@ const ROUTES = [
   '/persona/ryoushi',
   '/work/aims-surgical-phase-detection',
   '/work/cuda-blackwell-labs',
+  '/work/city-of-london-quantum-hackathon',
   '/notes/beige-pc',
 ];
 
@@ -44,7 +49,7 @@ for (const { w, h, note } of VIEWPORTS) {
       test(`${route} does not scroll horizontally`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
         await page.goto(route);
-        await page.evaluate(() => document.fonts.ready);
+        await settle(page);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );

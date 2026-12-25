@@ -114,11 +114,11 @@ export default {
   still: 14,
   small: { at: [0, -14] },
   beats: [
-    { at: 0, say: 'A curved needle passes through tissue. The model is shown three frames of it.' },
-    { at: 1.6, say: 'Each frame is boiled down to a code: 128 numbers for content, 64 for motion, 3 for the gesture.' },
-    { at: starts[3], say: 'A Transformer looks back over every code so far, and writes the next one.' },
-    { at: starts[4], say: 'The new code is turned back into a picture. Then it looks back again, guesses and all.' },
-    { at: 12.5, say: 'Three frames seen, and three guessed.' },
+    { at: 0, say: 'The model is shown a curved needle passing through tissue.' },
+    { at: 1.6, say: 'Each frame becomes a code: 128 numbers for content, 64 for motion, 3 for gesture.' },
+    { at: starts[3], say: 'A Transformer looks back over every code so far and writes the next.' },
+    { at: starts[4], say: 'The code turns back into a picture, and the model looks back again, guesses and all.' },
+    { at: 12.5, say: 'Three of the ten frames it sees, and three of the ten it guesses.' },
   ],
 
   setup: () => Array.from({ length: COUNT }, (_, k) => ({ code: code(k), looks: k < SEEN ? [] : looks(k) })),

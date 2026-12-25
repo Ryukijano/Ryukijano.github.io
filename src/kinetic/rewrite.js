@@ -5,7 +5,7 @@ import { STOCKS, makeSheet } from './sheet.js';
 const MOST = 5000;
 
 /** A pen that writes nothing, to find out whether a program runs. */
-const nowhere = () => new Proxy({}, { get: (_, key) => (key === 'width' ? () => 0 : () => {}) });
+const nowhere = () => new Proxy({}, { get: (_, key) => (key === 'measure' ? () => 0 : () => {}) });
 
 /**
  * A `draw` made from what the reader typed, or the reason there is none. It has
@@ -51,4 +51,4 @@ export function compile(text, scene, onFault) {
 const explain = (error) =>
   error instanceof EvalError
     ? 'This copy of the page may not run typed code. The one on GitHub can.'
-    : `It does not run yet: ${error.message}.`;
+    : `It does not run yet: ${error?.message ?? error}.`;

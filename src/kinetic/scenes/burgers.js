@@ -71,10 +71,10 @@ export default {
   seconds: 15,
   still: 11.5,
   beats: [
-    { at: 0, say: 'A swell at sea. In this equation the height of the water is also its speed.' },
-    { at: 1, say: 'So the crest runs to the right, the trough runs to the left, and the middle leans.' },
-    { at: 8.6, say: 'It ends as a wall, 48 times steeper than the swell it came from.' },
-    { at: 11.2, say: 'The answer is exact, so a network that learns the flow can be checked against it.' },
+    { at: 0, say: 'A swell at sea, where the height of the water is also its speed.' },
+    { at: 2.2, say: 'So the crest runs to the right, the trough runs to the left, and the middle leans.' },
+    { at: 8.6, say: 'At its steepest it is a wall, 48 times steeper than the swell.' },
+    { at: 11.2, say: 'The answer is exact, so a network can be checked against it.' },
   ],
 
   setup: () => (tide ??= flow()),

@@ -48,10 +48,13 @@ class Pen {
     const nearby = this.d && !this.d.endsWith('z');
     if (!nearby) this.moveTo(...start);
     else this.lineTo(...start);
-    // An SVG arc cannot say a whole turn, so every arc goes in two halves.
+    // An SVG arc cannot say a whole turn, so every arc goes in two halves. Half
+    // of a circle ends a whole width away, and a radius rounded up from that
+    // would bow it flat. Rounded down, the arc is stretched to fit.
+    const r = Math.abs(sweep) === full ? (v) => n(Math.max(0.1, Math.floor(v * 10 - 0.5) / 10)) : n;
     for (const half of [0.5, 1]) {
       const [ex, ey] = at(from + sweep * half);
-      this.d += `A${n(rx)} ${n(ry)} ${n((turn * 180) / Math.PI)} 0 ${sweep > 0 ? 1 : 0} ${n(ex)} ${n(ey)}`;
+      this.d += `A${r(rx)} ${r(ry)} ${n((turn * 180) / Math.PI)} 0 ${sweep > 0 ? 1 : 0} ${n(ex)} ${n(ey)}`;
     }
   }
   closePath() {

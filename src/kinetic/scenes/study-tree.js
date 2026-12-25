@@ -53,7 +53,7 @@ export default {
   still: 10,
   beats: [
     { at: 0, say: 'Nineteen traces wait in one root pad.' },
-    { at: 1, say: 'They climb side by side, and leave the trunk a few at a time.' },
+    { at: 1.6, say: 'They climb side by side, and leave the trunk a few at a time.' },
     { at: 7.5, say: 'Each ends in a square of its own. One is picked out from root to tip.' },
   ],
 

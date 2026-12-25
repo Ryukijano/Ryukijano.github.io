@@ -14,7 +14,7 @@ export default {
   seconds: 15,
   still: 8.2,
   beats: [
-    { at: 0, say: 'Thirteen lines cross the sheet, each a little behind the one above.' },
+    { at: 0, say: 'Thirteen lines cross the sheet, each a little ahead of the one above.' },
     { at: 5, say: 'The ink is broad where a line climbs and thin where it falls.' },
     { at: 10, say: 'One line keeps the same width all the way, and its neighbours make room for it.' },
   ],

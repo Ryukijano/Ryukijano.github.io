@@ -9,6 +9,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { describe, expect, it } from 'vitest';
 import { defaults, drawSvg } from '../scripts/draw-svg.mjs';
 import { proofAll } from '../scripts/proof.mjs';
+import { moments, reading } from '../src/kinetic/pace.js';
 import { STOCKS } from '../src/kinetic/sheet.js';
 
 const DIR = new URL('../src/kinetic/scenes/', import.meta.url);
@@ -48,7 +49,8 @@ describe.each(scenes)('%s', (name, scene) => {
     expect(scene.beats[0].at).toBe(0);
     scene.beats.forEach(({ at, say }, k) => {
       expect(say, say).toMatch(/^[A-Z“0-9].*[.?!]$/);
-      expect(say.length, say).toBeLessThanOrEqual(110);
+      // The page keeps room for a sentence of 98 letters, in `.run__say`.
+      expect(say.length, say).toBeLessThanOrEqual(88);
       expect(say, 'no dashes standing in for a sentence').not.toMatch(/—| – | -- /);
       expect(at).toBeLessThan(scene.beats[k + 1]?.at ?? scene.seconds);
     });
@@ -59,6 +61,19 @@ describe.each(scenes)('%s', (name, scene) => {
       expect(value).toBeLessThanOrEqual(max);
       expect((value - min) % step).toBeCloseTo(0);
     }
+  });
+
+  it('leaves every sentence up long enough to read, and hurries none', () => {
+    const all = moments(scene, 60);
+    scene.beats.forEach(({ at, say }, k) => {
+      const end = scene.beats[k + 1]?.at ?? scene.seconds;
+      const up = all.filter((t) => t >= at && t < end).length / 60;
+      // Two steps shade into one another, which may cost one of them a moment.
+      expect(up, say).toBeGreaterThan(0.85 * reading(say));
+      expect(up, say).toBeGreaterThan(0.99 * (end - at) - 1 / 60);
+    });
+    // Slowed, and never to a crawl.
+    expect(all.length / 60 / scene.seconds).toBeLessThan(1.7);
   });
 
   it('draws at every moment, with its lettering legible and clear', () => {
