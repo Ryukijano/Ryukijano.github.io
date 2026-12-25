@@ -183,6 +183,21 @@ test.describe('the work filters', () => {
 });
 
 test.describe('the playground', () => {
+  test('the 25 qubits are one stop for Tab, and the arrow keys go between them', async ({ page }) => {
+    await page.goto('/playground');
+    const qubit = (row, column) => page.getByRole('switch', { name: `Qubit row ${row}, column ${column}` });
+    await expect(page.locator('.qubit[tabindex="0"]')).toHaveCount(1);
+    await qubit(1, 1).focus();
+    // Off the edge is nowhere to go.
+    for (const key of ['ArrowUp', 'ArrowLeft']) await page.keyboard.press(key);
+    await expect(qubit(1, 1)).toBeFocused();
+    for (const key of ['ArrowDown', 'ArrowRight', 'ArrowRight']) await page.keyboard.press(key);
+    await expect(qubit(2, 3)).toBeFocused();
+    await expect(page.locator('.qubit[tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.qubit:focus')).toHaveCount(0);
+  });
+
   test('a chain of three along a row fools the decoder, by keyboard', async ({ page }) => {
     await page.goto('/playground');
     await page.getByRole('button', { name: 'Clear' }).click();

@@ -86,14 +86,13 @@ test.describe('a drawing on a case study', () => {
   const measure = (plate) =>
     plate.evaluate((el) => ({ transform: getComputedStyle(el).transform, wide: el.offsetWidth, column: el.parentElement.clientWidth }));
 
-  test('takes some of the margin where there is one, and leans half as far', async ({ page }) => {
-    // It is sharp at any size, and a longer edge at the same slant makes a
-    // horizon in it look like a mistake.
+  test('takes some of the margin where there is one, and hangs straight', async ({ page }) => {
+    // It is sharp at any size, and it has a rule to drag and sentences to read.
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const [route, n, lean] of [[ROUTE, 1, 0.6], ['/work/city-of-london-quantum-hackathon', 0, -0.7]]) {
+    for (const [route, n] of [[ROUTE, 1], ['/work/city-of-london-quantum-hackathon', 0]]) {
       await page.goto(route);
       const { transform, wide, column } = await measure(page.locator('.plate--pinned').nth(n));
-      expect(tiltOf(transform), route).toBeCloseTo(lean, 2);
+      expect(tiltOf(transform), route).toBeCloseTo(0, 2);
       expect(wide, `${route} is ${wide}px in a column of ${column}px`).toBeGreaterThan(column + 100);
     }
     await page.goto(ROUTE);
@@ -103,11 +102,11 @@ test.describe('a drawing on a case study', () => {
   });
 
   test('is an ordinary plate where there is no margin to take', async ({ page }) => {
-    for (const [width, lean] of [[1099, 1.2], [390, 0]]) {
+    for (const width of [1099, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(ROUTE);
       const { transform, wide, column } = await measure(page.locator('.plate--live'));
-      expect(tiltOf(transform), `${width}px`).toBeCloseTo(lean, 2);
+      expect(tiltOf(transform), `${width}px`).toBeCloseTo(0, 2);
       expect(wide, `${width}px`).toBeLessThanOrEqual(column);
     }
   });
@@ -126,10 +125,10 @@ test.describe('the gallery', () => {
       await expect(card.locator('.plate__slip')).not.toBeEmpty();
       await expect(card.locator('.plate__scope')).not.toBeEmpty();
     }
-    // Stills to begin with, all of them: seven drawings printed on both stocks
-    // and two captures, with no canvas, no loop and no GIF anywhere on the page.
-    await expect(cards.locator('.drawing')).toHaveCount(7);
-    await expect(page.locator('.gallery img')).toHaveCount(16);
+    // Stills to begin with, all of them: eight drawings printed on both stocks
+    // and one capture, with no canvas, no loop and no GIF anywhere on the page.
+    await expect(cards.locator('.drawing')).toHaveCount(8);
+    await expect(page.locator('.gallery img')).toHaveCount(17);
     for (const img of await page.locator('.gallery img').all()) {
       await expect(img).toHaveAttribute('src', /-poster\.(webp|avif)$|\.webp$|\/drawings\/[\w-]+-(light|dark)\.svg$/);
     }
@@ -146,7 +145,7 @@ test.describe('the gallery', () => {
     expect(scopes.filter((s) => /Not a result/.test(s))).toHaveLength(3);
   });
 
-  test('every drawing in it can be run and dragged, and neither capture', async ({ page }) => {
+  test('every drawing in it can be run and dragged, and the capture cannot', async ({ page }) => {
     await page.goto('/figures');
     const cards = page.locator('.gallery .plate--pinned');
     for (const card of await cards.all()) {

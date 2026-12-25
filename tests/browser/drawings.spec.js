@@ -43,7 +43,7 @@ const moving = (page) =>
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const [route, count] of [[CASE, 1], ['/figures', 7], ['/tools', 1], ['/studio/quantum-walk', 1], ['/404.html', 1]]) {
+  for (const [route, count] of [[CASE, 1], ['/figures', 8], ['/tools', 1], ['/studio/quantum-walk', 1], ['/404.html', 1]]) {
     test(`${route} has its stills, and no transport that would do nothing`, async ({ page }) => {
       await page.goto(route);
       const drawings = page.locator('.drawing[data-drawing]');
