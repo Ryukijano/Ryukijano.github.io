@@ -89,7 +89,7 @@ function Bench({ id }) {
           </div>
         </div>
       </div>
-      <div className="bench__run">
+      <div className="bench__run" data-printed={sheet !== FIGURE}>
         <Transport {...controls} name={words.name} />
       </div>
       <div className="bench__words">

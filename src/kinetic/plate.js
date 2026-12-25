@@ -79,7 +79,7 @@ function lines(s, text, width, style) {
 }
 
 /** A paragraph hung from its top at `y`, or stood on it. Returns where it ends. */
-function set(s, text, [x, y, width, size], { lead = 1.35, stand = false, ...style } = {}) {
+export function paragraph(s, text, [x, y, width, size], { lead = 1.35, stand = false, ...style } = {}) {
   const all = lines(s, text, width, { size, ...style });
   const top = stand ? y - (all.length - 1) * size * lead : y + size;
   all.forEach((line, k) => s.text(line, x, top + k * size * lead, { size, ...style }));
@@ -106,17 +106,17 @@ export function printPlate(s, { scene, t, data, knobs }, { format, words, addres
   s.fill([[-9, -9], [9, -9], [9, 9], [-9, 9]].map(([u, v]) => [at(t) + u, rule + v]), 'ink');
 
   const beat = scene.beats.findLast(({ at: moment }) => moment <= t);
-  set(s, beat.say, say, { face: 'serif' });
+  paragraph(s, beat.say, say, { face: 'serif' });
 
-  const end = set(s, words.name, name, { face: 'serif', weight: 600, lead: 1.08 });
-  if (caption) set(s, words.caption, [caption[0], end + caption[3], caption[2], caption[3]], { face: 'serif' });
-  set(s, words.scope, scope, { face: 'sans', italic: true, fill: 'muted', stand: true });
+  const end = paragraph(s, words.name, name, { face: 'serif', weight: 600, lead: 1.08 });
+  if (caption) paragraph(s, words.caption, [caption[0], end + caption[3], caption[2], caption[3]], { face: 'serif' });
+  paragraph(s, words.scope, scope, { face: 'sans', italic: true, fill: 'muted', stand: true });
   s.text(address, place[0], place[1], { size: place[2], face: 'sans', fill: 'muted', anchor: place[0] === by[0] ? 'end' : 'start' });
   sign(s, by);
 }
 
 /** The name and the seal, as at the top of every page. */
-function sign(s, [x, y, size]) {
+export function sign(s, [x, y, size]) {
   const side = 1.3 * size;
   s.text('Gyanateet Dutta', x - side - size / 2, y, { size, face: 'serif', weight: 600, anchor: 'end' });
   s.fill([[0, 0], [side, 0], [side, side], [0, side]].map(([u, v]) => [x - side + u, y - size + v]), 'seal');

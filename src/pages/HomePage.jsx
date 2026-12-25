@@ -104,7 +104,7 @@ export default function HomePage() {
             itself. <span className="for-pointers">Run the pointer across one and watch.</span> In the studio you can
             turn the numbers inside them, and take a frame or a film away.
           </p>
-          <Wall />
+          <Wall close />
         </section>
 
         <Print id="savanna" className="strip" lens />

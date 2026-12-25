@@ -1323,10 +1323,16 @@ figcaption a {
   background: var(--color-seal);
 }
 
-/* A drawing is sharp at any size, so where there is a margin it takes some. */
+/* A drawing is sharp at any size, so where there is a margin it takes some. A
+   longer edge leans half as far, or a horizon in it looks like a mistake. */
 @media (min-width: 1100px) {
   .print__body--narrow .plate--live {
+    --pin-tilt: -0.7deg;
     margin-inline: -6rem;
+  }
+
+  .print__body--narrow .plate--live.plate--flip {
+    --pin-tilt: 0.6deg;
   }
 }
 
@@ -1419,8 +1425,18 @@ figcaption a {
 }
 
 @media (max-width: 520px) {
-  .wall {
+  .wall:not(.wall--close) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wall--close {
+    gap: var(--space-3);
+  }
+
+  /* Still the name of the link, for anyone who hears it. */
+  .wall--close span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 
@@ -1496,6 +1512,11 @@ figcaption a {
 
 .bench__run {
   grid-area: run;
+}
+
+/* A printed sheet has the step written on it. */
+.bench__run[data-printed='true'] .run__say {
+  visibility: hidden;
 }
 
 .bench__words {

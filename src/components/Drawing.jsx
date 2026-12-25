@@ -98,10 +98,10 @@ function FlickBook({ id }) {
   );
 }
 
-/** Every drawing at once, each a link to the studio. */
-export function Wall({ current }) {
+/** Every drawing at once, each a link to the studio. `close` hangs them closer on a phone, without their names. */
+export function Wall({ current, close = false }) {
   return (
-    <ul role="list" className="wall">
+    <ul role="list" className={close ? 'wall wall--close' : 'wall'}>
       {Object.entries(DRAWINGS).map(([id, { name }]) => (
         <li key={id}>
           <Link href={`/studio/${id}`} aria-current={id === current ? 'page' : undefined}>
