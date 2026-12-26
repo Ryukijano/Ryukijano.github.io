@@ -13,7 +13,7 @@ test('a direct load shows the article and hydrates cleanly', async ({ page }) =>
   });
   await page.goto('/work/quantumforge');
   await expect(page.getByRole('heading', { level: 2, name: 'How it compares' })).toBeVisible();
-  await expect(page.locator('.cartouche')).toContainText(/min read/i);
+  await expect(page.locator('.byline')).toContainText(/min read/i);
   // The figure the text places sits inside the article, before the scope.
   await expect(page.locator('.plate')).toHaveCount(2);
   await page.waitForLoadState('networkidle');
@@ -36,20 +36,20 @@ test('a note loads directly and hydrates cleanly', async ({ page }) => {
     if (m.type() === 'error') errors.push(m.text());
   });
   await page.goto('/notes/beige-pc');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A picture is something you build');
-  await expect(page.getByRole('heading', { level: 2, name: 'What comes next in a clip' })).toBeVisible();
-  await expect(page.locator('.note__kicker')).toContainText('Note 01');
-  await expect(page.locator('.note > .pi-label').last()).toContainText(/^Scope · /);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('From playing games to building systems');
+  await expect(page.getByRole('heading', { level: 2, name: 'Teaching myself' })).toBeVisible();
+  await expect(page.locator('.byline')).toHaveText('December 2026');
+  await expect(page.locator('.note > .pi-label').last()).toContainText(/^Scope: /);
   await page.waitForLoadState('networkidle');
   expect(errors).toEqual([]);
 });
 
-test('the home bio opens the note, and a link in the note stays in the app', async ({ page }) => {
+test('the home story opens the note, and a link in the note stays in the app', async ({ page }) => {
   await page.goto('/');
   const fetched = page.waitForResponse((r) => r.url().endsWith('/content/notes/beige-pc.json'));
-  await page.getByRole('link', { name: 'That’s me at the beige PC' }).click();
+  await page.getByRole('link', { name: 'Read the long version' }).click();
   expect((await fetched).ok()).toBe(true);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A picture is something you build');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('From playing games to building systems');
   expect(new URL(page.url()).pathname).toBe('/notes/beige-pc');
 
   // A case-study link inside the compiled Markdown is a client-side hop:
@@ -60,7 +60,7 @@ test('the home bio opens the note, and a link in the note stays in the app', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('CUDA Blackwell Labs');
 });
 
-test('a project without an article keeps its short account and never fetches one', async ({ page }) => {
+test('a project without a long write-up fetches its short text, and only that', async ({ page }) => {
   const requests = [];
   page.on('request', (r) => {
     if (r.url().includes('/content/')) requests.push(r.url());
@@ -68,6 +68,7 @@ test('a project without an article keeps its short account and never fetches one
   await page.goto('/work');
   await page.locator('.catalog__title', { hasText: 'Quantum Error Correction' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quantum Error Correction');
-  await expect(page.locator('.print__body-copy p').first()).toContainText('Stim');
-  expect(requests).toEqual([]);
+  await expect(page.locator('.print__body-copy p').first()).toContainText('Syndrome-Net');
+  await expect(page.locator('.byline')).not.toContainText(/min read/i);
+  expect(requests.map((url) => new URL(url).pathname)).toEqual(['/content/quantum-error-correction.json']);
 });

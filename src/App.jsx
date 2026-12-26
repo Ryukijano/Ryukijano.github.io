@@ -1,35 +1,19 @@
 import { useEffect, useRef } from 'react';
-import { findNote } from './data/notes';
-import { DATA, findProject } from './data/portfolio';
+import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
+import { FETCHED } from './lib/pages';
 import { routeMeta } from './lib/routeMeta';
 import { PathContext, usePath } from './lib/usePath';
-import AcademicPage from './pages/AcademicPage';
 import CaseStudyPage from './pages/CaseStudyPage';
-import FiguresPage from './pages/FiguresPage';
 import HomePage from './pages/HomePage';
-import NotePage from './pages/NotePage';
-import PersonaPage from './pages/PersonaPage';
-import ToolsPage from './pages/ToolsPage';
-import WorkPage from './pages/WorkPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Page({ route }) {
+  const Fetched = FETCHED[route.kind];
+  if (Fetched) return <Fetched id={route.drawing ?? route.slug ?? route.subject} />;
   switch (route.kind) {
-    case 'academic':
-      return <AcademicPage />;
-    case 'work':
-      return <WorkPage />;
-    case 'tools':
-      return <ToolsPage />;
-    case 'figures':
-      return <FiguresPage />;
     case 'case-study':
       return <CaseStudyPage project={findProject(route.slug)} />;
-    case 'note':
-      return <NotePage note={findNote(route.slug)} />;
-    case 'persona':
-      return DATA[route.persona] ? <PersonaPage data={DATA[route.persona]} /> : <NotFoundPage />;
     case 'home':
       return <HomePage />;
     default:
@@ -63,7 +47,8 @@ function Routed() {
       firstRender.current = false;
       return;
     }
-    window.scrollTo(0, 0);
+    // Back returns to where the reader was; a link starts at the top.
+    window.scrollTo(0, window.history.state?.y ?? 0);
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
 

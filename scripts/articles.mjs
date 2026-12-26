@@ -10,6 +10,9 @@
  * A line `<!-- figure 2 -->` places the project's second figure at that point
  * in the text; figures not placed follow the article, as before.
  *
+ * A project with less to say has a paragraph or two in src/content/short/, and
+ * goes the same way, marked `short`.
+ *
  * Notes (/notes/<slug>) are compiled the same way from src/content/notes/.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -18,12 +21,43 @@ import { Marked } from 'marked';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const CONTENT = join(ROOT, 'src', 'content');
+export const SHORT_DIR = join(CONTENT, 'short');
 export const NOTES_DIR = join(CONTENT, 'notes');
 
 const WORDS_PER_MINUTE = 230;
 const MARKER = /^<!--\s*figure\s+(\d+)\s*-->$/;
 
-const marked = new Marked({ gfm: true });
+// Typing is plain and printing is not: straight quotes are turned here, and a
+// number is tied to its unit so the two never part at the end of a line. Code
+// is left alone, because only text tokens pass through.
+const UNITS = 'mHa|hartree|[GM]B/s|[GM]B|dB|ms|W|nm|Å|qubits|shots';
+const setType = (text) =>
+  text
+    .replace(/(^|[\s([—–])"(?=\S)/g, '$1“')
+    .replace(/"/g, '”')
+    .replace(/(^|[\s([—–“])'(?=[^\s.,;:)]{2})(?!s\b)/g, '$1‘')
+    .replace(/'/g, '’')
+    .replace(new RegExp(`(\\d) (?=(${UNITS})(?![\\w/]))`, 'g'), '$1\u00a0')
+    .replace(/\bp = (?=0)/g, 'p\u00a0=\u00a0');
+
+const marked = new Marked({
+  gfm: true,
+  walkTokens(token) {
+    if (token.type === 'text' && !token.tokens) token.text = setType(token.text);
+  },
+});
+
+// The site's fonts carry ordinary figures only, so raised and lowered ones are
+// marked up instead of being borrowed from whatever font the reader has.
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ';
+const LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+const scripts = (html) =>
+  html
+    .replace(new RegExp(`[${RAISED}]+`, 'g'), (run) => `<sup>${[...run].map((c) => '0123456789−n'[RAISED.indexOf(c)]).join('')}</sup>`)
+    .replace(new RegExp(`[${LOWERED}]+`, 'g'), (run) => `<sub>${[...run].map((c) => LOWERED.indexOf(c)).join('')}</sub>`);
+
+// A name that must not be cut at its hyphen when a line ends.
+const wholeNames = (html) => html.replace(/\bH-cGQE\b/g, '<span class="whitespace-nowrap">H-cGQE</span>');
 
 // Tables get a scrolling wrapper, so a wide one never pushes the page
 // sideways on a phone.
@@ -58,7 +92,7 @@ export function compileArticle(markdown) {
     .filter(Boolean).length;
 
   return {
-    chunks: chunks.map((c) => externalLinks(wrapTables(marked.parse(c.trim())))),
+    chunks: chunks.map((c) => wholeNames(scripts(externalLinks(wrapTables(marked.parse(c.trim())))))),
     // figures[i] follows chunks[i]
     figures,
     words,
@@ -76,5 +110,11 @@ export function loadArticles(dir = CONTENT) {
   }
   return out;
 }
+
+/** What every project's page says: a write-up, or a short account of it. */
+export const loadProjects = () => ({
+  ...Object.fromEntries(Object.entries(loadArticles(SHORT_DIR)).map(([slug, text]) => [slug, { ...text, short: true }])),
+  ...loadArticles(),
+});
 
 export const loadNotes = () => loadArticles(NOTES_DIR);

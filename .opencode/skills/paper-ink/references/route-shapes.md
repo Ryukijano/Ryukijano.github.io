@@ -13,11 +13,8 @@ rather than evidence. Washi, grain only, no screens, no gradation.
 
 ```html
 <article class="note">
-  <div class="note__kicker pi-label">
-    <span>Encoding</span><span class="tick"></span><span>March 2026</span>
-    <span style="margin-left:auto">Note 04</span>
-  </div>
   <h1>Video is not a bag of frames</h1>
+  <p class="byline">March 2026</p>
   <p class="note__standfirst">A clip carries an ordering that a set of stills
     does not, and most of the gain comes from making a model pay for
     ignoring it.</p>
@@ -29,7 +26,7 @@ rather than evidence. Washi, grain only, no screens, no gradation.
   <blockquote class="note__pull">If shuffling the input does not change the
     loss, the model was never using time.</blockquote>
   <div class="note__body"><p>…</p></div>
-  <p class="pi-label">Scope · an argument about objectives, not a benchmark result</p>
+  <p class="pi-label">Scope: an argument about objectives, not a benchmark result</p>
 </article>
 ```
 
@@ -41,8 +38,7 @@ rather than evidence. Washi, grain only, no screens, no gradation.
   Its rule is `--color-rule`, not the seal: the scope line below carries
   evidence framing; the pull is emphasis within the argument.
 - Every note carries a scope line. A note about a method says so.
-- The lane in the kicker is `--color-ink-muted`, not a keyblock. It is context,
-  not a label being applied.
+- The date stands under the title, in `--color-ink-muted`. Nothing stands above it.
 - No hero image. Figures sit after the prose that claims them, as on a case
   study.
 

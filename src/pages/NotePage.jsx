@@ -1,6 +1,8 @@
+import { findNote } from '../data/notes';
 import Atmosphere from '../components/Atmosphere';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
+import Portrait from '../components/Portrait';
 import Link from '../lib/Link';
 import { useNote } from '../lib/article';
 import { navigate } from '../lib/navigation';
@@ -19,7 +21,8 @@ function followInternal(event) {
  * A note: the quietest sheet, for reading rather than evidence. The markup is
  * the note shape in .opencode/skills/paper-ink/references/route-shapes.md.
  */
-export default function NotePage({ note }) {
+export default function NotePage({ id }) {
+  const note = findNote(id);
   const article = useNote(note?.slug);
 
   if (!note) return <NotFoundPage />;
@@ -31,21 +34,14 @@ export default function NotePage({ note }) {
 
       <article id="main" tabIndex={-1} className="route print__body note">
         <p className="print__crumb">
-          <Link href="/">Home</Link>
+          <Link href="/writing">Writing</Link>
         </p>
 
-        <div className="note__kicker pi-label">
-          <span>{note.kicker}</span>
-          <span className="tick" aria-hidden="true" />
-          <span>{note.date}</span>
-          <span style={{ marginLeft: 'auto' }}>Note {String(note.number).padStart(2, '0')}</span>
-        </div>
-
-        <h1 className="print__title" style={{ marginTop: 'var(--space-3)' }}>
-          {note.title}
-        </h1>
+        <h1 className="print__title">{note.title}</h1>
+        <p className="byline">{note.date}</p>
         <p className="note__standfirst">{note.standfirst}</p>
         <hr />
+        {note.photo ? <Portrait /> : null}
 
         {/* While the text is loading on a client-side navigation (undefined),
             nothing, so the sheet never shows a placeholder and then swaps it. */}
@@ -57,7 +53,7 @@ export default function NotePage({ note }) {
           />
         ) : null}
 
-        <p className="pi-label">Scope · {note.scope}</p>
+        <p className="pi-label">Scope: {note.scope}</p>
       </article>
       <SiteFooter />
     </div>

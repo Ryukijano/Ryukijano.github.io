@@ -1,0 +1,1 @@
+Pricing risk means imagining thousands of ways a market could go. We tried doing the imagining with quantum circuits: a circuit Born machine that learns the shape of the data, and a quantum-walk version of MCMC that samples from it. It took Quantum Buddies to Mansion House in autumn 2025, as one of four finalists in the hackathon the City of London Corporation ran with IBM.

@@ -8,6 +8,7 @@ as a static GitHub Pages user site. Routing is hand-rolled
 
 | file | what it is |
 |---|---|
+| `redesign/editorial-revision.md` | what the site is about, what each page is for, the voice, and where the facts come from |
 | `DESIGN.md` | the decision log: two stocks, contrast, type, accent and theme behaviour |
 | `.opencode/skills/paper-ink/SKILL.md` | the working rules for building a page in this system |
 | `.opencode/skills/paper-ink/references/route-shapes.md` | markup and rules for the notes, workbench, collection and ledger shapes |
@@ -20,12 +21,17 @@ make a test pass.
 
 ## The short version
 
+The work is the subject, the artwork is the expression, the website is the
+medium. Write about systems, problems and results, never about pictures, paper
+or ink, and never about the site.
+
 The site is a print on washi paper. Reflected light, never emitted. Eight ink
 tokens per stock, one accent, everything square, grain under the text rather
 than over it. The owner requested light washi and dark indigo stocks. Three
 families: Source Serif 4 for anything readable, IBM Plex Sans for interface
-chrome at weight 400 only, IBM Plex Mono for tracked
-uppercase labels and figures.
+chrome at weight 400 only, IBM Plex Mono for code
+and the lettering in drawings. Labels are sentences, never capitals, and never above
+a heading. `DESIGN.md`, *The checklist*, has the rest.
 
 Every claim carries its scope in the next sentence. Every project, note and
 figure states what its result rests on. That restraint is the personality.
@@ -34,17 +40,34 @@ figure states what its result rests on. That restraint is the personality.
 
 ```
 src/
-  data/          portfolio.js, publications.js, plate.js — all the content
-  content/       long-form notes and case studies
-  lib/           navigation, usePath, Link, routeMeta
-  pages/         Home, Work, CaseStudy, Persona, Academic, Notes, Tools, …
-  components/    SiteNav, KanagawaPlate, Atmosphere
+  data/          portfolio.js, selected.js, directions.js, writing.js, about.js, publications.js, … — all the content
+  content/       long-form case studies; short/ for the other projects, notes/ for essays
+  kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
+  lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
+  pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, Writing, About, …
+  components/    SiteNav, SiteFooter, Print, Plate, Drawing, PinnedFigure, SurfaceCode, Workbench, …
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
+  print-stills.mjs   prints the still of every drawing, on both stocks
+  print-cards.mjs    prints the picture each shared link carries
+  look.mjs           a contact sheet of one drawing, to look at while making it
+  make-prints.mjs    cuts the moving prints and their motion masks
+  make-loops.py      rebuilds the supplied animations at the size of the prints
+  make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
+
+## Adding a project, an article or a direction
+
+A project is an entry in `src/data/portfolio.js` with a `kind` (see `KINDS`), a
+`desc` of a sentence or two, a `note` that says what the result rests on, and at
+least one figure. Its text is Markdown: `src/content/short/<slug>.md` for a
+paragraph or two, or a long-form case study, never both. The slug is made from
+the title. An article published elsewhere is an entry in `src/data/writing.js`, a
+line of work an entry in `src/data/directions.js`, and the home page's picks are
+`src/data/selected.js`; an odd number of picks fills the grid.
 
 ## Writing a long-form case study
 
@@ -60,11 +83,20 @@ every number traceable to a source, with its scope in the next sentence.
 
 A note is `/notes/<slug>`: the prose in `src/content/notes/<slug>.md`, the
 slug in `NOTE_ARTICLES` in `src/content/index.js`, and its title, standfirst,
-kicker, date, number and scope line in `src/data/notes.js`. The page is the
+date and scope line in `src/data/notes.js`. The page is the
 note shape in `route-shapes.md`; the build writes `dist/notes/<slug>.html`
 and `dist/content/notes/<slug>.json`, and adds it to the sitemap. Notes take
 no figures. Internal links in the Markdown navigate in-app; external ones open
 with `rel="noopener noreferrer"`.
+
+## Drawing a figure
+
+Read `src/kinetic/README.md`. A drawing is one file in `src/kinetic/scenes/` and
+one entry in `src/data/drawings.js` (name, alt, caption, scope), shown with
+`drawing('<id>')` in a project's `figure` or `figures`. Look at it with
+`node scripts/look.mjs <id>` on both stocks before calling it done. The build
+prints its stills and share card, and it joins the studio and the wall by itself.
+The number of drawings is written out in a few headings: `grep -ri thirty-one src`.
 
 ## Commands
 
@@ -72,23 +104,28 @@ with `rel="noopener noreferrer"`.
 npm install
 npm run dev          # localhost:5173
 npm run video        # Remotion Studio, from video/ (npm install there first)
-npm test             # design tokens, focus ring, link health, asset budget
+npm test             # design tokens, link health, drawings, surface code, assets
 npm run build        # client build, SSR build, prerender, budget check
 npm run lint
-npx playwright test  # layout and accessibility across ten viewports
+npx playwright test  # layout, motion and accessibility across ten viewports
 ```
 
 `npm run build` must come before `npm test` in CI, because the link-health
 test asserts against `dist/`.
 
-`video/` is a separate Remotion 4.0.539 project (the blank template). It is
-not imported by the site, so it never enters the GitHub Pages bundle. Install
+`video/` is a separate Remotion 4.0.539 project that films the drawings; see
+`video/README.md`. It imports from `src/kinetic`, never the other way round, so
+it never enters the GitHub Pages bundle. Install
 its dependencies with `npm install --prefix video` before `npm run video`.
 Remotion agent skills live in `.agents/skills/`.
 
 ## House rules for agents
 
 - Content goes in `src/data/` or `src/content/`, never inline in a component.
+- The decorative prints are never evidence. No caption ties one to research.
+- A drawing that shows a quantity computes it. One that does not says it is a
+  schematic, and invents nothing that looks like a result.
+- Use one name, Gyanateet Dutta. File work by subject, not by handle.
 - Use the existing classes. A new one needs a reason that is not "this page is
   different".
 - No new colour, radius, easing or font family. If you need one, it is a

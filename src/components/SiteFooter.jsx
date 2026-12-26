@@ -1,37 +1,50 @@
-import { ACADEMIC_PROFILES } from '../data/publications';
+import { CV_URL } from '../data/portfolio';
+import { ACADEMIC_PROFILES } from '../data/bio';
+import { setMotion, useMotion } from '../lib/motion';
 
 const LINKS = [
   { href: ACADEMIC_PROFILES.github, label: 'GitHub' },
+  { href: ACADEMIC_PROFILES.googleScholar, label: 'Google Scholar' },
   { href: ACADEMIC_PROFILES.orcid, label: 'ORCID' },
-  // Non-breaking spaces: split across two lines, a two-word name reads as two links.
-  { href: ACADEMIC_PROFILES.googleScholar, label: 'Google\u00a0Scholar' },
+  { href: ACADEMIC_PROFILES.huggingface, label: 'Hugging Face' },
   { href: ACADEMIC_PROFILES.linkedin, label: 'LinkedIn' },
-  { href: ACADEMIC_PROFILES.huggingface, label: 'Hugging\u00a0Face' },
   { href: ACADEMIC_PROFILES.x, label: 'X' },
-].filter((item) => item.href);
+];
 
+/**
+ * The cat's picture is half cobalt wall and half black ledge, so the footer
+ * carries both colours to the edges of the window and the cat sleeps on it.
+ */
 export default function SiteFooter() {
+  const playing = useMotion();
   return (
-    <footer className="print__footer">
-      <nav aria-label="Profiles elsewhere">
-        {LINKS.map((item, index) => (
-          <span key={item.label}>
-            {/* The space after the rule is the line's only break point, so the
-                footer wraps between profiles, never inside one, and a new line
-                starts on a name rather than a stray rule. */}
-            {index > 0 ? (
-              <>
-                <span aria-hidden="true" className="print__footer-rule">
-                  ·
-                </span>{' '}
-              </>
-            ) : null}
-            <a href={item.href} target="_blank" rel="noopener noreferrer">
+    <footer className="ledge">
+      <div className="ledge__cat" data-loop-src="/assets/prints/cat-loop.webp">
+        <img
+          src="/assets/prints/cat-still.webp"
+          alt="A pale cat asleep along a ledge, legs and tail hanging down."
+          width={180}
+          height={360}
+          loading="lazy"
+          decoding="async"
+        />
+        {playing ? (
+          <img src="/assets/prints/cat-loop.webp" alt="" width={180} height={360} loading="lazy" decoding="async" />
+        ) : null}
+      </div>
+      <div className="ledge__text">
+        <nav aria-label="Profiles elsewhere">
+          {LINKS.map((item) => (
+            <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">
               {item.label}
             </a>
-          </span>
-        ))}
-      </nav>
+          ))}
+          <a href={CV_URL}>CV</a>
+        </nav>
+        <button type="button" onClick={() => setMotion(!playing)}>
+          {playing ? 'Pause the pictures' : 'Play the pictures'}
+        </button>
+      </div>
     </footer>
   );
 }

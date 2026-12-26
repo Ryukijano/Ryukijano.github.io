@@ -1,0 +1,1 @@
+In spring 2023 Hugging Face and Google lent TPUs to teams with an idea for a ControlNet: pick a way to steer a diffusion model, train it in JAX, and ship a demo before access ended on 1 May. Ours was CatCon, trained on a TPU v4. You show it a patch of one picture, and it steers the next towards the same artist's hand. My teammate Cognomen published the model.

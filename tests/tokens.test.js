@@ -73,12 +73,11 @@ describe('palette', () => {
 });
 
 describe('type scale', () => {
-  // --step--2 is deliberately OFF the scale: 1.25 below --step--1 would be
-  // 0.68rem (10.88px), and this step carries tracked uppercase mono labels
-  // (.cartouche, .scope__label, .catalog__lane, .folio__chip) where that is
-  // too small to read. It is held at 0.72rem as a legibility floor.
+  // --step--1 is the floor. A step below it once carried tracked capitals;
+  // labels are sentences now, and nothing on a page is smaller than 13px.
   const scaled = ['--step--1', '--step-0', '--step-1', '--step-2',
-                  '--step-3', '--step-4', '--step-5'];
+                  '--step-3', '--step-4', '--step-5', '--step-6',
+                  '--step-7', '--step-8', '--step-9', '--step-10'];
 
   it('is a clean 1.25 from --step--1 upward', () => {
     // +/- 0.02, because the tokens are rounded to sensible rem values rather
@@ -91,11 +90,18 @@ describe('type scale', () => {
     }
   });
 
-  it('holds --step--2 above the scale as a legibility floor', () => {
-    const smallest = parseFloat(customProperty('step--2'));
-    const next = parseFloat(customProperty('step--1'));
-    expect(smallest).toBeGreaterThan(next / 1.25); // above where 1.25 would put it
-    expect(smallest * 16).toBeGreaterThanOrEqual(11); // and readable at 11px+
+  it('has nothing under 13px, and sets no label in capitals', () => {
+    expect(parseFloat(customProperty('step--1')) * 16).toBeGreaterThanOrEqual(13);
+    expect(css).not.toContain('--step--2');
+    expect(css).not.toMatch(/text-transform:\s*uppercase/);
+    const sizes = [...css.matchAll(/font-size:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(13);
+  });
+
+  it('keeps the body of a page to a heading, a title, a text and a small size', () => {
+    // Display sizes are for the opening of a page: its name, or the owner's.
+    const display = [...css.matchAll(/([^{}]+)\{[^{}]*font-size:[^;]*--step-([5-9]|10)\)/g)].map((m) => m[1].trim().split(/\s+/).at(-1));
+    expect([...new Set(display)].sort()).toEqual(['.head__title', '.hero__name']);
   });
 
   it('reads text at 17px, so the scale is anchored where the body is', () => {
@@ -114,71 +120,8 @@ describe('measures', () => {
     expect(sheet).toBeLessThan(wide);
   });
 
-  it('the nav reads the page measure rather than a fixed width', () => {
-    // Otherwise the bar's edge drifts away from the kento mark that declares
-    // where the sheet ends -- it was 256px out.
-    expect(css).toMatch(/\.site-nav__bar\s*\{[^}]*max-width:\s*var\(--page-measure\)/);
-  });
-});
-
-/*
- * `sizes` is a description of the layout, so every number in it is a claim
- * about the stylesheet. A claim that drifts does not throw -- it just makes
- * the browser pick a tier for a layout that does not exist, over-fetching or,
- * worse, under-fetching and shipping a soft plate. These four assertions are
- * the only thing keeping the two files honest.
- */
-describe('the sizes attribute describes the stylesheet', () => {
-  it('reserves the same height for everything that is not the plate', async () => {
-    const { PLATE_HEIGHT_BUDGET_REM } = await import('../src/data/plate.js');
-    const inCss = Number(css.match(/calc\(\(100dvh - (\d+(?:\.\d+)?)rem\)/)[1]);
-    expect(inCss).toBe(PLATE_HEIGHT_BUDGET_REM);
-  });
-
-  it('switches from hung to stacked at the same two breakpoints', async () => {
-    const { PLATE_MIN_WIDTH_PX, PLATE_MIN_HEIGHT_PX } = await import('../src/data/plate.js');
-    // The stacked query is a max-*, `sizes` a min-*, so they meet at n and n-1.
-    const query = css.match(
-      /@media \(max-width: (\d+)px\), \(max-height: (\d+)px\) \{/,
-    );
-    expect(query, 'the stacked breakpoint query moved or changed shape').toBeTruthy();
-    expect(Number(query[1])).toBe(PLATE_MIN_WIDTH_PX - 1);
-    expect(Number(query[2])).toBe(PLATE_MIN_HEIGHT_PX - 1);
-  });
-
-  it('derives its multiplier from the plate ratio the sheet is drawn at', async () => {
-    // A recrop changes .folio__sheet's aspect-ratio. If `sizes` kept a literal
-    // 1.8162 the height branch would quietly describe the old crop.
-    const { PLATE_ASPECT, PLATE } = await import('../src/data/plate.js');
-    const inCss = css.match(/\.folio__sheet\s*\{[^}]*aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/);
-    expect(inCss, 'the sheet lost its aspect-ratio').toBeTruthy();
-    expect([Number(inCss[1]), Number(inCss[2])]).toEqual(PLATE_ASPECT);
-
-    const ratio = PLATE_ASPECT[0] / PLATE_ASPECT[1];
-    const claimed = Number(
-      PLATE.sources[0].sizes.match(/100vh - \d+rem\) \* (\d+\.\d+)/)[1],
-    );
-    expect(claimed).toBeCloseTo(ratio, 3);
-    // And the src fallback is a crop of the same plate, within rounding.
-    expect(PLATE.width / PLATE.height).toBeCloseTo(ratio, 2);
-  });
-
-  it('is parseable by the narrowest source-size parser', async () => {
-    // One bad source-size invalidates the whole attribute and the browser
-    // falls back to 100vw. A media condition may not contain a comma, `or` is
-    // Safari 16.4+, and a top-level min() is not a <source-size-value>.
-    const { PLATE } = await import('../src/data/plate.js');
-    for (const { sizes } of PLATE.sources) {
-      const branches = sizes.split(/,\s*/);
-      expect(branches.length).toBeGreaterThan(1);
-      for (const branch of branches) {
-        expect(branch, `\`or\` is not universally parseable: ${branch}`).not.toMatch(/\bor\b/);
-        expect(branch, `min() is not a source-size value: ${branch}`).not.toMatch(/^\s*min\(/);
-      }
-      // The last branch is the default, so it carries no media condition.
-      expect(branches.at(-1)).not.toMatch(/[()]\s*calc/);
-      expect(branches.at(-1).trim()).toMatch(/^calc\(/);
-    }
+  it('the nav keeps one width, so its links do not jump between routes', () => {
+    expect(css).toMatch(/\.site-nav__bar\s*\{[^}]*max-width:\s*var\(--nav-measure\)/);
   });
 });
 
@@ -222,7 +165,7 @@ describe('non-negotiables', () => {
       ),
     );
 
-    const CONVENTION = /^\.(scope__label|folio__mark)$/;
+    const CONVENTION = /^\.scope__label$/;
     const INTERACTION = /(:focus-visible|:hover|\.is-active|\.is-on|::selection)/;
 
     const stray = [...selectors].filter(

@@ -1,0 +1,1 @@
+Hackathon projects tend to die on Sunday night. Sid Iliyasu, Dat Chi Le and I started Quantum Buddies in 2025 so that ours would have somewhere to live. We share repositories for quantum machine learning, error correction, genomics and market simulation.

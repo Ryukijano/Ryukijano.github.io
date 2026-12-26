@@ -1,0 +1,1 @@
+Where I started with CUDA: a one-dimensional convolution and a matrix transpose in C++, and two circuits in CUDA-Q, a Bell state and a small parameterised one. A quantum state doubles in size with every qubit, so the two subjects run into each other quickly. The measured work came a year later, in [CUDA Blackwell Labs](/work/cuda-blackwell-labs).

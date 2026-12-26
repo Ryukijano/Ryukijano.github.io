@@ -1,0 +1,3 @@
+Most assistants start in the cloud. PCOS, the Personal Context Operating System, starts at the other end. A deterministic broker gathers context from the browser, the phone, the watch and PiecesOS memory, then hands each task to the smallest model that can manage it: Gemini Nano in Chrome, Gemma 4 through LiteRT-LM on Android and iOS, FunctionGemma 270M for tool calls, a 12B model on the desktop.
+
+What none of them can do goes to the cloud, after the personal details the code can recognise are stripped and the payload is checked. You can also ask for the cloud yourself. On Qualcomm phones it downloads the NPU build for that chip, and falls back to the GPU and then the CPU. Version 1.0.0 shipped in July 2026.

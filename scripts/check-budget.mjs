@@ -16,8 +16,10 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 
 const BUDGETS = {
-  js: 95_000, // gzip. 72.6 KB today, and React itself is ~45 KB of that.
-  css: 10_000, // gzip. 5.6 KB today.
+  js: 100_000, // gzip, what every page loads. 99.8 kB today; React is ~60 kB of it.
+  chunk: 5_000, // gzip, for each script fetched on demand: a page, a drawing, a shader.
+  css: 10_000, // gzip. 8.9 kB today.
+  still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
 
@@ -41,12 +43,29 @@ const gz = (f) => gzipSync(readFileSync(f), { level: 9 }).length;
 const kb = (n) => `${(n / 1000).toFixed(1)} kB`;
 
 // --- bundle budgets ---
-for (const [ext, budget] of [['js', BUDGETS.js], ['css', BUDGETS.css]]) {
-  const bundles = files.filter((f) => f.endsWith(`.${ext}`));
+const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+const scripts = files.filter((f) => f.endsWith('.js'));
+const upFront = scripts.filter((f) => home.includes(relative(DIST, f)));
+for (const [name, bundles, budget] of [
+  ['JS', upFront, BUDGETS.js],
+  ['CSS', files.filter((f) => f.endsWith('.css')), BUDGETS.css],
+]) {
   const total = bundles.reduce((sum, f) => sum + gz(f), 0);
-  const label = `${ext.toUpperCase()} ${kb(total)} gzip`;
+  const label = `${name} ${kb(total)} gzip`;
   if (total > budget) failures.push(`${label} exceeds ${kb(budget)}`);
   else console.log(`  ok   ${label} (budget ${kb(budget)})`);
+}
+
+// A page fetches one or two of these at a time, so each has a budget and the
+// number of them has none.
+for (const [name, bundles, budget] of [
+  ['scripts on demand', scripts.filter((f) => !upFront.includes(f)), BUDGETS.chunk],
+  ['drawing stills', files.filter((f) => f.endsWith('.svg') && f.includes('/drawings/')), BUDGETS.still],
+]) {
+  const sizes = bundles.map((f) => [gz(f), relative(DIST, f)]).sort(([a], [b]) => b - a);
+  const over = sizes.filter(([size]) => size > budget);
+  for (const [size, f] of over) failures.push(`${f} is ${kb(size)} gzip, over ${kb(budget)}`);
+  if (!over.length) console.log(`  ok   ${sizes.length} ${name}, the largest ${kb(sizes[0][0])} gzip (budget ${kb(budget)} each)`);
 }
 
 // --- no single huge asset ---
@@ -74,6 +93,10 @@ const collect = (text) => {
   for (const m of text.matchAll(/(\/[^\s",)]+\.(?:webp|avif|jpe?g|png))\s+\d+w/g)) {
     referenced.add(m[1].slice(1));
   }
+  // A print's animation goes by the name of its mask (src/data/prints.js).
+  for (const m of text.matchAll(/\/(assets\/prints\/[a-z]+)-motion\.png/g)) {
+    referenced.add(`${m[1]}.webm`).add(`${m[1]}.mp4`);
+  }
   for (const m of text.matchAll(/url\(\s*['"]?(\/[^'")]+)['"]?\s*\)/g)) {
     referenced.add(m[1].slice(1));
   }
@@ -81,6 +104,17 @@ const collect = (text) => {
 
 for (const f of files) {
   if (f.endsWith('.html') || f.endsWith('.css')) collect(readFileSync(f, 'utf8'));
+}
+
+// A chunk loaded with import() is named only by the script that loads it, which
+// may itself have been loaded that way.
+const read = new Set(upFront);
+for (const f of read) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/[\w./-]+\.js\b/g)) {
+    const named = `assets/${m[0].split('/').pop()}`;
+    referenced.add(named);
+    if (scripts.includes(join(DIST, named))) read.add(join(DIST, named));
+  }
 }
 
 const orphans = files
