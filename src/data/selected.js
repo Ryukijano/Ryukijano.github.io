@@ -21,6 +21,13 @@ export const SELECTED = [
     text: 'A self-supervised model that learns from unlabelled endoscopy first, because expert labels are scarce. My first-author paper at IEEE ISBI 2026.',
   },
   {
+    slug: 'causal-jepa-reproduction',
+    title: 'Checking a world-model paper',
+    number: '49.3%',
+    scope: 'of Push-T plans worked with the authors’ own checkpoint, where the paper reports 88.7%; my setup may differ from theirs',
+    text: 'I took five claims from the Causal-JEPA paper, re-ran four of them and logged every run in public. The theory held up. The headline gains did not reproduce.',
+  },
+  {
     slug: 'cuda-blackwell-labs',
     figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',

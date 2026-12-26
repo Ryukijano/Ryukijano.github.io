@@ -358,12 +358,12 @@ test.describe('left to play', () => {
     await page.goto('/');
     const picks = page.locator('.pick__figure');
     await expect(picks).toHaveCount(7);
-    // The other three show a still of something recorded.
-    await expect(picks.locator('.drawing')).toHaveCount(4);
+    // The other two show something recorded.
+    await expect(picks.locator('.drawing')).toHaveCount(5);
     await expect(picks.locator('.run')).toHaveCount(0);
     const ids = await picks.locator('.drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing));
     // One from each row, going down the page.
-    for (const id of [ids[0], ids[1], ids[3]]) {
+    for (const id of [ids[0], ids[2], ids[3]]) {
       await drawing(page, id).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(live(page, id)).toBeVisible();
       await runs(live(page, id));

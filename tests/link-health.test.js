@@ -399,6 +399,7 @@ describe('the selected work on the home page', () => {
     const stated = {
       xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
+      'causal-jepa-reproduction': ['49.3%', '49.3%'],
       'cuda-blackwell-labs': ['980 GB/s', '980'],
       warpphysics: ['1 mm', 'about a millimetre'],
       'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],
@@ -409,7 +410,8 @@ describe('the selected work on the home page', () => {
       const [here, there] = stated[slug];
       expect(number, slug).toBe(here);
       const { note, desc } = findProject(slug);
-      const article = readFileSync(join(ROOT, 'src/content', `${slug}.md`), 'utf8');
+      const written = ['src/content', 'src/content/short'].map((dir) => join(ROOT, dir, `${slug}.md`)).find(existsSync);
+      const article = readFileSync(written, 'utf8');
       expect(`${article} ${note} ${desc}`, slug).toContain(there);
     }
   });
