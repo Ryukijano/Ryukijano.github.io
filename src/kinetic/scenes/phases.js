@@ -6,6 +6,9 @@ import { box, clamp, curve, lerp, move, random, ring } from '../geometry.js';
  * as the old scrolls repeat a figure along one landscape. A round gaze rides
  * along, and a ribbon is woven under it, one weave to a phase. All of it is
  * drawn by hand: no operation, no timing and no output of the model is in it.
+ * The names are the four classes of the AI-Endo dataset (PMC10590425). Idle is
+ * its word for a pause to change tools or move the endoscope, and its labels
+ * stop once the growth is out, so the last growth is still held at one end.
  */
 const SECONDS = 16.8;
 const STEP = 176; // along the scroll, from one state of the growth to the next
@@ -17,8 +20,8 @@ const [HEM, DEEP] = [312, 42];
 const [DOUBT, WAVER] = [3 * STEP, 82.5]; // where one phase runs into the next, and how far either side
 const [CUT, EDGE] = [62, 49]; // the knife goes round between these, either side of the growth
 /** How far the fluid holds the land up at each state, and what the knife has opened. */
-const RISE = [0, 56, 58, 56, -8];
-const OPEN = [...[2, 3].flatMap((k) => [-55, 55].map((side) => [k * STEP + side, 8, 20])), [DOUBT - 20, 36, 13]];
+const RISE = [0, 56, 58, 56, 54];
+const OPEN = [...[2, 3, 4].flatMap((k) => [-55, k < 4 ? 55 : 64].map((side) => [k * STEP + side, 8, 20])), [DOUBT - 20, 36, 13], [4 * STEP - 18, 36, 18]];
 
 const bump = (x, at, wide, sharp) => Math.exp(-(Math.abs((x - at) / wide) ** sharp));
 const top = (x) => LAND + 2.5 * Math.sin(x / 41 + 1) - RISE.reduce((sum, up, k) => sum + up * bump(x, k * STEP, 64, 3.6), 0);
@@ -54,11 +57,11 @@ function landscape() {
     }
   };
   /** The growth on its own piece of lining, cut loose, leaning on its right end. */
-  const loose = (k, lean, dx = 0, dy = 0) => {
+  const loose = (k, lean) => {
     const [px, py] = [2 * STEP + EDGE, top(2 * STEP + EDGE) + SKIN];
     const turned = ([x, y]) => [
-      px + (k - 2) * STEP + dx + (x - px) * Math.cos(lean) - (y - py) * Math.sin(lean),
-      py + dy + (x - px) * Math.sin(lean) + (y - py) * Math.cos(lean),
+      px + (k - 2) * STEP + (x - px) * Math.cos(lean) - (y - py) * Math.sin(lean),
+      py + (x - px) * Math.sin(lean) + (y - py) * Math.cos(lean),
     ];
     wall(2 * STEP - EDGE, 2 * STEP + EDGE, turned);
     growth(2 * STEP, turned);
@@ -68,7 +71,7 @@ function landscape() {
   growth(STEP);
   loose(2, 0);
   loose(3, 0.17);
-  loose(4, 0.24, -14, -34);
+  loose(4, 0.24);
   return parts;
 }
 
@@ -78,6 +81,7 @@ const TOOLS = [
   [[STEP - 112, 0], [STEP - 112, 120], [STEP - 92, 170], [STEP - 34, 204], 34],
   [[2 * STEP - 100, 0], [2 * STEP - 106, 110], [2 * STEP - 62, 120], [2 * STEP - 55, 208], 24],
   [[DOUBT - 78, 0], [DOUBT - 112, 120], [DOUBT - 84, 200], [DOUBT - 14, 196], 40],
+  [[4 * STEP - 84, 0], [4 * STEP - 88, 50], [4 * STEP - 80, 80], [4 * STEP - 62, 106], 8], // drawn back, its wire in
 ];
 const bezier = ([a, b, c, d]) => curve((v) => [0, 1].map((n) => (1 - v) ** 3 * a[n] + 3 * v * (1 - v) ** 2 * b[n] + 3 * v * v * (1 - v) * c[n] + v ** 3 * d[n]), 0, 1, 24);
 
@@ -89,16 +93,16 @@ const DOTS = [0, 1, 2].flatMap((row) => curve((x) => [x + 7 * (row % 2), HEM + 8
 
 /** The four weaves, between `a` and `b` along the ribbon. */
 const WEAVES = {
-  mark: (s, a, b, ink) => s.dots(DOTS.filter(([x]) => x > a && x < b), 4.2, ink),
-  lift(s, a, b, ink) {
+  marking: (s, a, b, ink) => s.dots(DOTS.filter(([x]) => x > a && x < b), 4.2, ink),
+  injection(s, a, b, ink) {
     for (let row = 0; row < 5; row += 1) s.line(curve((x) => [x, HEM + 10 + 9 * row - 9 * Math.abs(Math.sin((Math.PI * (x + 12 * (row % 2))) / 24))], a, b, Math.round((b - a) / 3)), { stroke: ink, w: 2 });
   },
-  cut(s, a, b, ink) {
+  dissection(s, a, b, ink) {
     s.shape((pen) => {
       for (let x = Math.floor(a / 15 - 3) * 15; x < b; x += 15) [[0, 1], [36, 0], [44.5, 0], [8.5, 1]].forEach(([u, v], c) => pen[c ? 'lineTo' : 'moveTo'](x + u, HEM + DEEP * v));
     }, { fill: ink });
   },
-  free(s, a, b, ink) {
+  idle(s, a, b, ink) {
     s.fill(box(a, HEM, b - a, DEEP), ink);
     s.shape((pen) => {
       for (let x = Math.ceil(a / 11) * 11, n = Math.ceil(a / 11); x < b; x += 11, n += 1) {
@@ -107,7 +111,7 @@ const WEAVES = {
     }, { fill: 'paper' });
   },
 };
-const NAMES = [['mark', FROM, STEP / 2], ['lift', STEP / 2, 1.5 * STEP], ['cut', 1.5 * STEP, DOUBT + WAVER], ['free', DOUBT + WAVER, TO]];
+const NAMES = [['marking', FROM, STEP / 2], ['injection', STEP / 2, 1.5 * STEP], ['dissection', 1.5 * STEP, DOUBT + WAVER], ['idle', DOUBT + WAVER, TO]];
 
 export default {
   id: 'phases',
@@ -115,9 +119,9 @@ export default {
   still: 11,
   beats: [
     { at: 0, say: 'First the model only watches, with parts hidden. Nothing is named.' },
-    { at: 4.4, say: 'Then it reads in order and names each phase: mark, lift, cut.' },
-    { at: 8.6, say: 'Here cutting runs into freeing. The ribbon wavers, then settles.' },
-    { at: 12.8, say: 'The growth comes away and leaves a clean bed.' },
+    { at: 4.4, say: 'Then it reads in order and names each phase: marking, injection, dissection.' },
+    { at: 8.6, say: 'Here dissection runs into idle. The ribbon wavers, then settles.' },
+    { at: 12.8, say: 'The knife is drawn back and nothing is being cut. That is idle.' },
   ],
 
   setup() {
@@ -183,23 +187,24 @@ export default {
           s.group({ clip: box(a, HEM, b - a, DEEP) }, () => WEAVES[name](s, Math.max(a, left - 24), Math.min(b, right + 24), 'ink'));
           s.line([[b, HEM], [b, HEM + DEEP]], { w: 2.6 });
         }
-        // Between cutting and freeing, two weaves contend for the ribbon.
+        // Between dissection and idle, two weaves contend for the ribbon.
         const [a, b] = [DOUBT - WAVER, DOUBT + WAVER];
         if (front > a && a < right) {
           const seam = curve((u) => [DOUBT + WAVER * u, HEM + DEEP / 2 - DEEP * clamp(lerp(7, 0.5, doubt) * u + 0.56 * doubt * Math.sin(9 * u - 2.2 * t) * (1 - u ** 4), -0.7, 0.7)], -1, 1, 60);
           const ink = s.mix('ink', 'seal', doubt);
           s.fill(box(a, HEM, b - a, DEEP), 'paper');
-          s.group({ clip: box(a, HEM, b - a, DEEP) }, () => WEAVES.cut(s, a, b, ink));
-          s.group({ clip: [...seam, [b, HEM + DEEP], [a, HEM + DEEP]] }, () => WEAVES.free(s, a, b, ink));
+          s.group({ clip: box(a, HEM, b - a, DEEP) }, () => WEAVES.dissection(s, a, b, ink));
+          s.group({ clip: [...seam, [b, HEM + DEEP], [a, HEM + DEEP]] }, () => WEAVES.idle(s, a, b, ink));
           s.line(seam, { stroke: 'paper', w: 6 });
           s.line(seam, { stroke: 'seal', w: 3 });
         }
         NAMES.forEach(([name], n) => {
           const x = [0, 1, 2, 4][n] * STEP;
-          const alpha = clamp(Math.min(x - left - 46, right - 46 - x, front - x - 36) / 6);
+          const half = 6 * name.length + 9; // a letter is 12 wide
+          const alpha = clamp(Math.min(x - left - half - 16, right - half - 16 - x, front - x - half - 2) / 6);
           if (s.quiet || !alpha) return;
-          s.fill(box(x - 34, HEM + 7, 68, 28), 'paper', { alpha });
-          s.text(name, x, HEM + 28, { size: 22, anchor: 'middle', alpha });
+          s.fill(box(x - half, HEM + 7, 2 * half, 28), 'paper', { alpha });
+          s.text(name, x, HEM + 27, { size: 20, anchor: 'middle', alpha });
         });
       });
       s.lines([HEM, HEM + DEEP].map((y) => [[left, y], [Math.min(front, right), y]]), { w: 2.6 });

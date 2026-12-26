@@ -54,9 +54,9 @@ export const DRAWINGS = {
   // AI & Robotics
   phases: {
     name: 'Where a phase ends',
-    alt: 'A picture scroll stretched between two rollers, with the stomach wall running across it like a coast. The same small domed growth appears again and again along it: marked, lifted on a swell, cut round, and floating free over a clean bed. A round window like a full moon passes over each, and under it a ribbon is woven in dots, waves, slashes and lozenges, with one stretch in red where two of the weaves tangle.',
-    caption: 'An operation, unrolled like a picture scroll. The model weaves a new pattern for each phase, and where one phase runs into the next the ribbon takes a while to make up its mind.',
-    scope: 'A schematic, drawn by hand: not a real operation, and the wavering is not the model’s output. Four everyday words stand in for the phases. The model itself is shown the endoscope’s view from inside the stomach, never the wall cut through like this.',
+    alt: 'A picture scroll stretched between two rollers, with the stomach wall running across it like a coast. The same small domed growth appears again and again along it: marked, lifted on a swell, cut round, undercut, and held by one end as the knife draws back. A round window like a full moon passes over each, and under it a ribbon is woven in dots, waves, slashes and lozenges for marking, injection, dissection and idle, with one stretch in red where the last two tangle.',
+    caption: 'An operation, unrolled like a picture scroll. The model weaves a new pattern for each phase. Where dissection runs into idle, a pause between steps, the ribbon takes a while to make up its mind.',
+    scope: 'A schematic, drawn by hand: not a real operation, nor the model’s output. The names are the dataset’s four classes, but in a real recording idle comes and goes, and not once at the end. The model sees the inside of the stomach, never its wall cut through.',
   },
   'tool-tracks': {
     name: 'The lost tool',
