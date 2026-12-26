@@ -5,11 +5,11 @@ import Portrait from './Portrait';
 export default function Story({ children }) {
   return (
     <div className="story">
-      <Plate />
       <div className="story__text">
         <Portrait />
         {children}
       </div>
+      <Plate />
     </div>
   );
 }

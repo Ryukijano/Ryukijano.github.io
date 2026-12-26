@@ -573,7 +573,7 @@ export const DATA = {
         featured: true,
         featuredOrder: 2,
         role: 'Competitor, team Quantum Bits',
-        note: "The prize is as our repository records it, separate from the in-person awards. The event’s public pages do not name its virtual winners.",
+        note: "The prize is as our repository records it. The event’s pages do not name its virtual winners.",
         figure: drawing('period'),
         tags: ["Quantum Rings"]
       },

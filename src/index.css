@@ -2062,7 +2062,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 .story {
   margin-top: var(--space-6);
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
   gap: 2rem 3.5rem;
   align-items: start;
 }
@@ -2072,10 +2072,15 @@ html:not([data-theme='dark']) .ink__still--dark {
   height: auto;
 }
 
+/* As large as the file allows. */
 .story__photo {
-  width: 9rem;
-  height: 9rem;
+  max-width: 25rem;
   margin-bottom: var(--space-4);
+}
+
+.story__photo img {
+  width: 100%;
+  height: auto;
 }
 
 .story__text p + p {
