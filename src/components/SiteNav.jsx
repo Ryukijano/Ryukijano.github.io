@@ -19,8 +19,8 @@ function applyTheme(theme) {
 const LINKS = [
   { href: '/work', label: 'Work', also: ['/persona/'] },
   { href: '/research', label: 'Research', also: ['/academic'] },
-  { href: '/playground', label: 'Playground', also: ['/studio', '/tools', '/figures'] },
   { href: '/writing', label: 'Writing', also: ['/notes/'] },
+  { href: '/playground', label: 'Playground', also: ['/studio', '/tools', '/figures'] },
   { href: '/about', label: 'About', also: [] },
 ];
 

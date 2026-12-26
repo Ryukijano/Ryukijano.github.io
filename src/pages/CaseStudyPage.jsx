@@ -3,7 +3,7 @@ import PinnedFigure from '../components/PinnedFigure';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { KINDS, allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
 import { stripFor } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
@@ -50,24 +50,10 @@ function collectLinks(project) {
   return links;
 }
 
-/** Pull a trailing "Scope: …" sentence out so it is shown once, labelled. */
-function splitScope(text) {
-  const match = text.match(/\s*Scope:\s*([\s\S]+)$/);
-  if (!match) return { body: text.trim(), scope: null };
-  return { body: text.slice(0, match.index).trim(), scope: match[1].trim() };
-}
-
-function paragraphs(text) {
-  const sentences = text.split(/(?<=[a-z0-9)\]”"][.!?])\s+(?=[A-Z“"(])/).filter(Boolean);
-  if (sentences.length <= 4) return [text];
-  const cut = Math.ceil(sentences.length / 2);
-  return [sentences.slice(0, cut).join(' '), sentences.slice(cut).join(' ')];
-}
-
 /**
- * A long-form case study: the compiled Markdown in chunks, with the project's
+ * What the project's page says: the compiled Markdown in chunks, with the project's
  * figures placed where the text calls for them (<!-- figure N -->). Figures
- * the text never places follow it, as on a short case study.
+ * the text never places follow it.
  */
 function Article({ article, plates }) {
   const placed = new Set(article.figures);
@@ -99,8 +85,6 @@ export default function CaseStudyPage({ project }) {
   const subject = projectSubject(project);
   const tags = Array.isArray(project.tags) ? project.tags.filter(Boolean) : [];
   const links = collectLinks(project);
-  const { body, scope } = splitScope(project.fullDesc || project.desc || '');
-  const aside = project.note || scope;
   const related = relatedProjects(project);
   const plates = projectFigures(project);
   const all = allProjects();
@@ -119,13 +103,14 @@ export default function CaseStudyPage({ project }) {
 
         {year != null || subject ? (
           <p className="cartouche">
+            <span>{KINDS[project.kind]}</span>
             {year != null ? <span>{year}</span> : null}
             {subject ? (
               <span>
                 <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
               </span>
             ) : null}
-            {article ? <span>{article.minutes} min read</span> : null}
+            {article && !article.short ? <span>{article.minutes} min read</span> : null}
           </p>
         ) : null}
 
@@ -135,25 +120,15 @@ export default function CaseStudyPage({ project }) {
 
         {article ? <Article article={article} plates={plates} /> : null}
 
-        {/* No article: the short account. While an article is loading on a
-            client-side navigation (undefined), nothing, so the page does not
-            show one text and then swap it for another. */}
-        {article === null && body ? (
-          <div className="print__body-copy">
-            {paragraphs(body).map((para, index) => (
-              <p key={index}>{para}</p>
-            ))}
-          </div>
-        ) : null}
+        {/* Nothing while the text is on its way, so that the page never shows
+            one text and then swaps it for another. If it will not come, the
+            line from the catalogue stands in. */}
+        {article === null ? <Article article={{ chunks: [project.desc], figures: [] }} plates={plates} /> : null}
 
-        {article === null
-          ? plates.map((figure, index) => <PinnedFigure key={index} figure={figure} index={index + 1} />)
-          : null}
-
-        {aside ? (
+        {project.note ? (
           <aside className="scope">
             <span className="scope__label">Scope</span>
-            <p>{aside}</p>
+            <p>{project.note}</p>
           </aside>
         ) : null}
 

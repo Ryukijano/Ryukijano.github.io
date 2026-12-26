@@ -2,6 +2,7 @@ import { findNote } from '../data/notes';
 import Atmosphere from '../components/Atmosphere';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
+import Portrait from '../components/Portrait';
 import Link from '../lib/Link';
 import { useNote } from '../lib/article';
 import { navigate } from '../lib/navigation';
@@ -48,6 +49,7 @@ export default function NotePage({ id }) {
         </h1>
         <p className="note__standfirst">{note.standfirst}</p>
         <hr />
+        {note.photo ? <Portrait /> : null}
 
         {/* While the text is loading on a client-side navigation (undefined),
             nothing, so the sheet never shows a placeholder and then swaps it. */}

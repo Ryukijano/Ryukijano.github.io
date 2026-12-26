@@ -1,11 +1,14 @@
-import Drawing, { Wall } from '../components/Drawing';
+import Contact from '../components/Contact';
+import Drawing from '../components/Drawing';
 import Print from '../components/Print';
+import Published from '../components/Published';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
 import { SurfaceCode } from '../components/SurfaceCode';
-import { HOME_BIO } from '../data/bio';
-import { findProject, projectFigures } from '../data/portfolio';
+import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
+import { DIRECTIONS } from '../data/directions';
+import { KINDS, findProject, projectFigures } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
 import { SELECTED } from '../data/selected';
 import Link from '../lib/Link';
@@ -13,14 +16,29 @@ import { useTheme } from '../lib/motion';
 
 const HERO_STILLS = Object.entries(HERO).map(([stock, id]) => ({ stock, id, alt: HERO_ALT[stock] }));
 
+const PROFILES = [
+  { label: 'GitHub', href: ACADEMIC_PROFILES.github },
+  { label: 'Hugging Face', href: ACADEMIC_PROFILES.huggingface },
+  { label: 'Google Scholar', href: ACADEMIC_PROFILES.googleScholar },
+  { label: 'ORCID', href: ACADEMIC_PROFILES.orcid },
+];
+
+/** A project's figure at the size of a pick: a live drawing, or the still of something recorded. */
+function PickFigure({ figure }) {
+  if (figure.kind === 'drawing') return <Drawing figure={figure} />;
+  const { src, poster = src, width, height, alt } = figure;
+  return <img src={poster} alt={alt} width={width} height={height} loading="lazy" decoding="async" />;
+}
+
 function Selected({ item }) {
-  const figure = projectFigures(findProject(item.slug))[(item.figure ?? 1) - 1];
+  const project = findProject(item.slug);
   return (
     <li className="pick">
       <div className="pick__figure">
-        <Drawing figure={figure} />
+        <PickFigure figure={projectFigures(project)[(item.figure ?? 1) - 1]} />
       </div>
       <div className="pick__text">
+        <span className="catalog__lane">{KINDS[project.kind]}</span>
         <h3 className="pick__title">
           <Link href={`/work/${item.slug}`}>{item.title}</Link>
         </h3>
@@ -48,11 +66,27 @@ export default function HomePage() {
               Dutta
             </h1>
             <p className="hero__lede">{HOME_BIO.statement}</p>
+            <p className="hero__first">{HOME_BIO.fields}</p>
             <p className="hero__first">
               {first.lead} <Link href={first.href}>{first.text}</Link>.
             </p>
           </div>
           <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens />
+        </section>
+
+        <section className="band" aria-labelledby="now">
+          <div className="band__head">
+            <h2 id="now">What I work on</h2>
+            <Link href="/research">The questions behind it</Link>
+          </div>
+          <ul role="list" className="texts texts--wide">
+            {DIRECTIONS.map((direction) => (
+              <li key={direction.title}>
+                <h3 className="texts__title">{direction.title}</h3>
+                <p>{direction.line}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="band" aria-labelledby="selected">
@@ -65,35 +99,34 @@ export default function HomePage() {
               <Selected key={item.slug} item={item} />
             ))}
           </ul>
+          <p className="caption">
+            Also from 2025: one of four finalists in the{' '}
+            <Link href="/work/city-of-london-quantum-hackathon">Lord Mayor’s Quantum Hackathon</Link>, and first place in
+            the Quantum Rings virtual challenge at <Link href="/work/yquantum-2025-yale">YQuantum</Link>.
+          </p>
         </section>
 
         <section className="band" aria-labelledby="story">
           <div className="band__head">
-            <h2 id="story">A picture is something you build</h2>
+            <h2 id="story">How I got here</h2>
+            <Link href="/about">About me</Link>
           </div>
           <Story>
-            <p>
-              That’s me at the beige PC, wondering how the picture on the screen gets made. I still do, and the only
-              way I have found to answer it is to build one. So far I have tried it from ten photographs of a burnt
-              mill, from a CUDA kernel, and from a camera inside a patient.
-            </p>
+            {HOME_STORY.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
             <p>
               <Link href="/notes/beige-pc">Read the long version</Link>
             </p>
           </Story>
         </section>
 
-        <section className="band" aria-labelledby="wall">
+        <section className="band" aria-labelledby="writing">
           <div className="band__head">
-            <h2 id="wall">Thirty-one drawings that draw themselves</h2>
-            <Link href="/studio">Open the studio</Link>
+            <h2 id="writing">Recent writing</h2>
+            <Link href="/writing">All writing</Link>
           </div>
-          <p className="band__lede">
-            Every method on this site has a picture, and every picture is a small program that can draw any moment of
-            itself. <span className="for-pointers">Run the pointer across one and watch.</span> In the studio you can
-            turn the numbers inside them, and take a frame or a film away.
-          </p>
-          <Wall close />
+          <Published />
         </section>
 
         <Print id="savanna" className="strip" lens />
@@ -101,7 +134,7 @@ export default function HomePage() {
         <section className="band" aria-labelledby="play">
           <div className="band__head">
             <h2 id="play">Try to fool the decoder</h2>
-            <Link href="/playground">More in the playground</Link>
+            <Link href="/playground">More experiments</Link>
           </div>
           <p className="band__lede">
             Quantum computers fix errors they are not allowed to look at. Each circle is a qubit. Flip a few, and a
@@ -111,7 +144,25 @@ export default function HomePage() {
           <p className="caption">
             A distance-five surface code with bit-flip errors only and perfect checks, decoded by exact minimum-weight matching.
             Real devices have noisy checks. My{' '}
-            <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
+            <Link href="/work/quantum-error-correction">error-correction work</Link> uses Stim. Elsewhere on the site
+            there is <Link href="/studio">a studio of animated figures</Link> to take apart.
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="contact">
+          <h2 id="contact">Get in touch</h2>
+          <Contact />
+          <p className="band__lede">
+            My code and models are on{' '}
+            {PROFILES.map(({ label, href }, index) => (
+              <span key={label}>
+                {['', ' and ', ', and my papers on ', ' and '][index]}
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              </span>
+            ))}
+            .
           </p>
         </section>
       </main>

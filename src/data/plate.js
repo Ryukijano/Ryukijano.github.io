@@ -1,4 +1,4 @@
-/** The Kanagawa plate, on the home and about pages beside the story. */
+/** The Kanagawa plate, on the home page beside the story. */
 export const PLATE_ASPECT = [3923, 2160];
 const PLATE_SIZES = '(min-width: 900px) 60vw, 100vw';
 
@@ -37,8 +37,9 @@ export const PLATE = {
       { at: 5.2, say: 'The last block is black, and the pixels light on it: red, green, then blue.' },
       { at: 9.3, say: 'The wireframe is traced: first the outlines, then the net between them.' },
       { at: 10.8, say: 'Its cells fill in behind the lines, and the red lettering goes on last.' },
+      { at: 13.4, say: 'One wave, three ways: a woodblock print, RGB pixels and a wireframe.' },
     ],
   },
   alt: 'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.',
-  caption: 'One wave, three ways, after Hokusai: a woodblock print, RGB pixels and a wireframe.',
+  caption: 'After Hokusai’s Under the Wave off Kanagawa.',
 };

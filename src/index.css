@@ -1981,14 +1981,26 @@ html:not([data-theme='dark']) .ink__still--dark {
   margin-top: var(--space-6);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4.5rem 3.5rem;
+  gap: var(--space-4) 3.5rem;
 }
 
+/* Two side by side share their rows, so figures of different heights still
+   leave the titles and the numbers level. */
 .pick {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--space-4);
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding-bottom: 3rem;
+}
+
+.pick__figure {
+  align-self: center;
+}
+
+.pick__text .catalog__lane {
+  display: block;
+  margin-bottom: var(--space-2);
 }
 
 /* The title is the link, and its target covers the whole of it. */
@@ -2057,6 +2069,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 
 @media (min-width: 900px) {
   .pick:first-child {
+    grid-row: auto;
     grid-template: 'figure text' 1fr 'figure result' auto / minmax(0, 7fr) minmax(0, 5fr);
     gap: 1.5rem 3.5rem;
   }
@@ -2083,7 +2096,6 @@ html:not([data-theme='dark']) .ink__still--dark {
 @media (max-width: 720px) {
   .picks {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3.5rem;
   }
 }
 
@@ -2128,6 +2140,23 @@ html:not([data-theme='dark']) .ink__still--dark {
 
 .head__text {
   padding: 3rem 3rem 2.5rem var(--edge);
+}
+
+.head--tall .head__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding-bottom: 0;
+}
+
+.head--tall .head__text p + p {
+  margin-top: 1em;
+}
+
+.head--tall .head__print {
+  aspect-ratio: 631 / 831;
+  max-height: 64rem;
 }
 
 .head__title {
@@ -2185,6 +2214,25 @@ html:not([data-theme='dark']) .ink__still--dark {
   text-align: right;
 }
 
+.texts .catalog__lane {
+  white-space: normal;
+}
+
+/* The heading above already draws the first line. */
+.print__section .texts {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Two columns: what it is, and what there is to say about it. */
+.texts--wide li {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+}
+
+.texts--wide li > :last-child {
+  text-align: left;
+}
+
 .texts__title,
 .lines a {
   font-size: var(--step-2);
@@ -2194,7 +2242,7 @@ html:not([data-theme='dark']) .ink__still--dark {
   text-decoration: underline transparent;
 }
 
-.texts__title:hover,
+a.texts__title:hover,
 .lines a:hover {
   text-decoration-color: currentColor;
 }
@@ -2611,8 +2659,15 @@ html:not([data-theme='dark']) .ink__still--dark {
     flex: none;
   }
 
-  .head__text {
+  .head--tall .head__print {
+    aspect-ratio: auto;
+    height: 52svh;
+  }
+
+  .head__text,
+  .head--tall .head__text {
     padding: 1.75rem 1.5rem 0;
+    gap: var(--space-5);
   }
 
   .work {

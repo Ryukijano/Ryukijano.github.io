@@ -1,10 +1,15 @@
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Workbench from '../components/Workbench';
+import { allProjects, byYearDescWhenPresent } from '../data/portfolio';
 import { TOOLS } from '../data/tools';
 import Link from '../lib/Link';
 
 const GUIDE = 'https://github.com/Ryukijano/ryukijano.github.io/tree/main/src/kinetic';
+
+const MINE = allProjects()
+  .filter(({ kind }) => kind === 'software')
+  .sort(byYearDescWhenPresent);
 
 const list = (items) => `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
@@ -16,9 +21,27 @@ export default function ToolsPage() {
         <header className="head__text">
           <h1 className="head__title">Tools</h1>
           <p className="head__lede">
-            How a drawing on this site is made, with one to take apart, and other people’s software that I use.
+            Software I have written, a drawing program to take apart in the page, and other people’s tools that I use.
           </p>
         </header>
+
+        <section className="band" aria-labelledby="mine">
+          <div className="band__head">
+            <h2 id="mine">Software I’ve written</h2>
+            <Link href="/work">All projects</Link>
+          </div>
+          <ul role="list" className="texts">
+            {MINE.map((project) => (
+              <li key={project.slug}>
+                <Link href={`/work/${project.slug}`} className="texts__title">
+                  {project.title}
+                </Link>
+                <p>{project.desc}</p>
+                <span className="catalog__lane">{project.year}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className="band" aria-labelledby="own">
           <div className="band__head">

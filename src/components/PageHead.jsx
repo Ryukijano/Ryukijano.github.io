@@ -1,9 +1,9 @@
 import Print from './Print';
 
-/** An inside page's opening: its name on the paper, one print off the edge. */
-export default function PageHead({ title, children, print }) {
+/** An inside page's opening: its name on the paper, one print off the edge. `tall` shows the whole print. */
+export default function PageHead({ title, children, print, tall = false }) {
   return (
-    <header className="head">
+    <header className={tall ? 'head head--tall' : 'head'}>
       <div className="head__text">
         <h1 className="head__title">{title}</h1>
         {children}

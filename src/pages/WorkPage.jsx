@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { DATA, SUBJECTS, allProjects, isFeatured, projectYear, withinYear } from '../data/portfolio';
+import { DATA, KINDS, SUBJECTS, allProjects, isFeatured, projectYear, withinYear } from '../data/portfolio';
 import { YEAR_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
 
@@ -74,7 +74,7 @@ export default function WorkPage({ id: initial = null }) {
             ))}
           </div>
           <p className="work__about" role="status">
-            {subject ? DATA[subject].desc : 'Research, hackathon entries, and things I built to find out how they work. Newest first.'}
+            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, each marked as what it is. By year, with the larger projects first.'}
           </p>
 
           {groups.map(([y, rows]) => (
@@ -86,6 +86,7 @@ export default function WorkPage({ id: initial = null }) {
                     <Link href={`/work/${project.slug}`} className="catalog__title">
                       {project.title}
                     </Link>
+                    <span className="catalog__lane">{KINDS[project.kind]}</span>
                     <p className="catalog__desc">{project.desc}</p>
                   </li>
                 ))}

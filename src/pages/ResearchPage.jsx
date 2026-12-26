@@ -3,8 +3,10 @@ import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { ACADEMIC_BIO, ACADEMIC_PROFILES } from '../data/bio';
-import { CV_URL } from '../data/portfolio';
-import { EDUCATION, PUBLICATIONS, RESEARCH_INTERESTS, RESEARCH_TIMELINE } from '../data/publications';
+import { DIRECTIONS } from '../data/directions';
+import { CV_URL, findProject } from '../data/portfolio';
+import { MILESTONES, PUBLICATIONS } from '../data/publications';
+import Link from '../lib/Link';
 
 function CopyBibtex({ text }) {
   const [copied, setCopied] = useState(false);
@@ -68,6 +70,23 @@ function PublicationEntry({ pub }) {
   );
 }
 
+const Projects = ({ label, slugs }) => (
+  <p className="print__pub-note">
+    {label}:{' '}
+    {slugs.map((slug, index) => (
+      <span key={slug}>
+        {index > 0 ? ', ' : null}
+        <Link href={`/work/${slug}`}>{findProject(slug).title}</Link>
+      </span>
+    ))}
+  </p>
+);
+
+const PAPERS = [
+  { heading: 'Peer-reviewed paper', type: 'conference' },
+  { heading: 'Preprints', type: 'preprint' },
+];
+
 const HEADER_LINKS = [
   { href: CV_URL, label: 'CV' },
   { href: ACADEMIC_PROFILES.orcid, label: 'ORCID' },
@@ -97,48 +116,44 @@ export default function ResearchPage() {
         </PageHead>
         <div className="band sheet">
 
-        <section className="print__section">
-          <h2>Papers</h2>
-          <ul role="list" className="print__pubs">
-            {PUBLICATIONS.map((pub) => (
-              <PublicationEntry key={pub.title} pub={pub} />
-            ))}
-          </ul>
-        </section>
+          <section className="print__section">
+            <h2>Questions I work on</h2>
+            <ul role="list" className="texts texts--wide">
+              {DIRECTIONS.map((direction) => (
+                <li key={direction.title}>
+                  <h3 className="texts__title">{direction.question}</h3>
+                  <div>
+                    <p>{direction.detail}</p>
+                    <Projects label="Now" slugs={direction.now} />
+                    <Projects label="Earlier" slugs={direction.earlier} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <section className="print__section">
-          <h2>Research interests</h2>
-          <p>{RESEARCH_INTERESTS.join(', ')}.</p>
-        </section>
+          {PAPERS.map(({ heading, type }) => (
+            <section key={type} className="print__section">
+              <h2>{heading}</h2>
+              <ul role="list" className="print__pubs">
+                {PUBLICATIONS.filter((pub) => pub.type === type).map((pub) => (
+                  <PublicationEntry key={pub.title} pub={pub} />
+                ))}
+              </ul>
+            </section>
+          ))}
 
-        <section className="print__section">
-          <h2>Education</h2>
-          <ul role="list" className="print__stack">
-            {EDUCATION.map((entry) => (
-              <li key={entry.title}>
-                <div>{entry.title}</div>
-                <div>{entry.org}</div>
-                <div>{entry.years}</div>
-                {entry.note ? <div className="print__note">{entry.note}</div> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="print__section">
-          <h2>Timeline</h2>
-          <ul role="list" className="print__timeline">
-            {RESEARCH_TIMELINE.map((entry) => (
-              <li key={`${entry.year}-${entry.title}`}>
-                <span>{entry.year}</span>
-                <span>
-                  {entry.title}
-                  {entry.org ? <>, {entry.org}</> : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section className="print__section">
+            <h2>Milestones</h2>
+            <ul role="list" className="print__timeline">
+              {MILESTONES.map((entry) => (
+                <li key={entry.title}>
+                  <span>{entry.year}</span>
+                  <Link href={`/work/${entry.slug}`}>{entry.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </main>
       <SiteFooter />

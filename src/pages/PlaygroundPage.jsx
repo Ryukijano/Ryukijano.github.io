@@ -37,9 +37,9 @@ export default function PlaygroundPage() {
           </p>
           <Burgers />
           <p className="caption">
-            Burgers’ equation on a ring, solved by finite volumes at 320 points. It is the test problem in my{' '}
-            <Link href="/work/physics-informed-neural-networks">physics-informed network notebooks</Link>. No network
-            runs here.
+            Burgers’ equation on a ring, solved by finite volumes at 320 points. It is the first test problem in the{' '}
+            <Link href="/work/physics-informed-neural-networks">physics-informed network notebooks</Link> I learnt from.
+            No network runs here.
           </p>
         </section>
 
