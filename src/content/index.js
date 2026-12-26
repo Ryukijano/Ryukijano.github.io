@@ -5,7 +5,6 @@
  */
 export const ARTICLES = [
   'xraybot',
-  'world-model-action-ranking',
   'aims-surgical-phase-detection',
   'warpphysics',
   'cuda-blackwell-labs',

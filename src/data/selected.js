@@ -21,13 +21,6 @@ export const SELECTED = [
     text: 'A self-supervised model that learns from unlabelled endoscopy first, because expert labels are scarce. My first-author paper at IEEE ISBI 2026.',
   },
   {
-    slug: 'world-model-action-ranking',
-    title: 'Do bigger world models choose better actions?',
-    number: '300M–1B',
-    scope: 'parameters is where ranking stops improving, on one simulated task, while prediction keeps improving up to 8B',
-    text: 'Planning with a world model needs the candidate actions in the right order. I measured that order for eight released models, against what a simulator says really happens.',
-  },
-  {
     slug: 'cuda-blackwell-labs',
     figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',

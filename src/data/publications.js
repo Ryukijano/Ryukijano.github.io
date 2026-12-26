@@ -66,7 +66,6 @@ export const PUBLICATIONS = [
 /** What came out when. Jobs and degrees are in the CV, and stay there. */
 export const MILESTONES = [
   { year: 2026, title: 'Xraybot, open-source software for inspecting robot policies', slug: 'xraybot' },
-  { year: 2026, title: 'Action ranking in world models: code, data and a public leaderboard', slug: 'world-model-action-ranking' },
   { year: 2026, title: 'Reproduction of Causal-JEPA, for an ICML 2026 reproducibility challenge', slug: 'causal-jepa-reproduction' },
   { year: 2026, title: 'First-author paper on surgical phase recognition, IEEE ISBI', slug: 'aims-surgical-phase-detection' },
   { year: 2026, title: 'H-cGQE, for the Global Industry Challenge, with Quantum Buddies', slug: 'h-cgqe-conditional-gqe' },

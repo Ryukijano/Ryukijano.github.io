@@ -399,7 +399,6 @@ describe('the selected work on the home page', () => {
     const stated = {
       xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
-      'world-model-action-ranking': ['300M–1B', '300M'],
       'cuda-blackwell-labs': ['980 GB/s', '980'],
       warpphysics: ['1 mm', 'about a millimetre'],
       'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],

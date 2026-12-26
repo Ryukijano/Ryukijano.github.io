@@ -20,7 +20,7 @@ What the site said before this revision, read against the public record.
 | Quantum computing and GPU work were explained through pictures. | note, About | They stand on their own. |
 | Papers, software, hackathon entries and course exercises looked alike in the catalogue. | `portfolio.js`, Work | Every project has a `kind`, shown in the list and on its page. |
 | Published articles on Hugging Face were missing. | Writing | Listed first, from `src/data/writing.js`. |
-| Missing public work: Xraybot, world-model action ranking, WarpPhysics, Syndrome-Net. | `portfolio.js` | Added, with write-ups for the first three. |
+| Missing public work: Xraybot, WarpPhysics, Syndrome-Net. | `portfolio.js` | Added, with write-ups for the first two. |
 | The surgical drawing used four made-up names for the phases. | `phases.js`, `drawings.js` | Now the four classes in the project's public code: marking, injection, dissection, idle. |
 
 ## 2. Facts checked, and what changed
@@ -36,7 +36,6 @@ What the site said before this revision, read against the public record.
 | City of London hackathon | [City of London](https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/) | Confirmed: one of four finalists. |
 | MVA hackathon | [organisers' results](https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026/discussions/37) | Confirmed: 224 of 233 at full score, unranked. |
 | Xraybot | [repository](https://github.com/Ryukijano/xraybot), [Space](https://huggingface.co/spaces/Ryukijano/xraybot) | Described from the code. Success counts are quoted as the README's own. |
-| Action ranking | [code](https://github.com/Ryukijano/world-model-rankability), [data](https://huggingface.co/datasets/Ryukijano/robojepa-rankability) | Numbers read from the published leaderboard. |
 | WarpPhysics | [repository](https://github.com/Ryukijano/warpphysics-a100-ops) | Numbers read from the published result files. |
 
 Dates of jobs and names of degrees are left to the CV.
@@ -75,9 +74,9 @@ writing; something to play with; where to find me.
 
 ## 6. What moved
 
-**Added.** Projects: Xraybot, World-model action ranking, WarpPhysics, and
-Syndrome-Net under Quantum Error Correction. Long write-ups for the first three,
-the ISBI paper and Dalton Mills. Three published articles. Lines of work. A kind
+**Added.** Projects: Xraybot, WarpPhysics, and Syndrome-Net under Quantum Error
+Correction. Long write-ups for the first two, the ISBI paper and Dalton Mills.
+Three published articles. Lines of work. A kind
 for every project, and a year for every one that lacked it. A new picture, the
 shore, which opens About.
 
@@ -136,9 +135,8 @@ A design checklist was applied after this review. What it changed is in
 
 ## 9. The last pass before merging
 
-- Every figure in the action-ranking and WarpPhysics write-ups was traced again
-  to its published file. The write-ups end on what they measured, without
-  speculation.
+- Every figure in the WarpPhysics write-up was traced again to its published
+  file. The write-up ends on what it measured, without speculation.
 - The end of the essay is plain: what I am building, and what I want to build.
 - Quantum algorithms moved out of the current lines of work.
 - The thesis is filed under 2024, the year the degree ended according to the CV.

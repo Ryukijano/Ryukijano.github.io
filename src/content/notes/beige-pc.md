@@ -30,6 +30,6 @@ I have also kept working on graphics hardware. On an NVIDIA DGX Spark I went thr
 
 ## What I am building now
 
-At the moment I work mostly on world models and robot policies. In [one study](/work/world-model-action-ranking), larger world models kept predicting better, but past a certain size they did not choose better actions. I am also building [Xraybot](/work/xraybot), an open-source tool that shows what a robot policy saw, what it did and which parts of the network responded. I write up what I learn as I go, [starting with motor control](https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics).
+At the moment I work mostly on world models and robot policies. Larger world models keep predicting better, but past a certain size they do not choose better actions. I am also building [Xraybot](/work/xraybot), an open-source tool that shows what a robot policy saw, what it did and which parts of the network responded. I write up what I learn as I go, [starting with motor control](https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics).
 
 Next, I want to design model architectures of my own. I want to keep releasing open-source tools that cover a whole system, from the GPU code to what the robot does. And I want to do research on world models and physical systems whose results still hold when the actions are really carried out. I am a research technician at the University of Leeds, and I still play games.
