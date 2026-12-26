@@ -35,7 +35,7 @@ export const INVITATION =
 
 /** The short story on the home page. The long one is the note it links to. */
 export const HOME_STORY = [
-  'I grew up in Tezpur, in Assam, playing video games. Over the years the interest moved from the games to what they are made of: graphics, hardware, simulated physics, artificial intelligence.',
+  'I grew up playing games and messing about with game engines and simulations. Over the years the interest moved to what they are made of: graphics, hardware, simulated physics, artificial intelligence.',
   'I taught myself a good deal of it from courses, notebooks and hackathons. Research at Leeds came next: a burnt mill to rebuild, an operation to follow.',
 ];
 

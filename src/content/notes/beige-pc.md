@@ -1,6 +1,6 @@
-I grew up in Tezpur, in Assam, and for a good while a computer was a thing I played games on. The photograph above is from around then.
+I grew up playing games and messing about with game engines and simulations. That is me in the photograph above.
 
-If you are going to end up in computing, games are not a bad place to start. A game holds a renderer, a physics simulation, characters that have to decide what to do, and hardware working flat out to keep all of it on time. I won't pretend that I saw it that way as a child. What I can say is that, over the years, the interest moved from the games to the things inside them: graphics cards, physics, machine learning. Somewhere along the way, making things became the better game. I once put it as "building is the next gaming", and I still think that is about right.
+If you are going to end up in computing, games are not a bad place to start. A game holds a renderer, a physics simulation, characters that have to decide what to do, and hardware working flat out to keep all of it on time. Over the years my interest moved from the games to the things inside them: graphics cards, physics, machine learning. Somewhere along the way, making things became the better game. I once put it as "building is the next gaming", and I still think that is about right.
 
 ## Teaching myself
 
