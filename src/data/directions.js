@@ -9,7 +9,7 @@ export const DIRECTIONS = [
     line: 'Whether a model that imagines the future picks the right action, and what a robot policy is doing inside while it runs.',
     question: 'When a model imagines the result of every action, does it choose the one that works?',
     detail:
-      'A world model can predict well and still plan badly, because planning needs the options in the right order. I measure that order directly. I also build tools for looking inside a policy as it acts, and I write about how the pieces of a robot fit together, from motor control to language models.',
+      'A world model predicts what each action would lead to, and a planner chooses from those predictions. I re-run published claims about these models, I build tools for looking inside a policy as it acts, and I write about how the pieces of a robot fit together, from motor control to language models.',
     now: ['xraybot'],
     earlier: ['causal-jepa-reproduction', 'gemma-le-vla-policy'],
   },
