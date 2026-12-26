@@ -100,7 +100,7 @@ describe('recorded loops', () => {
       expect(delay[0], figure.src).toBeLessThanOrEqual(CAP_CS * 10);
       expect(figure.poster, figure.src).toBeTruthy();
     }
-    expect(moving).toEqual(['/assets/media/esd-comparison.webp']);
+    expect(moving.sort()).toEqual(['/assets/media/esd-comparison.webp', '/assets/media/warpphysics-rollout.webp']);
   });
 });
 

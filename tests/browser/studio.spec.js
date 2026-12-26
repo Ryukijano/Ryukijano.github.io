@@ -235,25 +235,25 @@ test.describe('to take home', () => {
 
 test.describe('getting there', () => {
   const SCRIPT = /\/assets\/StudioPage-[\w-]+\.js$/;
-  const door = (page) => page.getByRole('link', { name: 'Open the studio' });
+  const door = (page) => page.getByRole('link', { name: 'a studio of animated figures' });
   const title = (page) => page.getByRole('heading', { level: 1 });
 
   test('from the home page and back to the same place, on the same page load', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => (window.stayed = true));
-    for (const [link, name] of [[door(page), DRAWINGS[IDS[0]].name], [page.locator('.wall a').nth(12), DRAWINGS[IDS[12]].name]]) {
-      await link.hover();
-      const from = await page.evaluate(() => window.scrollY);
-      expect(from).toBeGreaterThan(1000);
-      await link.click();
-      await expect(title(page)).toHaveText('Kinetic Studio');
-      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-      await settle(page);
-      await page.goBack();
-      await expect(title(page)).toHaveText(/Gyanateet\s+Dutta/);
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(from);
-    }
+    const link = door(page);
+    const { name } = DRAWINGS[IDS[0]];
+    await link.hover();
+    const from = await page.evaluate(() => window.scrollY);
+    expect(from).toBeGreaterThan(1000);
+    await link.click();
+    await expect(title(page)).toHaveText('Kinetic Studio');
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await settle(page);
+    await page.goBack();
+    await expect(title(page)).toHaveText(/Gyanateet\s+Dutta/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(from);
     expect(await page.evaluate(() => window.stayed), 'the page was loaded afresh').toBe(true);
   });
 

@@ -96,6 +96,7 @@ const LOOPS = [
   ['/work/aims-surgical-phase-detection', 1],
   ['/work/pothole-detection-arxiv', 1],
   ['/work/deep-rl-and-hugging-face', 2],
+  ['/work/warpphysics', 1],
 ];
 
 test('recorded loops load with a still poster', async ({ page }) => {

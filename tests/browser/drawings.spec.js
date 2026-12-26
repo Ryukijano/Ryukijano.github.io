@@ -363,8 +363,9 @@ test.describe('left to play', () => {
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
     await page.goto('/');
     const picks = page.locator('.pick__figure');
-    await expect(picks).toHaveCount(5);
-    await expect(picks.locator('.drawing')).toHaveCount(5);
+    await expect(picks).toHaveCount(7);
+    // The other three show a still of something recorded.
+    await expect(picks.locator('.drawing')).toHaveCount(4);
     await expect(picks.locator('.run')).toHaveCount(0);
     const ids = await picks.locator('.drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing));
     // One from each row, going down the page.
@@ -444,7 +445,7 @@ test.describe('the wall', () => {
     // The face it letters in is asked for when the pointer comes, and may take
     // longer than the pointer stays.
     const { asked, send } = await hold(page, /\/fonts\/source-serif-4-italic\.woff2$/);
-    await page.goto('/');
+    await page.goto('/studio');
     const tile = page.locator('.wall a[href="/studio/noise-to-motion"]');
     await tile.scrollIntoViewIfNeeded();
     await tile.hover();
@@ -460,7 +461,7 @@ test.describe('the wall under a finger', () => {
   test.use({ hasTouch: true });
 
   test('a tap opens the drawing in the studio', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/studio');
     const [id, { name }] = Object.entries(DRAWINGS)[4];
     const tile = page.locator(`.wall a[href="/studio/${id}"]`);
     await tile.scrollIntoViewIfNeeded();
@@ -516,12 +517,13 @@ test.describe('the Kanagawa plate', () => {
     });
 
     test('stops with the rest on Pause in the footer', async ({ page }) => {
-      // Tall enough to have the plate and the footer on screen together.
-      await page.setViewportSize({ width: 1440, height: 1700 });
-      await page.goto('/about');
+      await page.goto('/');
+      await go(page);
       const { button, at } = transport(page, NAME);
       await expect(button).toHaveAccessibleName(`Pause: ${NAME}`, { timeout: 15_000 });
-      await page.getByRole('button', { name: 'Pause the pictures' }).click();
+      // Pressed where it is: scrolling down to it would take the plate out of
+      // view, and it stops for that as well.
+      await page.getByRole('button', { name: 'Pause the pictures' }).dispatchEvent('click');
       await page.waitForTimeout(200);
       const stopped = await at();
       await page.waitForTimeout(600);

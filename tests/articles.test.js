@@ -8,6 +8,7 @@ import { allProjects, projectFigures } from '../src/data/portfolio.js';
 
 const DIST = resolve(import.meta.dirname, '..', 'dist');
 const files = readdirSync(CONTENT).filter((f) => f.endsWith('.md'));
+const shortFiles = readdirSync(join(CONTENT, 'short')).filter((f) => f.endsWith('.md'));
 const noteFiles = readdirSync(NOTES_DIR).filter((f) => f.endsWith('.md'));
 const bySlug = Object.fromEntries(allProjects().map((p) => [p.slug, p]));
 
@@ -29,6 +30,18 @@ describe('long-form case studies', () => {
       expect(n, `${slug}: figure ${n}`).toBeLessThanOrEqual(plates.length);
     }
     expect(new Set(article.figures).size, `${slug}: a figure placed twice`).toBe(article.figures.length);
+  });
+
+  it('every project has its words: a write-up, or a short text of its own, and never both', () => {
+    expect([...files, ...shortFiles].map((f) => f.slice(0, -3)).sort()).toEqual(Object.keys(bySlug).sort());
+  });
+
+  it.each(shortFiles)('%s is on its page without a script, and is sent to a reader who navigates', (file) => {
+    const slug = file.slice(0, -3);
+    const article = compileArticle(readFileSync(join(CONTENT, 'short', file), 'utf8'));
+    expect(article.words).toBeGreaterThan(30);
+    expect(readFileSync(join(DIST, 'work', `${slug}.html`), 'utf8')).toContain(article.chunks[0]);
+    expect(JSON.parse(readFileSync(join(DIST, 'content', `${slug}.json`), 'utf8')).chunks).toEqual(article.chunks);
   });
 
   it.each(files)('%s is a write-up, not a blurb', (file) => {

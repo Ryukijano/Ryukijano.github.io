@@ -137,14 +137,15 @@ describe('where they hang', () => {
     expect(page('studio')).toContain(`data-drawing="${hung[0][0]}"`);
   });
 
-  it('and all of them are on the wall, in order, in the studio and at home', () => {
+  it('and all of them are on the wall, in order, in the studio', () => {
     const tiles = (html) => [...html.slice(html.indexOf('<ul role="list" class="wall')).matchAll(/<a href="\/studio\/([\w-]+)"([^>]*)>/g)].slice(0, hung.length);
     const names = (html) => tiles(html).map(([, id]) => id);
-    for (const path of ['index', 'studio', ...hung.map(([id]) => `studio/${id}`)]) {
+    for (const path of ['studio', ...hung.map(([id]) => `studio/${id}`)]) {
       expect(names(page(path)), path).toEqual(Object.keys(DRAWINGS));
     }
     const current = (html) => tiles(html).filter(([, , rest]) => rest.includes('aria-current="page"')).map(([, id]) => id);
-    expect(current(page('index'))).toEqual([]);
+    // The bare address opens on the first drawing.
+    expect(current(page('studio'))).toEqual([Object.keys(DRAWINGS)[0]]);
     expect(current(page('studio/grover'))).toEqual(['grover']);
     const wall = page('studio');
     for (const [id] of hung) expect(wall, id).toContain(`src="/assets/drawings/${id}-light-small.svg" alt=""`);

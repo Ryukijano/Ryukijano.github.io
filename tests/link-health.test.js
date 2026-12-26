@@ -17,13 +17,17 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
+import { HOME_BIO } from '../src/data/bio.js';
+import { DIRECTIONS } from '../src/data/directions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
 import { PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
-import { SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
+import { MILESTONES } from '../src/data/publications.js';
+import { KINDS, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
 import { OG_IMAGE, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const ROOT = new URL('../', import.meta.url).pathname;
+const DIST = join(ROOT, 'dist/');
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((e) => {
@@ -239,7 +243,8 @@ describe('the prerender manifest', () => {
   it('opens the home page on a real project and links the story note', () => {
     const home = readFileSync(join(DIST, 'index.html'), 'utf8');
     const main = home.slice(home.indexOf('<main'));
-    expect(main.match(/href="([^"]+)"/)[1]).toBe('/work/aims-surgical-phase-detection');
+    expect(main.match(/href="([^"]+)"/)[1]).toBe(HOME_BIO.first.href);
+    expect(findProject(HOME_BIO.first.href.replace('/work/', ''))).toBeTruthy();
     expect(main).toContain('href="/notes/beige-pc"');
   });
 
@@ -327,13 +332,13 @@ describe('case-study figures', () => {
 });
 
 describe('the moving prints', () => {
-  it('puts all twenty supplied pictures somewhere on the site', () => {
+  it('puts all twenty-one supplied pictures somewhere on the site', () => {
     const seen = new Set();
     for (const { html } of pages) {
       for (const m of html.matchAll(/src="\/assets\/prints\/([a-z]+)(?:-still)?\.webp"/g)) seen.add(m[1]);
     }
     expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
-    expect(seen.size).toBe(20);
+    expect(seen.size).toBe(21);
   });
 
   it('declares each still at its real size, beside its motion mask', async () => {
@@ -345,30 +350,56 @@ describe('the moving prints', () => {
   });
 });
 
+describe('what kind of work each project is', () => {
+  it('is said on its own page and in the list', () => {
+    // So that an exercise is never taken for a paper.
+    const list = readFileSync(join(DIST, 'work.html'), 'utf8');
+    for (const { slug, kind } of allProjects()) {
+      expect(KINDS, slug).toHaveProperty([kind]);
+      expect(readFileSync(join(DIST, 'work', `${slug}.html`), 'utf8'), slug).toContain(KINDS[kind]);
+      expect(list).toContain(KINDS[kind]);
+    }
+  });
+
+  it('and the lines of work and the milestones point only at real ones', () => {
+    const slugs = [...DIRECTIONS.flatMap(({ now, earlier }) => [...now, ...earlier]), ...MILESTONES.map(({ slug }) => slug)];
+    expect(slugs.filter((slug) => !findProject(slug))).toEqual([]);
+  });
+});
+
 describe('the selected work on the home page', () => {
-  it('shows a drawing the case study has', () => {
+  it('shows a figure the case study has, and sets no recording going', () => {
+    const home = readFileSync(join(DIST, 'index.html'), 'utf8');
     for (const { slug, figure = 1 } of SELECTED) {
       const shown = projectFigures(findProject(slug) ?? {})[figure - 1];
-      // Never a recording: somebody's body is not to be set going by scrolling past it.
-      expect(shown?.kind, slug).toBe('drawing');
+      expect(shown, slug).toBeTruthy();
+      if (shown.kind === 'drawing') continue;
+      // Somebody's body is not to be shown to people scrolling past it, and
+      // whatever else was recorded waits as a still.
+      expect(shown.src, slug).not.toContain('esd-');
+      expect(home, slug).toContain(`src="${shown.poster ?? shown.src}"`);
+      if (shown.poster) expect(home, slug).not.toContain(shown.src);
     }
   });
 
   it('states only facts that the case study also states', () => {
     // Each number as its case study words it.
     const stated = {
+      xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
+      'world-model-action-ranking': ['300M–1B', '300M'],
       'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
-      'cuda-blackwell-labs': ['980 GB/s', '980 GB/s'],
-      'msc-thesis-surgical-video-prediction': ['+2.36 dB', '2.36 dB'],
+      'cuda-blackwell-labs': ['980 GB/s', '980'],
+      warpphysics: ['1 mm', 'about a millimetre'],
       'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],
     };
     expect(SELECTED.map(({ slug }) => slug)).toEqual(Object.keys(stated));
     for (const { slug, number } of SELECTED) {
       const [here, there] = stated[slug];
       expect(number, slug).toBe(here);
-      const { fullDesc, note, desc } = findProject(slug);
-      expect(`${fullDesc} ${note} ${desc}`, slug).toContain(there);
+      const { note, desc } = findProject(slug);
+      const article = readFileSync(join(ROOT, 'src/content', `${slug}.md`), 'utf8');
+      expect(`${article} ${note} ${desc}`, slug).toContain(there);
     }
   });
 });

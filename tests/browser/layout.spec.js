@@ -146,7 +146,7 @@ test.describe('the opening fills one desktop screen', () => {
       await page.evaluate(() => document.fonts.ready);
       const hero = await page.locator('.hero').boundingBox();
       expect(Math.abs(hero.y + hero.height - h)).toBeLessThanOrEqual(2);
-      const first = await page.locator('.hero__first').boundingBox();
+      const first = await page.locator('.hero__first').last().boundingBox();
       expect(first.y + first.height, 'the opening line runs past its own section').toBeLessThanOrEqual(h);
       const name = await page.locator('.hero__name').boundingBox();
       const print = await page.locator('.hero .ink__sheet').boundingBox();

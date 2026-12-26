@@ -133,7 +133,7 @@ test('the page is reached from the home page, and Back goes all the way to the s
   await page.evaluate(() => (window.stayed = true));
   const from = [];
   // The playground is where the home page sends a reader who wants more.
-  for (const [link, next] of [[page.getByRole('link', { name: 'More in the playground' }), 'Playground'], [page.locator('main').getByRole('link', { name: 'Tools', exact: true }), 'Tools']]) {
+  for (const [link, next] of [[page.getByRole('link', { name: 'More experiments' }), 'Playground'], [page.locator('main').getByRole('link', { name: 'Tools', exact: true }), 'Tools']]) {
     await link.hover();
     from.push([await title.textContent(), await y()]);
     await link.click();
