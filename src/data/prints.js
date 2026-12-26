@@ -1,5 +1,5 @@
 /**
- * The nineteen prints that move, and how each one moves.
+ * The twenty prints that move, and how each one moves.
  *
  * Decoration, never evidence: a print is not captioned as a result and is not
  * tied to the project it sits beside. scripts/make-prints.mjs cuts the stills
@@ -30,6 +30,7 @@ export const PRINTS = {
   frames: { w: 736, h: 736, flow: [0.03, 0.03], radial: true, focus: 0.45 },
   paint: { w: 667, h: 1000, flow: [0, 0.022], focus: 0.42 },
   garden: { w: 667, h: 1000, flow: [0.02, 0.004], focus: 0.72 },
+  shore: { w: 631, h: 831, flow: [0.01, 0.026], twinkle: 60, focus: 0.3 },
 };
 
 export const printSrc = (id) => `/assets/prints/${id}.webp`;

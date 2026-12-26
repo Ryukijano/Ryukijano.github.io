@@ -27,7 +27,7 @@ const box = (colour, x, y, w, h, opacity = 1) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colour}" opacity="${opacity}"/>`;
 const [R, G, B, K] = ['#f00', '#0f0', '#00f', '#000'];
 
-/** [source file, mask shapes, optional crop as top and bottom fractions] */
+/** [source file, mask shapes, optional crop as top, bottom, left and right fractions] */
 const CUTS = {
   cove: ['1000492121.jpg',
     box(R, 0, 39, 100, 9, 0.45) + box(R, 0, 14, 100, 14, 0.3) +
@@ -66,16 +66,23 @@ const CUTS = {
   paint: ['1000492202.jpg', poly(R, '44,10 84,10 96,60 66,60 50,40 40,56 0,72 0,58 30,40') + box(R, 0, 72, 26, 14, 0.7)],
   garden: ['1000492203.jpg',
     poly(R, '14,80 40,74 66,82 60,100 26,100 34,86') + box(G, 0, 0, 56, 24, 0.7) + box(G, 0, 42, 100, 26, 0.6) + oval(G, 88, 86, 14, 14)],
+  // Photographed on a wall, so the wall is cut away.
+  shore: ['shore.png',
+    poly(R, '14,14 24,14 40,8 46,9 40,14 40,25 31,24 29,20 22,20 17,19', 0.7) +
+    poly(R, '26,36 14,48 13,55 22,60 29,70 34,86 37,100 58,100 52,86 44,72 36,62 30,52 27,42') +
+    box(B, 20, 13, 19, 8, 0.8) + box(B, 30, 34, 10, 22, 0.9) + box(B, 33, 72, 4, 6, 0.8), [33 / 893, 874 / 893, 18 / 673, 659 / 673]],
 };
 
 for (const [id, { w, h }] of Object.entries(PRINTS)) {
   const [file, shapes, crop] = CUTS[id];
   const source = sharp(join(SOURCE, file));
   const meta = await source.metadata();
-  const [from, until] = (crop ?? [0, 1]).map((share) => Math.round(meta.height * share));
+  const [top, bottom, left, right] = crop ?? [0, 1];
+  const [from, until] = [top, bottom].map((share) => Math.round(meta.height * share));
+  const [start, end] = [left ?? 0, right ?? 1].map((share) => Math.round(meta.width * share));
   // A few pixels in from each side: several scans carry a dark border.
   const still = source
-    .extract({ left: TRIM, top: from + TRIM, width: meta.width - 2 * TRIM, height: until - from - 2 * TRIM })
+    .extract({ left: start + TRIM, top: from + TRIM, width: end - start - 2 * TRIM, height: until - from - 2 * TRIM })
     .resize(w, h, { fit: 'fill' });
   const made = await still.webp({ quality: 80, effort: 6 }).toFile(join(OUT, `${id}.webp`));
 
