@@ -12,7 +12,7 @@ import { KINDS, findProject, projectFigures } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
 import { SELECTED } from '../data/selected';
 import Link from '../lib/Link';
-import { useTheme } from '../lib/motion';
+import { useHeld, useMotion, useTheme } from '../lib/motion';
 
 const HERO_STILLS = Object.entries(HERO).map(([stock, id]) => ({ stock, id, alt: HERO_ALT[stock] }));
 
@@ -23,11 +23,18 @@ const PROFILES = [
   { label: 'ORCID', href: ACADEMIC_PROFILES.orcid },
 ];
 
-/** A project's figure at the size of a pick: a live drawing, or the still of something recorded. */
+/** A project's figure at the size of a pick: a live drawing, or something recorded, moving if it was. */
 function PickFigure({ figure }) {
+  const playing = useMotion();
+  const held = useHeld();
   if (figure.kind === 'drawing') return <Drawing figure={figure} />;
-  const { src, poster = src, width, height, alt } = figure;
-  return <img src={poster} alt={alt} width={width} height={height} loading="lazy" decoding="async" />;
+  const { src, poster, width, height, alt } = figure;
+  return (
+    <picture>
+      {poster && !playing ? <source media="(prefers-reduced-motion: reduce)" srcSet={poster} /> : null}
+      <img src={held && poster ? poster : src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    </picture>
+  );
 }
 
 function Selected({ item }) {

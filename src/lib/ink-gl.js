@@ -1,8 +1,8 @@
 /**
  * One picture, three ways: print, pixels, wireframe.
  *
- * Draws a still from src/data/prints.js on a canvas and gives it motion from a
- * small mask: red travels, green sways, blue breathes. The same shader breaks
+ * Plays a print from src/data/prints.js on a canvas, its supplied loop over its
+ * still, and adds motion from a small mask: red travels, green sways, blue breathes. The same shader breaks
  * the picture into pixels and then into a wireframe, under the pointer, by
  * choice, or in a front that sweeps across when one print replaces another.
  *
@@ -11,6 +11,7 @@
  */
 import { PRINTS, maskSrc, printSrc } from '../data/prints';
 import { crop } from './ink';
+import { reel } from './reel';
 
 const VERT = `#version 300 es
 in vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0,1);}`;
@@ -24,8 +25,7 @@ uniform vec2 res,ptr;
 uniform float t,lens,view,front,cell;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 shift(vec2 u,vec4 m,vec4 f,float ph){
-  vec2 d=f.z>.5?(u-.5)*f.xy*4.:f.xy;
-  return u-d*m.r*(ph-.5)+vec2(sin(t*1.3+u.y*9.+u.x*5.),.35*cos(t*1.1+u.x*8.))*.005*m.g;
+  return u-f.xy*m.r*(ph-.5)+vec2(sin(t*1.3+u.y*9.+u.x*5.),.35*cos(t*1.1+u.x*8.))*.005*m.g;
 }
 vec3 art(sampler2D s,sampler2D k,vec4 f,vec2 u,float lod){
   vec4 m=texture(k,u);
@@ -99,6 +99,14 @@ function texture(gl, image, mips) {
   return tex;
 }
 
+/** Puts the loop's present frame where the still was. */
+function expose(gl, { still, film }) {
+  if (!film || film.readyState < 2) return;
+  gl.bindTexture(gl.TEXTURE_2D, still);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, film);
+  gl.generateMipmap(gl.TEXTURE_2D);
+}
+
 const FRAME = 1000 / 30;
 const SWEEP = 1500;
 
@@ -129,6 +137,7 @@ export async function createInk(canvas, id) {
         key,
         Promise.all([loadImage(printSrc(key)), loadImage(maskSrc(key))]).then(([still, mask]) => ({
           ...PRINTS[key],
+          key,
           still: texture(gl, still, true),
           mask: texture(gl, mask, false),
         })),
@@ -149,6 +158,14 @@ export async function createInk(canvas, id) {
   let clock = 0;
   let last = 0;
   let raf = 0;
+  /** The loops that have been asked for, by print. */
+  const films = [];
+  const roll = (print) => {
+    if (print.loop === false) return;
+    if (!print.film) films.push((print.film = reel(print.key)));
+    print.film.play().catch(() => {}); // A phone saving power may refuse. The still sways on.
+  };
+  const hold = (but) => films.forEach((film) => film !== but && film.pause());
   let running = false;
   let gone = false;
 
@@ -162,11 +179,13 @@ export async function createInk(canvas, id) {
       canvas.height = height;
     }
     gl.viewport(0, 0, width, height);
+    gl.activeTexture(gl.TEXTURE0);
+    new Set([from, to]).forEach((print) => expose(gl, print));
     [from.still, from.mask, to.still, to.mask].forEach((tex, unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, tex);
     });
-    const motion = (print) => [...(print.flow ?? [0, 0]), print.radial ? 1 : 0, print.twinkle ?? 1];
+    const motion = (print) => [...(print.flow ?? [0, 0]), 0, print.twinkle ?? 1];
     gl.uniform4fv(at.ca, crop(from, width, height));
     gl.uniform4fv(at.cb, crop(to, width, height));
     gl.uniform4fv(at.fa, motion(from));
@@ -195,7 +214,10 @@ export async function createInk(canvas, id) {
     const step = Math.min(dt, 100) / 1000;
     clock += step;
     if (front < 1.6) front += (step * 1000 * 2.2) / SWEEP;
-    else from = to;
+    else if (from !== to) {
+      from = to;
+      hold(to.film);
+    }
     view = ease(view, viewTo, step * 3.2);
     lens = ease(lens, lensTo, step * 5);
     draw();
@@ -209,11 +231,13 @@ export async function createInk(canvas, id) {
       if (running || gone) return;
       running = true;
       last = performance.now();
+      roll(to);
       raf = requestAnimationFrame(tick);
     },
     stop() {
       running = false;
       cancelAnimationFrame(raf);
+      hold();
       // Settle whatever was in flight, so a paused print is a finished one.
       if (from !== to) {
         from = to;
@@ -232,7 +256,8 @@ export async function createInk(canvas, id) {
       from = to;
       to = print;
       front = running ? -0.6 : 2;
-      if (!running) from = to;
+      if (running) roll(to);
+      else from = to;
       draw();
     },
     sweep() {
@@ -257,6 +282,7 @@ export async function createInk(canvas, id) {
       gone = true;
       running = false;
       cancelAnimationFrame(raf);
+      hold();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };

@@ -56,9 +56,14 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
       canvas.className = 'ink__canvas';
       box.append(canvas);
       const { createInk } = await import('../lib/ink-gl');
-      const made = await createInk(canvas, live.current.id).catch(() => null);
-      if (!made || gone) {
-        made?.destroy();
+      let made = await createInk(canvas, live.current.id).catch(() => null);
+      if (!made) {
+        canvas.remove();
+        const { createPlain } = await import('../lib/reel');
+        made = createPlain(box, live.current.id);
+      }
+      if (gone) {
+        made.destroy();
         canvas.remove();
         return;
       }

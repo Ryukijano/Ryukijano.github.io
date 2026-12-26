@@ -53,6 +53,7 @@ scripts/
   print-cards.mjs    prints the picture each shared link carries
   look.mjs           a contact sheet of one drawing, to look at while making it
   make-prints.mjs    cuts the moving prints and their motion masks
+  make-loops.py      rebuilds the supplied animations at the size of the prints
   make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy

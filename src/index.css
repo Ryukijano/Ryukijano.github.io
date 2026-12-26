@@ -1777,6 +1777,7 @@ figcaption a {
 }
 
 .ink__still,
+.ink__reel,
 .ink__canvas {
   position: absolute;
   inset: 0;
@@ -1967,7 +1968,11 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 /* A capture keeps the white ground it was made on. */
-.pick__figure > img {
+.pick__figure > picture {
+  display: contents;
+}
+
+.pick__figure > picture > img {
   width: 100%;
   height: 100%;
   object-fit: contain;

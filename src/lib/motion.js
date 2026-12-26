@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * One switch for every moving print, and one print moving at a time.
+ * One switch for every moving picture. All that can be seen well move together.
  *
  * Motion starts off when the reader's system asks for less of it. Pressing
  * Play or Pause on any print is a choice about all of them, and it lasts for
@@ -38,17 +38,22 @@ export function setMotion(next) {
 const onScreen = new Map();
 /** Prints shown within this much of each other are seen equally well. */
 const LEVEL = 0.9;
+/** Half of a picture is enough to be worth moving. */
+const ENOUGH = 0.5;
+/** As many as move at once. A phone has fewer in view than this. */
+const CAST = 4;
 let turns = 0;
-/** The one whose Play the reader pressed, or that they point at, which leads for as long as it can be seen. */
+/** The one whose Play the reader pressed, or that they point at, which moves for as long as it can be seen. */
 let asked = null;
 
 function cast() {
   const most = Math.max(...[...onScreen.values()].map(({ area }) => area));
-  const level = [...onScreen].filter(([, { area }]) => area > 0 && area >= LEVEL * most);
-  // Of those, the one that has waited longest.
-  let [lead] = level.sort(([, a], [, b]) => a.turn - b.turn)[0] ?? [];
-  if (onScreen.get(asked)?.area) lead = asked;
-  for (const cue of onScreen.keys()) cue(cue === lead);
+  const level = ({ area }) => area >= LEVEL * most;
+  const seen = [...onScreen].filter(([, print]) => print.area > 0 && (print.share >= ENOUGH || level(print)));
+  // The best seen first, and of those seen equally well the one that has waited longest.
+  seen.sort(([a, x], [b, y]) => (b === asked) - (a === asked) || level(y) - level(x) || x.turn - y.turn || y.area - x.area);
+  const moving = new Set(seen.slice(0, CAST).map(([cue]) => cue));
+  for (const cue of onScreen.keys()) cue(moving.has(cue));
 }
 
 export function askFor(cue) {
@@ -64,14 +69,15 @@ export function giveWay(cue) {
   cast();
 }
 
-/** Calls `cue(true)` while `element` is the most visible print, else false. */
+/** Calls `cue(true)` while `element` is among the pictures that move, else false. */
 export function audition(element, cue) {
-  const print = { area: 0, turn: 0 };
+  const print = { area: 0, share: 0, turn: 0 };
   onScreen.set(cue, print);
   const observer = new IntersectionObserver(
     ([entry]) => {
       const { width, height } = entry.intersectionRect;
       print.area = entry.isIntersecting ? width * height : 0;
+      print.share = entry.intersectionRatio;
       if (asked === cue && !entry.isIntersecting) asked = null;
       cast();
     },

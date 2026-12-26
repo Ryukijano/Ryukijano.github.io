@@ -1,3 +1,4 @@
+import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Workbench from '../components/Workbench';
@@ -18,12 +19,11 @@ export default function ToolsPage() {
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
-        <header className="head__text">
-          <h1 className="head__title">Tools</h1>
+        <PageHead title="Tools" print="signal">
           <p className="head__lede">
             Software I have written, a drawing program to take apart in the page, and other people’s tools that I use.
           </p>
-        </header>
+        </PageHead>
 
         <section className="band" aria-labelledby="mine">
           <div className="band__head">

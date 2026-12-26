@@ -9,10 +9,8 @@ import Link from '../lib/Link';
 function caseCard([slug, n]) {
   const project = findProject(slug);
   const figure = projectFigures(project)[n - 1];
-  // A recorded loop is held still here: only the drawings move, one at a time.
-  const { poster, ...rest } = figure;
   return {
-    figure: poster ? { ...rest, src: poster } : figure,
+    figure,
     from: { href: `/work/${slug}`, label: project.title },
   };
 }

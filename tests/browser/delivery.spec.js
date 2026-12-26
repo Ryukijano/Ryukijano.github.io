@@ -184,12 +184,15 @@ test('the pothole case study shows the paper figures', async ({ page }) => {
 });
 
 test('reduced motion draws nothing until the reader asks', async ({ page }) => {
+  const loops = [];
+  page.on('request', (request) => /\.(webm|mp4)$/.test(request.url()) && loops.push(request.url()));
   await page.goto('/');
   const print = page.locator('.hero__print');
   await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.waitForTimeout(500);
   // Neither a print nor a drawing.
   await expect(page.locator('canvas')).toHaveCount(0);
+  expect(loops, 'an animation was fetched for a reader who wants stillness').toEqual([]);
   await print.getByRole('button', { name: 'Wireframe' }).click();
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
   // A view was asked for, not motion: the picture changes and then holds.
@@ -197,6 +200,24 @@ test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   const a = await sheet.screenshot();
   await page.waitForTimeout(600);
   expect((await sheet.screenshot()).equals(a), 'the print moved without being asked').toBe(true);
+});
+
+test('a print plays the animation supplied for it, and the recordings beside the drawings move too', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  const loop = page.waitForResponse(/\/prints\/cove\.webm$/);
+  await page.goto('/');
+  expect((await loop).ok()).toBe(true);
+
+  const recorded = page.locator('.picks img[src*="warpphysics-rollout"]');
+  await expect(recorded).toHaveAttribute('src', /warpphysics-rollout\.webp$/);
+  // Two drawings side by side, and neither waits for the other.
+  const pair = page.locator('.picks .drawing');
+  await pair.nth(1).scrollIntoViewIfNeeded();
+  await expect(pair.nth(1).locator('canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'Pause the pictures' }).click();
+  await expect(recorded).toHaveAttribute('src', /warpphysics-rollout-poster\.webp$/);
+  await ctx.close();
 });
 
 test('a print moves, and Pause stops every print', async ({ browser }) => {
@@ -218,7 +239,7 @@ test('a print moves, and Pause stops every print', async ({ browser }) => {
   await ctx.close();
 });
 
-test('the still stays when the shader cannot run', async ({ browser }) => {
+test('the still stays when the shader cannot run, and the animation plays over it', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -228,6 +249,8 @@ test('the still stays when the shader cannot run', async ({ browser }) => {
   await page.waitForTimeout(800);
   await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
   await expect(page.locator('.hero .ink__still--light')).toBeVisible();
+  const film = page.locator('.hero video.ink__reel');
+  await expect.poll(() => film.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true);
   // Nor can a drawing, and it keeps its still as well.
   const drawing = page.locator('.picks .drawing').first();
   await drawing.scrollIntoViewIfNeeded();

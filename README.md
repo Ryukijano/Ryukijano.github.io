@@ -48,6 +48,7 @@ scripts/
   print-stills.mjs   prints the still of every drawing, on both stocks
   print-cards.mjs    prints the picture each shared link carries
   make-prints.mjs    cuts the moving prints and their motion masks
+  make-loops.py      rebuilds the supplied animations at the size of the prints
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy — see media/README.md
 video/         Remotion project that films the drawings — see video/README.md

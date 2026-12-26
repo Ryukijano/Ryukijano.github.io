@@ -4,7 +4,8 @@
  *   node scripts/make-prints.mjs
  *
  * Each mask is drawn here as a few shapes on a 100 x 100 field, blurred, and
- * saved at 96 px wide. Red travels (water, cloud, paint), green sways (leaves,
+ * saved at 96 px wide. They add to the loops that scripts/make-loops.py rebuilds, so
+ * a picture whose loop moves its water has no red here. Red travels (water, cloud, paint), green sways (leaves,
  * grass), blue breathes (moons, stars, screens). Black holds still, so the
  * figure in a picture stays put while the sea behind it moves.
  */
@@ -29,22 +30,17 @@ const [R, G, B, K] = ['#f00', '#0f0', '#00f', '#000'];
 
 /** [source file, mask shapes, optional crop as top, bottom, left and right fractions] */
 const CUTS = {
-  cove: ['1000492121.jpg',
-    box(R, 0, 39, 100, 9, 0.45) + box(R, 0, 14, 100, 14, 0.3) +
-    poly(R, '0,62 12,63 34,68 60,70 86,71 78,76 48,81 20,85 0,88')],
+  cove: ['1000492121.jpg', ''],
   pine: ['1000492230.jpg',
-    poly(R, '54,63 100,62 100,94 86,94 74,80 58,76 50,68') + poly(R, '0,63 18,63 20,68 8,72 0,70', 0.8) +
     oval(G, 46, 14, 32, 6) + oval(G, 30, 30, 34, 4) + oval(G, 72, 38, 24, 4) + poly(G, '0,84 20,86 40,97 0,97', 0.8) +
     oval(B, 63, 49, 5, 3)],
-  shrine: ['1000492126.jpg', box(B, 0, 0, 100, 68, 0.55) + poly(K, '20,0 80,0 74,44 58,50 40,50 26,44') + oval(K, 48, 60, 14, 18) + box(B, 0, 72, 100, 20, 0.3)],
-  cloud: ['1000492118.jpg', box(R, 0, 6, 100, 48, 0.8) + oval(B, 58, 32, 30, 24, 0.8)],
+  shrine: ['1000492126.jpg', ''],
+  cloud: ['1000492118.jpg', ''],
   isoline: ['1000420392.jpg',
-    box(B, 0, 0, 100, 38) + box(B, 0, 38, 48, 28) +
-    poly(R, '0,74 30,73 52,68 62,60 56,50 66,44 100,43 100,100 0,100') + oval(K, 66, 63, 9, 6)],
-  savanna: ['1000492117.jpg', poly(R, '0,0 100,0 100,80 40,82 36,68 0,66')],
+    box(B, 0, 0, 100, 38) + box(B, 0, 38, 48, 24)],
+  savanna: ['1000492117.jpg', ''],
   blossom: ['1000492116.jpg',
-    poly(B, '30,0 100,0 100,14 40,12') + poly(R, '0,8 44,12 100,18 100,42 60,40 30,36 0,34', 0.8) +
-    poly(R, '36,42 62,44 100,62 100,66 70,56 44,48', 0.8) +
+    poly(B, '30,0 100,0 100,14 40,12') +
     poly(G, '0,48 30,48 48,62 100,72 100,100 0,100', 0.8) + oval(K, 61, 59, 5, 4)],
   dusk: ['1000492120.jpg',
     poly(R, '14,72 88,72 88,86 0,88 0,74') + oval(G, 88, 14, 14, 18) + oval(G, 10, 26, 16, 14) + oval(G, 92, 40, 10, 12) +
@@ -62,7 +58,7 @@ const CUTS = {
     box(B, 66, 74, 24, 11) + box(B, 30, 46, 30, 20, 0.8)],
   contact: ['1000492200.jpg',
     box(R, 18, 8, 54, 26, 0.6) + oval(G, 18, 10, 18, 8) + oval(G, 88, 38, 14, 8) + oval(G, 84, 60, 16, 12, 0.8) + oval(G, 78, 12, 20, 14, 0.7)],
-  frames: ['1000492201.jpg', box(R, 0, 0, 100, 100, 0.8) + box(K, 0, 36, 100, 27, 0.7)],
+  frames: ['1000492201.jpg', ''],
   paint: ['1000492202.jpg', poly(R, '44,10 84,10 96,60 66,60 50,40 40,56 0,72 0,58 30,40') + box(R, 0, 72, 26, 14, 0.7)],
   garden: ['1000492203.jpg',
     poly(R, '14,80 40,74 66,82 60,100 26,100 34,86') + box(G, 0, 0, 56, 24, 0.7) + box(G, 0, 42, 100, 26, 0.6) + oval(G, 88, 86, 14, 14)],

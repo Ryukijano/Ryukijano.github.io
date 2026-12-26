@@ -169,17 +169,24 @@ in the project record and carry a scope line; prints carry only alt text.
 
 **Where they hang.** The home page opens on one large print beside the name,
 the coastal cove on washi and the moonlit pine on indigo. Work holds one print
-beside each year and turns it as the reader scrolls. Research, Playground and
-Writing open on one each, About opens on a whole one, uncropped, a case study ends with a strip leading to the next
-project, and the cat sleeps on the footer's ledge.
+beside each year and turns it as the reader scrolls. Research, Playground, Writing
+and Tools open on one each, and About on a whole one, uncropped. A case study ends
+with a strip leading to the next project, and the cat sleeps on the footer's ledge.
 
-**How they move.** The supplied loops are 180 to 460px wide and would blur at
-this size, so `src/lib/ink-gl.js` animates the full stills in a small WebGL2
-shader. `scripts/make-prints.mjs` cuts each still and paints a mask beside it:
-red travels (water, cloud), green sways (branches), blue breathes (light).
-On the shore, only the surf and the code move, and the people stand still.
-Anything outside the mask is still, so a rock never wobbles. The cat is the one
-picture that uses its supplied loop, cut out of its background.
+**How they move.** Each plays the animation supplied for it, because the owner
+asked for those and not for ours alone. The files are 180 to 460px wide and would
+blur at this size, so `scripts/make-loops.py` reads the motion out of each one and
+gives it to the full picture: the surf, sky and grids are pulled the same way, and
+birds, petals and sparks are laid over. The result is a silent video about as heavy
+as the file it came from, 30 to 400 kB. `src/lib/ink-gl.js` plays it in a small
+WebGL2 shader, which also carries the lens and the other two views.
+
+A few of the animations leave most of the picture at rest. For those
+`scripts/make-prints.mjs` paints a mask beside the still, and the shader adds to
+the loop: red travels (water, cloud), green sways (branches), blue breathes
+(light). Anything outside the mask is still, so a rock never wobbles. The shore
+came without an animation and has only its mask: the surf and the code move, and
+the people stand still. The cat's loop is cut out of its background.
 
 The stills are 427 to 736px wide and are drawn larger than that, so the shader
 also sharpens them. Breathing works in square cells that can show their edges,
@@ -190,16 +197,17 @@ moon once lost a slice to a cell boundary.
 same picture. The pointer carries a small lens of the next state. These are the
 only controls on it, set as plain text with an underline; there is no panel.
 
-**One at a time.** Only the most visible picture on the page moves, prints and
-drawings alike. Two that are seen equally well take turns, a loop each, and one
-the reader points at or presses Play on goes first. Pause stops all of them, the
-cat and the case-study loops included. Under
+**All of them.** Every picture that is at least half in view moves, prints,
+drawings and recordings alike. It used to be one at a time, which read as a page of
+stills. Four prints and drawings at most move at once; past that they take turns, a
+loop each, and one the reader points at or presses Play on goes first. Pause stops
+all of them, the cat and the recordings included. Under
 `prefers-reduced-motion` nothing moves until the reader presses Play, and asking
 for Pixels or Wireframe changes the picture without starting motion.
 
 **The still is the picture.** Every print is an ordinary `<img>` in the HTML and
-the canvas is laid over it once it has drawn. With no WebGL, no JavaScript or a
-lost context the still stays. The shader is a separate chunk, fetched when a
+the canvas is laid over it once it has drawn. With no WebGL the video plays over
+the still by itself. With no JavaScript or a lost context the still stays. The shader is a separate chunk, fetched when a
 print is first due to move, under the 5 kB that any script fetched on demand
 may weigh.
 
@@ -218,8 +226,8 @@ that toy alone.
 
 ## The Kanagawa plate
 
-The plate beside the short story on the home page makes itself once, the first time it is well on
-screen, and then stays finished. The print goes down a block at a time, the
+The plate beside the short story on the home page makes itself while it is well on
+screen, stays finished for five seconds, and does it again. The print goes down a block at a time, the
 pixels light red, green, then blue, and the wireframe is traced before its cells
 fill. After that it has the same rule, Play and sentences as any drawing.
 

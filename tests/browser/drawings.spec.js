@@ -308,29 +308,23 @@ test.describe('left to play', () => {
     expect(await moving(page)).toEqual([]);
   });
 
-  test('only one on a page plays, and Play on another gives it the lead', async ({ page }) => {
+  test('all that can be seen well play together, and each can be stopped by itself', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/figures');
-    const [cloth, chart] = ['surface-code', 'hopfield-tour'].map((id) => ({ id, name: DRAWINGS[id].name, box: drawing(page, id) }));
+    const [cloth, chart] = ['surface-code', 'hopfield-tour'].map((id) => ({ name: DRAWINGS[id].name, box: drawing(page, id) }));
     // Two that hang side by side, so both are in full view.
     await cloth.box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     for (const { box } of [cloth, chart]) await expect(box).toBeInViewport({ ratio: 0.99 });
-    await expect.poll(async () => (await moving(page)).length).toBe(1);
-    const [first] = await moving(page);
-    const other = [cloth, chart].find(({ name }) => name !== first);
-    expect([cloth.name, chart.name]).toContain(first);
+    await expect.poll(() => moving(page)).toEqual(expect.arrayContaining([cloth.name, chart.name]));
 
-    await transport(page, other.name).button.click();
-    await expect.poll(() => moving(page)).toEqual([other.name]);
-    await expect(transport(page, first).button).toHaveAccessibleName(`Play: ${first}`);
+    await transport(page, cloth.name).button.click();
+    await expect.poll(() => moving(page)).not.toContain(cloth.name);
+    expect(await moving(page)).toContain(chart.name);
 
-    // Stopping that one leaves both at rest: a press is not a cue for the next.
-    await transport(page, other.name).button.click();
-    await expect.poll(() => moving(page)).toEqual([]);
-
-    // Out of sight it has no say, and the picture the reader has gone to plays.
-    await drawing(page, 'burgers').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect.poll(() => moving(page)).toEqual([DRAWINGS.burgers.name]);
+    // Out of sight it rests, and the picture the reader has gone to plays.
+    await drawing(page, 'study-tree').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => moving(page)).toContain(DRAWINGS['study-tree'].name);
+    expect(await moving(page)).not.toContain(chart.name);
   });
 
   test('Pause in the footer stops them all, until one of them is asked or all are', async ({ page }) => {
@@ -338,7 +332,7 @@ test.describe('left to play', () => {
     const go = (id) => drawing(page, id).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.goto('/figures');
     await go('burgers');
-    await expect.poll(() => moving(page)).toEqual([name]);
+    await expect.poll(() => moving(page)).toContain(name);
     await page.getByRole('button', { name: 'Pause the pictures' }).click();
     for (const id of ['hopfield-tour', 'burgers']) {
       await go(id);
@@ -357,7 +351,7 @@ test.describe('left to play', () => {
     // The switch is about all of them, and takes back what was said before it.
     await page.getByRole('button', { name: 'Play the pictures' }).click();
     await go('burgers');
-    await expect.poll(() => moving(page)).toEqual([name]);
+    await expect.poll(() => moving(page)).toContain(name);
   });
 
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
@@ -497,7 +491,7 @@ test.describe('the Kanagawa plate', () => {
   test.describe('left to play', () => {
     test.use({ reducedMotion: 'no-preference' });
 
-    test('builds itself once when it is well in view, and then stays finished', async ({ page }) => {
+    test('builds itself when it is well in view, rests, and does it again', async ({ page }) => {
       test.setTimeout(60_000);
       await page.goto('/');
       const { button, said, at } = transport(page, NAME);
@@ -508,12 +502,14 @@ test.describe('the Kanagawa plate', () => {
       // Fourteen seconds, or fewer where it would stutter and is left finished.
       await expect.poll(at, { timeout: 40_000 }).toBe(build.still);
       await expect(said).toHaveText(build.beats.at(-1).say);
-      await expect(button).toHaveAccessibleName(`Play: ${NAME}`);
+      // Where it stuttered it has stopped for good, and offers Play.
+      if ((await button.getAttribute('aria-label')).startsWith('Play')) return;
+      await page.waitForTimeout(1000);
+      expect(await at(), 'the finished picture should stay a while').toBe(build.still);
+      await expect.poll(at, { timeout: 15_000 }).toBeLessThan(build.still);
+      // Left in the middle of it, it is finished.
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(300);
-      await go(page);
-      await page.waitForTimeout(600);
-      expect(await at(), 'it should only do that once').toBe(build.still);
+      await expect.poll(at).toBe(build.still);
     });
 
     test('stops with the rest on Pause in the footer', async ({ page }) => {

@@ -7,11 +7,12 @@ import Transport from './Transport';
 const { build } = PLATE;
 /** Longer than this for a frame, in milliseconds, and the still is better. */
 const TOO_SLOW = 60;
+/** Seconds the finished picture is left up before it is made again. */
+const REST = 5;
 
 /**
- * The Kanagawa plate, which makes itself once, the first time it is well on
- * screen, and then stays finished. After that it is the reader's to play or
- * drag. The picture is an ordinary <img>; the canvas over it is only there
+ * The Kanagawa plate, which makes itself while it is well on screen, holds, and
+ * does it again. Once the reader has played or dragged it, it is theirs. The picture is an ordinary <img>; the canvas over it is only there
  * once it has been built.
  */
 export default function Plate() {
@@ -76,9 +77,20 @@ export default function Plate() {
       clock.last = time;
       // Without a graphics card it would stutter, so it is left as it was.
       clock.slow = gap > TOO_SLOW ? clock.slow + 1 : 0;
-      const t = clock.slow > 5 && clock.first ? build.seconds : clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
-      show(Math.min(build.seconds, t));
-      if (t >= build.seconds) setPlaying(false);
+      const tired = clock.slow > 5 && clock.first;
+      const t = tired ? build.seconds : clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
+      if (clock.t < build.seconds) show(Math.min(build.seconds, t));
+      if (tired || (t >= build.seconds && !clock.first)) {
+        clock.first = false;
+        setPlaying(false);
+      } else if (t >= build.seconds) {
+        clock.rest = (clock.rest ?? 0) + gap / 1000;
+        if (clock.rest > REST) {
+          clock.rest = 0;
+          show(0);
+        }
+        clock.frame = requestAnimationFrame(step);
+      }
       else clock.frame = requestAnimationFrame(step);
     };
     ready().then((made) => {
@@ -100,9 +112,9 @@ export default function Plate() {
     setPlaying(next);
   };
 
-  // Once, by itself, when most of it can be seen, and again from where it was if
-  // the reader stopped every picture and then let them go on. Finished if they
-  // leave before it is.
+  // By itself, when most of it can be seen, and again from where it was if the
+  // reader stopped every picture and then let them go on. Finished if they leave
+  // before it is.
   const started = useRef(false);
   useEffect(() => {
     const seen = new IntersectionObserver(
@@ -115,9 +127,9 @@ export default function Plate() {
             show(0);
             setPlaying(true);
           });
-        } else if (entry.intersectionRatio > 0.6 && motion && now.current.first && now.current.t < build.seconds) {
+        } else if (entry.intersectionRatio > 0.6 && motion && now.current.first) {
           setPlaying(true);
-        } else if (!entry.isIntersecting && now.current.first && now.current.t < build.seconds) {
+        } else if (!entry.isIntersecting && now.current.first) {
           setPlaying(false);
           show(build.seconds);
         }
@@ -128,7 +140,7 @@ export default function Plate() {
     return () => seen.disconnect();
   }, [motion]);
 
-  // While it is the most visible picture on the page, the others hold still.
+  // It counts as one of the pictures that move.
   useEffect(() => audition(box.current, () => {}), []);
   useEffect(
     () => () => {

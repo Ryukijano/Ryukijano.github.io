@@ -332,6 +332,9 @@ describe('case-study figures', () => {
 });
 
 describe('the moving prints', () => {
+  /** The heaviest supplied loop was 294 kB, at a fifth of the pixels. */
+  const LOOP_CAP = 400_000;
+
   it('puts all twenty-one supplied pictures somewhere on the site', () => {
     const seen = new Set();
     for (const { html } of pages) {
@@ -339,6 +342,16 @@ describe('the moving prints', () => {
     }
     expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
     expect(seen.size).toBe(21);
+  });
+
+  it('has the supplied animation of each in both formats, light enough to load on a page', () => {
+    for (const [id, { loop }] of Object.entries(PRINTS)) {
+      for (const type of ['webm', 'mp4']) {
+        const path = join(DIST, `assets/prints/${id}.${type}`);
+        expect(existsSync(path), path).toBe(loop !== false);
+        if (loop !== false) expect(statSync(path).size, path).toBeLessThan(LOOP_CAP);
+      }
+    }
   });
 
   it('declares each still at its real size, beside its motion mask', async () => {
@@ -368,17 +381,16 @@ describe('what kind of work each project is', () => {
 });
 
 describe('the selected work on the home page', () => {
-  it('shows a figure the case study has, and sets no recording going', () => {
+  it('shows a figure the case study has, and a recording moves unless the reader wants stillness', () => {
     const home = readFileSync(join(DIST, 'index.html'), 'utf8');
     for (const { slug, figure = 1 } of SELECTED) {
       const shown = projectFigures(findProject(slug) ?? {})[figure - 1];
       expect(shown, slug).toBeTruthy();
       if (shown.kind === 'drawing') continue;
-      // Somebody's body is not to be shown to people scrolling past it, and
-      // whatever else was recorded waits as a still.
+      // Somebody's body is not to be shown to people scrolling past it.
       expect(shown.src, slug).not.toContain('esd-');
-      expect(home, slug).toContain(`src="${shown.poster ?? shown.src}"`);
-      if (shown.poster) expect(home, slug).not.toContain(shown.src);
+      expect(home, slug).toContain(`src="${shown.src}"`);
+      if (shown.poster) expect(home, slug).toContain(`<source media="(prefers-reduced-motion: reduce)" srcSet="${shown.poster}"/>`);
     }
   });
 

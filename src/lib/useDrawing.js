@@ -15,10 +15,10 @@ export const beatAt = ({ beats }, t) => beats.reduce((found, { at }, k) => (at <
 /**
  * One live drawing and what the reader has asked of it.
  *
- * It plays while it is the most visible picture on the page, unless the reader
- * wants stillness or has stopped it. Two that can be seen equally well take
- * turns, a whole loop each, and stop on the still. One with no Play button of
- * its own is `pointed` at instead, and leads while the pointer is on it. Stopping or starting one drawing is about
+ * It plays while it can be seen well, unless the reader wants stillness or has
+ * stopped it. Where there are more than may move at once they take turns, a
+ * whole loop each, and stop on the still. One with no Play button of its own is
+ * `pointed` at instead, and moves while the pointer is on it. Stopping or starting one drawing is about
  * that drawing; the switch in the footer is about all of them, and takes back
  * whatever was said before it.
  */
