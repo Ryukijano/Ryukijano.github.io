@@ -74,7 +74,7 @@ export default function WorkPage({ id: initial = null }) {
             ))}
           </div>
           <p className="work__about" role="status">
-            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, each marked as what it is. By year, with the larger projects first.'}
+            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, with the larger projects first in each year.'}
           </p>
 
           {groups.map(([y, rows]) => (

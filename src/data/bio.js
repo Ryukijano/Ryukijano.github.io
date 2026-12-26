@@ -25,7 +25,7 @@ export const ACADEMIC_BIO = {
 /** The opening of the home page. `first` is the first link on it: whatever is newest. */
 export const HOME_BIO = {
   statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
-  fields: 'World models, robotics, surgical AI, graphics, scientific computing and quantum algorithms. I am a research technician at the University of Leeds.',
+  role: 'I am a research technician at the University of Leeds. These are the subjects I keep coming back to.',
   first: { lead: 'Newest:', text: 'Xraybot, a tool for seeing inside a robot policy while it runs', href: '/work/xraybot' },
 };
 

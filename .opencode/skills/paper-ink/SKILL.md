@@ -31,9 +31,10 @@ disagreement.
   not for running text.
 - **`--color-seal-bright` is decorative**, used by `.seal` alone, which is
   `aria-hidden`. It is below AA on near-white washi. Real text in it is a failure.
-- **The type scale is 1.25 from `--step--1` up**, anchored on a 17px body.
-  `--step--2` is deliberately off the scale at 0.72rem as a legibility floor
-  for tracked uppercase mono.
+- **The type scale is 1.25 from `--step--1` up**, anchored on a 17px body, and
+  nothing is under 13px. Below its opening a page uses four sizes: heading, title,
+  text, small.
+- **No label in capitals, in a box, or above a heading.**
 - **Two stocks.** Light washi and dark indigo paper are separately inked,
   never inverted. The owner explicitly requested both; see `DESIGN.md`.
 - **Grain is under the text layer**, not over it. Fibre first, ink on top.
@@ -44,10 +45,9 @@ disagreement.
 
 Three families, no others. **Source Serif 4** is the voice — body, display,
 headings, everything readable, with the `opsz` axis live. **IBM Plex Sans** is
-interface chrome, weight 400 only. **IBM Plex Mono** carries every uppercase
-tracked line and every figure, and never runs prose; set
-`font-variant-numeric: tabular-nums` wherever a year or a measured value
-appears.
+interface chrome, weight 400 only. **IBM Plex Mono** is for code
+and the lettering in drawings. Set `font-variant-numeric: tabular-nums` where
+years or measured values stand in a column.
 
 Space is six tokens on a 1.6 ratio, `--space-1` 0.25rem to `--space-6` 3.2rem.
 Measures: `--measure` 40rem is the sheet, `--measure-wide` 58rem the
@@ -68,7 +68,7 @@ British English, first person, `lang="en-GB"`.
 **Carry the scope of a claim in the sentence after the claim.** Never in a
 footnote, never omitted. A number without its qualification does not ship.
 Label anything a reader might over-trust — `Self-reported dates`,
-`Unreviewed preprint`, `Teammate-reported` — in the mono label at
+`Unreviewed preprint`, `Teammate-reported` — in a small label at
 `--color-ink-muted`. This restraint is the personality; do not hedge it away
 and do not dress it up.
 

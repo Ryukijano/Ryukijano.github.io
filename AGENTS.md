@@ -29,8 +29,9 @@ The site is a print on washi paper. Reflected light, never emitted. Eight ink
 tokens per stock, one accent, everything square, grain under the text rather
 than over it. The owner requested light washi and dark indigo stocks. Three
 families: Source Serif 4 for anything readable, IBM Plex Sans for interface
-chrome at weight 400 only, IBM Plex Mono for tracked
-uppercase labels and figures.
+chrome at weight 400 only, IBM Plex Mono for code
+and the lettering in drawings. Labels are sentences, never capitals, and never above
+a heading. `DESIGN.md`, *The checklist*, has the rest.
 
 Every claim carries its scope in the next sentence. Every project, note and
 figure states what its result rests on. That restraint is the personality.
@@ -81,7 +82,7 @@ every number traceable to a source, with its scope in the next sentence.
 
 A note is `/notes/<slug>`: the prose in `src/content/notes/<slug>.md`, the
 slug in `NOTE_ARTICLES` in `src/content/index.js`, and its title, standfirst,
-kicker, date, number and scope line in `src/data/notes.js`. The page is the
+date and scope line in `src/data/notes.js`. The page is the
 note shape in `route-shapes.md`; the build writes `dist/notes/<slug>.html`
 and `dist/content/notes/<slug>.json`, and adds it to the sitemap. Notes take
 no figures. Internal links in the Markdown navigate in-app; external ones open

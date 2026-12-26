@@ -79,12 +79,10 @@ describe('notes', () => {
     // no text.
     expect(NOTES.map((n) => n.slug).sort()).toEqual([...NOTE_ARTICLES].sort());
     for (const note of NOTES) {
-      for (const field of ['title', 'standfirst', 'kicker', 'date', 'scope']) {
+      for (const field of ['title', 'standfirst', 'date', 'scope']) {
         expect(note[field], `${note.slug}: ${field}`).toBeTruthy();
       }
-      expect(Number.isInteger(note.number), `${note.slug}: number`).toBe(true);
     }
-    expect(new Set(NOTES.map((n) => n.number)).size, 'two notes share a number').toBe(NOTES.length);
   });
 
   it('no note slug is also a project slug', () => {
@@ -104,7 +102,7 @@ describe('notes', () => {
     expect(page).toContain(`id="note-${slug}"`);
     expect(page).toContain(`href="/content/notes/${slug}.json"`);
     expect(page).toMatch(/class="note__body article"[\s\S]*?<p>/);
-    expect(page).toMatch(/class="pi-label">Scope · /);
+    expect(page).toMatch(/class="pi-label">Scope: /);
     expect(existsSync(join(DIST, 'content', 'notes', `${slug}.json`))).toBe(true);
   });
 });

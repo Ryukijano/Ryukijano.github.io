@@ -101,20 +101,12 @@ export default function CaseStudyPage({ project }) {
           <Link href="/work">Work</Link>
         </p>
 
-        {year != null || subject ? (
-          <p className="cartouche">
-            <span>{KINDS[project.kind]}</span>
-            {year != null ? <span>{year}</span> : null}
-            {subject ? (
-              <span>
-                <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
-              </span>
-            ) : null}
-            {article && !article.short ? <span>{article.minutes} min read</span> : null}
-          </p>
-        ) : null}
-
         <h1 className="print__title">{project.title}</h1>
+        <p className="byline">
+          {[KINDS[project.kind], year].filter(Boolean).join(', ')}, in{' '}
+          <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
+          {article && !article.short ? `, ${article.minutes} min read` : null}
+        </p>
 
         {project.role ? <p className="print__role print__role--italic">{project.role}</p> : null}
 

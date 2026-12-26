@@ -38,10 +38,10 @@ function Selected({ item }) {
         <PickFigure figure={projectFigures(project)[(item.figure ?? 1) - 1]} />
       </div>
       <div className="pick__text">
-        <span className="catalog__lane">{KINDS[project.kind]}</span>
         <h3 className="pick__title">
           <Link href={`/work/${item.slug}`}>{item.title}</Link>
         </h3>
+        <span className="catalog__lane">{KINDS[project.kind]}</span>
         <p>{item.text}</p>
       </div>
       <p className="pick__result">
@@ -66,7 +66,6 @@ export default function HomePage() {
               Dutta
             </h1>
             <p className="hero__lede">{HOME_BIO.statement}</p>
-            <p className="hero__first">{HOME_BIO.fields}</p>
             <p className="hero__first">
               {first.lead} <Link href={first.href}>{first.text}</Link>.
             </p>
@@ -79,6 +78,7 @@ export default function HomePage() {
             <h2 id="now">What I work on</h2>
             <Link href="/research">The questions behind it</Link>
           </div>
+          <p className="band__lede">{HOME_BIO.role}</p>
           <ul role="list" className="texts texts--wide">
             {DIRECTIONS.map((direction) => (
               <li key={direction.title}>
@@ -144,8 +144,8 @@ export default function HomePage() {
           <p className="caption">
             A distance-five surface code with bit-flip errors only and perfect checks, decoded by exact minimum-weight matching.
             Real devices have noisy checks. My{' '}
-            <Link href="/work/quantum-error-correction">error-correction work</Link> uses Stim. Elsewhere on the site
-            there is <Link href="/studio">a studio of animated figures</Link> to take apart.
+            <Link href="/work/quantum-error-correction">error-correction work</Link> uses Stim. Every drawn figure can be
+            taken apart in <Link href="/studio">the studio</Link>.
           </p>
         </section>
 

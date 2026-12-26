@@ -6,8 +6,6 @@
 export const NOTES = [
   {
     slug: 'beige-pc',
-    number: 1,
-    kicker: 'Story',
     date: 'December 2026',
     title: 'From playing games to building systems',
     standfirst:

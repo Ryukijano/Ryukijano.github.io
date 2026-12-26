@@ -73,13 +73,11 @@ describe('palette', () => {
 });
 
 describe('type scale', () => {
-  // --step--2 is deliberately OFF the scale: 1.25 below --step--1 would be
-  // 0.68rem (10.88px), and this step carries tracked uppercase mono labels
-  // (.cartouche, .scope__label, .catalog__lane) where that is
-  // too small to read. It is held at 0.72rem as a legibility floor.
+  // --step--1 is the floor. A step below it once carried tracked capitals;
+  // labels are sentences now, and nothing on a page is smaller than 13px.
   const scaled = ['--step--1', '--step-0', '--step-1', '--step-2',
                   '--step-3', '--step-4', '--step-5', '--step-6',
-                  '--step-7', '--step-8', '--step-9'];
+                  '--step-7', '--step-8', '--step-9', '--step-10'];
 
   it('is a clean 1.25 from --step--1 upward', () => {
     // +/- 0.02, because the tokens are rounded to sensible rem values rather
@@ -92,11 +90,18 @@ describe('type scale', () => {
     }
   });
 
-  it('holds --step--2 above the scale as a legibility floor', () => {
-    const smallest = parseFloat(customProperty('step--2'));
-    const next = parseFloat(customProperty('step--1'));
-    expect(smallest).toBeGreaterThan(next / 1.25); // above where 1.25 would put it
-    expect(smallest * 16).toBeGreaterThanOrEqual(11); // and readable at 11px+
+  it('has nothing under 13px, and sets no label in capitals', () => {
+    expect(parseFloat(customProperty('step--1')) * 16).toBeGreaterThanOrEqual(13);
+    expect(css).not.toContain('--step--2');
+    expect(css).not.toMatch(/text-transform:\s*uppercase/);
+    const sizes = [...css.matchAll(/font-size:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(13);
+  });
+
+  it('keeps the body of a page to a heading, a title, a text and a small size', () => {
+    // Display sizes are for the opening of a page: its name, or the owner's.
+    const display = [...css.matchAll(/([^{}]+)\{[^{}]*font-size:[^;]*--step-([5-9]|10)\)/g)].map((m) => m[1].trim().split(/\s+/).at(-1));
+    expect([...new Set(display)].sort()).toEqual(['.head__title', '.hero__name']);
   });
 
   it('reads text at 17px, so the scale is anchored where the body is', () => {

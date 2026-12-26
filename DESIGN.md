@@ -105,21 +105,25 @@ plate, a share card or a film it also signs the sheet, as an artist's seal does.
 
 - **Source Serif 4** — body and display. The site's voice. Keeps its `opsz`
   axis: 41.6px display against 17px body is real optical work.
-- **IBM Plex Sans** — UI and metadata. Weight 400 only.
-- **IBM Plex Mono** — kickers, subject labels, tabular years, BibTeX, code, and
-  the lettering inside a drawing. Never runs prose. `font-variant-numeric: tabular-nums` everywhere a year appears.
+- **IBM Plex Sans** — UI, metadata and every small label. Weight 400 only, with
+  `font-variant-numeric: tabular-nums` where years stand in a column.
+- **IBM Plex Mono** — code, BibTeX, and the lettering inside a drawing. Nothing
+  else on a page. It used to set years and labels as well.
 
-A 1.25 modular scale on a 17px body, `--step--2` (0.72rem) through `--step-5`
-(3.24rem). The tests assert the ratio holds at 1.25 ± 0.02 from `--step--1`
-upward, so a one-off size cannot quietly enter the scale. `--step-6` to
-`--step-9` continue it for one use, the name and page titles.
+A 1.25 modular scale on a 17px body, `--step--1` (0.85rem) through `--step-5`
+(3.24rem). The tests assert the ratio holds at 1.25 ± 0.02, so a one-off size
+cannot quietly enter the scale. `--step-6` to `--step-10` continue it for one use,
+the name and page titles.
 
-`--step--2` is deliberately **off** the scale. A true 1.25 step below
-`--step--1` is 0.68rem (10.88px), and that step carries tracked uppercase mono
-— `.cartouche`, `.scope__label`, `.catalog__lane` — where
-10.88px is not readable. It is held at 0.72rem (11.52px) as a legibility
-floor, and the tests assert that too, so the exception stays an exception
-rather than becoming licence to add more.
+**Below its opening a page has four sizes**: a heading (`--step-4`), a title
+(`--step-2`), text (`--step-0`) and small (`--step--1`). Within a size, weight,
+family and colour do the telling apart. All running text is one size: no lead
+paragraph larger than the ones after it. Nothing is under 13px. A smaller step for
+tracked capitals was dropped on 26 December 2026.
+
+**Labels are sentences.** No capitals, no tracking, no boxes, and none of them
+above a heading: what a thing is and when it is from stand in a plain line under
+its title (`.byline`, `.catalog__lane`).
 
 Note the layout constants (`--measure`, `--edge`) are on a 16px root
 while the type is on 17px — `html` sets no `font-size`; the 17px comes from
@@ -135,6 +139,20 @@ while the type is on 17px — `html` sets no `font-size`; the 17px comes from
 - `--nav-measure: 82rem` — the bar, on every page. It used to follow
   `--page-measure`, which moved the links sideways on each route change once
   the pages stopped sharing a width.
+
+## The checklist
+
+On 26 December 2026 the owner asked for the pages to follow Google's
+[gemini-frontend-design](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)
+skill. What it changed: the labels above headings went, and the boxes round them;
+three text sizes went; the opening holds one sentence and one link; the name grew
+to fill its half of the screen; the home page's numbers no longer outrank its
+headings; and copy that talked about the site's own pictures was cut.
+
+What it did not change, because the owner had already chosen it: the washi and
+vermilion palette, the serif with a sans, Mono inside drawings and code, and an
+opening with the print to one side. The hero prints are 563 px wide portraits, and
+would be a blur across a whole screen.
 
 ## Space
 
@@ -275,8 +293,8 @@ so is each drawing, the shaders, the studio's exporter and the Tools compiler.
 ## Figures
 
 A case-study figure is an untrimmed
-block whose padding is the paper margin, a hairline around the sheet, a mono
-`Fig. 1` slug, a caption in the plate's register, and one kento mark in the
+block whose padding is the paper margin, a hairline around the sheet, a
+`Fig. 1` label, a caption in the plate's register, and one kento mark in the
 margin. It sits **after** the prose, not above the title — the design
 deliberately cut hero imagery, and a figure below the text reads as evidence
 for what was just claimed rather than as decoration above it.
@@ -475,8 +493,9 @@ Decisions not yet made, kept here so they are not mistaken for defects.
 **Credits for the prints.** The pictures were collected by the owner, who
 approved the use of the first twenty on 24 December 2026 and added the shore on the
 26th. Their artists are not
-identified, so nothing on the site names one. If an artist turns up, credit
-them, or replace the picture: change its file, its line in
+identified, so nothing on the site names one. The shore is the owner's own, and
+needs no credit. If an artist turns up for another,
+credit them, or replace the picture: change its file, its line in
 `scripts/make-prints.mjs` and its entry in `src/data/prints.js`.
 
 **Not open:** `--color-seal-bright`. It is decorative on exactly one

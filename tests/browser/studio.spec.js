@@ -235,7 +235,7 @@ test.describe('to take home', () => {
 
 test.describe('getting there', () => {
   const SCRIPT = /\/assets\/StudioPage-[\w-]+\.js$/;
-  const door = (page) => page.getByRole('link', { name: 'a studio of animated figures' });
+  const door = (page) => page.getByRole('link', { name: 'the studio', exact: true });
   const title = (page) => page.getByRole('heading', { level: 1 });
 
   test('from the home page and back to the same place, on the same page load', async ({ page }) => {

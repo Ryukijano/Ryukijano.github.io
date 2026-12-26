@@ -70,7 +70,7 @@ export default function PlaygroundPage() {
             </li>
             <li>
               <Link href="/tools">Tools</Link>
-              <span>How a drawing is written, and other people’s software I use</span>
+              <span>Software I have written, and a drawing whose program you can change</span>
             </li>
           </ul>
         </section>

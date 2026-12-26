@@ -37,16 +37,8 @@ export default function NotePage({ id }) {
           <Link href="/writing">Writing</Link>
         </p>
 
-        <div className="note__kicker pi-label">
-          <span>{note.kicker}</span>
-          <span className="tick" aria-hidden="true" />
-          <span>{note.date}</span>
-          <span style={{ marginLeft: 'auto' }}>Note {String(note.number).padStart(2, '0')}</span>
-        </div>
-
-        <h1 className="print__title" style={{ marginTop: 'var(--space-3)' }}>
-          {note.title}
-        </h1>
+        <h1 className="print__title">{note.title}</h1>
+        <p className="byline">{note.date}</p>
         <p className="note__standfirst">{note.standfirst}</p>
         <hr />
         {note.photo ? <Portrait /> : null}
@@ -61,7 +53,7 @@ export default function NotePage({ id }) {
           />
         ) : null}
 
-        <p className="pi-label">Scope · {note.scope}</p>
+        <p className="pi-label">Scope: {note.scope}</p>
       </article>
       <SiteFooter />
     </div>

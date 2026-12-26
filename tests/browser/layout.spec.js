@@ -177,7 +177,7 @@ test.describe('the work filters', () => {
 
   test('a case study links back to its subject', async ({ page }) => {
     await page.goto('/work/quantumforge');
-    await page.locator('.cartouche a').click();
+    await page.locator('.byline a').click();
     await expect(page.getByRole('button', { name: /^Quantum Computing/ })).toHaveAttribute('aria-pressed', 'true');
   });
 });

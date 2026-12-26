@@ -131,4 +131,7 @@ when this is merged.
   own pages.
 - Which year to file the thesis under. It is under the year its code was
   published.
-- Credit for the artwork, as `DESIGN.md` says.
+- Credit for the collected pictures, as `DESIGN.md` says. The shore needs none.
+
+A design checklist was applied after this review. What it changed is in
+`DESIGN.md`, under *The checklist*.
