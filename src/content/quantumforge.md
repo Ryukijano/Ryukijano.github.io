@@ -52,4 +52,4 @@ H₂ on two qubits is the smallest test there is. It tells me that the simulator
 - Parallelise gate application across the state, with rayon, which is already a dependency.
 - Store amplitudes as interleaved complex numbers and vectorise the inner loops.
 - Repeat every benchmark point and record the machine, so the curves come with error bars.
-- Add Rust-side tests alongside the eight Python ones.
+- Add Rust tests for the simulator itself. So far only the tensor and GQE crates have them.

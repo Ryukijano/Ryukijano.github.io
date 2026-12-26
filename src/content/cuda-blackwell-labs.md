@@ -56,7 +56,7 @@ Several labs are about seeing what the compiler and the runtime actually do:
 
 The compute half of the plan climbs down the precision ladder.
 
-Project 05 races five ways of doing a matrix multiply. At 4096 × 4096, cuBLAS reached 17.9 TFLOP/s against 1.22 for the naive kernel, 14.7 times faster. Project 10 writes an FP16 tensor-core multiply by hand. My naive WMMA kernel reached about 14 TFLOP/s at 2048³, where cuBLAS reached about 83. That gap is what a library's tiling and pipelining are worth.
+Project 05 races five ways of doing a matrix multiply. At 4096 × 4096, cuBLAS reached 17.9 TFLOP/s against 1.22 for the naive kernel, 14.7 times faster. Project 10 writes an FP16 tensor-core multiply without cuBLAS. My naive WMMA kernel reached about 14 TFLOP/s at 2048³, where cuBLAS reached about 83. That gap is what a library's tiling and pipelining are worth.
 
 Project 06 goes through the precisions cuBLASLt offers on this chip. FP8 (E4M3) reached about 150 TFLOP/s at 4096², and NVFP4 (E2M1) about 350 TFLOP/s. Those are library numbers, not mine.
 
@@ -64,7 +64,7 @@ Project 16 is the smallest lab and the furthest down the stack. A single warp is
 
 `mma.sync.aligned.m16n8k64.row.col.kind::mxf4nvf4.block_scale.scale_vec::4X.f32.e2m1.e2m1.f32.ue4m3`
 
-The accumulators come back with the expected values (64.0 in lane 0), so the instruction runs, scale factors and all, from hand-written code. Getting there meant compiling for `sm_121a` rather than `sm_121`. The default target's assembler rejects the `.kind::mxf4nvf4` modifier. It is a probe, and a long way from a tiled FP4 GEMM.
+The accumulators come back with the expected values (64.0 in lane 0), so the instruction runs, scale factors and all, without a library. Getting there meant compiling for `sm_121a` rather than `sm_121`. The default target's assembler rejects the `.kind::mxf4nvf4` modifier. It is a probe, and a long way from a tiled FP4 GEMM.
 
 The later projects put the pieces together: a TMA 2D tile copy (11), a tiny transformer (14), a CUTLASS 3.8 GEMM (15), an online-softmax attention kernel in the FlashAttention style (17), and a CuTe GEMM (22).
 

@@ -8,10 +8,11 @@ export const NOTES = [
     slug: 'beige-pc',
     number: 1,
     kicker: 'Story',
-    date: 'October 2026',
-    title: 'A picture is something you build',
+    date: 'December 2026',
+    title: 'From playing games to building systems',
     standfirst:
-      'Games and graphics got me into computers, and I never got out. A burnt mill, an operation on video and a quantum circuit do not look much alike, but I keep asking them the same question: how much do you need to see before you can build the rest?',
+      'How an interest in video games turned into one in graphics cards, then in learning machines, and then in making things that can act. Not in a straight line, and not all for the same reason.',
+    photo: true,
     scope:
       'A personal account. Each number comes from the paper, write-up or repository linked beside it.',
   },

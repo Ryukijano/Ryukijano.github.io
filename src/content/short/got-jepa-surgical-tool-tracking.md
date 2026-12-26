@@ -1,0 +1,3 @@
+In keyhole surgery the camera moves as much as the instruments do, and a tool that leaves the frame is liable to come back as a stranger. This tracker tries to stop that. It borrows its approach from GOT-JEPA ([arXiv 2602.14771](https://arxiv.org/abs/2602.14771)), a method for following any object in a video, and tries it on surgical tools.
+
+DETR finds the tools and a frozen DINOv2 encoder describes the scene. Each track then has a small predictor of its own, which says where its tool ought to be next, and a re-identification step decides which one has just come back. It runs on CholecTrack20, and it is separate work from the ISBI paper.

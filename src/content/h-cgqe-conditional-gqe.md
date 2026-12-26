@@ -1,6 +1,6 @@
 Finding the ground-state energy of a molecule is one of the jobs quantum computers are meant to be good at. Before you can run anything, though, you have to choose a circuit, and it has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
-It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it has not yet moved off the starting line. This is how it was built, what it has managed, and what is still open.
+It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it does not yet reliably move off the starting line. This is how it was built, what it has managed, and what is still open.
 
 ## From GQE to a conditioned GQE
 
@@ -61,7 +61,7 @@ Fine-tuning moved these molecules by 0.04 mHa at the most, which is as good as n
 We ran selected circuits on real machines, through qBraid.
 
 - **IQM Emerald** prepared the 8-qubit Hartree–Fock state with a fidelity of 0.875: 896 of 1,024 shots came back exactly right. That tests state preparation, not energy.
-- **Rigetti Cepheus** ran 12 molecules with sample-based quantum diagonalisation, where the device samples configurations and a classical computer diagonalises among them. That took N₂ 27.6 mHa below Hartree–Fock and phenol 23.5 mHa below. The smallest error was 13.95 mHa, for methyl iodide on 12 qubits, and none reached chemical accuracy.
+- **Rigetti Cepheus** ran 12 molecules with sample-based quantum diagonalisation, where the device samples configurations and a classical computer diagonalises among them. Six of the twelve circuits simply prepared the Hartree–Fock state, and the other six came from the model. The method took N₂ 27.6 mHa below Hartree–Fock and phenol 23.5 mHa below. The smallest error in that batch was 13.95 mHa, for methyl iodide on 12 qubits, and none reached chemical accuracy.
 - **IonQ**: a job was submitted, but no result is recorded.
 
 We also tried fragmenting a molecule so a 12-qubit problem could be solved with circuits of at most 8 qubits. In simulation the fragmentation cost 11.3 mHa. On hardware the error was about a hartree.
@@ -70,6 +70,6 @@ We also tried fragmenting a molecule so a 12-qubit problem could be solved with 
 
 The engineering held up. A molecule goes in at one end, and a circuit comes out at the other, simulated on GPUs and tried on hardware from two vendors.
 
-The learning worked on H₂, which was among the molecules it trained on. On anything larger it has yet to beat the state it starts from, so that comes next. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
+The learning worked on H₂, which was among the molecules it trained on. On anything larger it does not yet reliably beat the state it starts from, so that comes next. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
 
 The Hartree–Fock columns and the converged H₂ angles are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.

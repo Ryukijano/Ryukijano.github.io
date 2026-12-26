@@ -11,23 +11,33 @@ export const ACADEMIC_PROFILES = {
   ieee: 'https://doi.org/10.1109/isbi61048.2026.11515812',
 };
 
+/** One line for search results and shared links. */
+export const TAGLINE =
+  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, graphics, GPU computing and quantum algorithms.';
+
+/** The opening of the Research page. */
 export const ACADEMIC_BIO = {
-  name: 'Gyanateet Dutta',
   role: 'Research technician, University of Leeds',
   statement:
-    'I work on two questions: what a model can learn from surgical video when only a few of the frames are labelled, and whether a model can design a quantum circuit worth running.',
+    'I study how models learn the structure of the physical world: what they can predict about it, whether those predictions lead to good decisions, and what it costs to compute them.',
 };
 
+/** The opening of the home page. `first` is the first link on it: whatever is newest. */
 export const HOME_BIO = {
-  name: 'Gyanateet Dutta',
-  statement: 'I like to know how a picture is built, and what a model can learn by watching it move. Games and graphics got me into computing.',
-  // The first link on the page is a piece of work, not a menu.
-  first: {
-    lead: 'Start with the ISBI 2026 paper on',
-    text: 'naming the phase of an operation from its video',
-    href: '/work/aims-surgical-phase-detection',
-  },
+  statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
+  fields: 'World models, robotics, surgical AI, graphics, scientific computing and quantum algorithms. I am a research technician at the University of Leeds.',
+  first: { lead: 'Newest:', text: 'Xraybot, a tool for seeing inside a robot policy while it runs', href: '/work/xraybot' },
 };
+
+/** The end of the home page and of About, before the ways to reach me. */
+export const INVITATION =
+  'If you are working on any of this and would like to compare notes, or build something together, write to me on';
+
+/** The short story on the home page. The long one is the note it links to. */
+export const HOME_STORY = [
+  'I grew up in Tezpur, in Assam, playing video games. Over the years the interest moved from the games to what they are made of: graphics, hardware, simulated physics, artificial intelligence.',
+  'I taught myself a good deal of it from courses, notebooks and hackathons. Research at Leeds came next: a burnt mill to rebuild, an operation to follow.',
+];
 
 /** Everywhere else, grouped by what the reader will find there. */
 export const ELSEWHERE = [

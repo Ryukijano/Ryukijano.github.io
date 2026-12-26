@@ -9,8 +9,8 @@ export const PUBLICATIONS = [
     arxiv: null,
     doi: '10.1109/isbi61048.2026.11515812',
     pdfUrl: null,
-    codeUrl: 'https://github.com/Ryukijano/DINOEndo',
-    note: '89.5% accuracy on the patient test set and 90.0% on the porcine one.',
+    codeUrl: null,
+    note: '89.5% accuracy on the patient dataset and 90.0% on the porcine one, for one procedure.',
     bibtex: `@inproceedings{dutta2026selfsupervised,
   title={Self-Supervised Vision Transformer for Surgical Phase Recognition in Endoscopic Submucosal Dissection},
   author={Dutta, Gyanateet and Hammad, Aya and Archer, Thomas and Dou, Qi and Mohammed, Noor and Ali, Sharib},
@@ -63,38 +63,17 @@ export const PUBLICATIONS = [
   },
 ];
 
-export const RESEARCH_TIMELINE = [
-  { year: 2026, title: 'First-author paper on surgical phase recognition', org: 'IEEE ISBI' },
-  { year: 2026, title: 'H-cGQE, for the Global Industry Challenge', org: 'Quantum Buddies' },
-  { year: 2025, title: 'Research technician, from November', org: 'University of Leeds' },
-  { year: 2025, title: 'First place in the healthcare track', org: 'Bradford Quantum Hackathon' },
-  { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon', org: 'City of London' },
-  { year: 2025, title: 'First place in the Quantum Rings virtual challenge', org: 'YQuantum' },
-  { year: 2025, title: 'Research intern, March to November', org: 'AIMS, University of Leeds' },
-  { year: 2024, title: 'Research assistant on the Dalton Mills reconstruction', org: 'HELIX XR, University of Leeds' },
-  { year: 2024, title: 'MSc Advanced Computer Science (Artificial Intelligence)', org: 'University of Leeds' },
-  { year: 2024, title: 'Preprint on pothole detection', org: 'arXiv:2401.08588' },
-  { year: 2023, title: 'B.Tech Computer Science', org: 'KIIT University' },
-  { year: 2022, title: 'First preprint, on Hopfield networks', org: 'arXiv:2202.13746' },
-];
-
-export const EDUCATION = [
-  {
-    years: '2023–2024',
-    title: 'MSc Advanced Computer Science (Artificial Intelligence)',
-    org: 'University of Leeds',
-  },
-  {
-    years: '2019–2023',
-    title: 'B.Tech Computer Science',
-    org: 'KIIT University, Bhubaneswar',
-    note: 'CGPA 9.23 out of 10.',
-  },
-];
-
-export const RESEARCH_INTERESTS = [
-  'Surgical video with few labels',
-  'world models',
-  '3D reconstruction from photographs',
-  'quantum circuits for chemistry',
+/** What came out when. Jobs and degrees are in the CV, and stay there. */
+export const MILESTONES = [
+  { year: 2026, title: 'Xraybot, open-source software for inspecting robot policies', slug: 'xraybot' },
+  { year: 2026, title: 'Action ranking in world models: code, data and a public leaderboard', slug: 'world-model-action-ranking' },
+  { year: 2026, title: 'Reproduction of Causal-JEPA, for an ICML 2026 reproducibility challenge', slug: 'causal-jepa-reproduction' },
+  { year: 2026, title: 'First-author paper on surgical phase recognition, IEEE ISBI', slug: 'aims-surgical-phase-detection' },
+  { year: 2026, title: 'H-cGQE, for the Global Industry Challenge, with Quantum Buddies', slug: 'h-cgqe-conditional-gqe' },
+  { year: 2025, title: 'First place in the healthcare track, Bradford Quantum Hackathon', slug: 'bradford-quantum-hackathon-2025' },
+  { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon, City of London', slug: 'city-of-london-quantum-hackathon' },
+  { year: 2025, title: 'First place in the Quantum Rings virtual challenge, YQuantum', slug: 'yquantum-2025-yale' },
+  { year: 2024, title: 'Dalton Mills in VR, with HELIX and the Congruence Engine', slug: 'dalton-mills-vr-reconstruction' },
+  { year: 2024, title: 'Preprint on pothole detection', slug: 'pothole-detection-arxiv' },
+  { year: 2022, title: 'First preprint, on Hopfield networks', slug: 'hopfield-networks-and-tsp' },
 ];

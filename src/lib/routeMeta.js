@@ -1,4 +1,4 @@
-import { ACADEMIC_BIO } from '../data/bio';
+import { ACADEMIC_BIO, TAGLINE } from '../data/bio';
 import { DRAWINGS } from '../data/drawings';
 import { NOTES, findNote } from '../data/notes';
 import { DATA, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, projectSubject, projectYear } from '../data/portfolio';
@@ -9,9 +9,6 @@ export const ORIGIN = 'https://ryukijano.github.io';
 export const OG_IMAGE = '/assets/images/og-plate.jpg';
 export const OG_IMAGE_ALT =
   'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.';
-
-const HOME_DESCRIPTION =
-  'Gyanateet Dutta builds pictures, and models that learn from them: surgical video, 3D reconstruction, CUDA, graphics and quantum circuits.';
 
 /** Trim to a length social cards and search results will actually show. */
 function clamp(text, max = 200) {
@@ -37,7 +34,7 @@ export function routeMeta(pathname) {
         title: `${subject ? subject.label : 'Work'} · ${SITE_NAME}`,
         description: subject
           ? clamp(DATA[subject.id].desc)
-          : 'Projects by Gyanateet Dutta in graphics and systems, AI and robotics, and quantum computing.',
+          : 'Papers, software, reproductions and hackathon entries by Gyanateet Dutta, in AI and robotics, graphics and systems, and quantum computing.',
         // The filtered pages are old addresses, so they defer to the whole list.
         canonical: '/work',
       };
@@ -61,14 +58,14 @@ export function routeMeta(pathname) {
     case 'writing':
       return {
         title: `Writing · ${SITE_NAME}`,
-        description: 'Long write-ups by Gyanateet Dutta on CUDA, quantum circuits and 3D reconstruction, and a note on how a beige PC led to surgical video.',
+        description: 'Articles and project write-ups by Gyanateet Dutta on robot learning, world models, GPU computing and quantum circuits.',
         canonical: '/writing',
       };
 
     case 'about':
       return {
         title: `About · ${SITE_NAME}`,
-        description: 'How Gyanateet Dutta got from games and graphics to surgical video, and where else to find the work.',
+        description: 'About Gyanateet Dutta: a researcher and engineer who came to computing through games, what comes next, and where else to find the work.',
         canonical: '/about',
       };
 
@@ -76,7 +73,7 @@ export function routeMeta(pathname) {
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'How a drawing on this site is made, with the whole of one to edit in the page, and the video software by other people that Gyanateet Dutta uses.',
+          'Open-source software by Gyanateet Dutta, a drawing program to edit in the page, and other people’s video tools worth knowing.',
         canonical: '/tools',
       };
 
@@ -130,7 +127,7 @@ export function routeMeta(pathname) {
     }
 
     case 'home':
-      return { title: SITE_NAME, description: HOME_DESCRIPTION, canonical: '/' };
+      return { title: SITE_NAME, description: TAGLINE, canonical: '/' };
 
     default:
       return notFoundMeta(pathname);
@@ -140,7 +137,7 @@ export function routeMeta(pathname) {
 function notFoundMeta() {
   return {
     title: `Not found · ${SITE_NAME}`,
-    description: HOME_DESCRIPTION,
+    description: TAGLINE,
     canonical: null,
     noindex: true,
   };

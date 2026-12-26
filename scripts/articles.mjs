@@ -10,6 +10,9 @@
  * A line `<!-- figure 2 -->` places the project's second figure at that point
  * in the text; figures not placed follow the article, as before.
  *
+ * A project with less to say has a paragraph or two in src/content/short/, and
+ * goes the same way, marked `short`.
+ *
  * Notes (/notes/<slug>) are compiled the same way from src/content/notes/.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -18,6 +21,7 @@ import { Marked } from 'marked';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const CONTENT = join(ROOT, 'src', 'content');
+export const SHORT_DIR = join(CONTENT, 'short');
 export const NOTES_DIR = join(CONTENT, 'notes');
 
 const WORDS_PER_MINUTE = 230;
@@ -106,5 +110,11 @@ export function loadArticles(dir = CONTENT) {
   }
   return out;
 }
+
+/** What every project's page says: a write-up, or a short account of it. */
+export const loadProjects = () => ({
+  ...Object.fromEntries(Object.entries(loadArticles(SHORT_DIR)).map(([slug, text]) => [slug, { ...text, short: true }])),
+  ...loadArticles(),
+});
 
 export const loadNotes = () => loadArticles(NOTES_DIR);

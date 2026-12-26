@@ -5,15 +5,53 @@ export const DATA = {
   graphics: {
     id: 'graphics',
     title: "Graphics & Systems",
-    desc: "GPU code, rendering and reconstruction: a burnt mill rebuilt in VR, twenty-two CUDA labs, and a quantum simulator in Rust.",
+    desc: "Simulation, reconstruction and the hardware underneath: learned cloth physics, twenty-two CUDA labs, a burnt mill in VR and software for running models on a phone.",
     projects: [
+      {
+        title: "WarpPhysics",
+        kind: 'research',
+        desc: "Neural networks trained to step simulated cloth, with the original solver as a referee that shows where their error comes from.",
+        link: "https://github.com/Ryukijano/warpphysics-a100-ops",
+        year: 2026,
+        featured: true,
+        featuredOrder: 4,
+        role: "Author, public repository",
+        note: "One simulator, three random seeds and no real cloth. I have not timed the networks against the solver, so there is no claim that they are faster.",
+        links: [
+          { href: "https://github.com/Ryukijano/warpphysics-a100-ops", label: "Code and results" },
+          { href: "https://github.com/Ryukijano/warpphysics-a100-ops/blob/main/isambard/RESULTS_2026-12-15_gh200_physics_check.md", label: "Solver check" },
+        ],
+        figures: [
+          {
+            kind: 'image',
+            src: '/assets/media/warpphysics-rollout.webp',
+            poster: '/assets/media/warpphysics-rollout-poster.webp',
+            width: 900,
+            height: 352,
+            alt: 'Three square cloths swing past a sphere side by side: the solver’s in blue, and two from networks, coloured by error. The networks’ cloths brighten from purple to yellow as the clip runs, and by the last frame both hang in a different shape from the solver’s.',
+            caption: 'The same half second of cloth, three times: from the solver, and from the convolutional network after training one step ahead and four steps ahead. The brighter the colour, the further that frame’s step was from the one the solver would have taken.',
+            scope: 'One test clip and one random seed, slowed down, chosen to show the measurement. Its errors are well above the median. Relabelled from a figure in the repository.',
+          },
+          {
+            kind: 'image',
+            src: '/assets/media/warpphysics-drift.webp',
+            width: 1146,
+            height: 772,
+            alt: 'A log-scale chart of the error of one step against frames into the rollout. From true states the network stays flat at about 0.4 mm. From its own states the error climbs from about 0.3 mm to between 26 and 44 mm at frame 32, lowest for the version trained four steps ahead.',
+            caption: 'How far one step of the network is from one step of the solver. Started from the true cloth (dashed) it stays below half a millimetre. Started from its own last state (solid) it climbs all the way.',
+            scope: 'The convolutional network only. Medians over 190 test clips, averaged over three seeds. One panel of the repository’s chart, with larger labels.',
+          },
+        ],
+        tags: ["PyTorch", "XPBD", "Cloth simulation", "Transformer"],
+      },
       { 
-        title: "Dalton Mills VR Reconstruction", 
-        desc: "A Keighley mill gutted by fire in 2022, rebuilt in virtual reality from ten photographs, for the Science Museum Group’s Congruence Engine.",
-        fullDesc: "Dalton Mills in Keighley was gutted by fire in March 2022. Over the winter of 2024–25 I worked with Alex Neish, Yuan Gao and Simon Popple at HELIX, the University of Leeds XR lab, to bring it back in virtual reality for the Science Museum Group’s Congruence Engine. We had ten still photographs to go on. My part was the sparse-view pipeline, which used MASt3R, Spann3R and Gaussian splatting to get as much shape as possible out of so few views. The finished mill runs in Unreal Engine 5 as a PC VR experience: you move around it, pick things up with your own hands, and listen to voiceovers in a synthesised Yorkshire accent. AI will fill a gap with something plausible and wrong, so we kept going back to the historical records.",
+        title: "Dalton Mills VR Reconstruction",
+        kind: 'research',
+        desc: "A Keighley mill gutted by fire in 2022, rebuilt in virtual reality with a 3D model made from ten photographs, for the Science Museum Group’s Congruence Engine.",
         link: "https://digitaleducation.leeds.ac.uk/2025/01/08/reconstructing-dalton-mills-vr-and-ai-in-cultural-preservation/",
         links: [
           { href: "https://digitaleducation.leeds.ac.uk/2025/01/08/reconstructing-dalton-mills-vr-and-ai-in-cultural-preservation/", label: "Leeds case study" },
+          { href: "https://zenodo.org/records/14770779", label: "Final report" },
           { href: "https://www.sciencemuseumgroup.org.uk/projects/the-congruence-engine", label: "Congruence Engine" },
           { href: "https://github.com/congruence-engine/Aesthetics-of-AI-Reconstruction", label: "Study repo" },
         ], 
@@ -21,14 +59,15 @@ export const DATA = {
         featured: true,
         featuredOrder: 5,
         role: "Research assistant, HELIX XR, University of Leeds",
-        note: "The geometry is only as good as ten photographs can make it, and no laser scan from before the fire exists to check it against.",
+        note: "The geometry is only as good as ten photographs can make it, and we had no laser scan from before the fire to check it against.",
         figure: drawing('mill'),
-        tags: ["Unreal Engine 5", "MASt3R", "Spann3R", "Gaussian splatting", "NeRF"]
+        tags: ["Unreal Engine", "MASt3R", "Spann3R", "Gaussian splatting"]
       },
       { 
-        title: "AWS AI/ML Scholar", 
+        title: "AWS AI/ML Scholar",
+        kind: 'learning',
         desc: "A PPO agent learning to hold a racing line in AWS DeepRacer. Top 15% of the 2022–23 scholarship league.",
-        fullDesc: "DeepRacer gives you a simulated car, a track and an empty reward function. What the car learns depends almost entirely on what you write there. I spent July 2022 to June 2023 on the AWS AI & ML Scholarship doing exactly that with PPO agents, and finished in the top 15% of its league. Scope: The league runs in the AWS simulator, not on a physical car.",
+        note: "The league runs in the AWS simulator, not on a physical car.",
         link: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", 
         links: [{ href: "https://www.linkedin.com/in/gyanateet-dutta-386215192/", label: "LinkedIn" }],
         year: 2023,
@@ -36,23 +75,28 @@ export const DATA = {
         tags: ["AWS DeepRacer", "PPO"]
       },
       { 
-        title: "Physics-Informed Neural Networks", 
-        desc: "Neural networks that learn a flow by being marked down whenever they break the equation. Navier–Stokes and Burgers, in PyTorch and CUDA C++.",
-        fullDesc: "A physics-informed network carries the equation in its loss: every time it breaks the physics, it pays. These notebooks try that on Navier–Stokes, Burgers’ equation and a few nonlinear relatives, in PyTorch and CUDA C++. Burgers is the good one to start with, because it has an exact solution and you can see precisely where a network goes wrong. Scope: Notebooks for learning the method, not yet checked against a CFD solver.",
+        title: "Physics-Informed Neural Networks",
+        kind: 'learning',
+        desc: "Teaching a network to respect an equation: Burgers’ equation and flow around airfoils, worked through from the open textbook Physics-based Deep Learning.",
+        note: "Course work. The notebooks are by Nils Thuerey and colleagues; the repository holds my copies.",
+        year: 2024,
         link: "https://github.com/Ryukijano/Physics-Based-DeepLearning",
         figure: drawing('burgers'),
-        tags: ["PyTorch", "CUDA C++"]
+        tags: ["TensorFlow", "PyTorch", "PhiFlow"]
       },
       {
         title: "B3tt3r: 3D Reconstruction",
-        desc: "Two photographs in, one mesh out: MASt3R and Spann3R joined into a single pipeline.",
-        fullDesc: "Give B3tt3r a stereo pair and it looks for one surface that both photographs can agree on. MASt3R and Spann3R share the work of matching the views and estimating depth, and a mesh comes out at the end. Scope: The two models run together. I have not benchmarked the result against either paper.",
+        kind: 'prototype',
+        desc: "A sketch of a model that gives MASt3R, which reads depth from a pair of photographs, a memory in the style of Spann3R.",
+        note: "Unfinished. The memory module is written, and it has not been trained or tested.",
+        year: 2024,
         link: "https://github.com/Ryukijano/B3tt3r",
         figure: drawing('stereo'),
         tags: ["MASt3R", "Spann3R", "PyTorch"]
       },
       {
         title: "Agentic structure-from-motion",
+        kind: 'research',
         desc: "A small model trained to choose the right matching tool for each hard pair of photographs. So far it loses to simply running LoFTR, 62% to 88%.",
         note: "The idea is Gabriele Berton’s; the implementation is mine. The comparison is on 50 hard validation pairs, training stopped early, and a held-out evaluation has not been run.",
         link: "https://github.com/Ryukijano/agentic-sfm",
@@ -75,12 +119,12 @@ export const DATA = {
       },
       {
         title: "CUDA Blackwell Labs",
-        desc: "Twenty-two small labs on one DGX Spark, each built around a question and a number, from the memory system down to a hand-written FP4 instruction.",
-        fullDesc: "Twenty-two small CUDA projects on an NVIDIA DGX Spark, from a hardware probe to an FP4 tensor-core instruction written by hand. Data copied at about 980 GB/s inside the L2 cache, reads and writes counted together, and at about 200 GB/s outside it.",
+        kind: 'research',
+        desc: "Twenty-two small labs on one DGX Spark, each built around a question and a number, from the memory system down to one FP4 instruction in raw PTX.",
         link: "https://github.com/Ryukijano/cuda-blackwell-labs",
         year: 2026,
         featured: true,
-        featuredOrder: 3,
+        featuredOrder: 5,
         role: "Author, public repository",
         note: "Every number is my own microbenchmark, on one DGX Spark with CUDA 13, and most are single runs. The large matrix-multiply figures come from NVIDIA’s cuBLAS and cuBLASLt; my own naive tensor-core kernel reached about 14 TFLOP/s.",
         links: [
@@ -102,8 +146,8 @@ export const DATA = {
       },
       {
         title: "PCOS edge agent",
+        kind: 'software',
         desc: "Sends each request to the smallest model that can answer it, across Chrome, Android, iOS and a Pixel Watch, with the cloud as a last resort.",
-        fullDesc: "Most assistants start in the cloud. PCOS, the Personal Context Operating System, starts at the other end. A deterministic broker gathers context from the browser, the phone, the watch and PiecesOS memory, then hands each task to the smallest model that can manage it: Gemini Nano in Chrome, Gemma 4 through LiteRT-LM on Android and iOS, FunctionGemma 270M for tool calls, a 12B model on the desktop. What none of them can do goes to the cloud, after the personal details the code can recognise are stripped and the payload is checked. You can also ask for the cloud yourself. On Qualcomm phones it downloads the NPU build for that chip, and falls back to the GPU and then the CPU. Version 1.0.0 shipped in July 2026.",
         link: "https://github.com/Ryukijano/pcos-edge-agent",
         year: 2026,
         role: "Author, public repository",
@@ -117,32 +161,97 @@ export const DATA = {
       },
       {
         title: "CUDA Kernel Development",
-        desc: "My CUDA practice log: one small C++ kernel, one question at a time, with CUDA-Q and cuQuantum exercises alongside.",
-        fullDesc: "I learn CUDA by writing small kernels that each do one thing, and this repository is the log. CUDA-Q and cuQuantum exercises sit beside the C++. A quantum state doubles in size with every qubit, so the two subjects run into each other quickly. Scope: Practice, not benchmarks. The measured work is in CUDA Blackwell Labs.",
+        kind: 'learning',
+        desc: "Two first CUDA kernels, a convolution and a matrix transpose, and two small CUDA-Q circuits.",
+        year: 2025,
+        note: "Practice, not benchmarks. The measured work is in CUDA Blackwell Labs.",
         link: "https://github.com/Ryukijano/QuantumVice-M25-CUDAQuest",
         figure: drawing('warps'),
-        tags: ["C++", "CUDA", "CUDA-Q", "cuQuantum"]
+        tags: ["C++", "CUDA", "CUDA-Q"]
       }
     ]
   },
   ai: {
     id: 'ai',
     title: "AI & Robotics",
-    desc: "Mostly surgical video: naming the phase of an operation, guessing its next frames, keeping track of the tools. Also robot policies, world models and a little genomics.",
+    desc: "Robot policies and world models, learning from surgical video, 3D reconstruction, and earlier work in generative models and reinforcement learning.",
     projects: [
+      {
+        title: "Xraybot",
+        kind: 'software',
+        desc: "A tool for watching a robot policy decide: what it saw, what it did and how its network responded, step by step, where a success rate gives only the total.",
+        link: "https://github.com/Ryukijano/xraybot",
+        year: 2026,
+        featured: true,
+        featuredOrder: 1,
+        role: "Author, public repository",
+        note: "An early research tool, and everything in it runs in simulation. The policies are other people’s: ACT and SmolVLA from LeRobot, Ora from Amazon FAR. It shows how strongly each module responds, not why.",
+        links: [
+          { href: "https://github.com/Ryukijano/xraybot", label: "Code" },
+          { href: "https://huggingface.co/spaces/Ryukijano/xraybot", label: "Demo with Ora" },
+        ],
+        figures: [
+          {
+            kind: 'image',
+            src: '/assets/media/xraybot-app.webp',
+            width: 844,
+            height: 574,
+            alt: 'The Xraybot page during a cube transfer. Two simulated robot arms meet over a dark table with a red cube between them; below is the overhead camera frame the policy saw, and on the right its 14 action values are plotted over 100 steps, marked “task solved”.',
+            caption: 'ACT handing a cube from one arm to the other in the ALOHA simulator: the scene, the camera frame the policy was given, and the 100 actions it chose from it.',
+            scope: 'Three parts of one screenshot from Ryukijano/xraybot, cropped and set side by side. The checkpoint and simulator are LeRobot’s.',
+          },
+          {
+            kind: 'image',
+            src: '/assets/media/xraybot-architecture.webp',
+            width: 1116,
+            height: 498,
+            alt: 'A diagram of the Ora model folded into two rows of numbered layers: 27 identical vision blocks, and 32 language layers in eight groups of three recurrent layers and one attention layer. The later layers are shaded darkest.',
+            caption: 'Ora’s 792 modules, folded: 27 vision blocks, then eight groups of three recurrent layers and one of attention. Deeper colour is a stronger response on this step.',
+            scope: 'Cropped from a screenshot in Ryukijano/xraybot. One step, log scale, each module relative to its neighbours. Ora is Amazon FAR’s model.',
+          },
+        ],
+        tags: ["PyTorch", "LeRobot", "MuJoCo", "Isaac Sim"],
+      },
+      {
+        title: "World-model action ranking",
+        kind: 'research',
+        desc: "Does a robot’s world model pick the action that works? Across eight sizes, prediction keeps improving after the choices have stopped getting better.",
+        link: "https://github.com/Ryukijano/world-model-rankability",
+        year: 2026,
+        featured: true,
+        featuredOrder: 2,
+        role: "Author, public code and data",
+        note: "One reaching task, one step ahead, in one simulator, and not peer reviewed. The RoboJEPA models are Meta’s and the kitchens are RoboCasa’s. The data is for non-commercial use.",
+        links: [
+          { href: "https://github.com/Ryukijano/world-model-rankability", label: "Code" },
+          { href: "https://huggingface.co/datasets/Ryukijano/robojepa-rankability", label: "Data" },
+          { href: "https://huggingface.co/spaces/Ryukijano/world-model-rankability", label: "Leaderboard" },
+        ],
+        figures: [
+          {
+            kind: 'image',
+            src: '/assets/media/action-ranking.webp',
+            width: 1440,
+            height: 815,
+            alt: 'A line chart over eight model sizes from 22 million to 8 billion parameters. Imagination error falls from 0.27 to 0.22, while the two ranking scores dip at 50 million and are flat from 300 million, near 0.79 and 0.41.',
+            caption: 'Ranking against imagination error for the eight RoboJEPA sizes. “Overall” ranks all 64 actions and “fine” only the 32 aimed at the goal; higher is better. Error is on the right axis, and lower is better.',
+            scope: 'Chart from Ryukijano/world-model-rankability: 3,000 simulated states in 30 RoboCasa kitchens. The shaded band marks where the overall ranking is flat, not a confidence interval.',
+          },
+        ],
+        tags: ["RoboJEPA", "RoboCasa", "MuJoCo", "PyTorch"],
+      },
       { 
-        title: "AIMS: Surgical Phase Detection", 
-        desc: "Naming the phase of an endoscopic operation from its video, with a self-supervised DINOv2 model. My first-author paper at ISBI 2026.",
-        fullDesc: "An endoscopic submucosal dissection moves through a series of phases, and the line between one and the next is not always clean. Labelling it takes someone who knows the procedure, so labels are scarce. As a research intern with AIMS at Leeds, from March to November 2025, I trained a model that learns from unlabelled video first, so that it needs fewer labels afterwards: DINOv2, adapted on porcine video and then on human endoscopy, with a light temporal model on top. It reached 89.5% accuracy on the patient test set and 90.0% on the porcine one, with fourteen times fewer parameters than foundation models such as V-JEPA 2. I also got the pipeline running in real time on an NVIDIA Jetson AGX Orin. The work became my first-author paper at IEEE ISBI 2026.",
-        link: "https://github.com/Ryukijano/DINOEndo", 
-        year: 2025,
+        title: "AIMS: Surgical Phase Detection",
+        kind: 'paper',
+        desc: "Naming the phase of an endoscopic operation from its video, with a model that learns from unlabelled recordings first. My first-author paper at ISBI 2026.",
+        link: 'https://doi.org/10.1109/isbi61048.2026.11515812', 
+        year: 2026,
         featured: true,
         featuredOrder: 3,
         role: "Research intern, AIMS (AI in Medicine and Surgery), University of Leeds",
-        note: "These are accuracies on the paper’s own patient and porcine test sets, for one procedure. They say nothing yet about an operating theatre.",
+        note: "Accuracies on the paper’s own patient and porcine datasets, for one procedure. They say nothing yet about an operating theatre.",
         links: [
           { href: 'https://doi.org/10.1109/isbi61048.2026.11515812', label: 'Paper' },
-          { href: 'https://github.com/Ryukijano/DINOEndo', label: 'Code' },
         ],
         figures: [
           drawing('phases'),
@@ -157,12 +266,12 @@ export const DATA = {
             scope: 'Selected frames from one sequence, with the recorder’s on-screen text blacked out. A diagnostic, not a measure of accuracy.',
           },
         ],
-        tags: ["DINOv2", "PyTorch", "Jetson AGX Orin"]
+        tags: ["DINOv2", "PyTorch", "self-supervised learning", "Jetson AGX Orin"]
       },
       {
         title: "GOT-JEPA surgical tool tracking",
+        kind: 'research',
         desc: "Keeping hold of each surgical tool while the camera moves: a frozen DINOv2 encoder and one small predictor per track, on CholecTrack20.",
-        fullDesc: "In keyhole surgery the camera moves as much as the instruments do, and a tool that leaves the frame is liable to come back as a stranger. This tracker tries to stop that. A frozen DINOv2 encoder describes the scene, a separate predictor follows each track, DETR finds the tools, and re-identification decides which one has just come back. It runs on CholecTrack20, and it is separate work from the ISBI paper.",
         link: "https://github.com/Ryukijano/Gyanateet_tracking",
         year: 2026,
         role: "Author, public repository",
@@ -172,12 +281,12 @@ export const DATA = {
       },
       {
         title: "MVA Rare Disease Hackathon 2026",
+        kind: 'hackathon',
         desc: "Finding the gene variants behind one child’s rare disease, from a whole genome. My answer got a full score, and so did 223 other teams.",
-        fullDesc: "Every team in this hackathon got the same case: the genome of a real child with mosaic variegated aneuploidy, whose cells gain and lose chromosomes as they divide. Fewer than 50 people in the world have it. Track 1 asked which genotype is to blame. I annotated the genome with Ensembl VEP 116, AlphaMissense and SpliceAI, then searched a panel of 17 mitotic-checkpoint genes for rare, functional variants. Only one gene carried two of them, and that pair scored 100 out of 100 on my first submission. Most teams got there in the end: 224 of 233 reached the full score, Track 1 was left unranked, and all 224 are invited to be authors on the consortium paper. The child’s genome never left the University of Leeds cluster.",
         link: "https://huggingface.co/spaces/SageBio/rare-disease-real-kid-mva-hackathon-2026",
         year: 2026,
         featured: true,
-        featuredOrder: 2,
+        featuredOrder: 7,
         role: "Entrant, Track 1",
         note: "A full score means my answer matched the organisers’. It is not a diagnosis, and I have left out the gene and the variants because the genome was shared under controlled access.",
         links: [
@@ -189,8 +298,8 @@ export const DATA = {
       },
       {
         title: "Causal-JEPA reproduction",
+        kind: 'reproduction',
         desc: "I re-ran the main claims of a world-model paper. The theory held up. The headline gains did not reproduce on my setup.",
-        fullDesc: "Causal-JEPA trains a world model by hiding whole objects instead of patches of the image (Nam, Le Lidec, Maes, LeCun and Balestriero, 2026). I took five of its claims into Hugging Face’s open challenge to reproduce ICML 2026 papers with coding agents, and logged every run in public. The theory held on synthetic data: take away the neighbours that matter and the error rises by hundreds of times. The gains did not hold. Hiding objects lowered counterfactual accuracy on CLEVRER from about 70% to 44%, where the paper reports a rise of 21 points. With the authors’ own Push-T checkpoint, planning worked 49.3% of the time against their 88.7%. It also took about twice as long as the patch-based baseline, where the paper has it eight times faster. The fifth claim, a comparison with other baselines, I only checked on paper.",
         link: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking",
         year: 2026,
         role: "Independent reproduction",
@@ -198,24 +307,26 @@ export const DATA = {
         figure: drawing('hidden-object'),
         links: [
           { href: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking", label: "Logbook" },
+          { href: "https://huggingface.co/blog/Ryukijano/causal-jepa-icml2026-agent-repro", label: "My article" },
           { href: "https://arxiv.org/abs/2602.11389", label: "Paper" },
           { href: "https://huggingface.co/Ryukijano/cjepa-pusht-videosaur-planning", label: "Checkpoints (copies)" },
         ],
         tags: ["C-JEPA", "CLEVRER", "Push-T"]
       },
       { 
-        title: "Gemma-Le: VLA Policy", 
+        title: "Gemma-Le: VLA Policy",
+        kind: 'research',
         desc: "A compact robot policy built from open parts: SigLIP sees, Gemma 3 reads the instruction, and a diffusion transformer chooses the motion.",
-        fullDesc: "Gemma-Le is a swap: it takes NVIDIA’s Eagle model out of a vision-language-action policy and puts standard open parts in its place. SigLIP looks through a single camera, Gemma 3 4B reads the instruction, and ScaleDP, a diffusion transformer, turns noise, pass by pass, into the next few actions. It lives in a LeRobot fork and trained on simulated pick-and-place, on three L40 GPUs, with LoRA on the language model. The checkpoints are on Hugging Face. Scope: Simulation only, with no success rate published yet.",
+        note: "Simulation only, with no success rate published yet.",
         year: 2025,
         link: "https://huggingface.co/Ryukijano/gemma-groot", 
         figure: drawing('noise-to-motion'),
         tags: ["LeRobot", "SigLIP", "Gemma 3 4B", "ScaleDP", "LoRA"]
       },
       { 
-        title: "MSc Thesis: Surgical Video Prediction", 
-        desc: "Guessing the next frames of a surgical video, 2.36 dB ahead of the baselines I chose and at 22 frames a second.",
-        fullDesc: "To guess the next frames of an operation, a model has to have learnt something about how the operation moves. That was the bet in my MSc thesis. A VAE squeezes each frame down to its content, its motion and the gesture being made, and a Transformer rolls that forward in time. On JIGSAWS, a dataset of surgical training tasks done with a robot, it beat the baselines I chose by 2.36 dB PSNR and ran at 22 frames a second in FP16.",
+        title: "MSc Thesis: Surgical Video Prediction",
+        kind: 'research',
+        desc: "A model that watches part of a robot-surgery exercise and predicts the frames that come next, at 22 a second.",
         link: "https://github.com/Ryukijano/vae-surgical-prediction", 
         year: 2025,
         featured: true,
@@ -226,22 +337,23 @@ export const DATA = {
         tags: ["VAE", "Transformer", "JIGSAWS"]
       },
       { 
-        title: "JAX Diffusers Sprint", 
+        title: "JAX Diffusers Sprint",
+        kind: 'hackathon',
         desc: "Three weeks, borrowed TPUs and one ControlNet: a team entry to the 2023 JAX Diffusers sprint from Hugging Face and Google.",
-        fullDesc: "In spring 2023 Hugging Face and Google lent TPUs to teams with an idea for a ControlNet: pick a way to steer a diffusion model, train it in JAX, and ship a demo before access ended on 1 May. Ours was CatCon, trained on a TPU v4. You show it a patch of one picture, and it steers the next towards the same artist’s hand. My teammate Cognomen published the model.",
         link: "https://github.com/Ryukijano/CatCon-Controlnet-WD-1-5-b2", 
         year: 2023,
         featured: true,
         featuredOrder: 6,
         role: "Entrant, with Cognomen",
-        note: "I recorded an eighth-place finish. The sprint’s leaderboard ranks demos by likes and has moved since, so it no longer shows that. The model was not scored with FID.",
+        note: "I recorded an eighth-place finish. The sprint’s leaderboard ranks demos by likes and has moved since, so it cannot confirm that. The model was not scored with FID.",
         figure: drawing('same-hand'),
         tags: ["JAX", "ControlNet", "TPU v4"]
       },
       {
         title: "Multiview diffusion 3D",
+        kind: 'learning',
         desc: "One prompt in, four views of the same object out. My copy of a demo from Hugging Face’s course on machine learning for 3D.",
-        fullDesc: "Before you can lift a picture into 3D you have to decide what the back looks like. Multi-view diffusion does that first: one prompt or photograph in, the same object from four sides out. This is my copy of the demo from Hugging Face’s Machine Learning for 3D course. It is offline for now, because it pins a version of PyTorch that Hugging Face’s shared GPUs no longer support. Scope: The app is Dylan Ebert’s, written for the course. The drawing below shows the idea, not the demo’s output.",
+        note: "The app is Dylan Ebert’s, written for the course. The drawing above shows the idea, not the demo’s output.",
         link: "https://huggingface.co/spaces/Ryukijano/Multiview_diffusion_3d",
         year: 2024,
         links: [
@@ -252,8 +364,8 @@ export const DATA = {
       },
       {
         title: "Pothole Detection (arXiv)",
+        kind: 'preprint',
         desc: "Sharpen a cheap dashcam’s picture first, then look for potholes. 94.7% precision and 82.6% recall with ESRGAN and YOLOv7.",
-        fullDesc: "A cheap dashcam blurs exactly what you want it to see. This preprint upscales each frame with ESRGAN before YOLOv7 looks for potholes, and measures what the extra sharpness buys. On the PNW dashcam set, YOLOv7-tiny with ESRGAN reached 0.947 precision and 0.826 recall (Table 3).",
         link: "https://arxiv.org/abs/2401.08588",
         links: [
           { href: 'https://arxiv.org/abs/2401.08588', label: 'Paper' },
@@ -307,8 +419,9 @@ export const DATA = {
       },
       {
         title: "Hopfield Networks & TSP",
+        kind: 'preprint',
         desc: "My first preprint: asking a Hopfield network, with and without simulated annealing, to solve the travelling salesman problem.",
-        fullDesc: "A Hopfield network always rolls downhill to a low-energy state. Write the length of a route into that energy and, with luck, rolling downhill means finding a shorter route. I wrote this preprint as an undergraduate in 2022, trying a plain Hopfield network and then one with simulated annealing, which lets it climb back out of a bad route. Scope: Student experiments on a few chosen instances, in an unreviewed preprint.",
+        note: "Student experiments on a few chosen instances, in an unreviewed preprint.",
         link: "https://arxiv.org/abs/2202.13746",
         year: 2022,
         figure: drawing('hopfield-tour'),
@@ -316,8 +429,9 @@ export const DATA = {
       },
       {
         title: "LGM: 3D Model Generation",
+        kind: 'learning',
         desc: "From one photograph to a Gaussian splat you can orbit, with the open LGM model. A course exercise.",
-        fullDesc: "LGM, the Large Multi-View Gaussian Model, imagines an object from several sides and turns those views into a cloud of 3D Gaussians you can orbit. I hosted a copy of the whole pipeline, photograph in and splat out, from Hugging Face’s Machine Learning for 3D course. The demo page is no longer public, but the pipeline is still on the Hub. Scope: The model belongs to its authors and the pipeline to the course; I ran it and hosted it.",
+        note: "The model belongs to its authors and the pipeline to the course; I ran it and hosted it.",
         year: 2025,
         link: "https://huggingface.co/Ryukijano/LGM",
         figure: drawing('splats'),
@@ -325,10 +439,15 @@ export const DATA = {
       },
       {
         title: "Deep RL & Hugging Face",
-        desc: "A player in Doom and an ant that learns to walk, from Hugging Face’s deep reinforcement learning course.",
-        fullDesc: "The quickest way to find out what an agent has learnt is to watch it. These are my exercises from the Hugging Face deep reinforcement learning course, working up from Q-learning and DQN through REINFORCE to A2C and PPO. The two clips below are the agents themselves: one in ViZDoom, and one finding out what four legs are for in PyBullet. Scope: Course exercises with established algorithms.",
+        kind: 'learning',
+        desc: "Agents for Doom, Lunar Lander, a walking ant and a two-a-side football match, from Hugging Face’s deep reinforcement learning course.",
+        note: "Course exercises with established algorithms.",
         year: 2023,
         link: "https://github.com/Ryukijano/Deep-Reinforcement-Learning-and-Hugging-Face",
+        links: [
+          { href: "https://github.com/Ryukijano/Deep-Reinforcement-Learning-and-Hugging-Face", label: "Code" },
+          { href: "https://huggingface.co/spaces/Ryukijano/ML-Agents-SoccerTwos", label: "Football demo" },
+        ],
         figures: [
           {
             kind: 'image',
@@ -351,17 +470,18 @@ export const DATA = {
             scope: 'One recorded rollout from a course exercise, cropped and slowed to 8 frames a second.',
           },
         ],
-        tags: ["DQN", "REINFORCE", "A2C", "PPO", "ViZDoom", "PyBullet"]
+        tags: ["DQN", "REINFORCE", "A2C", "PPO", "ViZDoom", "PyBullet", "Unity ML-Agents"]
       },
     ]
   },
   quantum: {
     id: 'quantum',
     title: "Quantum Computing",
-    desc: "Circuits for chemistry, finance and DNA, most of them built against a hackathon clock with Quantum Buddies, plus a simulator written from scratch.",
+    desc: "Circuits for chemistry, error correction and optimisation, a simulator written from scratch in Rust, and hackathon work with Quantum Buddies.",
     projects: [
       {
         title: "H-cGQE: Conditional GQE",
+        kind: 'research',
         desc: "A Transformer that reads a molecule’s Hamiltonian and writes a quantum circuit for it. Built with Quantum Buddies for the 2026 Global Industry Challenge.",
         link: "https://github.com/Quantum-Buddies/Conditional_GQE",
         links: [
@@ -370,15 +490,16 @@ export const DATA = {
         ],
         year: 2026,
         featured: true,
-        featuredOrder: 1,
+        featuredOrder: 6,
         role: "Team member, Quantum Buddies",
-        note: "The 0.15 mHa on the home page is H₂ at its usual bond length. On larger molecules the runs have not beaten the Hartree–Fock state they start from, and how the model does on molecules it has never seen is still open.",
+        note: "The 0.15 mHa quoted elsewhere is H₂ at its usual bond length. On larger molecules the model’s circuits, in simulation, do not yet reliably beat the Hartree–Fock state they start from, and how it does on molecules it has never seen is still open.",
         figure: drawing('molecule-to-circuit'),
         tags: ["CUDA-Q", "qBraid", "DAPO", "QD-GRPO"],
       },
       {
         title: "QuantumForge",
-        desc: "A quantum-circuit simulator written from scratch in Rust. It outruns Qiskit Aer up to 18 qubits and falls behind from 19.",
+        kind: 'software',
+        desc: "A quantum-circuit simulator written from scratch in Rust. It takes circuits written for Qiskit, and two small quantum-chemistry solvers sit on top.",
         link: "https://github.com/Ryukijano/quantumforge",
         year: 2026,
         role: "Author, public repository",
@@ -402,8 +523,8 @@ export const DATA = {
       },
       {
         title: "iQuHACK 2026 NVIDIA LABS",
-        desc: "Guiding Team Cubits through a brutal sequence-search problem from NVIDIA at MIT’s iQuHACK 2026, with a quantum circuit giving a classical search its head start.",
-        fullDesc: "NVIDIA’s challenge at iQuHACK 2026, MIT’s quantum hackathon, was low-autocorrelation binary sequences: strings of +1 and −1 that look as little as possible like shifted copies of themselves. They are useful in radar and brutal to search for, because every extra bit doubles the number of candidates. I guided Team Cubits through it. Their entry samples promising sequences with CUDA-Q and hands them to a classical search as a head start.",
+        kind: 'hackathon',
+        desc: "Guiding Team Cubits through a hard sequence-search problem from NVIDIA at MIT’s iQuHACK 2026, with a quantum circuit giving a classical search its head start.",
         link: "https://github.com/Ryukijano/2026-NVIDIA",
         year: 2026,
         role: "Guide, Team Cubits",
@@ -417,8 +538,9 @@ export const DATA = {
       },
       {
         title: "Quantum Buddies",
+        kind: 'group',
         desc: "The team behind most of my quantum work: Sid Iliyasu, Dat Chi Le and me, since 2025.",
-        fullDesc: "Hackathon projects tend to die on Sunday night. Sid Iliyasu, Dat Chi Le and I started Quantum Buddies in 2025 so that ours would have somewhere to live. We share repositories for quantum machine learning, error correction, genomics and market simulation. Scope: Three people, independent of any lab.",
+        note: "Three people, independent of any lab.",
         link: "https://quantum-buddies.github.io",
         links: [{ href: "https://quantum-buddies.github.io", label: "Website" }],
         isBanner: true,
@@ -426,23 +548,26 @@ export const DATA = {
         figure: drawing('three-names'),
       },
       { 
-        title: "Bradford Quantum Hackathon 2025", 
-        desc: "Is this stretch of DNA a promoter? We asked two quantum tools built for language, and took first place in the healthcare track.",
-        fullDesc: "A promoter is the stretch of DNA where a gene gets switched on. Telling promoters from ordinary sequence is a kind of reading, so we tried quantum tools made for reading: lambeq, which turns sentences into circuits, and Quixer, a quantum Transformer. The sequences came from GRCh38, the human reference genome. Quantum Buddies built it for the Bradford Quantum Hackathon in November 2025 and took first place in the healthcare track.",
+        title: "Bradford Quantum Hackathon 2025",
+        kind: 'hackathon',
+        desc: "Can a quantum model built for language tell a promoter from ordinary DNA? A hackathon attempt with lambeq and Quixer, and first place in the healthcare track.",
         link: "https://quantumbradford2025.com/", 
-        links: [{ href: "https://quantumbradford2025.com/", label: "Hackathon" }],
+        links: [
+          { href: "https://quantumbradford2025.com/", label: "Hackathon" },
+          { href: "https://github.com/Quantum-Buddies/bradford_hackathon_gene_sequencing", label: "Code" },
+        ],
         year: 2025,
         featured: true,
         featuredOrder: 1,
         role: 'Competitor, Quantum Buddies',
-        note: "Built and evaluated during the hackathon. My teammates reported a Grand Prix win as well.",
+        note: "The labels were synthetic, and the model scored 52.2% on its test set, where guessing gives 50%. The place was for the entry as a whole, and does not mean that the classifier works.",
         figure: drawing('promoter'),
         tags: ["lambeq", "Quixer", "GRCh38"]
       },
       { 
-        title: "YQuantum 2025 (Yale)", 
+        title: "YQuantum 2025 (Yale)",
+        kind: 'hackathon',
         desc: "A general version of Shor’s algorithm, written with Alisa Petrusinskaia. First place in the Quantum Rings virtual challenge at YQuantum 2025.",
-        fullDesc: "Small demonstrations of Shor’s algorithm are often built around the number they factor. Alisa Petrusinskaia and I, as team Quantum Bits, wrote a general one for YQuantum 2025: modular exponentiation, quantum phase estimation and the inverse quantum Fourier transform, start to finish. It split 15 into 3 and 5 on 21 qubits. Factoring 143 would have taken 41, and that run hit the backend’s limits before it could finish. The entry won the Quantum Rings virtual challenge.",
         link: "https://github.com/Ryukijano/Quantum-bits-YQuantum-2025", 
         year: 2025,
         featured: true,
@@ -453,9 +578,9 @@ export const DATA = {
         tags: ["Quantum Rings"]
       },
       { 
-        title: "NQCC UK Quantum Hackathon", 
+        title: "NQCC UK Quantum Hackathon",
+        kind: 'hackathon',
         desc: "How strongly does hydrogen hold on to nickel? Three days on a Rolls-Royce problem, with two quantum algorithms, at the 2025 UK Quantum Hackathon.",
-        fullDesc: "Rolls-Royce brought the question: how strongly does hydrogen stick to a nickel surface? Team Superposition Impossible spent three days in Edinburgh on it in July 2025. We tried the variational quantum eigensolver, and sample-based quantum diagonalisation, where the quantum computer only picks which configurations matter and a classical one does the rest. We also worked out how deep each circuit would get on today’s noisy hardware.",
         link: "https://github.com/Ryukijano/Team_15_NQCC_UK_Quantum_Hackathon_2025_new", 
         year: 2025,
         featured: true,
@@ -466,9 +591,10 @@ export const DATA = {
         tags: ["VQE", "SQD"]
       },
       { 
-        title: "City of London Quantum Hackathon", 
+        title: "City of London Quantum Hackathon",
+        kind: 'hackathon',
         desc: "Imagining what a market might do next with a quantum walk. Quantum Buddies was one of four finalists at the Lord Mayor’s hackathon in 2025.",
-        fullDesc: "Pricing risk means imagining thousands of ways a market could go. We tried doing the imagining with quantum circuits: a circuit Born machine that learns the shape of the data, and a quantum-walk version of MCMC that samples from it. It took Quantum Buddies to Mansion House in autumn 2025, as one of four finalists in the hackathon the City of London Corporation ran with IBM. Scope: A hackathon prototype, run in simulation.",
+        note: "A hackathon prototype, run in simulation.",
         link: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", 
         links: [{ href: "https://news.cityoflondon.gov.uk/quantum-meets-finance-hackathon-sparks-next-generation-solutions-in-the-city/", label: "City of London report" }],
         year: 2025,
@@ -477,23 +603,34 @@ export const DATA = {
       },
       {
         title: "Quantum Continuous Thought Machines",
-        desc: "A quantum circuit with a memory: each step hands its state to the next, the way a recurrent network does.",
-        fullDesc: "Most quantum machine-learning circuits answer in one pass. This one works in steps. A parameterised circuit sits inside a loop that carries a continuous state forward, so each pass starts from where the last one stopped, as in a recurrent network. Scope: An early prototype, with no benchmark yet.",
+        kind: 'prototype',
+        desc: "A quantum circuit placed inside Sakana AI’s Continuous Thought Machine, a network that thinks in steps before it answers.",
+        year: 2025,
+        note: "An early prototype, with no benchmark yet.",
         link: "https://github.com/Ryukijano/quantum-continuous-thought-machines",
         figure: drawing('state-loop'),
       },
       {
         title: "Quantum Error Correction",
-        desc: "Catching errors you are not allowed to look at: repetition and surface codes, simulated in Stim.",
-        fullDesc: "Look directly at a qubit and you destroy what it holds, so an error-correcting code watches the parity checks around it and works backwards. These experiments build repetition and surface codes in Stim, add noise, and decode what the checks report. You can play against a small decoder in the Playground. Scope: Simulator experiments with established codes.",
-        link: "https://github.com/Ryukijano/quantum-error-correction",
+        kind: 'software',
+        desc: "Syndrome-Net: one place to build error-correcting codes, simulate their noise in Stim, and compare the decoders that have to clean up after it.",
+        note: "Simulator work with established codes. I have not published a trained decoder or a benchmark from it.",
+        link: "https://github.com/Ryukijano/syndrome-net",
+        year: 2026,
+        role: "Author, public repository",
+        links: [
+          { href: "https://github.com/Ryukijano/syndrome-net", label: "Syndrome-Net" },
+          { href: "https://github.com/Ryukijano/quantum-error-correction", label: "Earlier experiments" },
+        ],
         figure: drawing('surface-code'),
-        tags: ["Stim", "Qiskit"]
+        tags: ["Stim", "PyMatching", "Gymnasium", "Qiskit"]
       },
       {
         title: "Qiskit on Qubit",
+        kind: 'learning',
         desc: "The notebooks I still open when I want a circuit in front of me: textbook algorithms, variational methods and a little quantum machine learning.",
-        fullDesc: "Everyone who learns quantum computing ends up with a folder like this one. Mine is in Qiskit, and covers the textbook algorithms, variational methods and a little quantum machine learning. I still go back to it when I want to see a circuit rather than think about one. Scope: Personal study notes and tutorials.",
+        note: "Personal study notes and tutorials.",
+        year: 2022,
         link: "https://github.com/Ryukijano/Qiskit_on_Qubit",
         figure: drawing('grover'),
         tags: ["Qiskit"]
@@ -503,6 +640,19 @@ export const DATA = {
 };
 
 export const CV_URL = '/resume/Gyanateet_Dutta_Resume_updated.pdf';
+
+/** What sort of thing a project is, so that an exercise is never taken for a paper. */
+export const KINDS = {
+  paper: 'Peer-reviewed paper',
+  preprint: 'Preprint',
+  research: 'Research project',
+  software: 'Software',
+  reproduction: 'Reproduction',
+  prototype: 'Prototype',
+  hackathon: 'Hackathon',
+  learning: 'Learning exercise',
+  group: 'Group',
+};
 
 /** The three subjects, which are also the filters on /work. */
 export const SUBJECTS = [
@@ -522,6 +672,8 @@ export const SUBJECT_BY_OLD_SLUG = {
 /** Work that belongs to more than the subject it is filed under. */
 const ALSO_IN = {
   'dalton-mills-vr-reconstruction': ['ai'],
+  warpphysics: ['ai'],
+  xraybot: ['graphics'],
   'aws-ai-ml-scholar': ['ai'],
   'physics-informed-neural-networks': ['ai'],
   'b3tt3r-3d-reconstruction': ['ai'],

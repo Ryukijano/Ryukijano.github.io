@@ -1,0 +1,3 @@
+A promoter is the stretch of DNA where a gene gets switched on. Telling promoters from ordinary sequence is a kind of reading, so we tried quantum tools made for language: lambeq, which turns sentences into circuits, and Quixer, a quantum Transformer. The sequences came from GRCh38, the human reference genome, and we labelled them ourselves by keyword and motif, because real annotations would have needed data we did not have.
+
+What we ended up with was a complete pipeline, from genome to circuit to prediction, and a classifier that had barely started to learn. Quantum Buddies built it for the Bradford Quantum Hackathon in November 2025 and took first place in the healthcare track.

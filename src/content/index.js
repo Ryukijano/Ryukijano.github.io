@@ -1,14 +1,18 @@
 /**
- * Case studies with a long-form article in this folder (<slug>.md). The
- * client checks this list before fetching, so a project without an article
- * never makes a request; tests/articles.test.js keeps it in step with the
- * Markdown files.
+ * Projects with a long write-up in this folder (<slug>.md), in the order the
+ * Writing page lists them. The rest have a paragraph or two in short/<slug>.md.
+ * tests/articles.test.js keeps this in step with the files.
  */
 export const ARTICLES = [
-  'agentic-structure-from-motion',
+  'xraybot',
+  'world-model-action-ranking',
+  'aims-surgical-phase-detection',
+  'warpphysics',
   'cuda-blackwell-labs',
   'h-cgqe-conditional-gqe',
+  'agentic-structure-from-motion',
   'quantumforge',
+  'dalton-mills-vr-reconstruction',
 ];
 
 /**

@@ -14,7 +14,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { loadArticles, loadNotes } from './articles.mjs';
+import { loadNotes, loadProjects } from './articles.mjs';
 import { CARDS, cardSrc, printCards } from './print-cards.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -26,7 +26,7 @@ const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc,
 await fetchEveryPage();
 
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8');
-const articles = loadArticles();
+const articles = loadProjects();
 const notes = loadNotes();
 // Keyed by the route's first segment: /work/<slug> and /notes/<slug>.
 const texts = { work: articles, notes };

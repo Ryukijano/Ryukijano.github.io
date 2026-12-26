@@ -1,0 +1,3 @@
+Look directly at a qubit and you destroy what it holds, so an error-correcting code watches the parity checks around it and works backwards. I started with small repetition and surface codes in Stim, and the exercises grew into Syndrome-Net, a workbench for the subject. It builds surface, colour and several newer families of code as Stim circuits, passes the results to matching, union-find and other decoders, and wraps the decoding problem as a Gym environment, so that a learning agent can try it.
+
+A small web app shows the circuits and sweeps the error rate. You can play against a small decoder in the Playground.

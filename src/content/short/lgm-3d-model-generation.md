@@ -1,0 +1,1 @@
+LGM, the Large Multi-View Gaussian Model, imagines an object from several sides and turns those views into a cloud of 3D Gaussians you can orbit. I hosted a copy of the whole pipeline, photograph in and splat out, from Hugging Face's Machine Learning for 3D course. The demo page is no longer public, but the pipeline is still on the Hub.

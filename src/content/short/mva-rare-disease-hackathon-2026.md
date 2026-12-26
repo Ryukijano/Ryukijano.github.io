@@ -1,0 +1,3 @@
+Every team in this hackathon got the same case: the genome of a real child with mosaic variegated aneuploidy, whose cells gain and lose chromosomes as they divide. Fewer than 50 people in the world have it. Track 1 asked which genotype is to blame. I annotated the genome with Ensembl VEP 116, AlphaMissense and SpliceAI, then searched a panel of 17 mitotic-checkpoint genes for rare, functional variants.
+
+Only one gene carried two of them, and that pair scored 100 out of 100 on my first submission. Most teams got there in the end: 224 of 233 reached the full score, Track 1 was left unranked, and all 224 are invited to be authors on the consortium paper. The child's genome never left the University of Leeds cluster.
