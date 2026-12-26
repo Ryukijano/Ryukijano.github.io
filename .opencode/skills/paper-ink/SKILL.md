@@ -59,6 +59,10 @@ Everything is square. The only radius in the stylesheet is 3px on `.seal`.
 
 ## Content rules
 
+The print is how the site looks, not what it talks about. Prose is about the
+work: no paper, ink, picture or frame as a metaphor, and no artwork given as the
+reason for a project. `DESIGN.md`, *What the site says*, has the rest.
+
 British English, first person, `lang="en-GB"`.
 
 **Carry the scope of a claim in the sentence after the claim.** Never in a

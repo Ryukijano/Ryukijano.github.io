@@ -2,6 +2,8 @@
 
 Start here for the Astra handoff. This is a design kit for the existing homepage and portfolio. Keep the live site unchanged until the redesign has been reviewed. The old profile names and gallery concepts in [Gemini’s prototype](gemini.html) are superseded.
 
+> The words, the order of the pages and the catalogue follow [the editorial revision](editorial-revision.md), which came later. This file is the brief for how the site looks.
+
 ## Direction
 
 Use one name, **Gyanateet Dutta**. Introduce the research technician at the University of Leeds through the work. A possible opening is “I work on surgical video and robot learning at Leeds. Games and graphics got me into computing.” Link to a real project immediately.

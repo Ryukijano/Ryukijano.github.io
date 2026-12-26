@@ -4,24 +4,51 @@ The written record of decisions that `src/index.css` implements and
 `tests/tokens.test.js` enforces. Read this before changing the stylesheet; if a
 test fails, this file says whether the decision was deliberate.
 
-## The idea
+## Two identities, kept apart
 
-The site is a print hung on washi paper. Everything follows from that: the
-paper is the ground, the ink is one colour, the seal is the only accent, and
-the *kento* registration marks live in the paper margin — off the art, the way
-they do on a real block print. Interior pages are sheets from the same press,
-with the same marks in their own margins.
+**The work is the subject. The artwork is the expression. The website is the
+medium.** Everything below follows from keeping those three in that order.
+
+### What the site says
+
+The site is about a person who builds and studies intelligent systems, and whose
+interest began with video games and moved to building. It is not about pictures,
+and it is not about itself.
+
+- **Work comes first.** Home runs: who this is; what they work on; selected work;
+  how they got here; recent writing; one thing to play with; how to reach them.
+  Anything about how the site was made lives on Studio, Tools and Figures.
+- **No picture, paper, ink, print or frame as a metaphor** in the prose, and no
+  artwork offered as the reason for a project. An artwork is there because the
+  author likes it, and the copy does not explain it.
+- **Every project says what kind of thing it is** (`KINDS` in `portfolio.js`):
+  peer-reviewed paper, preprint, research project, software, reproduction,
+  prototype, hackathon, learning exercise. An exercise is never dressed as a paper.
+- **Every number carries its scope**, and one caveat is enough. A card says what
+  the thing does; the page says where it stops.
+- **Interests may sit side by side.** Quantum computing, graphics and surgical
+  video are not made to follow from one another.
+- **Credit is part of the fact.** A textbook's notebooks, a course's demo and
+  another lab's model are named as theirs.
+- **Jobs and degrees are left to the CV**, with their dates.
+
+`redesign/editorial-revision.md` has the audit, the sources and the voice.
+
+### How the site looks
+
+A print hung on washi paper. The paper is the ground, the ink is one colour, the
+seal is the only accent, and the *kento* registration marks live in the paper
+margin, off the art, the way they do on a real block print. Interior pages are
+sheets from the same press, with the same marks in their own margins.
 
 The light stock stays washi. The dark stock answers the owner's request for a
 night setting: indigo-black paper, warm ink, and the same single vermilion seal.
 Neither uses a blurred shadow, and the grain stays *under* the text.
 
-The home page adds one idea: **a picture is something you build**. The owner's
-plate runs a wave from woodblock print through pixels to wireframe, and it now
-builds itself in front of the reader, each third by its own method. Everything
-else that moves follows from that. Every moving print can be seen in the same
-three states, and every method figure is a program that draws itself. See *The
-moving prints* and *Drawings that draw themselves*.
+Pictures here can be made in front of the reader. Every moving print can be seen
+as a print, as pixels and as a wireframe, and every method figure is a program
+that draws itself. See *The moving prints* and *Drawings that draw themselves*.
+That is how the site looks. It is never what a paragraph is about.
 
 One name is used throughout, Gyanateet Dutta. The site once split the work
 between three handles; projects are now filed by subject (Graphics & Systems,
@@ -117,7 +144,7 @@ three different section separations on the same page.
 
 ## The moving prints
 
-Twenty supplied pictures run through the site: nineteen moving prints and the
+Twenty-one supplied pictures run through the site: twenty moving prints and the
 cat. They are the furniture of the pages, not a gallery. No caption ties one to
 a piece of research, and **a print is never evidence**: figures and results live
 in the project record and carry a scope line; prints carry only alt text.
@@ -125,13 +152,14 @@ in the project record and carry a scope line; prints carry only alt text.
 **Where they hang.** The home page opens on one large print beside the name,
 the coastal cove on washi and the moonlit pine on indigo. Work holds one print
 beside each year and turns it as the reader scrolls. Research, Playground and
-Writing open on one each, a case study ends with a strip leading to the next
+Writing open on one each, About opens on a whole one, uncropped, a case study ends with a strip leading to the next
 project, and the cat sleeps on the footer's ledge.
 
 **How they move.** The supplied loops are 180 to 460px wide and would blur at
 this size, so `src/lib/ink-gl.js` animates the full stills in a small WebGL2
 shader. `scripts/make-prints.mjs` cuts each still and paints a mask beside it:
 red travels (water, cloud), green sways (branches), blue breathes (light).
+On the shore, only the surf and the code move, and the people stand still.
 Anything outside the mask is still, so a rock never wobbles. The cat is the one
 picture that uses its supplied loop, cut out of its background.
 
@@ -172,7 +200,7 @@ that toy alone.
 
 ## The Kanagawa plate
 
-The plate beside the story makes itself once, the first time it is well on
+The plate beside the short story on the home page makes itself once, the first time it is well on
 screen, and then stays finished. The print goes down a block at a time, the
 pixels light red, green, then blue, and the wireframe is traced before its cells
 fill. After that it has the same rule, Play and sentences as any drawing.
@@ -200,7 +228,7 @@ checked: where a figure shows a quantity it computes it from its definition.
   JavaScript, or under reduced motion, the still is the whole figure.
 - **A live figure hangs straight.** It has a rule to drag and sentences to read,
   so it takes the fastener and the offset edge of a pinned figure, not the tilt.
-- **Small ones lose their lettering.** On the home page and the wall, a drawing
+- **Small ones lose their lettering.** Among the selected work and on the wall, a drawing
   drops the words nobody could read at that size and carries heavier lines.
 
 **The studio** (`/studio`, and `/studio/<id>` for each) is one drawing on a
@@ -209,7 +237,8 @@ on either stock and in five shapes. Everything it hands over in a shape other
 than the bare figure has the caption, the scope and the name printed on it, so a
 picture that leaves the site takes its evidence with it.
 
-**The wall** is all of them as postcards, on the studio page and at home. They
+**The wall** is all of them as postcards, on the studio page. It used to hang at
+home as well, where it was larger than the work it illustrated. They
 hold still until pointed at, and then follow the pointer from first moment to
 last. Its columns are 6, 5, 3 and 2. There are thirty-one drawings, so the last
 row is always one drawing and an invitation to write the next. Keep the count
@@ -238,7 +267,9 @@ own figure, its name and its address, 1200 by 630.
 | each printed still | 20 kB |
 
 The home page and the case studies are in the first of those, since people land
-on them. Every other page is fetched when it is wanted (`src/lib/pages.js`), and
+on them. The words of a project are not: each project's text is Markdown, printed
+into its page and fetched as JSON when a reader navigates, so the catalogue can
+grow without the budget moving. Every other page is fetched when it is wanted (`src/lib/pages.js`), and
 so is each drawing, the shaders, the studio's exporter and the Tools compiler.
 
 ## Figures
@@ -265,8 +296,9 @@ is never fetched on its own, and a square play chip starts it on demand.
 The surgical figure is a looping WebP, because a GIF's palette turned the
 endoscope frames blotchy. The recorder's on-screen text is blacked out in it, as
 it must be in any clinical capture. It stays in its case study: the home page
-shows that paper's drawing instead, since somebody's body is not to be set going
-by scrolling past it.
+shows that paper's drawing instead, since somebody's body is not to be shown to
+people scrolling past. Other recorded material may stand on the home page, as a
+still.
 
 `media/README.md` has the shape of the `figure:` field, the encode notes,
 and — usefully — a list of which images in `media/` are *not* real evidence.
@@ -440,8 +472,9 @@ plainly that they are not.
 
 Decisions not yet made, kept here so they are not mistaken for defects.
 
-**Credits for the prints.** The twenty pictures were collected by the owner, who
-approved their use on the site on 24 December 2026. Their artists are not
+**Credits for the prints.** The pictures were collected by the owner, who
+approved the use of the first twenty on 24 December 2026 and added the shore on the
+26th. Their artists are not
 identified, so nothing on the site names one. If an artist turns up, credit
 them, or replace the picture: change its file, its line in
 `scripts/make-prints.mjs` and its entry in `src/data/prints.js`.

@@ -25,6 +25,8 @@ Method figures are drawn live by the programs in `src/kinetic/scenes`, and their
 stills are printed by the build, so neither is kept here. What ships from this
 folder is recorded material. The pothole preprint uses the paper’s own figures
 (PNW dashcam samples, the ESRGAN–YOLOv7 pipeline, and LR vs SR detections). The
+Xraybot, action-ranking and WarpPhysics figures come from those projects' public
+repositories, cropped and re-encoded. The
 ViZDoom rollout is palette-reduced from a cropped capture. The surgical figure is an animated WebP, because a
 GIF's palette spoils endoscope frames. Each loop keeps a WebP/AVIF poster so
 reduced-motion visitors see a still.

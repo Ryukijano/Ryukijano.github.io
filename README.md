@@ -1,14 +1,16 @@
 # ryukijano.github.io
 
-The personal site of Gyanateet Dutta — graphics and systems, surgical computer
-vision, and hybrid quantum–classical algorithms.
+The personal site of Gyanateet Dutta, who builds and studies intelligent systems:
+world models and robot policies, learning from surgical video, graphics and GPU
+computing, and quantum algorithms.
 
 Live at **[ryukijano.github.io](https://ryukijano.github.io)**.
 
 ## What it is
 
-A portfolio for research and engineering work in graphics, computer vision,
-and quantum computing. The visual system is based on a Japanese woodblock
+A portfolio of research and engineering work, with the write-ups, papers and
+articles behind it. Every project is labelled as what it is, from a peer-reviewed
+paper to a course exercise. The visual system is based on a Japanese woodblock
 print, with *kento* registration marks in the paper margin.
 
 Work is filed under three subjects, and a project may belong to more than one:
@@ -34,8 +36,8 @@ dependency, because the site has a dozen route shapes and no dynamic data.
 
 ```
 src/
-  data/          portfolio.js, selected.js, prints.js, publications.js, … — all the content
-  content/       long-form notes and case studies
+  data/          portfolio.js, selected.js, directions.js, writing.js, publications.js, … — all the content
+  content/       the text of every project, long or short, and the notes
   kinetic/       the drawings, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, shaders
   pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, …
@@ -77,7 +79,7 @@ the pages readable without JavaScript as a side effect.
 
 ## Design
 
-`DESIGN.md` records the system: the palette and its measured contrast ratios,
+`DESIGN.md` keeps apart what the site says and how it looks. It records the visual system: the palette and its measured contrast ratios,
 what each of the three typefaces is for, where the single accent is allowed to
 appear, and how the light and dark stocks differ. Read it before changing `index.css` —
 the tests assert several of those decisions, and they will tell you which ones.

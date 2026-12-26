@@ -8,6 +8,7 @@ as a static GitHub Pages user site. Routing is hand-rolled
 
 | file | what it is |
 |---|---|
+| `redesign/editorial-revision.md` | what the site is about, what each page is for, the voice, and where the facts come from |
 | `DESIGN.md` | the decision log: two stocks, contrast, type, accent and theme behaviour |
 | `.opencode/skills/paper-ink/SKILL.md` | the working rules for building a page in this system |
 | `.opencode/skills/paper-ink/references/route-shapes.md` | markup and rules for the notes, workbench, collection and ledger shapes |
@@ -19,6 +20,10 @@ as a static GitHub Pages user site. Routing is hand-rolled
 make a test pass.
 
 ## The short version
+
+The work is the subject, the artwork is the expression, the website is the
+medium. Write about systems, problems and results, never about pictures, paper
+or ink, and never about the site.
 
 The site is a print on washi paper. Reflected light, never emitted. Eight ink
 tokens per stock, one accent, everything square, grain under the text rather
@@ -34,8 +39,8 @@ figure states what its result rests on. That restraint is the personality.
 
 ```
 src/
-  data/          portfolio.js, selected.js, prints.js, publications.js, … — all the content
-  content/       long-form notes and case studies
+  data/          portfolio.js, selected.js, directions.js, writing.js, about.js, publications.js, … — all the content
+  content/       long-form case studies; short/ for the other projects, notes/ for essays
   kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
   pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, Writing, About, …
@@ -51,6 +56,16 @@ scripts/
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
+
+## Adding a project, an article or a direction
+
+A project is an entry in `src/data/portfolio.js` with a `kind` (see `KINDS`), a
+`desc` of a sentence or two, a `note` that says what the result rests on, and at
+least one figure. Its text is Markdown: `src/content/short/<slug>.md` for a
+paragraph or two, or a long-form case study, never both. The slug is made from
+the title. An article published elsewhere is an entry in `src/data/writing.js`, a
+line of work an entry in `src/data/directions.js`, and the home page's picks are
+`src/data/selected.js`; an odd number of picks fills the grid.
 
 ## Writing a long-form case study
 
