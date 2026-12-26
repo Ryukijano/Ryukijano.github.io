@@ -2,7 +2,7 @@
 
 The personal site of Gyanateet Dutta, who builds and studies intelligent systems:
 world models and robot policies, learning from surgical video, graphics and GPU
-computing, and quantum algorithms.
+computing, with earlier work in quantum algorithms.
 
 Live at **[ryukijano.github.io](https://ryukijano.github.io)**.
 

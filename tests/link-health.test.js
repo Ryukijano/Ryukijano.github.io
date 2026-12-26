@@ -18,7 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { HOME_BIO } from '../src/data/bio.js';
-import { DIRECTIONS } from '../src/data/directions.js';
+import { DIRECTIONS, FOUNDATION } from '../src/data/directions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
 import { PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
@@ -375,7 +375,7 @@ describe('what kind of work each project is', () => {
   });
 
   it('and the lines of work and the milestones point only at real ones', () => {
-    const slugs = [...DIRECTIONS.flatMap(({ now, earlier }) => [...now, ...earlier]), ...MILESTONES.map(({ slug }) => slug)];
+    const slugs = [...DIRECTIONS.flatMap(({ now, earlier }) => [...now, ...earlier]), ...FOUNDATION.projects, ...MILESTONES.map(({ slug }) => slug)];
     expect(slugs.filter((slug) => !findProject(slug))).toEqual([]);
   });
 });
@@ -400,10 +400,10 @@ describe('the selected work on the home page', () => {
       xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
       'world-model-action-ranking': ['300M–1B', '300M'],
-      'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
       'cuda-blackwell-labs': ['980 GB/s', '980'],
       warpphysics: ['1 mm', 'about a millimetre'],
       'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],
+      'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
     };
     expect(SELECTED.map(({ slug }) => slug)).toEqual(Object.keys(stated));
     for (const { slug, number } of SELECTED) {

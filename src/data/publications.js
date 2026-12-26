@@ -72,7 +72,7 @@ export const MILESTONES = [
   { year: 2026, title: 'H-cGQE, for the Global Industry Challenge, with Quantum Buddies', slug: 'h-cgqe-conditional-gqe' },
   { year: 2025, title: 'First place in the healthcare track, Bradford Quantum Hackathon', slug: 'bradford-quantum-hackathon-2025' },
   { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon, City of London', slug: 'city-of-london-quantum-hackathon' },
-  { year: 2025, title: 'First place in the Quantum Rings virtual challenge, YQuantum', slug: 'yquantum-2025-yale' },
+  { year: 2025, title: 'First prize among virtual participants, Quantum Rings challenge, YQuantum', slug: 'yquantum-2025-yale' },
   { year: 2024, title: 'Dalton Mills in VR, with HELIX and the Congruence Engine', slug: 'dalton-mills-vr-reconstruction' },
   { year: 2024, title: 'Preprint on pothole detection', slug: 'pothole-detection-arxiv' },
   { year: 2022, title: 'First preprint, on Hopfield networks', slug: 'hopfield-networks-and-tsp' },

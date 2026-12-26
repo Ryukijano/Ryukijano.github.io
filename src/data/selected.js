@@ -28,13 +28,6 @@ export const SELECTED = [
     text: 'Planning with a world model needs the candidate actions in the right order. I measured that order for eight released models, against what a simulator says really happens.',
   },
   {
-    slug: 'h-cgqe-conditional-gqe',
-    title: 'A Transformer that writes quantum circuits',
-    number: '0.15 mHa',
-    scope: 'from exact on H₂, where 1.6 is the usual target; on larger molecules it does not yet reliably beat its starting point',
-    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. Built with Quantum Buddies for the 2026 Global Industry Challenge.',
-  },
-  {
     slug: 'cuda-blackwell-labs',
     figure: 2,
     title: 'Twenty-two CUDA labs on one desktop',
@@ -55,5 +48,12 @@ export const SELECTED = [
     number: '10 photos',
     scope: 'were what the 3D model was made from; it can be no more faithful than they are',
     text: 'Dalton Mills in Keighley was gutted by fire in 2022. With HELIX at Leeds and the Science Museum Group’s Congruence Engine, we rebuilt it in Unreal Engine so that people can move around inside it again.',
+  },
+  {
+    slug: 'h-cgqe-conditional-gqe',
+    title: 'A Transformer that writes quantum circuits',
+    number: '0.15 mHa',
+    scope: 'from exact on H₂, where 1.6 is the usual target; on larger molecules it does not reliably beat its starting point',
+    text: 'It reads a molecule’s Hamiltonian and proposes a circuit for its ground state. Built with Quantum Buddies for the 2026 Global Industry Challenge.',
   },
 ];

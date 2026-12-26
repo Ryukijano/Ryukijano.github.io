@@ -13,7 +13,7 @@ export const ACADEMIC_PROFILES = {
 
 /** One line for search results and shared links. */
 export const TAGLINE =
-  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, graphics, GPU computing and quantum algorithms.';
+  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, graphics and GPU computing, with earlier work in quantum algorithms.';
 
 /** The opening of the Research page. */
 export const ACADEMIC_BIO = {

@@ -43,12 +43,10 @@ They are for one procedure. They do not say how the model would do in another ho
 
 Accuracy over frames also hides things. A long phase counts for more than a short one, and a prediction that flickers at every boundary can score nearly as well as one that changes once, in the right place. Nothing here has been tried in an operating theatre.
 
-## The question that stayed
+## The question behind it
 
 Phase recognition is usually treated as classification. I find it more interesting as a question about learning:
 
 > Can a model learn how a procedure evolves over time without depending entirely on dense labels and supervised temporal decoders?
 
-I also tried V-JEPA 2 and other world-model representations, to see whether they would pick up the order of events by themselves. The results were interesting, but the big pretrained models are slow to run.
-
-In our model, the self-supervised part learns from pictures, and time arrives only with the labels. It could be the other way round. The order of an operation is there in every unlabelled recording, and a model that had to predict what comes next would have a reason to notice it. Whether that gives cleaner boundaries, and whether it needs fewer labels to get there, I do not know yet.
+This paper answers only part of it. In our model, the self-supervised part learns from pictures, and time arrives only with the labels.

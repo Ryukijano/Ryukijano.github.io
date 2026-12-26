@@ -7,7 +7,7 @@ import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
 import { SurfaceCode } from '../components/SurfaceCode';
 import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
-import { DIRECTIONS } from '../data/directions';
+import { DIRECTIONS, FOUNDATION } from '../data/directions';
 import { KINDS, findProject, projectFigures } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
 import { SELECTED } from '../data/selected';
@@ -94,6 +94,7 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <p className="caption">{FOUNDATION.line}</p>
         </section>
 
         <section className="band" aria-labelledby="selected">
@@ -108,8 +109,9 @@ export default function HomePage() {
           </ul>
           <p className="caption">
             Also from 2025: one of four finalists in the{' '}
-            <Link href="/work/city-of-london-quantum-hackathon">Lord Mayor’s Quantum Hackathon</Link>, and first place in
-            the Quantum Rings virtual challenge at <Link href="/work/yquantum-2025-yale">YQuantum</Link>.
+            <Link href="/work/city-of-london-quantum-hackathon">Lord Mayor’s Quantum Hackathon</Link>, and first prize
+            among the virtual participants in the Quantum Rings challenge at{' '}
+            <Link href="/work/yquantum-2025-yale">YQuantum</Link>.
           </p>
         </section>
 

@@ -58,11 +58,11 @@ By the README's count, SmolVLA, from the LeRobot team, solved 10 of 10 LIBERO-Ob
 
 Ora also runs, driving two YAM arms in Isaac Sim. I have not measured how often it succeeds.
 
-## Limits and open questions
+## Limits
 
 - Everything here is simulation. Pausing the world for a slow policy is convenient for study, and no real robot will be so patient.
 - LeRobot policies that read several past observations, such as Diffusion Policy, or that blend a new plan at every step, are refused.
 - The web page has no login, and traffic between machines is not encrypted after the handshake. It belongs on a network you trust.
 - It is version 0.2, an early research tool, installed from GitHub.
 
-The open question is what to measure next. Response strength is cheap and works on any network, but a strong response is not a cause. Finding out which frame, or which part of one, changed the action means altering the input and running the same moment again. Xraybot already saves the frames and the robot's state at every step, which is a place to begin.
+Response strength is cheap to measure and works on any network, but a strong response is not a cause. Xraybot does not test for causes.

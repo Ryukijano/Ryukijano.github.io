@@ -3,7 +3,7 @@ import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { ACADEMIC_BIO, ACADEMIC_PROFILES } from '../data/bio';
-import { DIRECTIONS } from '../data/directions';
+import { DIRECTIONS, FOUNDATION } from '../data/directions';
 import { CV_URL, findProject } from '../data/portfolio';
 import { MILESTONES, PUBLICATIONS } from '../data/publications';
 import Link from '../lib/Link';
@@ -130,6 +130,12 @@ export default function ResearchPage() {
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="print__section">
+            <h2>{FOUNDATION.title}</h2>
+            <p>{FOUNDATION.detail}</p>
+            <Projects label="Projects" slugs={FOUNDATION.projects} />
           </section>
 
           {PAPERS.map(({ heading, type }) => (

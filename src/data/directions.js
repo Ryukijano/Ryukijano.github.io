@@ -31,13 +31,19 @@ export const DIRECTIONS = [
     now: ['warpphysics', 'cuda-blackwell-labs', 'agentic-structure-from-motion'],
     earlier: ['dalton-mills-vr-reconstruction'],
   },
-  {
-    title: 'Quantum algorithms',
-    line: 'Circuits for chemistry, error correction, and simulators to test them on.',
-    question: 'Can a model design a quantum circuit worth running?',
-    detail:
-      'A second line of work, and a subject I like for its own sake. With Quantum Buddies I train models that propose circuits for molecules. On my own I write simulators and study error-correcting codes. Most of it runs in simulation, on small systems; a few circuits have run on real machines.',
-    now: ['h-cgqe-conditional-gqe', 'quantum-error-correction'],
-    earlier: ['quantumforge', 'quantum-continuous-thought-machines'],
-  },
 ];
+
+/** Earlier work that still counts, shown after the lines of work and apart from them. */
+export const FOUNDATION = {
+  title: 'Earlier work: quantum algorithms',
+  line: 'Earlier, I worked on quantum algorithms: circuits for chemistry, error correction, and simulators to test them on.',
+  detail:
+    'With Quantum Buddies I trained models that propose circuits for molecules, and on my own I wrote simulators and studied error-correcting codes. Most of it ran in simulation, on small systems.',
+  projects: [
+    'h-cgqe-conditional-gqe',
+    'quantum-error-correction',
+    'quantumforge',
+    'quantum-continuous-thought-machines',
+    'yquantum-2025-yale',
+  ],
+};

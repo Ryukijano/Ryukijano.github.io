@@ -46,8 +46,8 @@ Dates of jobs and names of degrees are left to the CV.
 - **Personal.** Someone who came to computing through games, taught themselves
   a good deal of it, and likes building things more than anything else.
 - **Technical.** World models and robot policies; learning from surgical video;
-  simulation, graphics and GPU code; quantum algorithms. These grew side by
-  side. The site does not claim that one led to the next.
+  simulation, graphics and GPU code. Quantum algorithms are earlier work, shown
+  after these and apart from them. The site does not claim that one led to the next.
 - **Visual.** Woodblock prints, two stocks, drawings that draw themselves. It is
   here because the author likes it, and it is never the reason for a project.
 
@@ -128,10 +128,18 @@ when this is merged.
 ## 8. Still open
 
 - Independent links for the two hackathon first places. Both rest on the teams'
-  own pages.
-- Which year to file the thesis under. It is under the year its code was
-  published.
+  own pages, and the YQuantum entry says so.
 - Credit for the collected pictures, as `DESIGN.md` says. The shore needs none.
 
 A design checklist was applied after this review. What it changed is in
 `DESIGN.md`, under *The checklist*.
+
+## 9. The last pass before merging
+
+- Every figure in the action-ranking and WarpPhysics write-ups was traced again
+  to its published file. The write-ups end on what they measured, without
+  speculation.
+- The end of the essay is plain: what I am building, and what I want to build.
+- Quantum algorithms moved out of the current lines of work.
+- The thesis is filed under 2024, the year the degree ended according to the CV.
+  Its code was published in 2025.

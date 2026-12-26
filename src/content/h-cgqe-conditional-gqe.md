@@ -70,6 +70,6 @@ We also tried fragmenting a molecule so a 12-qubit problem could be solved with 
 
 The engineering held up. A molecule goes in at one end, and a circuit comes out at the other, simulated on GPUs and tried on hardware from two vendors.
 
-The learning worked on H₂, which was among the molecules it trained on. On anything larger it does not yet reliably beat the state it starts from, so that comes next. After that we can ask what we set out to ask, which is whether one model can write circuits for molecules it has never seen.
+The learning worked on H₂, which was among the molecules it trained on. On anything larger it does not reliably beat the state it starts from. We set out to ask whether one model can write circuits for molecules it has never seen, and that is still open.
 
 The Hartree–Fock columns and the converged H₂ angles are recomputed from the Hamiltonians in the project's public archive. Everything else is a recorded run.

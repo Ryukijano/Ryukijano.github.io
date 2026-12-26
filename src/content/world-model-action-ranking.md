@@ -53,10 +53,10 @@ If the order matters, one can train for it. I fine-tuned the 22-million-paramete
 
 The ranking loss gave a better order than the released billion-parameter model manages on the same states (0.426), and lost the gain in imagination that ordinary fine-tuning brings. It did little for the one choice a planner acts on, the top one: the pick ended 3.6 cm short of the best on average, against 3.8 cm without it, and was the best action no more often.
 
-## Limits and open questions
+## Limits
 
 This is one task, one step ahead, in one simulator, with one way of scoring. The fine-tuning used candidates built the same way as the test's, so it shows that the gain carries to new kitchens and says nothing about new tasks. No physical robot was involved, and the work has not been peer reviewed.
 
 The idea of testing the order is not mine. [Zhengshu Zhang and Zhiyuan Li](https://arxiv.org/abs/2609.05461) did it for two other world models, and [AD-WM](https://arxiv.org/abs/2609.30264) trains one to tell actions apart. What this adds is the comparison across model sizes.
 
-A real planner also has help that this test leaves out: it searches for better candidates and looks again after every move. Zhang and Li found that this can carry a planner past a poor ranking. How much of the error survives it here, over longer tasks with objects to push and avoid, is still open.
+A real planner also has help that this test leaves out: it searches for better candidates and looks again after every move. Zhang and Li found that this can carry a planner past a poor ranking. I did not test it here.

@@ -49,5 +49,3 @@ As for D3, longer training did help it in two of the three setups I checked this
 - Every test clip comes from the same solver as the training data. There is no real cloth here, and three seeds give only a rough spread.
 - The referee's number mixes two faults. Late in a rollout the cloth can be badly stretched, so part of the solver's correction is pulling it back into shape.
 - I have not timed the networks against the solver, so I cannot say that they are faster.
-
-The second chart suggests an experiment: let the network wander during training, and have the solver say what the right step would have been from wherever it ends up.

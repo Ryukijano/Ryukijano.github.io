@@ -10,8 +10,8 @@ export const ABOUT = {
   now: [
     ACADEMIC_BIO.role,
     'Building Xraybot, and writing about robot learning as I learn it',
-    'Co-founder of Quantum Buddies, with Sid Iliyasu and Dat Chi Le',
     'NVIDIA GeForce Student Ambassador since 2023, running CUDA and AI workshops',
+    'Co-founder of Quantum Buddies, with Sid Iliyasu and Dat Chi Le',
   ],
   studied: ['KIIT University, Bhubaneswar', 'University of Leeds'],
   outside: ['I play games, I make music, and I follow graphics cards more closely than is strictly necessary.'],
