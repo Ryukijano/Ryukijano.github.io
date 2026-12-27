@@ -2181,6 +2181,42 @@ html:not([data-theme='dark']) .ink__still--dark {
   border-top: 0;
 }
 
+/* A darkroom aperture in the existing editorial grid, not an extra page.
+   No text is placed on the decorative fields. */
+.direction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  border-top: var(--hairline);
+}
+.direction-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: var(--hairline);
+}
+.direction-grid li p {
+  flex: 1;
+}
+.direction-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7 / 3;
+  object-fit: cover;
+}
+.texts--wide .direction-plate {
+  margin-top: var(--space-3);
+}
+@media (max-width: 899px) {
+  .direction-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 /* Two columns: what it is, and what there is to say about it. */
 .texts--wide li {
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);

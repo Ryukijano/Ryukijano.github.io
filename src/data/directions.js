@@ -6,6 +6,7 @@
 export const DIRECTIONS = [
   {
     title: 'World models and robot policies',
+    opticalPlate: '/assets/optical/rays.webp',
     line: 'Whether a model that imagines the future picks the right action, and what a robot policy is doing inside while it runs.',
     question: 'When a model imagines the result of every action, does it choose the one that works?',
     detail:
@@ -15,6 +16,7 @@ export const DIRECTIONS = [
   },
   {
     title: 'Learning from surgical video',
+    opticalPlate: '/assets/optical/folds.webp',
     line: 'What a model can learn about a procedure when few of its frames are labelled.',
     question: 'How much of a procedure can a model learn without being told what it is looking at?',
     detail:
@@ -24,6 +26,7 @@ export const DIRECTIONS = [
   },
   {
     title: 'Simulation, graphics and GPU code',
+    opticalPlate: '/assets/optical/tiles.webp',
     line: 'Learned simulators, scenes rebuilt from a few photographs, and what a GPU really does with its time.',
     question: 'What does a computation cost on real hardware, and where does a learned one go wrong?',
     detail:

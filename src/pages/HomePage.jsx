@@ -86,11 +86,12 @@ export default function HomePage() {
             <Link href="/research">The questions behind it</Link>
           </div>
           <p className="band__lede">{HOME_BIO.role}</p>
-          <ul role="list" className="texts texts--wide">
+          <ul role="list" className="direction-grid">
             {DIRECTIONS.map((direction) => (
               <li key={direction.title}>
                 <h3 className="texts__title">{direction.title}</h3>
                 <p>{direction.line}</p>
+                <img className="direction-plate" src={direction.opticalPlate} alt="" width="1120" height="480" loading="lazy" decoding="async" />
               </li>
             ))}
           </ul>

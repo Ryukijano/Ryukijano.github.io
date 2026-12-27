@@ -509,3 +509,17 @@ credit them, or replace the picture: change its file, its line in
 **Not open:** `--color-seal-bright`. It is decorative on exactly one
 `aria-hidden` element; the tests hold it there. On the white stock it is below
 AA against the paper, so it must not carry real text.
+
+
+## Optical plates within the portfolio
+
+The owner asked to combine the expressive optical elements from Gemini's design
+with this portfolio, not to add an optical lab. The two stocks, editorial
+hierarchy, print controls and project figures remain intact. The exception to
+reflected light is confined to three small decorative fields accompanying the
+existing research directions. They borrow Gaussian light falloff, wave folds,
+and memory-tile geometry from the supplied concept; they are neither evidence
+nor simulations and carry no research claims. Their static WebP plates keep the
+soft darkroom palette visible without JavaScript, WebGL, motion, or a new route.
+They use the same square edges, grid and typography as the existing pages.
+Regenerate them with `node scripts/make-optical-plates.mjs`.
