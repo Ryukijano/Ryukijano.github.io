@@ -527,3 +527,17 @@ The saturation and opacity are bounded in each stock for readability. Vibrant mo
 global picture pause and reduced-motion preference freeze the field, and it
 does not depend on WebGL, external fonts, extra image assets or audio. No
 scientific result is represented by the field.
+
+
+### Reference folio refinement
+
+After the owner supplied `gyanateet_yana_dutta_kinetic_studio_folio.html`, the
+ambient effect is upgraded to its actual four flowing, cursor-warped aurora
+ribbons and pointer-centred bloom, rendered by one lazily loaded Canvas 2D
+engine. The earlier gradient stays as a low-intensity fallback. Vibrant adds
+the reference's translucent floating dock, cinematic artwork wash, inset hero plate, and pointer-lit project surfaces;
+Calm keeps the original editorial dock, and Still stops the animation. These
+rounded surfaces are a deliberate, expression-specific exception to the square
+print rules. The reference's separate personas, oversized embedded assets,
+unverified marketing claims, custom cursor and wholesale page replacement are
+not adopted. The site stays one portfolio.

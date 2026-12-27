@@ -13,17 +13,33 @@ test('background expression persists, and every page has exactly one field', asy
   await expect(page.getByRole('combobox', { name: 'Background expression' })).toHaveValue('vibrant');
 });
 
-test('motion preference and still expression stop the ambient animation', async ({ page }) => {
+test('motion preference and Still stop the actual aurora canvas', async ({ page }) => {
   await page.goto('/');
-  const layer = page.locator('.neural-field__motion');
-  const state = () => layer.evaluate(el => getComputedStyle(el, '::before').animationPlayState);
-  await expect.poll(state).toBe('paused');
+  const canvas = page.locator('.neural-field__canvas');
+  await expect(page.locator('.neural-field')).toHaveAttribute('data-playing', 'false');
+  await expect(canvas).not.toHaveAttribute('data-running', 'true');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect.poll(state).toBe('running');
+  await expect(canvas).toHaveAttribute('data-running', 'true');
+  await expect(canvas).toHaveAttribute('data-ready', 'true');
   await page.getByRole('combobox', { name: 'Background expression' }).selectOption('still');
-  await expect.poll(state).toBe('paused');
-  await page.getByRole('combobox', { name: 'Background expression' }).selectOption('calm');
-  await expect.poll(state).toBe('running');
+  await expect(canvas).toHaveAttribute('data-running', 'false');
+  await page.getByRole('combobox', { name: 'Background expression' }).selectOption('vibrant');
+  await expect(canvas).toHaveAttribute('data-running', 'true');
   await page.getByRole('button', { name: 'Pause the pictures' }).click();
-  await expect.poll(state).toBe('paused');
+  await expect(canvas).toHaveAttribute('data-running', 'false');
+});
+
+test('the reference ribbons visibly evolve, and vibrant dock fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByRole('combobox',{name:'Background expression'}).selectOption('vibrant');
+  const canvas = page.locator('.neural-field__canvas');
+  await expect(canvas).toHaveAttribute('data-ready','true');
+  const frame=()=>canvas.evaluate(el=>el.toDataURL());
+  const first=await frame();
+  await expect.poll(frame).not.toBe(first);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole('combobox',{name:'Background expression'}).selectOption('still');
+  await expect(canvas).toHaveAttribute('data-running','false');
 });

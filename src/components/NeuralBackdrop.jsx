@@ -15,5 +15,5 @@ export default function NeuralBackdrop() {
     return () => { gone = true; stop?.(); };
   }, [playing]);
 
-  return <div className="neural-field" data-playing={playing} aria-hidden="true"><div ref={field} className="neural-field__motion" /></div>;
+  return <div ref={field} className="neural-field" data-playing={playing} aria-hidden="true"><div className="neural-field__motion" /><canvas className="neural-field__canvas" /></div>;
 }

@@ -275,15 +275,14 @@ html[data-theme='dark'] {
   --field-violet: #b9a2ee;
   --field-amber: #e8b783;
   --field-mint: #93d8d2;
-  --field-strength: .22;
-  --field-speed: 30s;
+  --field-strength: .13;
 }
 html[data-theme='dark'] .neural-field {
   --field-blue: #386fba;
   --field-violet: #7053a8;
   --field-amber: #b15d46;
   --field-mint: #269e9a;
-  --field-strength: .28;
+  --field-strength: .20;
 }
 /* Vibrant is a reading-surface variant; the base figure stock remains unchanged. */
 html[data-expression='vibrant']:not([data-theme='dark']) {
@@ -293,54 +292,26 @@ html[data-expression='vibrant']:not([data-theme='dark']) {
 html[data-expression='vibrant'][data-theme='dark'] {
   --color-ink-muted: #d1d8e8;
   --color-seal: #ffc0aa;
+  background:#080e19;
 }
 html[data-expression='vibrant'] .neural-field {
-  --field-strength: .49;
-  --field-speed: 15s;
+  --field-strength: .32;
 }
+/* Static, low-intensity fallback if Canvas or JavaScript is unavailable. */
 .neural-field__motion {
-  position: absolute;
-  inset: -16%;
-  transform: translate(var(--field-x, 0px), var(--field-y, 0px));
-  transition: transform .65s ease-out;
-  opacity: var(--field-strength);
-}
-.neural-field__motion::before,
-.neural-field__motion::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  animation: field-drift var(--field-speed) ease-in-out infinite alternate;
-  will-change: transform;
-}
-.neural-field__motion::before {
+  position:absolute;
+  inset:-16%;
+  opacity:var(--field-strength);
   background:
-    radial-gradient(ellipse 37% 32% at 15% 13%, var(--field-blue), transparent 90%),
-    radial-gradient(ellipse 34% 29% at 80% 24%, var(--field-violet), transparent 94%),
-    radial-gradient(ellipse 40% 28% at 70% 81%, var(--field-mint), transparent 95%),
-    radial-gradient(ellipse 49% 31% at 57% 57%, transparent 60%, color-mix(in srgb, var(--field-violet) 40%, transparent) 71%, transparent 84%);
-}
-.neural-field__motion::after {
-  background:
-    radial-gradient(ellipse 29% 29% at 2% 77%, var(--field-violet), transparent 90%),
-    radial-gradient(ellipse 30% 27% at 91% 81%, var(--field-amber), transparent 95%),
-    radial-gradient(ellipse 60% 16% at 58% 32%, color-mix(in srgb, var(--field-blue) 45%, transparent), transparent 90%);
-  animation-direction: alternate-reverse;
-  animation-duration: calc(var(--field-speed) * 1.2);
-}
-@keyframes field-drift {
-  from { transform: translate(-5%, -4%) rotate(-9deg) scale(1); }
-  to { transform: translate(5%, 8%) rotate(12deg) scale(1.14); }
+    radial-gradient(ellipse at 12% 12%,var(--field-blue),transparent 55%),
+    radial-gradient(ellipse at 85% 26%,var(--field-violet),transparent 48%),
+    radial-gradient(ellipse at 70% 87%,var(--field-mint),transparent 48%);
+  transform:translate(var(--field-x,0px),var(--field-y,0px));
+  transition:transform .65s ease-out;
 }
 .neural-field[data-playing='false'] .neural-field__motion,
-html[data-expression='still'] .neural-field__motion { transition: none; }
-.neural-field[data-playing='false'] .neural-field__motion::before,
-.neural-field[data-playing='false'] .neural-field__motion::after,
-html[data-expression='still'] .neural-field__motion::before,
-html[data-expression='still'] .neural-field__motion::after {
-  animation-play-state: paused;
-}
-html[data-expression='still'] .neural-field__motion { transform: none; }
+html[data-expression='still'] .neural-field__motion { transition:none; transform:none; }
+.neural-field__canvas {position:absolute;inset:0;width:100%;height:100%;}
 /* --------------------------------------------------------- atmosphere */
 
 .atmo {
@@ -567,6 +538,49 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   .site-nav__theme {
     font-size: 0.8125rem;
   }
+}
+
+/* The reference folio's floating glass dock, in expressive mode. */
+html[data-expression='vibrant'] .site-nav {
+  padding: .32rem .75rem;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+html[data-expression='vibrant'] .site-nav__bar {
+  background: color-mix(in srgb,var(--color-washi) 87%,transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  border: var(--hairline);
+  border-radius: 1.8rem;
+  box-shadow: 0 8px 24px #07122516;
+}
+@media(min-width:900px){
+  html[data-expression='vibrant'] .hero{height:calc(100svh - 3.64rem);position:relative;isolation:isolate;}
+  html[data-expression='vibrant'] .hero::before{content:'';position:absolute;inset:0;z-index:-1;background:url('/assets/prints/cove.webp') center/cover;opacity:.10;mask-image:linear-gradient(#000,transparent);}
+  html[data-expression='vibrant'][data-theme='dark'] .hero::before{background-image:url('/assets/prints/pine.webp');opacity:.17;}
+  html[data-expression='vibrant'] .hero__print{margin:1rem 1.5rem 1rem .75rem;}
+  html[data-expression='vibrant'] .hero__print .ink__sheet{border-radius:1.1rem;border:var(--hairline);}
+}
+@media(max-width:720px){html[data-expression='vibrant'] .site-nav__bar{border-radius:.85rem;}}
+html[data-expression='vibrant'] :is(.pick,.catalog__row) {
+  position: relative;
+  isolation: isolate;
+}
+html[data-expression='vibrant'] :is(.pick,.catalog__row)::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:.75rem;
+  background:radial-gradient(380px circle at var(--spot-x,50%) var(--spot-y,50%),#8890db30,transparent 85%);
+  opacity:0;
+  transition:opacity .3s ease;
+}
+html[data-expression='vibrant'] .pick::before{inset:-.55rem;background-color:color-mix(in srgb,var(--color-washi-lift) 48%,transparent);border:var(--hairline);opacity:.55;}
+html[data-expression='vibrant'] :is(.pick,.catalog__row):is(:hover,:focus-within)::before { opacity:1; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-expression='vibrant'] :is(.pick,.catalog__row)::before { transition:none; }
 }
 
 /* --------------------------------------------------------- print pages */
