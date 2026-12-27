@@ -188,14 +188,12 @@ test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   page.on('request', (request) => /\.(webm|mp4)$/.test(request.url()) && loops.push(request.url()));
   await page.goto('/');
   const print = page.locator('.hero__print');
-  await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
+  await expect(print.getByRole('button')).toHaveCount(0);
   await page.waitForTimeout(500);
-  // Neither a print nor a drawing.
-  await expect(page.locator('canvas')).toHaveCount(0);
+  // Neither a print nor a drawing runs for a reduced-motion reader.
+  await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
+  await expect(page.locator('.neural-field__canvas')).not.toHaveAttribute('data-running', 'true');
   expect(loops, 'an animation was fetched for a reader who wants stillness').toEqual([]);
-  await print.getByRole('button', { name: 'Wireframe' }).click();
-  await expect(print.locator('canvas.is-drawn')).toBeVisible();
-  // A view was asked for, not motion: the picture changes and then holds.
   const sheet = print.locator('.ink__sheet');
   const a = await sheet.screenshot();
   await page.waitForTimeout(600);
@@ -230,7 +228,7 @@ test('a print moves, and Pause stops every print', async ({ browser }) => {
   const a = await sheet.screenshot();
   await page.waitForTimeout(700);
   expect((await sheet.screenshot()).equals(a), 'the print should be moving').toBe(false);
-  await print.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Pause the pictures' }).click();
   await page.waitForTimeout(150);
   const b = await sheet.screenshot();
   await page.waitForTimeout(500);

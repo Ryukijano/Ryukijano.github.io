@@ -8,7 +8,7 @@ export default function PageHead({ title, children, print, tall = false }) {
         <h1 className="head__title">{title}</h1>
         {children}
       </div>
-      <Print id={print} className="head__print" lens />
+      <Print id={print} className="head__print" />
     </header>
   );
 }

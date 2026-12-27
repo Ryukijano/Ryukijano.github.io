@@ -179,7 +179,7 @@ blur at this size, so `scripts/make-loops.py` reads the motion out of each one a
 gives it to the full picture: the surf, sky and grids are pulled the same way, and
 birds, petals and sparks are laid over. The result is a silent video about as heavy
 as the file it came from, 30 to 400 kB. `src/lib/ink-gl.js` plays it in a small
-WebGL2 shader, which also carries the lens and the other two views.
+WebGL2 shader, with the artwork’s original presentation preserved.
 
 A few of the animations leave most of the picture at rest. For those
 `scripts/make-prints.mjs` paints a mask beside the still, and the shader adds to
@@ -193,17 +193,15 @@ also sharpens them. Breathing works in square cells that can show their edges,
 so blue stays off flat skies and never crosses a single glowing thing: the pine's
 moon once lost a slice to a cell boundary.
 
-**Print, Pixels, Wireframe.** The three controls under the home print redraw the
-same picture. The pointer carries a small lens of the next state. These are the
-only controls on it, set as plain text with an underline; there is no panel.
+**Artwork.** The original image and its recorded motion are presented without
+per-picture controls, lens distortion or alternative raster modes.
 
 **All of them.** Every picture that is at least half in view moves, prints,
 drawings and recordings alike. It used to be one at a time, which read as a page of
 stills. Four prints and drawings at most move at once; past that they take turns, a
-loop each, and one the reader points at or presses Play on goes first. Pause stops
+loop each. Pause stops
 all of them, the cat and the recordings included. Under
-`prefers-reduced-motion` nothing moves until the reader presses Play, and asking
-for Pixels or Wireframe changes the picture without starting motion.
+`prefers-reduced-motion` nothing moves until the reader presses the global Play control.
 
 **The still is the picture.** Every print is an ordinary `<img>` in the HTML and
 the canvas is laid over it once it has drawn. With no WebGL the video plays over
@@ -512,32 +510,12 @@ AA against the paper, so it must not carry real text.
 
 ## Neural expressive atmosphere
 
-The owner clarified that Gemini's calm/vibrant optical language belongs in the
-website's background, rather than in standalone illustrations or a lab. The
-existing two stocks, navigation, artwork, content and research figures remain.
-A single fixed, decorative field gives *every* route a moving environment:
-soft chromatic lobes, slow optical drift and pointer parallax. Calm is the
-default; Vibrant increases colour and the speed of the drift; Still leaves a
-non-moving wash. The chosen expression is independent of light/dark stock and
-persists on this device.
-
-This is the deliberate exception to the no-emitted-light rule: a decorative
-backdrop beneath the paper and ink, never over research figures or controls.
-The saturation and opacity are bounded in each stock for readability. Vibrant mode strengthens the reading inks on both stocks to keep their contrast over the moving light, without altering the nominal figure stocks. The
-global picture pause and reduced-motion preference freeze the field, and it
-does not depend on WebGL, external fonts, extra image assets or audio. No
-scientific result is represented by the field.
-
-
-### Reference folio refinement
-
-After the owner supplied `gyanateet_yana_dutta_kinetic_studio_folio.html`, the
-ambient effect is upgraded to its actual four flowing, cursor-warped aurora
-ribbons and pointer-centred bloom, rendered by one lazily loaded Canvas 2D
-engine. The earlier gradient stays as a low-intensity fallback. Vibrant adds
-the reference's translucent floating dock, cinematic artwork wash, inset hero plate, and pointer-lit project surfaces;
-Calm keeps the original editorial dock, and Still stops the animation. These
-rounded surfaces are a deliberate, expression-specific exception to the square
-print rules. The reference's separate personas, oversized embedded assets,
-unverified marketing claims, custom cursor and wholesale page replacement are
-not adopted. The site stays one portfolio.
+The supplied Gemini folio informs one automatic, site-wide environment: four
+flowing cursor-warped aurora ribbons, gradual palette shifts, quiet-to-vivid
+breathing and pointer bloom. Every page uses the same glass navigation and
+responsive light treatment. Both paper stocks remain legible; the background
+is decorative, not scientific evidence. No separate mood selector, lab or
+persona lanes. Decorative prints retain their original frames and recorded
+motion, without Print/Pixels/Wireframe controls or pointer lens distortion.
+The reader's global motion pause and reduced-motion preference remain.
+Canvas 2D is loaded lazily; a static wash is the fallback.

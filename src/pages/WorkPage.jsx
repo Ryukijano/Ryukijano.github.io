@@ -63,7 +63,7 @@ export default function WorkPage({ id: initial = null }) {
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route work">
-        <Print id={YEAR_PRINTS[shown]} className="work__print" lens />
+        <Print id={YEAR_PRINTS[shown]} className="work__print" />
         <div className="work__list" ref={list}>
           <h1 className="head__title">Work</h1>
           <div className="filters" role="group" aria-label="Show projects in">

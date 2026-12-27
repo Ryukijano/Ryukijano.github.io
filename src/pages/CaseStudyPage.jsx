@@ -172,7 +172,7 @@ export default function CaseStudyPage({ project }) {
           <span>Next project</span>
           <strong>{next.title}</strong>
         </Link>
-        <Print id={stripFor(index)} className="strip strip--short" lens />
+        <Print id={stripFor(index)} className="strip strip--short" />
       </nav>
       <SiteFooter />
     </div>

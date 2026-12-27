@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { PRINTS, maskSrc, printSrc } from '../data/prints';
 import { cropShare } from '../lib/ink';
-import { audition, setMotion, useMotion } from '../lib/motion';
-
-const VIEWS = ['Print', 'Pixels', 'Wireframe'];
+import { audition, useMotion } from '../lib/motion';
 
 /**
  * A moving print. The still is an ordinary <img>, so the picture is there
@@ -12,12 +10,10 @@ const VIEWS = ['Print', 'Pixels', 'Wireframe'];
  * `stills` lets a print carry one still per stock and leave the choice to CSS,
  * because the server cannot know which stock the reader is on.
  */
-export default function Print({ id, alt = '', stills, controls = false, lens = false, className = '' }) {
+export default function Print({ id, alt = '', stills, className = '' }) {
   const host = useRef(null);
   const ink = useRef(null);
   const live = useRef({ id, playing: false, lead: false });
-  const [view, setView] = useState(0);
-  const [ready, setReady] = useState(false);
   const playing = useMotion();
 
   const sync = () => {
@@ -37,13 +33,8 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
     ink.current?.show(id);
   }, [id]);
 
-  useEffect(() => {
-    ink.current?.setView(view);
-  }, [view, ready]);
-
-  // The canvas arrives when the print is first on screen and there is a reason
-  // to draw: it is meant to move, or the reader asked for another view of it.
-  const needed = playing || view > 0;
+  // Decorative artwork plays only in its original presentation, without lens or raster controls.
+  const needed = playing;
   useEffect(() => {
     if (!needed) return undefined;
     const box = host.current;
@@ -75,15 +66,12 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
         canvas.remove();
         ink.current = null;
         starting = false;
-        setReady(false);
         setTimeout(() => !gone && !starting && live.current.lead && start(), 1000);
       });
       ink.current = made;
       made.show(live.current.id);
       canvas.classList.add('is-drawn');
-      setReady(true);
       sync();
-      made.sweep();
     }
 
     const leave = audition(box, (lead) => {
@@ -100,15 +88,9 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
       resize.disconnect();
       ink.current?.destroy();
       ink.current = null;
-      setReady(false);
       box.querySelectorAll('canvas').forEach((canvas) => canvas.remove());
     };
   }, [needed]);
-
-  const point = (event) => {
-    const box = host.current.getBoundingClientRect();
-    ink.current?.point((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
-  };
 
   const layers = stills ?? [{ id, alt }];
   return (
@@ -116,10 +98,6 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
       <div
         ref={host}
         className="ink__sheet"
-        onPointerMove={lens ? point : undefined}
-        onPointerDown={lens ? point : undefined}
-        onPointerLeave={lens ? () => ink.current?.leave() : undefined}
-        onPointerCancel={lens ? () => ink.current?.leave() : undefined}
       >
         {layers.map((layer) => (
           <img
@@ -136,20 +114,6 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
           />
         ))}
       </div>
-      {controls ? (
-        <div className="ink__controls">
-          <div role="group" aria-label="Show the picture as">
-            {VIEWS.map((label, i) => (
-              <button key={label} type="button" aria-pressed={view === i} onClick={() => setView(i)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={() => setMotion(!playing)}>
-            {playing ? 'Pause' : 'Play'}
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }

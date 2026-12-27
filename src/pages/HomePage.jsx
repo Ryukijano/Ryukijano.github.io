@@ -77,7 +77,7 @@ export default function HomePage() {
               {first.lead} <Link href={first.href}>{first.text}</Link>.
             </p>
           </div>
-          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens />
+          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" />
         </section>
 
         <section className="band" aria-labelledby="now">
@@ -138,7 +138,7 @@ export default function HomePage() {
           <Published />
         </section>
 
-        <Print id="savanna" className="strip" lens />
+        <Print id="savanna" className="strip" />
 
         <section className="band" aria-labelledby="play">
           <div className="band__head">

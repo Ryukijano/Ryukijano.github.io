@@ -30,26 +30,6 @@ const isActive = (path, { href, also }) =>
 export default function SiteNav() {
   const path = usePath();
   const [theme, setTheme] = useState('light');
-  const [expression, setExpression] = useState('calm');
-
-  useEffect(() => {
-    const sync = () => {
-      let saved;
-      try { saved = localStorage.getItem('site-expression'); } catch { /* still works for this visit */ }
-      const next = saved === 'vibrant' || saved === 'still' ? saved : 'calm';
-      document.documentElement.dataset.expression = next;
-      setExpression(next);
-    };
-    sync();
-  }, []);
-
-  function changeExpression(event) {
-    const next = event.target.value;
-    document.documentElement.dataset.expression = next;
-    setExpression(next);
-    try { localStorage.setItem('site-expression', next); } catch { /* still works for this visit */ }
-  }
-
   useEffect(() => {
     const preference = window.matchMedia('(prefers-color-scheme: dark)');
     const sync = () => {
@@ -97,11 +77,6 @@ export default function SiteNav() {
             );
           })}
           <a href={CV_URL}>CV</a>
-          <select className="site-nav__expression" aria-label="Background expression" value={expression} onChange={changeExpression}>
-            <option value="calm">Calm</option>
-            <option value="vibrant">Vibrant</option>
-            <option value="still">Still</option>
-          </select>
           <button
             type="button"
             className="site-nav__theme"
