@@ -121,10 +121,7 @@ export default function ResearchPage() {
             <ul role="list" className="texts texts--wide">
               {DIRECTIONS.map((direction) => (
                 <li key={direction.title}>
-                  <div>
-                    <h3 className="texts__title">{direction.question}</h3>
-                    <img className="direction-plate" src={direction.opticalPlate} alt="" width="1120" height="480" loading="lazy" decoding="async" />
-                  </div>
+                  <h3 className="texts__title">{direction.question}</h3>
                   <div>
                     <p>{direction.detail}</p>
                     <Projects label="Now" slugs={direction.now} />

@@ -510,16 +510,20 @@ credit them, or replace the picture: change its file, its line in
 `aria-hidden` element; the tests hold it there. On the white stock it is below
 AA against the paper, so it must not carry real text.
 
+## Neural expressive atmosphere
 
-## Optical plates within the portfolio
+The owner clarified that Gemini's calm/vibrant optical language belongs in the
+website's background, rather than in standalone illustrations or a lab. The
+existing two stocks, navigation, artwork, content and research figures remain.
+A single fixed, decorative field gives *every* route a moving environment:
+soft chromatic lobes, slow optical drift and pointer parallax. Calm is the
+default; Vibrant increases colour and the speed of the drift; Still leaves a
+non-moving wash. The chosen expression is independent of light/dark stock and
+persists on this device.
 
-The owner asked to combine the expressive optical elements from Gemini's design
-with this portfolio, not to add an optical lab. The two stocks, editorial
-hierarchy, print controls and project figures remain intact. The exception to
-reflected light is confined to three small decorative fields accompanying the
-existing research directions. They borrow Gaussian light falloff, wave folds,
-and memory-tile geometry from the supplied concept; they are neither evidence
-nor simulations and carry no research claims. Their static WebP plates keep the
-soft darkroom palette visible without JavaScript, WebGL, motion, or a new route.
-They use the same square edges, grid and typography as the existing pages.
-Regenerate them with `node scripts/make-optical-plates.mjs`.
+This is the deliberate exception to the no-emitted-light rule: a decorative
+backdrop beneath the paper and ink, never over research figures or controls.
+The saturation and opacity are bounded in each stock for readability. Vibrant mode strengthens the reading inks on both stocks to keep their contrast over the moving light, without altering the nominal figure stocks. The
+global picture pause and reduced-motion preference freeze the field, and it
+does not depend on WebGL, external fonts, extra image assets or audio. No
+scientific result is represented by the field.

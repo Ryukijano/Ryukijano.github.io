@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import NeuralBackdrop from './components/NeuralBackdrop';
 import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
 import { FETCHED } from './lib/pages';
@@ -66,6 +67,7 @@ function Routed() {
 export default function Portfolio({ path }) {
   return (
     <PathContext.Provider value={path ?? null}>
+      <NeuralBackdrop />
       <Routed />
     </PathContext.Provider>
   );

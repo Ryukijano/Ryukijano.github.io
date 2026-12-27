@@ -262,6 +262,85 @@ html[data-theme='dark'] {
   to { opacity: 1; }
 }
 
+/* An ambient expressive surface, not an image or a separate page.
+   The colour is confined to the backdrop. All evidence and type keep their stocks. */
+#root { isolation: isolate; }
+.neural-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --field-blue: #809bea;
+  --field-violet: #b9a2ee;
+  --field-amber: #e8b783;
+  --field-mint: #93d8d2;
+  --field-strength: .22;
+  --field-speed: 30s;
+}
+html[data-theme='dark'] .neural-field {
+  --field-blue: #386fba;
+  --field-violet: #7053a8;
+  --field-amber: #b15d46;
+  --field-mint: #269e9a;
+  --field-strength: .28;
+}
+/* Vibrant is a reading-surface variant; the base figure stock remains unchanged. */
+html[data-expression='vibrant']:not([data-theme='dark']) {
+  --color-ink-muted: #434986;
+  --color-seal: #922c19;
+}
+html[data-expression='vibrant'][data-theme='dark'] {
+  --color-ink-muted: #d1d8e8;
+  --color-seal: #ffc0aa;
+}
+html[data-expression='vibrant'] .neural-field {
+  --field-strength: .49;
+  --field-speed: 15s;
+}
+.neural-field__motion {
+  position: absolute;
+  inset: -16%;
+  transform: translate(var(--field-x, 0px), var(--field-y, 0px));
+  transition: transform .65s ease-out;
+  opacity: var(--field-strength);
+}
+.neural-field__motion::before,
+.neural-field__motion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  animation: field-drift var(--field-speed) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.neural-field__motion::before {
+  background:
+    radial-gradient(ellipse 37% 32% at 15% 13%, var(--field-blue), transparent 90%),
+    radial-gradient(ellipse 34% 29% at 80% 24%, var(--field-violet), transparent 94%),
+    radial-gradient(ellipse 40% 28% at 70% 81%, var(--field-mint), transparent 95%),
+    radial-gradient(ellipse 49% 31% at 57% 57%, transparent 60%, color-mix(in srgb, var(--field-violet) 40%, transparent) 71%, transparent 84%);
+}
+.neural-field__motion::after {
+  background:
+    radial-gradient(ellipse 29% 29% at 2% 77%, var(--field-violet), transparent 90%),
+    radial-gradient(ellipse 30% 27% at 91% 81%, var(--field-amber), transparent 95%),
+    radial-gradient(ellipse 60% 16% at 58% 32%, color-mix(in srgb, var(--field-blue) 45%, transparent), transparent 90%);
+  animation-direction: alternate-reverse;
+  animation-duration: calc(var(--field-speed) * 1.2);
+}
+@keyframes field-drift {
+  from { transform: translate(-5%, -4%) rotate(-9deg) scale(1); }
+  to { transform: translate(5%, 8%) rotate(12deg) scale(1.14); }
+}
+.neural-field[data-playing='false'] .neural-field__motion,
+html[data-expression='still'] .neural-field__motion { transition: none; }
+.neural-field[data-playing='false'] .neural-field__motion::before,
+.neural-field[data-playing='false'] .neural-field__motion::after,
+html[data-expression='still'] .neural-field__motion::before,
+html[data-expression='still'] .neural-field__motion::after {
+  animation-play-state: paused;
+}
+html[data-expression='still'] .neural-field__motion { transform: none; }
 /* --------------------------------------------------------- atmosphere */
 
 .atmo {
@@ -383,7 +462,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--color-washi);
+  background: color-mix(in srgb, var(--color-washi) 95%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: var(--hairline);
 }
 
@@ -435,6 +515,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   color: var(--color-seal);
 }
 
+.site-nav__expression,
 .site-nav__theme {
   margin-left: 0.15rem;
   min-height: 1.5rem;
@@ -447,6 +528,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   cursor: pointer;
 }
 
+.site-nav__expression:hover,
 .site-nav__theme:hover {
   color: var(--color-seal);
 }
@@ -481,6 +563,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
     font-size: 0.8125rem;
   }
 
+  .site-nav__expression,
   .site-nav__theme {
     font-size: 0.8125rem;
   }
@@ -2179,42 +2262,6 @@ html:not([data-theme='dark']) .ink__still--dark {
 .print__section .texts {
   margin-top: 0;
   border-top: 0;
-}
-
-/* A darkroom aperture in the existing editorial grid, not an extra page.
-   No text is placed on the decorative fields. */
-.direction-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-5);
-  border-top: var(--hairline);
-}
-.direction-grid li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-bottom: var(--hairline);
-}
-.direction-grid li p {
-  flex: 1;
-}
-.direction-plate {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 7 / 3;
-  object-fit: cover;
-}
-.texts--wide .direction-plate {
-  margin-top: var(--space-3);
-}
-@media (max-width: 899px) {
-  .direction-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
 }
 
 /* Two columns: what it is, and what there is to say about it. */
