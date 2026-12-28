@@ -39,6 +39,7 @@ src/
   data/          portfolio.js, selected.js, directions.js, writing.js, publications.js, … — all the content
   content/       the text of every project, long or short, and the notes
   kinetic/       the drawings, and what runs, prints and films them
+  optics/        the live WebGL2 pictures, and the stage they share
   lib/           navigation, pages, usePath, Link, routeMeta, motion, shaders
   pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, SurfaceCode, …
@@ -48,6 +49,7 @@ scripts/
   print-stills.mjs   prints the still of every drawing, on both stocks
   print-cards.mjs    prints the picture each shared link carries
   make-prints.mjs    cuts the moving prints and their motion masks
+  make-optics.mjs    takes the stills of the WebGL pictures
   make-loops.py      rebuilds the supplied animations at the size of the prints
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy — see media/README.md

@@ -1,9 +1,10 @@
 /**
- * The twenty prints that move, and what each one adds to its loop.
+ * The thirty-four prints that move, and what each one adds to its loop.
  *
  * Nineteen play the animation supplied for them, rebuilt at the size of the
  * still by scripts/make-loops.py. What stands here is laid over that, where the
- * loop leaves water or leaves at rest. The shore came without one.
+ * loop leaves water or leaves at rest. The shore and the
+ * fourteen after it came without one, and move by their masks alone.
  * Decoration, never evidence: a print is not captioned as a result and is not
  * tied to the project it sits beside. scripts/make-prints.mjs cuts the stills
  * and motion masks from redesign/source-images; src/lib/ink.js draws them.
@@ -34,6 +35,20 @@ export const PRINTS = {
   paint: { w: 667, h: 1000, flow: [0, 0.022], focus: 0.42 },
   garden: { w: 667, h: 1000, flow: [0.02, 0.004], focus: 0.72 },
   shore: { w: 631, h: 831, flow: [0.01, 0.026], twinkle: 60, focus: 0.3, loop: false },
+  moon: { w: 720, h: 1280, focus: 0.44, loop: false },
+  agate: { w: 640, h: 1141, flow: [0.004, 0.012], twinkle: 40, focus: 0.4, loop: false },
+  reeds: { w: 736, h: 980, flow: [0.03, 0.01], focus: 0.4, loop: false },
+  torii: { w: 533, h: 1300, flow: [0, 0.03], twinkle: 1, focus: 0.6, loop: false },
+  meadow: { w: 960, h: 1201, focus: 0.7, loop: false },
+  hall: { w: 736, h: 1104, flow: [0.02, 0], twinkle: 9, focus: 0.5, loop: false },
+  harbour: { w: 736, h: 981, flow: [0.03, 0.014], focus: 0.45, loop: false },
+  tower: { w: 740, h: 1315, flow: [0.02, 0], focus: 0.36, loop: false },
+  tiles: { w: 736, h: 874, twinkle: 46, focus: 0.5, loop: false },
+  canal: { w: 736, h: 920, flow: [0.004, 0.034], focus: 0.4, loop: false },
+  crossing: { w: 736, h: 610, flow: [0.03, 0.006], twinkle: 60, focus: 0.5, loop: false },
+  offline: { w: 690, h: 1380, focus: 0.6, loop: false },
+  river: { w: 960, h: 1274, flow: [0.006, 0.02], twinkle: 26, focus: 0.42, loop: false },
+  street: { w: 736, h: 1040, flow: [0.04, 0], twinkle: 30, focus: 0.5, loop: false },
 };
 
 export const printSrc = (id) => `/assets/prints/${id}.webp`;
@@ -49,10 +64,10 @@ export const HERO_ALT = {
 
 /** One print per year on the work page, handed over as the year scrolls in. */
 export const YEAR_PRINTS = {
-  2026: 'orbit',
-  2025: 'blossom',
+  2026: 'tower',
+  2025: 'moon',
   2024: 'shrine',
-  2023: 'palms',
+  2023: 'torii',
   2022: 'canopy',
   undated: 'paint',
 };

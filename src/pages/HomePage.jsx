@@ -1,11 +1,11 @@
 import Contact from '../components/Contact';
 import Drawing from '../components/Drawing';
+import Optic from '../components/Optic';
 import Print from '../components/Print';
 import Published from '../components/Published';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
-import { SurfaceCode } from '../components/SurfaceCode';
 import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
 import { DIRECTIONS, FOUNDATION } from '../data/directions';
 import { KINDS, findProject, projectFigures } from '../data/portfolio';
@@ -115,6 +115,24 @@ export default function HomePage() {
           </p>
         </section>
 
+        <section className="band" aria-labelledby="play">
+          <div className="band__head">
+            <h2 id="play">Watch a small error grow</h2>
+            <Link href="/playground">More experiments</Link>
+          </div>
+          <p className="band__lede">
+            A model that predicts the next moment has to start from its own last answer. This is one cloth printed three
+            times, in three inks that add up to white. Where the copies agree it is white. Where they have drifted apart
+            it comes apart into colour.
+          </p>
+          <Optic id="cloth" />
+          <p className="caption">
+            The networks in <Link href="/work/warpphysics">WarpPhysics</Link> have this problem, and so does any model that
+            plans from its own predictions. Every drawn figure on this
+            site can be taken apart in <Link href="/studio">the studio</Link>.
+          </p>
+        </section>
+
         <section className="band" aria-labelledby="story">
           <div className="band__head">
             <h2 id="story">How I got here</h2>
@@ -138,25 +156,7 @@ export default function HomePage() {
           <Published />
         </section>
 
-        <Print id="savanna" className="strip" lens />
-
-        <section className="band" aria-labelledby="play">
-          <div className="band__head">
-            <h2 id="play">Try to fool the decoder</h2>
-            <Link href="/playground">More experiments</Link>
-          </div>
-          <p className="band__lede">
-            Quantum computers fix errors they are not allowed to look at. Each circle is a qubit. Flip a few, and a
-            decoder will guess what you did from the parity checks that light up. Two flips never beat it. Three can.
-          </p>
-          <SurfaceCode />
-          <p className="caption">
-            A distance-five surface code with bit-flip errors only and perfect checks, decoded by exact minimum-weight matching.
-            Real devices have noisy checks. My{' '}
-            <Link href="/work/quantum-error-correction">error-correction work</Link> uses Stim. Every drawn figure can be
-            taken apart in <Link href="/studio">the studio</Link>.
-          </p>
-        </section>
+        <Optic id="water" strip />
 
         <section className="band" aria-labelledby="contact">
           <h2 id="contact">Get in touch</h2>

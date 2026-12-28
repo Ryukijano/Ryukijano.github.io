@@ -54,7 +54,7 @@ One name is used throughout, Gyanateet Dutta. The site once split the work
 between three handles; projects are now filed by subject (Graphics & Systems,
 AI & Robotics, Quantum Computing) and may belong to more than one.
 
-## Palette — eight tokens
+## Palette — nine tokens
 
 | token | value | role |
 |---|---|---|
@@ -66,6 +66,7 @@ AI & Robotics, Quantum Computing) and may belong to more than one.
 | `--color-rule` | `ink` at 0.18 | every hairline |
 | `--color-seal` | `#a8301b` | the artist's vermilion — the only accent |
 | `--color-seal-bright` | `#c8452c` | the seal chip only |
+| `--color-void` | `#000000` | the ground of an optic, on both stocks; no text goes on it |
 
 Measured contrast, and the floors the tests hold:
 
@@ -162,13 +163,15 @@ three different section separations on the same page.
 
 ## The moving prints
 
-Twenty-one supplied pictures run through the site: twenty moving prints and the
-cat. They are the furniture of the pages, not a gallery. No caption ties one to
+Thirty-five supplied pictures run through the site: thirty-four moving prints and
+the cat. They are the furniture of the pages, not a gallery. No caption ties one to
 a piece of research, and **a print is never evidence**: figures and results live
 in the project record and carry a scope line; prints carry only alt text.
 
 **Where they hang.** The home page opens on one large print beside the name,
-the coastal cove on washi and the moonlit pine on indigo. Work holds one print
+the coastal cove on washi and the moonlit pine on indigo. Three more stand in the
+water further down (see *The optics*). The essay ends on the figure at a beige
+computer in a meadow. Work holds one print
 beside each year and turns it as the reader scrolls. Research, Playground, Writing
 and Tools open on one each, and About on a whole one, uncropped. A case study ends
 with a strip leading to the next project, and the cat sleeps on the footer's ledge.
@@ -185,8 +188,8 @@ A few of the animations leave most of the picture at rest. For those
 `scripts/make-prints.mjs` paints a mask beside the still, and the shader adds to
 the loop: red travels (water, cloud), green sways (branches), blue breathes
 (light). Anything outside the mask is still, so a rock never wobbles. The shore
-came without an animation and has only its mask: the surf and the code move, and
-the people stand still. The cat's loop is cut out of its background.
+and the fourteen pictures added on 28 December 2026 came without an animation and
+have only their masks: the surf and the code move, and the people stand still. The cat's loop is cut out of its background.
 
 The stills are 427 to 736px wide and are drawn larger than that, so the shader
 also sharpens them. Breathing works in square cells that can show their edges,
@@ -215,14 +218,46 @@ The home page's two stills are one per stock, and only the one in use is
 fetched: a script in the head preloads it, since a plain preload tag cannot know
 the stored stock.
 
+## The optics
+
+On 28 December 2026 the owner asked for light and glass to join the paper: framed
+black areas with live WebGL2 pictures in them. The paper stays the ground of every
+page. An optic is an aperture in it.
+
+**Every optical effect is a measurement.** On a results page a blur, a glow or a
+colour split reads as data whether it is meant to or not, so here each one is:
+
+| optic | where | what the light means |
+|---|---|---|
+| `cloth` | Home, WarpPhysics | Three copies of one cloth, each in one ink, the inks adding up to white. Colour is where the copies disagree. |
+| `corridor` | CUDA Blackwell Labs | Each gate is as bright, and its streaks as fast, as the measured GB/s at that size. Blur is a lens focused on one gate. |
+| `mill` | Dalton Mills | Each point is drawn as its covariance: a streak after one photograph, a dot after two, a haze where none looked. |
+| `water` | Home, Playground | The wave equation and one ray for each pixel. Nothing bends the prints but the slope of the water. |
+
+What is made up is said in the caption: the mill, the pool, the mistakes in the
+cloth. `scripts/make-optics.mjs` prints what each one measures at its still, and
+`tests/browser/optics.spec.js` holds the page to it.
+
+- **Black is black.** `--color-void` and light, nothing else: no lettering, reticles
+  or frames inside, and no glow outside. Words and the rule stay on the paper.
+- **The light is linear** until one shared soft shoulder and dither
+  (`FINISH` in `src/optics/stage.js`), so twice the quantity is twice the light.
+- **The still is the picture** here too, taken from the same program at 16 by 9.
+  Other shapes are cut from that frame, never recomposed, so the canvas lands on it.
+- **Reduced motion** shows the still. Moving the rule draws that value and holds it.
+- **One canvas each, and only while it is seen.** They share the four turns with the
+  prints and drawings. A card that cannot keep up draws fewer pixels.
+- **The unseen part of the mill is blue.** It was red like the drawing's, and a mill
+  that burnt in life looked as if it were on fire.
+
 ## The toys
 
 Playground runs three ideas from the projects: a distance-5 surface code with an
 exact matching decoder, Burgers' equation, and a 2-opt tour. Each is computed in
 the page, says what it leaves out, and links to the project it comes from.
 `tests/surface.test.js` checks the claim the first one makes: every one- and
-two-qubit error is corrected, and a row of three is not. The home page carries
-that toy alone.
+two-qubit error is corrected, and a row of three is not. It left the home page
+on 28 December 2026, when the cloth took its place.
 
 ## The Kanagawa plate
 
@@ -499,8 +534,8 @@ plainly that they are not.
 Decisions not yet made, kept here so they are not mistaken for defects.
 
 **Credits for the prints.** The pictures were collected by the owner, who
-approved the use of the first twenty on 24 December 2026 and added the shore on the
-26th. Their artists are not
+approved the use of the first twenty on 24 December 2026, added the shore on the
+26th, and approved fourteen more on the 28th. Their artists are not
 identified, so nothing on the site names one. The shore is the owner's own, and
 needs no credit. If an artist turns up for another,
 credit them, or replace the picture: change its file, its line in

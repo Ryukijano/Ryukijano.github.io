@@ -3,6 +3,7 @@ import Atmosphere from '../components/Atmosphere';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Portrait from '../components/Portrait';
+import Print from '../components/Print';
 import Link from '../lib/Link';
 import { useNote } from '../lib/article';
 import { navigate } from '../lib/navigation';
@@ -52,6 +53,8 @@ export default function NotePage({ id }) {
             dangerouslySetInnerHTML={{ __html: article.chunks.join('') }}
           />
         ) : null}
+
+        {note.print ? <Print id={note.print} alt="A figure in black sits at a small wooden desk in a green meadow, typing at a beige computer under a wide blue sky." lens /> : null}
 
         <p className="pi-label">Scope: {note.scope}</p>
       </article>

@@ -101,6 +101,8 @@
   --color-rule: rgba(26, 35, 126, 0.18);
   --color-seal: #a8301b;
   --color-seal-bright: #c8452c;
+  /* The ground of an optic, on both stocks. Only light goes on it. */
+  --color-void: #000000;
 }
 
 /* 1.25 modular scale on a 17px body. */
@@ -2324,6 +2326,75 @@ a.texts__title:hover,
 
 .strip--short {
   height: clamp(11rem, 24vw, 22rem);
+}
+
+/* An optic: a black area with a live picture in it. Its words and its rule stay
+   on the paper, and no light leaves its edge. */
+.optic {
+  margin-top: var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.optic__void {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-void);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.optic__void > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.optic__void canvas:not(.is-drawn) {
+  visibility: hidden;
+}
+
+.optic .toy__bar {
+  margin-top: var(--space-3);
+}
+
+/* Room for the longest thing any of them says, so that the page keeps still. */
+.optic .toy__result {
+  flex: 1 1 18rem;
+  min-height: 3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.optic--strip {
+  margin: 0;
+}
+
+.optic--strip .optic__void {
+  aspect-ratio: 2;
+}
+
+.optic--strip .caption {
+  padding: 0 var(--edge);
+}
+
+.note .ink {
+  margin-top: var(--space-6);
+  height: clamp(20rem, 100vw, 46rem);
+}
+
+@media (max-width: 640px) {
+  .optic .optic__void {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 1100px) {
+  .print__body--narrow .optic {
+    margin-inline: -6rem;
+  }
 }
 
 /* The footer is the cat's own picture carried to the edges: a cobalt wall, a

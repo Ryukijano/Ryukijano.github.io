@@ -1,9 +1,11 @@
 import Atmosphere from '../components/Atmosphere';
+import Optic from '../components/Optic';
 import PinnedFigure from '../components/PinnedFigure';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { KINDS, allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { OPTIC_FOR } from '../data/optics';
 import { stripFor } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
@@ -53,9 +55,9 @@ function collectLinks(project) {
 /**
  * What the project's page says: the compiled Markdown in chunks, with the project's
  * figures placed where the text calls for them (<!-- figure N -->). Figures
- * the text never places follow it.
+ * the text never places follow it. Figure 0 is the project's optic.
  */
-function Article({ article, plates }) {
+function Article({ article, plates, optic }) {
   const placed = new Set(article.figures);
   return (
     <>
@@ -66,6 +68,7 @@ function Article({ article, plates }) {
           <div key={i}>
             <div className="print__body-copy article" dangerouslySetInnerHTML={{ __html: html }} />
             {figure ? <PinnedFigure figure={figure} index={n} /> : null}
+            {n === 0 && optic ? <Optic id={optic} /> : null}
           </div>
         );
       })}
@@ -110,7 +113,7 @@ export default function CaseStudyPage({ project }) {
 
         {project.role ? <p className="print__role print__role--italic">{project.role}</p> : null}
 
-        {article ? <Article article={article} plates={plates} /> : null}
+        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} /> : null}
 
         {/* Nothing while the text is on its way, so that the page never shows
             one text and then swaps it for another. If it will not come, the

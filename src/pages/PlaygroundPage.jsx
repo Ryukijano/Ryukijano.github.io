@@ -1,3 +1,4 @@
+import Optic from '../components/Optic';
 import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -10,11 +11,20 @@ export default function PlaygroundPage() {
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
-        <PageHead title="Playground" print="isoline">
+        <PageHead title="Playground" print="harbour">
           <p className="head__lede">
-            Three ideas from my projects, small enough to run in your browser and simple enough to break.
+            Water to touch, and three ideas from my projects, small enough to run in your browser and simple enough to
+            break.
           </p>
         </PageHead>
+
+        <section className="band" aria-labelledby="water">
+          <h2 id="water">Touch the water</h2>
+          <p className="band__lede">
+            Three prints stand at the far end of a dark pool. Drag across the water, or press to drop a stone.
+          </p>
+          <Optic id="water" />
+        </section>
 
         <section className="band" aria-labelledby="surface">
           <h2 id="surface">Fool the decoder</h2>
@@ -60,6 +70,14 @@ export default function PlaygroundPage() {
         <section className="band" aria-labelledby="more">
           <h2 id="more">Also here</h2>
           <ul role="list" className="lines">
+            <li>
+              <Link href="/work/cuda-blackwell-labs">A corridor of memory</Link>
+              <span>How fast a GPU copies data, as light that falls off a cliff</span>
+            </li>
+            <li>
+              <Link href="/work/dalton-mills-vr-reconstruction">A mill from ten photographs</Link>
+              <span>Take the photographs one at a time and watch it come into focus</span>
+            </li>
             <li>
               <Link href="/studio">Kinetic Studio</Link>
               <span>Thirty-one drawings that draw themselves, to stop, turn and take away</span>

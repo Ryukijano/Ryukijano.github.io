@@ -24,6 +24,10 @@ The usual remedy is to train through several steps at once, so that the network 
 
 These are position errors over the test clips, from three random seeds. When the material, wind, sphere or pinning falls outside the training range, they are larger.
 
+Here is the same trouble with nothing learned in it. Take one cloth and one solver, spoil every step by about a millimetre, and look half a second later.
+
+<!-- optic -->
+
 ## The model that was not there
 
 One row of my first results table, for D3 trained four steps ahead, had exactly the numbers of the two-step version. The hashes showed why: they were the same weights.

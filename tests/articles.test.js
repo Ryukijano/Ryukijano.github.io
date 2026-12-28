@@ -1,3 +1,4 @@
+import { OPTIC_FOR } from '../src/data/optics.js';
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -25,11 +26,13 @@ describe('long-form case studies', () => {
     expect(project, slug).toBeTruthy();
     const article = compileArticle(readFileSync(join(CONTENT, file), 'utf8'));
     const plates = projectFigures(project);
-    for (const n of article.figures) {
+    for (const n of article.figures.filter(Boolean)) {
       expect(n, `${slug}: figure ${n}`).toBeGreaterThanOrEqual(1);
       expect(n, `${slug}: figure ${n}`).toBeLessThanOrEqual(plates.length);
     }
     expect(new Set(article.figures).size, `${slug}: a figure placed twice`).toBe(article.figures.length);
+    // Figure 0 is an optic. It is placed where there is one, and only there.
+    expect(article.figures.includes(0), `${slug}: optic`).toBe(slug in OPTIC_FOR);
   });
 
   it('every project has its words: a write-up, or a short text of its own, and never both', () => {

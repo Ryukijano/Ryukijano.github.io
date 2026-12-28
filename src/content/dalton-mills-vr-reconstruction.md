@@ -12,6 +12,10 @@ We had no laser scan from before the fire, and the 3D model had to come from [te
 
 With ten views, ordinary photogrammetry has little to hold on to. Neighbouring pictures share too few points, some surfaces appear once, and some never appear.
 
+A photograph fixes the direction of a point and says nothing about how far away it is. It takes a second one, from somewhere else, to settle that.
+
+<!-- optic -->
+
 ## Shape from very few views
 
 My part was the sparse-view pipeline. It leans on a recent family of networks that bring something photogrammetry does not have: experience of what buildings look like.

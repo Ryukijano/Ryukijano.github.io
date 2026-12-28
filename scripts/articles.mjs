@@ -8,7 +8,8 @@
  * dist/content/<slug>.json for client-side navigation to fetch.
  *
  * A line `<!-- figure 2 -->` places the project's second figure at that point
- * in the text; figures not placed follow the article, as before.
+ * in the text; figures not placed follow the article, as before. A line
+ * `<!-- optic -->` places its optic, if it has one, and is counted as figure 0.
  *
  * A project with less to say has a paragraph or two in src/content/short/, and
  * goes the same way, marked `short`.
@@ -25,7 +26,7 @@ export const SHORT_DIR = join(CONTENT, 'short');
 export const NOTES_DIR = join(CONTENT, 'notes');
 
 const WORDS_PER_MINUTE = 230;
-const MARKER = /^<!--\s*figure\s+(\d+)\s*-->$/;
+const MARKER = /^<!--\s*(?:figure\s+(\d+)|optic)\s*-->$/;
 
 // Typing is plain and printing is not: straight quotes are turned here, and a
 // number is tied to its unit so the two never part at the end of a line. Code
@@ -77,7 +78,7 @@ export function compileArticle(markdown) {
     const m = line.trim().match(MARKER);
     if (m) {
       chunks.push(buffer.join('\n'));
-      figures.push(Number(m[1]));
+      figures.push(Number(m[1] ?? 0));
       buffer = [];
     } else {
       buffer.push(line);

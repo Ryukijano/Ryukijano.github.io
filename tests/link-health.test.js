@@ -335,13 +335,13 @@ describe('the moving prints', () => {
   /** The heaviest supplied loop was 294 kB, at a fifth of the pixels. */
   const LOOP_CAP = 400_000;
 
-  it('puts all twenty-one supplied pictures somewhere on the site', () => {
+  it('puts all thirty-five supplied pictures somewhere on the site', () => {
     const seen = new Set();
     for (const { html } of pages) {
       for (const m of html.matchAll(/src="\/assets\/prints\/([a-z]+)(?:-still)?\.webp"/g)) seen.add(m[1]);
     }
     expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
-    expect(seen.size).toBe(21);
+    expect(seen.size).toBe(35);
   });
 
   it('has the supplied animation of each in both formats, light enough to load on a page', () => {

@@ -19,7 +19,7 @@ export default function ToolsPage() {
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
-        <PageHead title="Tools" print="signal">
+        <PageHead title="Tools" print="agate">
           <p className="head__lede">
             Software I have written, a drawing program to take apart in the page, and other people’s tools that I use.
           </p>

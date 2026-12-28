@@ -28,6 +28,10 @@ Then the cliff. At 16 MB, sequential access fell to 275.98 GB/s. By 64 MB it had
 
 <!-- figure 1 -->
 
+The same readings make a corridor. Walk in, and there is twice as much data at every gate.
+
+<!-- optic -->
+
 The order of the reads matters as much as the size of the data. Random reads at a 256 MB working set managed 30.45 GB/s, under a sixth of the sequential rate. Across the labs, how a kernel walked through memory made a sixfold difference on its own, more than how many threads I kept in flight.
 
 ## Unified memory is not free

@@ -100,7 +100,7 @@ export default function ResearchPage() {
       <SiteNav />
 
       <main id="main" tabIndex={-1} className="route">
-        <PageHead title="Research" print="cloud">
+        <PageHead title="Research" print="river">
           <p className="head__lede">{ACADEMIC_BIO.statement}</p>
           <p className="print__role">{ACADEMIC_BIO.role}</p>
           <p className="print__links">

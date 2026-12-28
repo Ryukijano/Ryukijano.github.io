@@ -22,3 +22,7 @@
 |<img src="thumbs/frames.webp" width="105" alt="frames">|Frames|[GIF](gifs/frames.gif) · [WebP](loops/frames.webp)|[JPG](source-images/1000492201.jpg)|
 |<img src="thumbs/memory.webp" width="105" alt="memory">|Memory|[GIF](gifs/memory.gif) · [WebP](loops/memory.webp)|[JPG](source-images/1000492202.jpg)|
 |<img src="thumbs/garden.webp" width="105" alt="garden">|Garden|[GIF](gifs/garden.gif) · [WebP](loops/garden.webp)|[JPG](source-images/1000492203.jpg)|
+
+Added on 28 December 2026, without animations, as `source-images/<name>.jpg`: moon,
+agate, reeds, torii, meadow, hall, harbour, tower, tiles, canal, crossing, offline,
+river and street. `scripts/make-prints.mjs` cuts them and gives each a motion mask.
