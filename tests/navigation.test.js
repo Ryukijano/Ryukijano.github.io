@@ -71,7 +71,7 @@ describe('resolveRoute', () => {
   it('still 404s a slug that never existed', () => {
     const route = resolveRoute('/work/not-a-project.html');
     expect(route.slug).toBe('not-a-project');
-    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/studio/not-a-drawing', '/studio/sunrise', '/nowhere']) {
+    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/studio/not-a-drawing', '/nowhere']) {
       expect(routeMeta(lost), lost).toMatchObject({ title: 'Not found · Gyanateet Dutta', canonical: null, noindex: true });
     }
   });

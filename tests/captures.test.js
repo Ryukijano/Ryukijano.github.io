@@ -148,12 +148,12 @@ describe('a drawing beside a chart', () => {
     }
   });
 
-  it('says which part of it was measured, and which was only drawn', () => {
+  it('says what was measured, and what is only an illustration', () => {
     const scope = (slug, n) => figures(slug)[n - 1].scope;
-    expect(scope('cuda-blackwell-labs', 2)).toMatch(/my own microbenchmarks on one DGX Spark, mostly single runs/);
-    expect(scope('cuda-blackwell-labs', 2)).toMatch(/the coast between readings is drawn/);
-    expect(scope('quantumforge', 2)).toMatch(/the times are not drawn/);
-    expect(scope('b3tt3r-3d-reconstruction', 1)).toMatch(/^A schematic, not output from B3tt3r/);
+    expect(scope('cuda-blackwell-labs', 2)).toMatch(/^My own microbenchmarks on one DGX Spark, mostly single runs/);
+    expect(scope('cuda-blackwell-labs', 2)).toMatch(/The coast between readings is a guess/);
+    expect(scope('quantumforge', 2)).toMatch(/One run on a local CPU/);
+    expect(scope('b3tt3r-3d-reconstruction', 1)).toMatch(/^An illustration, not output from B3tt3r/);
     expect(scope('quantum-buddies', 1)).toMatch(/not a result/i);
   });
 });

@@ -4,7 +4,7 @@ import { ACADEMIC_BIO } from './bio.js';
 export const ABOUT = {
   opening: [
     'I’m a researcher and engineer. I work on machine learning for systems that have to act, and on the computing underneath them. Some of it ends as a paper, some as software, and some as a hackathon entry.',
-    'I like to build a thing and then measure it, so the larger projects come with a number, and a note about what the number leaves out.',
+    'I like to build a thing and then measure it, and to say where the measurement stops.',
     'I would like my results to hold up when somebody else checks them, and my software to be used by somebody other than me.',
   ],
   now: [

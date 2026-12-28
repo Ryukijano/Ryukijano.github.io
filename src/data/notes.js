@@ -12,8 +12,6 @@ export const NOTES = [
       'How an interest in video games turned into one in graphics cards, then in learning machines, and then in making things that can act. Not in a straight line, and not all for the same reason.',
     photo: true,
     print: 'meadow',
-    scope:
-      'A personal account. Each number comes from the paper, write-up or repository linked beside it.',
   },
 ];
 

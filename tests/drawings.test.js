@@ -13,7 +13,6 @@ import { drawSvg } from '../scripts/draw-svg.mjs';
 import { DRAWINGS, drawing } from '../src/data/drawings.js';
 import { GALLERY_STUDIES } from '../src/data/figures.js';
 import { allProjects, projectFigures } from '../src/data/portfolio.js';
-import { EXAMPLE } from '../src/data/tools.js';
 import { STOCKS } from '../src/kinetic/sheet.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -30,12 +29,10 @@ const page = (path) => {
 const escaped = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 
 describe('the register', () => {
-  it('has an entry for every program but the one on the Tools page, and no other', () => {
+  it('has an entry for every program, and no other', () => {
     // One over a multiple of 2, 3, 5 and 6: the wall's last row is one drawing and an invitation.
     expect(hung.length % 30).toBe(1);
-    expect([...Object.keys(DRAWINGS), EXAMPLE.scene].sort()).toEqual(programs.sort());
-    expect(EXAMPLE.scene).toBe('sunrise');
-    for (const words of [EXAMPLE.name, EXAMPLE.alt]) expect(words).toMatch(/\S/);
+    expect(Object.keys(DRAWINGS).sort()).toEqual(programs.sort());
   });
 
   it.each(hung)('%s says what it is called, what it shows and what it may claim', async (id, { turns = 0, ...words }) => {
@@ -65,12 +62,11 @@ describe('the register', () => {
 describe('the stills', () => {
   const FOLDER = join(DIST, 'assets/drawings');
   const settings = (id) =>
-    Object.keys(STOCKS).flatMap((stock) => (DRAWINGS[id] ? [false, true] : [false]).map((small) => ({ stock, small, file: `${id}-${stock}${small ? '-small' : ''}.svg` })));
+    Object.keys(STOCKS).flatMap((stock) => [false, true].map((small) => ({ stock, small, file: `${id}-${stock}${small ? '-small' : ''}.svg` })));
 
   it('are printed four for each drawing, two stocks by two sizes, and none for nothing', () => {
-    // The example hangs on no wall, so nobody ever sees it small.
     const wanted = programs.flatMap((id) => settings(id).map(({ file }) => file));
-    expect(wanted).toHaveLength(4 * hung.length + 2);
+    expect(wanted).toHaveLength(4 * hung.length);
     expect(readdirSync(FOLDER).sort()).toEqual(wanted.sort());
   });
 
@@ -128,7 +124,6 @@ describe('where they hang', () => {
       expect(table, id).toContain(`<h2>${words.name}</h2>`);
       expect(table, id).toContain(escaped(words.caption));
       expect(table, id).toContain(escaped(words.scope));
-      expect(table, id).toContain(`/src/kinetic/scenes/${id}.js`);
       const home = homes.find(([scene]) => scene === id)?.[1];
       if (home) expect(table, id).toContain(`href="/work/${home.slug}"`);
       else expect(table, id).not.toContain('href="/work/');
@@ -151,11 +146,10 @@ describe('where they hang', () => {
     for (const [id] of hung) expect(wall, id).toContain(`src="/assets/drawings/${id}-light-small.svg" alt=""`);
   });
 
-  it('the 404 borrows a study, and says that it is decoration', () => {
+  it('the 404 borrows a study, and no project’s drawing', () => {
     const html = page('404');
     const [, id] = html.match(/src="\/assets\/drawings\/([\w-]+)-light\.svg"/);
     expect(studies).toContain(id);
     expect(homes.some(([scene]) => scene === id)).toBe(false);
-    expect(html).toContain('Decoration, not a result.');
   });
 });

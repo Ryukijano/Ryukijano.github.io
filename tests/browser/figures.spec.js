@@ -142,7 +142,7 @@ test.describe('the gallery', () => {
     }
     // The studies name themselves as studies.
     const scopes = await page.locator('.gallery .plate__scope').allTextContents();
-    expect(scopes.filter((s) => /Not a result/.test(s))).toHaveLength(3);
+    expect(scopes.filter((s) => /A drawing exercise/.test(s))).toHaveLength(3);
   });
 
   test('every drawing in it can be run and dragged, and the capture cannot', async ({ page }) => {

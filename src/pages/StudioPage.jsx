@@ -14,7 +14,6 @@ const [FIRST] = Object.keys(DRAWINGS);
 const FIGURE = 'Figure';
 /** The width and height of each sheet, as in `src/kinetic/plate.js`. */
 const SHEETS = { [FIGURE]: 8 / 5, '16:9': 16 / 9, '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16 };
-const SOURCE = 'https://github.com/Ryukijano/ryukijano.github.io/tree/main/src/kinetic';
 
 /** What was last set on the bench, kept while the reader goes from one to the next. */
 const kept = { sheet: FIGURE, paper: null };
@@ -146,14 +145,6 @@ function Bench({ id }) {
               </div>
             </dd>
           </div>
-          <div>
-            <dt>Program</dt>
-            <dd>
-              <a href={`${SOURCE}/scenes/${id}.js`} target="_blank" rel="noopener noreferrer">
-                {id}.js
-              </a>
-            </dd>
-          </div>
         </dl>
       </div>
     </section>
@@ -169,22 +160,13 @@ export default function StudioPage({ id = FIRST }) {
         <header className="studio__head">
           <h1 className="head__title">Kinetic Studio</h1>
           <p>
-            Thirty-one drawings, and the bench they were made on. Each is a small program that can draw any moment of itself,
-            so you can stop it, turn it, and take a frame or a film away with its caption attached.
+            Thirty-one drawings of the ideas in my projects. Stop one, turn it, and take a frame or a film away with you.
           </p>
         </header>
         <Bench key={id} id={id} />
         <section className="band" aria-labelledby="wall">
-          <div className="band__head">
-            <h2 id="wall">On the wall</h2>
-            <a href={`${SOURCE}/README.md`} target="_blank" rel="noopener noreferrer">
-              How one is written
-            </a>
-          </div>
-          <p className="band__lede for-pointers">
-            Run the pointer across one and it draws itself, from its first moment at the left edge to its last at the
-            right.
-          </p>
+          <h2 id="wall">On the wall</h2>
+          <p className="band__lede for-pointers">Run the pointer across one to play it.</p>
           <Wall current={id} />
         </section>
       </main>

@@ -30,7 +30,7 @@ export const DATA = {
             height: 352,
             alt: 'Three square cloths swing past a sphere side by side: the solver’s in blue, and two from networks, coloured by error. The networks’ cloths brighten from purple to yellow as the clip runs, and by the last frame both hang in a different shape from the solver’s.',
             caption: 'The same half second of cloth, three times: from the solver, and from the convolutional network after training one step ahead and four steps ahead. The brighter the colour, the further that frame’s step was from the one the solver would have taken.',
-            scope: 'One test clip and one random seed, slowed down, chosen to show the measurement. Its errors are well above the median. Relabelled from a figure in the repository.',
+            scope: 'One test clip and one random seed. Its errors are well above the median.',
           },
           {
             kind: 'image',
@@ -39,7 +39,7 @@ export const DATA = {
             height: 772,
             alt: 'A log-scale chart of the error of one step against frames into the rollout. From true states the network stays flat at about 0.4 mm. From its own states the error climbs from about 0.3 mm to between 26 and 44 mm at frame 32, lowest for the version trained four steps ahead.',
             caption: 'How far one step of the network is from one step of the solver. Started from the true cloth (dashed) it stays below half a millimetre. Started from its own last state (solid) it climbs all the way.',
-            scope: 'The convolutional network only. Medians over 190 test clips, averaged over three seeds. One panel of the repository’s chart, with larger labels.',
+            scope: 'The convolutional network only. Medians over 190 test clips, averaged over three seeds.',
           },
         ],
         tags: ["PyTorch", "XPBD", "Cloth simulation", "Transformer"],
@@ -198,7 +198,7 @@ export const DATA = {
             height: 574,
             alt: 'The Xraybot page during a cube transfer. Two simulated robot arms meet over a dark table with a red cube between them; below is the overhead camera frame the policy saw, and on the right its 14 action values are plotted over 100 steps, marked “task solved”.',
             caption: 'ACT handing a cube from one arm to the other in the ALOHA simulator: the scene, the camera frame the policy was given, and the 100 actions it chose from it.',
-            scope: 'Three parts of one screenshot from Ryukijano/xraybot, cropped and set side by side. The checkpoint and simulator are LeRobot’s.',
+            scope: 'The checkpoint and simulator are LeRobot’s.',
           },
           {
             kind: 'image',
@@ -207,7 +207,7 @@ export const DATA = {
             height: 498,
             alt: 'A diagram of the Ora model folded into two rows of numbered layers: 27 identical vision blocks, and 32 language layers in eight groups of three recurrent layers and one attention layer. The later layers are shaded darkest.',
             caption: 'Ora’s 792 modules, folded: 27 vision blocks, then eight groups of three recurrent layers and one of attention. Deeper colour is a stronger response on this step.',
-            scope: 'Cropped from a screenshot in Ryukijano/xraybot. One step, log scale, each module relative to its neighbours. Ora is Amazon FAR’s model.',
+            scope: 'One step, log scale, each module relative to its neighbours. Ora is Amazon FAR’s model.',
           },
         ],
         tags: ["PyTorch", "LeRobot", "MuJoCo", "Isaac Sim"],
@@ -235,7 +235,7 @@ export const DATA = {
             height: 481,
             alt: 'One endoscopic frame in four rows, each beside three heat maps: patch norm, similarity to the centre, and change since the frame before.',
             caption: 'Frames from one dissection. Each row is a different set of features for the same frame: how strongly each patch responds, how alike it is to the centre, and how much it has changed since the frame before.',
-            scope: 'Selected frames from one sequence, with the recorder’s on-screen text blacked out. A diagnostic, not a measure of accuracy.',
+            scope: 'Selected frames from one sequence. A diagnostic, not a measure of accuracy.',
           },
         ],
         tags: ["DINOv2", "PyTorch", "self-supervised learning", "Jetson AGX Orin"]
@@ -439,7 +439,7 @@ export const DATA = {
             height: 180,
             alt: 'A PyBullet Ant robot with four coloured legs walking across a blue and white checkered floor.',
             caption: 'The PyBullet ant, five seconds of one run.',
-            scope: 'One recorded rollout from a course exercise, cropped and slowed to 8 frames a second.',
+            scope: 'One recorded rollout from a course exercise.',
           },
         ],
         tags: ["DQN", "REINFORCE", "A2C", "PPO", "ViZDoom", "PyBullet", "Unity ML-Agents"]

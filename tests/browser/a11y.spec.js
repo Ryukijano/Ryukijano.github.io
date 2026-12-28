@@ -65,7 +65,7 @@ for (const [name, path] of PAGES) {
     await settle(page);
     // Without this axe returns `incomplete` -- not a pass, not a failure --
     // for essentially all body text, because .atmo composites over it.
-    await page.addStyleTag({ content: '.atmo { display: none !important }' });
+    await page.addStyleTag({ content: '.atmo, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -80,7 +80,7 @@ for (const [name, path] of PAGES) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await settle(page);
-    await page.addStyleTag({ content: '.atmo { display: none !important }' });
+    await page.addStyleTag({ content: '.atmo, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])

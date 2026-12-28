@@ -149,9 +149,11 @@ export default function Optic({ id, strip = false }) {
               </div>
             </div>
           )}
-          <p className="caption">
-            {caption} <em>{scope}</em>
-          </p>
+          {caption ? (
+            <p className="caption">
+              {caption} <em>{scope}</em>
+            </p>
+          ) : null}
         </>
       )}
     </div>

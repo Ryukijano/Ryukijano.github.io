@@ -30,9 +30,8 @@ export default function FiguresPage() {
         <header>
           <h1 className="print__title">Pinned figures</h1>
           <p className="print__lede print__lede--muted">
-            Six figures from the projects, gathered on one sheet with the captions they have at home. The drawn ones run,
-            and each can be stopped and dragged. The last three are drawing exercises, not results. All thirty-one drawings
-            are in the <Link href="/studio">studio</Link>.
+            Six figures from the projects, and three drawing exercises. There are more in the{' '}
+            <Link href="/studio">studio</Link>.
           </p>
         </header>
 

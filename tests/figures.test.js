@@ -121,12 +121,11 @@ describe('the six case-study cards', () => {
 });
 
 describe('the three studies', () => {
-  it('caption each as a redrawn study, never a result', () => {
+  it('are called exercises, never results', () => {
     expect(GALLERY_STUDIES).toHaveLength(3);
     const html = page();
     for (const { scene, caption, scope, alt } of GALLERY_STUDIES) {
-      expect(caption, scene).toMatch(/redrawn from a reference picture/);
-      expect(scope, scene).toMatch(/Not a result/);
+      expect(scope, scene).toMatch(/^A drawing exercise\.$/);
       expect(html, scene).toContain(caption);
       expect(html, scene).toContain(scope);
       expect(html, scene).toContain(alt);
@@ -158,9 +157,9 @@ describe('the three studies', () => {
     }
   });
 
-  it('say above the program how each was drawn, under the numeral in its caption', () => {
-    for (const { scene, caption } of GALLERY_STUDIES) {
-      const [, numeral] = caption.match(/^Study (I+): /);
+  it('say above the program, and nowhere else, how each was drawn', () => {
+    for (const [i, { scene }] of GALLERY_STUDIES.entries()) {
+      const numeral = 'I'.repeat(i + 1);
       const [, note] = readFileSync(join(SCENES, `${scene}.js`), 'utf8').match(/\/\*\*\n([^]*?)\*\//);
       expect(note, scene).toMatch(new RegExp(`^ \\* Study ${numeral}\\. [A-Z]`));
       expect(note.length, scene).toBeGreaterThan(120);

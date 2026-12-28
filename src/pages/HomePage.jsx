@@ -121,15 +121,13 @@ export default function HomePage() {
             <Link href="/playground">More experiments</Link>
           </div>
           <p className="band__lede">
-            A model that predicts the next moment has to start from its own last answer. This is one cloth printed three
-            times, in three inks that add up to white. Where the copies agree it is white. Where they have drifted apart
-            it comes apart into colour.
+            A model that predicts the next moment has to start from its own last answer. Here are three copies of one
+            cloth. Where they agree it is white, and where they have drifted apart it splits into colour.
           </p>
           <Optic id="cloth" />
           <p className="caption">
             The networks in <Link href="/work/warpphysics">WarpPhysics</Link> have this problem, and so does any model that
-            plans from its own predictions. Every drawn figure on this
-            site can be taken apart in <Link href="/studio">the studio</Link>.
+            plans from its own predictions. There are more moving drawings in <Link href="/studio">the studio</Link>.
           </p>
         </section>
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Bloom from './components/Bloom';
 import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
 import { FETCHED } from './lib/pages';
@@ -58,7 +59,12 @@ function Routed() {
     document.title = routeMeta(path).title;
   }, [path]);
 
-  return <Page key={path} route={route} />;
+  return (
+    <>
+      <Bloom />
+      <Page key={path} route={route} />
+    </>
+  );
 }
 
 /** `path` is supplied at build time by the prerender step; in the browser it

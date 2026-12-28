@@ -39,7 +39,6 @@ test('a note loads directly and hydrates cleanly', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('From playing games to building systems');
   await expect(page.getByRole('heading', { level: 2, name: 'Teaching myself' })).toBeVisible();
   await expect(page.locator('.byline')).toHaveText('December 2026');
-  await expect(page.locator('.note > .pi-label').last()).toContainText(/^Scope: /);
   await page.waitForLoadState('networkidle');
   expect(errors).toEqual([]);
 });

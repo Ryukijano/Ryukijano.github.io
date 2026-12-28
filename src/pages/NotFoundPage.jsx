@@ -25,11 +25,7 @@ export default function NotFoundPage() {
         <figure className="plate">
           <Drawing figure={WAVES} />
           <figcaption className="plate__slip">
-            <span className="plate__slug">Drawn</span>
-            <span>
-              Thirteen lines of water, and no page under them.
-              <em className="plate__scope"> Decoration, not a result.</em>
-            </span>
+            <span>Thirteen lines of water, and no page under them.</span>
           </figcaption>
           <span className="plate__kento" aria-hidden="true" />
         </figure>

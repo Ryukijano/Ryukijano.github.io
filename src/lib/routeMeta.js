@@ -73,7 +73,7 @@ export function routeMeta(pathname) {
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'Open-source software by Gyanateet Dutta, a drawing program to edit in the page, and other people’s video tools worth knowing.',
+          'Open-source software by Gyanateet Dutta, and other people’s video tools worth knowing.',
         canonical: '/tools',
       };
 
@@ -81,7 +81,7 @@ export function routeMeta(pathname) {
       return {
         title: `Pinned figures · ${SITE_NAME}`,
         description:
-          'Six figures from Gyanateet Dutta’s projects, most of them drawing themselves, with their captions, and three drawing exercises.',
+          'Six figures from Gyanateet Dutta’s projects, and three drawing exercises.',
         canonical: '/figures',
       };
 
@@ -90,7 +90,7 @@ export function routeMeta(pathname) {
         return {
           title: `Kinetic Studio · ${SITE_NAME}`,
           description:
-            'Thirty-one drawings that draw themselves, from Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away with its caption attached.',
+            'Thirty-one moving drawings of the ideas in Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away.',
           canonical: '/studio',
         };
       }

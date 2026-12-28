@@ -77,12 +77,12 @@ describe('notes', () => {
     expect([...NOTE_ARTICLES].sort()).toEqual(noteFiles.map((f) => f.slice(0, -3)).sort());
   });
 
-  it('every note on disk has its title, date and scope line, and nothing else does', () => {
+  it('every note on disk has its title and date, and nothing else does', () => {
     // A note without data has no route; data without a note is a page with
     // no text.
     expect(NOTES.map((n) => n.slug).sort()).toEqual([...NOTE_ARTICLES].sort());
     for (const note of NOTES) {
-      for (const field of ['title', 'standfirst', 'date', 'scope']) {
+      for (const field of ['title', 'standfirst', 'date']) {
         expect(note[field], `${note.slug}: ${field}`).toBeTruthy();
       }
     }
@@ -105,7 +105,6 @@ describe('notes', () => {
     expect(page).toContain(`id="note-${slug}"`);
     expect(page).toContain(`href="/content/notes/${slug}.json"`);
     expect(page).toMatch(/class="note__body article"[\s\S]*?<p>/);
-    expect(page).toMatch(/class="pi-label">Scope: /);
     expect(existsSync(join(DIST, 'content', 'notes', `${slug}.json`))).toBe(true);
   });
 });

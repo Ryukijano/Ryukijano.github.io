@@ -312,7 +312,7 @@ test.describe('getting there', () => {
     expect(lost).toBe(2);
   });
 
-  for (const path of ['/studio/nothing-of-the-kind', '/studio/sunrise', '/work/nothing-of-the-kind']) {
+  for (const path of ['/studio/nothing-of-the-kind', '/work/nothing-of-the-kind']) {
     test(`${path} says that there is nothing there`, async ({ page, baseURL }) => {
       // GitHub Pages answers an unknown address with 404.html, and the preview
       // server does not, so it is given a hand.

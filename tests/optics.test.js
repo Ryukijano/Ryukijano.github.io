@@ -10,10 +10,10 @@ import { advance, apart, err } from '../src/optics/cloth.js';
 const DIST = resolve(import.meta.dirname, '..', 'dist');
 
 describe('the optics', () => {
-  it.each(Object.entries(OPTICS))('%s has a still, and words that say what it may claim', async (id, optic) => {
+  it.each(Object.entries(OPTICS))('%s has a still, and words for someone who cannot see it', async (id, optic) => {
     const { width, height, format } = await sharp(join(DIST, opticSrc(id))).metadata();
     expect([width, height, format]).toEqual([1600, 900, 'webp']);
-    for (const key of ['alt', 'caption', 'scope', 'reads']) expect(optic[key], key).toMatch(/\S{3}/);
+    for (const key of ['alt', 'reads']) expect(optic[key], key).toMatch(/\S{3}/);
     expect(optic.rule.start).toBeGreaterThanOrEqual(optic.rule.min);
     expect(optic.rule.start).toBeLessThanOrEqual(optic.rule.max);
   });

@@ -17,7 +17,9 @@ and it is not about itself.
 
 - **Work comes first.** Home runs: who this is; what they work on; selected work;
   how they got here; recent writing; one thing to play with; how to reach them.
-  Anything about how the site was made lives on Studio, Tools and Figures.
+  How the site and its pictures were made is not on the site at all: it is in this
+  repository. A caption says what a figure shows and, where it could be mistaken
+  for a result, that it is an illustration. `tests/voice.test.js` reads every page.
 - **No picture, paper, ink, print or frame as a metaphor** in the prose, and no
   artwork offered as the reason for a project. An artwork is there because the
   author likes it, and the copy does not explain it.
@@ -54,7 +56,7 @@ One name is used throughout, Gyanateet Dutta. The site once split the work
 between three handles; projects are now filed by subject (Graphics & Systems,
 AI & Robotics, Quantum Computing) and may belong to more than one.
 
-## Palette — nine tokens
+## Palette — twelve tokens
 
 | token | value | role |
 |---|---|---|
@@ -67,6 +69,7 @@ AI & Robotics, Quantum Computing) and may belong to more than one.
 | `--color-seal` | `#a8301b` | the artist's vermilion — the only accent |
 | `--color-seal-bright` | `#c8452c` | the seal chip only |
 | `--color-void` | `#000000` | the ground of an optic, on both stocks; no text goes on it |
+| `--color-bloom-deep`, `-sky`, `-ember` | `#3949ab`, `#7fa3e6`, `#d9694f` | the three glows behind the page, and nothing else |
 
 Measured contrast, and the floors the tests hold:
 
@@ -301,14 +304,10 @@ picture that leaves the site takes its evidence with it.
 **The wall** is all of them as postcards, on the studio page. It used to hang at
 home as well, where it was larger than the work it illustrated. They
 hold still until pointed at, and then follow the pointer from first moment to
-last. Its columns are 6, 5, 3 and 2. There are thirty-one drawings, so the last
-row is always one drawing and an invitation to write the next. Keep the count
-one over a multiple of 30, or rethink that row.
+last. Its columns are 6, 5, 3 and 2.
 
-**The Tools page** prints the whole program of the shortest drawing and lets the
-reader rewrite it. What they type runs in their own tab and goes nowhere. A
-mistake is named, a loop that never ends is stopped, and the last version that
-worked stays on the sheet.
+The Tools page used to print one drawing's program for the reader to rewrite. It
+went on 28 December 2026, with every other line about how the site is made.
 
 **Films** are rendered from the same programs by `video/`. A film leaves the site
 without the page that explains it, so every excerpt carries its scope too.
@@ -383,6 +382,22 @@ Dark stock: background `#101b2b`, raised sheet `#1a2938`, deep ground
 `#192333`, text `#efe9dc`, secondary text `#b9c0d0`, accent `#f28d76`.
 Text clears 12:1 against the raised sheet; secondary text clears 8:1.
 The raised sheet and the ink are tokens, never a CSS inversion of the image.
+
+## The bloom
+
+Added on 28 December 2026, at the owner's request, after Google's Neural
+Expressive style. Three round glows, far out of focus, drift behind every page:
+two blues from the top right and an ember from the bottom right. They are fixed to
+the window and outlive the page, so a link does not start them again.
+
+- They are radial gradients that only ever change their transform. There is no
+  `filter`, no canvas and no script but the Pause switch.
+- On the light stock they are tints of ink, and on the dark one they are light, so
+  each has its own strengths, and the dark blues are brighter.
+- The strengths are as high as reading allows. `tests/browser/bloom.spec.js` puts
+  every glow at the start, middle and end of its way, in all 27 combinations, and
+  the worst pixel must still give muted ink and the seal 4.5:1, and ink 7:1.
+- Pause and reduced motion hold them still.
 
 ## Interior atmosphere
 
@@ -519,7 +534,7 @@ column with no overlap and no tilt.
 
 Three study cards join them: a spiral tunnel, a field of wave lines and a
 circuit tree, each redrawn from a reference picture as a drawing like the rest.
-Each is captioned as a redrawn study, and its scope line says it is not a result.
+Each is called a drawing exercise.
 
 The rule this bends is *a figure sits after the prose that claims it, as
 evidence*. The gallery shows figures with no prose around them. It is allowed
@@ -527,7 +542,7 @@ for the same reason a collection is: every card keeps the caption and scope
 it carries at home, and the card points back to the case study that earns
 them — a second path to the same figures, not a replacement. The studies
 could be mistaken for results at a glance, which is why their scope lines say
-plainly that they are not.
+plainly what they are.
 
 ## Open
 

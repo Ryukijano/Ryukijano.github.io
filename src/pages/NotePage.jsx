@@ -55,8 +55,6 @@ export default function NotePage({ id }) {
         ) : null}
 
         {note.print ? <Print id={note.print} alt="A figure in black sits at a small wooden desk in a green meadow, typing at a beige computer under a wide blue sky." lens /> : null}
-
-        <p className="pi-label">Scope: {note.scope}</p>
       </article>
       <SiteFooter />
     </div>

@@ -13,8 +13,7 @@ export default function PlaygroundPage() {
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="Playground" print="harbour">
           <p className="head__lede">
-            Water to touch, and three ideas from my projects, small enough to run in your browser and simple enough to
-            break.
+            Water to touch, and three ideas from my projects to play with and break.
           </p>
         </PageHead>
 
@@ -34,8 +33,8 @@ export default function PlaygroundPage() {
           </p>
           <SurfaceCode />
           <p className="caption">
-            Bit-flip errors only, perfect checks, exact minimum-weight matching. Real devices have noisy checks. My{' '}
-            <Link href="/work/quantum-error-correction">error-correction experiments</Link> use Stim.
+            Bit flips only, with every check read correctly. Real devices are noisier, and there is more about them in my{' '}
+            <Link href="/work/quantum-error-correction">error-correction experiments</Link>.
           </p>
         </section>
 
@@ -47,9 +46,8 @@ export default function PlaygroundPage() {
           </p>
           <Burgers />
           <p className="caption">
-            Burgers’ equation on a ring, solved by finite volumes at 320 points. It is the first test problem in the{' '}
+            This is Burgers’ equation, the first test problem in the{' '}
             <Link href="/work/physics-informed-neural-networks">physics-informed network notebooks</Link> I learnt from.
-            No network runs here.
           </p>
         </section>
 
@@ -61,9 +59,8 @@ export default function PlaygroundPage() {
           </p>
           <Tour />
           <p className="caption">
-            Best-improvement 2-opt. My 2022 preprint tried{' '}
-            <Link href="/work/hopfield-networks-and-tsp">Hopfield networks</Link> on the same problem. This is the simple
-            method, not that one.
+            My 2022 preprint tried <Link href="/work/hopfield-networks-and-tsp">Hopfield networks</Link> on the same
+            problem. This is a simpler method.
           </p>
         </section>
 
@@ -80,7 +77,7 @@ export default function PlaygroundPage() {
             </li>
             <li>
               <Link href="/studio">Kinetic Studio</Link>
-              <span>Thirty-one drawings that draw themselves, to stop, turn and take away</span>
+              <span>Thirty-one moving drawings from my projects</span>
             </li>
             <li>
               <Link href="/figures">Pinned figures</Link>
@@ -88,7 +85,7 @@ export default function PlaygroundPage() {
             </li>
             <li>
               <Link href="/tools">Tools</Link>
-              <span>Software I have written, and a drawing whose program you can change</span>
+              <span>Software I have written, and some I use</span>
             </li>
           </ul>
         </section>

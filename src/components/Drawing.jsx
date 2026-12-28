@@ -110,11 +110,6 @@ export function Wall({ current, close = false }) {
           </Link>
         </li>
       ))}
-      <li className="wall__own">
-        <p>
-          The next one could be yours. <Link href="/tools">Change a drawing’s program</Link> and it redraws as you type.
-        </p>
-      </li>
     </ul>
   );
 }

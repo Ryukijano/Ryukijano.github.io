@@ -103,6 +103,10 @@
   --color-seal-bright: #c8452c;
   /* The ground of an optic, on both stocks. Only light goes on it. */
   --color-void: #000000;
+  /* The bloom behind the page. Never text, and never on anything but the page. */
+  --color-bloom-deep: #3949ab;
+  --color-bloom-sky: #7fa3e6;
+  --color-bloom-ember: #d9694f;
 }
 
 /* 1.25 modular scale on a 17px body. */
@@ -150,6 +154,8 @@ html[data-theme='dark'] {
   --color-rule: rgba(239, 233, 220, 0.18);
   --color-seal: #f28d76;
   --color-seal-bright: #f28d76;
+  --color-bloom-deep: #4a63e0;
+  --color-bloom-sky: #6f9cf5;
 }
 
 @layer base {
@@ -262,6 +268,96 @@ html[data-theme='dark'] {
 @keyframes route-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* --------------------------------------------------------- bloom */
+
+/* Three glows a long way out of focus, behind every page and fixed to the
+   window. They are gradients and not blurs, and only their transforms move, so
+   the browser paints each once. How strong each may be is set by the muted ink,
+   which has to clear 4.5:1 on the deepest of them: tests/browser/bloom.spec.js
+   measures it. */
+.bloom {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bloom i {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  opacity: var(--strength);
+  background: radial-gradient(
+    closest-side,
+    var(--glow),
+    color-mix(in srgb, var(--glow) 82%, transparent) 20%,
+    color-mix(in srgb, var(--glow) 46%, transparent) 42%,
+    color-mix(in srgb, var(--glow) 17%, transparent) 64%,
+    color-mix(in srgb, var(--glow) 4%, transparent) 84%,
+    transparent
+  );
+  animation: drift var(--time) ease-in-out infinite alternate;
+}
+
+.bloom i:nth-child(1) {
+  --glow: var(--color-bloom-sky);
+  --size: 92vmax;
+  --strength: 0.25;
+  --time: 34s;
+  --to: -14vw, 8vh;
+  top: -46vmax;
+  right: -24vmax;
+}
+
+.bloom i:nth-child(2) {
+  --glow: var(--color-bloom-deep);
+  --size: 64vmax;
+  --strength: 0.05;
+  --time: 26s;
+  --to: -14vw, 16vh;
+  top: -30vmax;
+  right: 14vmax;
+}
+
+.bloom i:nth-child(3) {
+  --glow: var(--color-bloom-ember);
+  --size: 62vmax;
+  --strength: 0.18;
+  --time: 41s;
+  --to: -16vw, -6vh;
+  bottom: -32vmax;
+  right: -20vmax;
+}
+
+/* Light on a dark page, where before it was ink on a pale one. */
+html[data-theme='dark'] .bloom i:nth-child(1) {
+  --strength: 0.16;
+}
+
+html[data-theme='dark'] .bloom i:nth-child(2) {
+  --strength: 0.25;
+}
+
+html[data-theme='dark'] .bloom i:nth-child(3) {
+  --strength: 0.19;
+}
+
+.bloom[data-still='true'] i {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  to { transform: translate(var(--to)) scale(1.18); }
+}
+
+@media print {
+  .bloom {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------- atmosphere */
@@ -1105,13 +1201,7 @@ figcaption a {
  * bug — report it rather than tuning it.
  */
 
-/* ---------------------------------------------------------- shared idioms */
 
-.pi-label {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-}
 
 /* ------------------------------------------------------------ note sheet */
 
@@ -1135,11 +1225,6 @@ figcaption a {
   border-top: var(--hairline);
 }
 
-/* The scope line closes the sheet. */
-.note > .pi-label:last-child {
-  max-width: var(--measure-read);
-  margin-top: var(--space-6);
-}
 
 /* ======================================================== end paper-ink */
 
@@ -1415,13 +1500,7 @@ figcaption a {
   }
 }
 
-.wall__own {
-  grid-column: 2 / -1;
-  align-self: center;
-  max-width: 22rem;
-}
-
-.wall li:not(.wall__own) a {
+.wall a {
   display: block;
   font-family: var(--font-sans);
   font-size: var(--step--1);
@@ -1598,89 +1677,6 @@ figcaption a {
   .bench__record a {
     min-height: 44px;
     line-height: 44px;
-  }
-}
-
-/* The workbench: a program and its drawing, side by side. */
-
-.workbench {
-  margin-top: var(--space-6);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-5) 3.5rem;
-  align-items: start;
-}
-
-.workbench__sheet .drawing {
-  border: var(--hairline);
-}
-
-.workbench__code {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3) var(--space-4);
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-}
-
-.workbench label {
-  grid-column: 1 / -1;
-  color: var(--color-ink-muted);
-}
-
-.workbench textarea {
-  grid-column: 1 / -1;
-  width: 100%;
-  padding: var(--space-4);
-  overflow: auto;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
-  border-radius: 0;
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1.75;
-  tab-size: 2;
-  white-space: pre;
-  resize: vertical;
-}
-
-.workbench__code button {
-  align-self: start;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.workbench__code button:hover {
-  color: var(--color-seal);
-}
-
-.workbench__code button:disabled {
-  visibility: hidden;
-}
-
-@media (max-width: 999px) {
-  .workbench {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The picture first: it is what the program is about. */
-  .workbench__sheet {
-    order: -1;
-  }
-
-  /* Smaller than this and a phone zooms the page when the reader taps it. */
-  .workbench textarea {
-    font-size: 1rem;
-  }
-
-  .workbench__code button {
-    min-height: 44px;
   }
 }
 
