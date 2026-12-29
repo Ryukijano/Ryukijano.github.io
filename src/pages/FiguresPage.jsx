@@ -28,7 +28,8 @@ export default function FiguresPage() {
         <header>
           <h1 className="print__title">Pinned figures</h1>
           <p className="print__lede print__lede--muted">
-            Six figures from the projects, and three drawing exercises. There are more in the{' '}
+            Six figures from the projects, away from the text that explains them, and three drawing exercises. There
+            are more in the{' '}
             <Link href="/studio">studio</Link>.
           </p>
         </header>

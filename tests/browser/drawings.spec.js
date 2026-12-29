@@ -9,6 +9,13 @@ import { DRAWINGS } from '../../src/data/drawings.js';
 import { PLATE } from '../../src/data/plate.js';
 import walk from '../../src/kinetic/scenes/quantum-walk.js';
 import { SAME, hold, off, picture, settle, since, stepAt, transport } from './live.js';
+import { SELECTED } from '../../src/data/selected.js';
+import { findProject, projectFigures } from '../../src/data/portfolio.js';
+
+/** The picks whose figure is a drawing rather than a recording. */
+const DRAWN_PICKS = SELECTED.filter(
+  ({ slug, figure = 1 }) => projectFigures(findProject(slug))[figure - 1]?.kind === 'drawing',
+);
 
 const CASE = '/work/city-of-london-quantum-hackathon';
 const WALK = DRAWINGS['quantum-walk'].name;
@@ -357,9 +364,10 @@ test.describe('left to play', () => {
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
     await page.goto('/');
     const picks = page.locator('.pick__figure');
-    await expect(picks).toHaveCount(5);
-    // The other two show something recorded.
-    await expect(picks.locator('.drawing')).toHaveCount(3);
+    // However many picks there are, each has a figure, and the ones that are
+    // not drawings show something recorded.
+    await expect(picks).toHaveCount(SELECTED.length);
+    await expect(picks.locator('.drawing')).toHaveCount(DRAWN_PICKS.length);
     await expect(picks.locator('.run')).toHaveCount(0);
     const ids = await picks.locator('.drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing));
     for (const id of ids) {

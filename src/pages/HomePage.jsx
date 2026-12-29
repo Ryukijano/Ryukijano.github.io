@@ -9,7 +9,7 @@ import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
 import { ABOUT } from '../data/about';
 import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
-import { DIRECTIONS, FOUNDATION } from '../data/directions';
+import { DIRECTIONS } from '../data/directions';
 import { KINDS, findProject, projectFigures, projectYear } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
 import { ALSO, SELECTED } from '../data/selected';
@@ -112,7 +112,6 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-          <p className="caption">{FOUNDATION.line}</p>
         </section>
 
         <section className="band" aria-labelledby="selected">
@@ -186,7 +185,7 @@ export default function HomePage() {
         <Optic id="water" strip />
 
         <section className="band" aria-labelledby="contact">
-          <h2 id="contact">Get in touch</h2>
+          <h2 id="contact">Where to find me</h2>
           <Contact />
           <p className="band__lede">
             My code and models are on{' '}

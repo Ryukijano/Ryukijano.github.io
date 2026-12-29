@@ -53,7 +53,7 @@ export default function WorkPage({ id: initial = null }) {
       <main id="main" tabIndex={-1} className="route work">
         <PageHead title="Work" print={YEAR_PRINTS[groups[0][0]]}>
           <p className="head__lede" role="status">
-            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, with the larger projects first in each year.'}
+            {subject ? DATA[subject].desc : 'Every project worth keeping: papers, software, experiments, hackathon entries and exercises, newest first, with the larger ones at the head of each year.'}
           </p>
           {subject ? null : (
             <p>

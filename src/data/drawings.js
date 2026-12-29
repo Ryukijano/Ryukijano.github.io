@@ -29,7 +29,7 @@ export const DRAWINGS = {
   stereo: {
     name: 'Pictures to mesh',
     alt: 'Two framed pictures of one small house, taken from two places, hang above it. Red threads run from the same five corners in each and meet in the middle, where the house stands again as a net of triangles, and turns.',
-    caption: 'A corner seen in two photographs lies where the two lines of sight cross. Find enough corners and the building can be pulled back out of the paper.',
+    caption: 'A corner seen in two photographs lies where the two lines of sight cross. Find enough corners and the whole building can be rebuilt from the pair.',
     scope: 'An illustration, not output from B3tt3r.',
   },
   branches: {

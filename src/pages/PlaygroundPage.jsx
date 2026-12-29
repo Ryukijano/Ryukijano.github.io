@@ -13,7 +13,7 @@ export default function PlaygroundPage() {
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="Playground" print="harbour">
           <p className="head__lede">
-            Water to touch, and three ideas from my projects to play with and break.
+            A pool to disturb, and three ideas from my projects to play with and break.
           </p>
         </PageHead>
 
@@ -85,7 +85,7 @@ export default function PlaygroundPage() {
             </li>
             <li>
               <Link href="/tools">Tools</Link>
-              <span>Software I have written, and some I use</span>
+              <span>My own software, and the two tools I use to make things move</span>
             </li>
           </ul>
         </section>

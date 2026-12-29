@@ -12,6 +12,7 @@ export const ARTICLES = [
   'h-cgqe-conditional-gqe',
   'agentic-structure-from-motion',
   'quantumforge',
+  'bradford-quantum-hackathon-2025',
   'dalton-mills-vr-reconstruction',
 ];
 

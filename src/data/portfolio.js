@@ -124,7 +124,7 @@ export const DATA = {
       {
         title: "BranchRT",
         kind: 'research',
-        desc: "A world model imagines many futures from one past. This lets them share the memory of it, and moves that memory with CUDA kernels raced against PyTorch’s own compiler.",
+        desc: "A world model imagines many futures from one past. BranchRT lets those futures share one copy of that past, and moves it with CUDA kernels raced against PyTorch’s own compiler.",
         link: "https://github.com/Ryukijano/branchrt",
         year: 2026,
         featured: true,
@@ -170,7 +170,7 @@ export const DATA = {
         desc: "Sends each request to the smallest model that can answer it, across Chrome, Android, iOS and a Pixel Watch, with the cloud as a last resort.",
         link: "https://github.com/Ryukijano/pcos-edge-agent",
         year: 2026,
-        role: "Author, public repository",
+        role: "All of it is mine except the quantised models, which are Google’s.",
         note: "Tested by its own suite of 235 Python regression tests and by Playwright specs. There is no public CI run and no user study yet, and the quantised models are Google’s checkpoints, not mine.",
         links: [
           { href: "https://github.com/Ryukijano/pcos-edge-agent", label: "Code" },
@@ -182,7 +182,7 @@ export const DATA = {
       {
         title: "CUDA Kernel Development",
         kind: 'learning',
-        desc: "Two first CUDA kernels, a convolution and a matrix transpose, and two small CUDA-Q circuits.",
+        desc: "My first two CUDA kernels, a convolution and a matrix transpose, and two small CUDA-Q circuits.",
         year: 2025,
         note: "Practice, not benchmarks. The measured work is in CUDA Blackwell Labs.",
         link: "https://github.com/Ryukijano/QuantumVice-M25-CUDAQuest",
@@ -194,7 +194,7 @@ export const DATA = {
   ai: {
     id: 'ai',
     title: "AI & Robotics",
-    desc: "Robot policies and world models, learning from surgical video, 3D reconstruction, and earlier work in generative models and reinforcement learning.",
+    desc: "Robot policies and world models, learning from surgical video, reconstruction from photographs, and earlier work in generative models and reinforcement learning.",
     projects: [
       {
         title: "Xraybot",
@@ -268,7 +268,7 @@ export const DATA = {
         desc: "Keeping hold of each surgical tool while the camera moves: a frozen DINOv2 encoder and one small predictor per track, on CholecTrack20.",
         link: "https://github.com/Ryukijano/Gyanateet_tracking",
         year: 2026,
-        role: "Author, public repository",
+        role: "My own project. The DINOv2 encoder it builds on is somebody else’s, and stays frozen.",
         note: "Code only so far. There is no tracking clip or benchmark score to show yet.",
         figure: drawing('tool-tracks'),
         tags: ["DINOv2", "DETR", "CholecTrack20"]
@@ -293,7 +293,7 @@ export const DATA = {
       {
         title: "Causal-JEPA reproduction",
         kind: 'reproduction',
-        desc: "I re-ran the main claims of a world-model paper. The theory held up. The headline gains did not reproduce on my setup.",
+        desc: "An independent re-run of a world-model paper, claim by claim, logged in the open. The theory held; the gains the paper reports did not appear on my setup.",
         link: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking",
         year: 2026,
         role: 'An independent reproduction. I re-ran four of the paper’s claims and logged every run. The paper and its checkpoint are the authors’.',
@@ -546,19 +546,21 @@ export const DATA = {
       { 
         title: "Bradford Quantum Hackathon 2025",
         kind: 'hackathon',
-        desc: "Can a quantum model built for language tell a promoter from ordinary DNA? A hackathon attempt with lambeq and Quixer, and first place in the healthcare track.",
-        link: "https://quantumbradford2025.com/", 
+        desc: "Can a quantum Transformer tell a promoter from ordinary DNA? Quixer and lambeq pointed at a genomics problem, and a careful account of why the classifier did not learn.",
+        link: "https://quantumbradford2025.com/",
         links: [
           { href: "https://quantumbradford2025.com/", label: "Hackathon" },
           { href: "https://github.com/Quantum-Buddies/bradford_hackathon_gene_sequencing", label: "Code" },
+          { href: "https://arxiv.org/abs/2406.04305", label: "Quixer paper" },
         ],
         year: 2025,
         featured: true,
         featuredOrder: 1,
-        role: 'Competitor, Quantum Buddies',
-        note: "The labels were synthetic, and the model scored 52.2% on its test set, where guessing gives 50%. The place was for the entry as a whole, and does not mean that the classifier works.",
+        role: 'Competitor, Quantum Buddies. I wrote the lambeq encoder, the preprocessing and the Quixer training pipeline.',
+        found: 'The model scored 52.2% on its test set, where guessing gives 50%, and 99.99% on the data it was trained on. A logistic regression on the whole sequence reached 61.5%.',
+        note: "The sequences were generated at random with promoter motifs injected, not taken from a genome, and the labels followed those motifs. The placing was for the entry as a whole and does not mean the classifier works.",
         figure: drawing('promoter'),
-        tags: ["lambeq", "Quixer", "GRCh38"]
+        tags: ["lambeq", "Quixer", "torchquantum"]
       },
       { 
         title: "YQuantum 2025 (Yale)",
@@ -609,11 +611,11 @@ export const DATA = {
       {
         title: "Quantum Error Correction",
         kind: 'software',
-        desc: "Syndrome-Net: one place to build error-correcting codes, simulate their noise in Stim, and compare the decoders that have to clean up after it.",
+        desc: "Syndrome-Net: build an error-correcting code, run its noise through Stim, and set the decoders that have to clean up after it against each other.",
         note: "Simulator work with established codes. I have not published a trained decoder or a benchmark from it.",
         link: "https://github.com/Ryukijano/syndrome-net",
         year: 2026,
-        role: "Author, public repository",
+        role: "I wrote the harness. The codes and the decoders inside it are the established ones.",
         links: [
           { href: "https://github.com/Ryukijano/syndrome-net", label: "Syndrome-Net" },
           { href: "https://github.com/Ryukijano/quantum-error-correction", label: "Earlier experiments" },

@@ -38,7 +38,7 @@ The order of the reads matters as much as the size of the data. Random reads at 
 
 The shared 128 GB invites you to stop thinking about where data lives. Projects 18 to 20 test whether you can get away with it, measuring bandwidth through unified memory, atomics shared between CPU and GPU, and the cost of a page fault.
 
-In my deep-dive run, memory from `cudaMalloc` read at 241.5 GB/s. Managed memory with no hints read at 164.9 GB/s. Adding `cudaMemAdvise` and prefetching brought it to 165.5 GB/s, so the hints did not close the gap. Even on a unified machine, how you allocate still matters.
+In my deep-dive run, memory from `cudaMalloc` read at 241.5 GB/s, and managed memory with no hints at 164.9 GB/s. Adding `cudaMemAdvise` and prefetching brought it to 165.5 GB/s, so the hints did not close the gap. Even on a unified machine, how you allocate still matters.
 
 Two practical notes from this part:
 
@@ -52,7 +52,7 @@ Several labs are about seeing what the compiler and the runtime actually do:
 - **CUDA to PTX to SASS** (Project 03): the same kernel followed down through each representation.
 - **Occupancy and stalls** (Project 04).
 - **Streams, events and asynchronous allocation** (Project 07). The version with pinned memory and non-blocking streams finished in 2.87 ms, which the lab records as 165 times faster than its baseline.
-- **CUDA Graphs** (Project 08), where capturing the same work as a graph gave a 1.86× speedup (44.9 ms), and **conditional and while graphs** (Project 12).
+- **CUDA Graphs** (Project 08), where capturing the same work as a graph made it 1.86 times faster (44.9 ms), and **conditional and while graphs** (Project 12).
 - **CUPTI tracing** (Project 13). Hardware counter sampling is blocked on this system with `ERR_NVGPUCTRPERM`, so tracing through CUPTI was the way to see inside a run.
 - **An NVDEC decode pipeline** (Project 09) and **a PSI stall monitor** (Project 21) for the system around the GPU.
 
@@ -60,7 +60,7 @@ Several labs are about seeing what the compiler and the runtime actually do:
 
 The compute half of the plan climbs down the precision ladder.
 
-Project 05 races five ways of doing a matrix multiply. At 4096 × 4096, cuBLAS reached 17.9 TFLOP/s against 1.22 for the naive kernel, 14.7 times faster. Project 10 writes an FP16 tensor-core multiply without cuBLAS. My naive WMMA kernel reached about 14 TFLOP/s at 2048³, where cuBLAS reached about 83. That gap is what a library's tiling and pipelining are worth.
+Project 05 races five ways of doing a matrix multiply. At 4096 × 4096, cuBLAS reached 17.9 TFLOP/s against 1.22 for the naive kernel, 14.7 times faster. Project 10 writes an FP16 tensor-core multiply without cuBLAS. My naive WMMA kernel reached about 14 TFLOP/s at 2048³, against about 83 for cuBLAS. That gap is what a library's tiling and pipelining are worth.
 
 Project 06 goes through the precisions cuBLASLt offers on this chip. FP8 (E4M3) reached about 150 TFLOP/s at 4096², and NVFP4 (E2M1) about 350 TFLOP/s. Those are library numbers, not mine.
 

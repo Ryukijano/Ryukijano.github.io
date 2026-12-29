@@ -2,7 +2,7 @@ Structure-from-motion rebuilds a scene in 3D from ordinary photographs. It finds
 
 The usual answer is a better matcher. This project tries something else: a small multimodal model that decides *how* to handle each pair. Which tool should it call, on which part of the picture, and when should it give up on a match that looks wrong? The idea is Gabriele Berton's, posted publicly on LinkedIn on 3 July 2026 as number 11 of his research ideas. The implementation is mine.
 
-So far the agent loses. On 50 hard validation pairs it succeeds on 62%, and running LoFTR directly, with no agent at all, succeeds on 88%.
+So far the agent loses. On 50 hard validation pairs it succeeds on 62%. LoFTR run directly, with no agent at all, succeeds on 88%.
 
 ## What the agent can do
 
@@ -19,9 +19,9 @@ Each attempt is capped at 10 tool calls and 15 turns, so it cannot grind its way
 
 ## How it is rewarded
 
-The reward follows what structure-from-motion cares about, which is getting the camera pose right. The main term asks whether the recovered pose is within 5°, 10° and 20° of the truth, and averages the three answers. That is a coarse stand-in for pose AUC, the standard measure. Smaller terms reward the number of inliers and correctly formatted tool calls, and a penalty discourages invalid ones.
+The reward follows what structure-from-motion cares about: getting the camera pose right. The main term asks whether the recovered pose is within 5°, 10° and 20° of the truth, and averages the three answers. That is a coarse stand-in for pose AUC, the standard measure. Smaller terms reward the number of inliers and correctly formatted tool calls, and a penalty discourages invalid ones.
 
-My first design charged a small cost for every call. The current one uses an accumulative tool coefficient instead, taken from PyVision-RL, which shapes tool use over the whole attempt.
+My first design charged a small cost for every call. The current one uses an accumulative tool coefficient taken from PyVision-RL, which shapes tool use over the whole attempt.
 
 ## How it was trained
 
@@ -39,7 +39,7 @@ The run reached its two-day limit at about step 200, before it had converged.
 
 Before training anything, I checked whether a capable model could simply be prompted to use the tools well. On a small synthetic set of hard pairs it could not. The zero-shot agent averaged 8.9 inliers, against 12.4 for calling a matcher directly.
 
-A second check, on 12 real MegaDepth pairs, showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. It had been given tools and was not using them. That is why I went to reinforcement learning and not to a longer prompt.
+A second check, on 12 real MegaDepth pairs, showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. It had been given tools and was not using them. So I went to reinforcement learning rather than to a longer prompt.
 
 ## After training: still behind
 

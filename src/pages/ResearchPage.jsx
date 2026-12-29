@@ -3,7 +3,8 @@ import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { ACADEMIC_BIO, ACADEMIC_PROFILES } from '../data/bio';
-import { DIRECTIONS, FOUNDATION } from '../data/directions';
+import { DIRECTIONS } from '../data/directions';
+import { QUESTIONS } from '../data/questions';
 import { CV_URL, findProject } from '../data/portfolio';
 import { MILESTONES, PUBLICATIONS } from '../data/publications';
 import Link from '../lib/Link';
@@ -121,21 +122,15 @@ export default function ResearchPage() {
             <ul role="list" className="texts texts--wide">
               {DIRECTIONS.map((direction) => (
                 <li key={direction.title}>
-                  <h3 className="texts__title">{direction.question}</h3>
+                  <h3 className="texts__title">{QUESTIONS[direction.title].question}</h3>
                   <div>
-                    <p>{direction.detail}</p>
+                    <p>{QUESTIONS[direction.title].detail}</p>
                     <Projects label="Now" slugs={direction.now} />
                     <Projects label="Earlier" slugs={direction.earlier} />
                   </div>
                 </li>
               ))}
             </ul>
-          </section>
-
-          <section className="print__section">
-            <h2>{FOUNDATION.title}</h2>
-            <p>{FOUNDATION.detail}</p>
-            <Projects label="Projects" slugs={FOUNDATION.projects} />
           </section>
 
           {PAPERS.map(({ heading, type }) => (

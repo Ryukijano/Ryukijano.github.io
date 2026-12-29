@@ -22,11 +22,25 @@ export const SELECTED = [
     text: 'How much can a model learn about a procedure before anyone labels a frame? This one starts from unlabelled endoscopy, because expert labels are scarce. The paper is at IEEE ISBI 2026.',
   },
   {
+    slug: 'bradford-quantum-hackathon-2025',
+    title: 'A quantum Transformer let loose on DNA',
+    number: '52.2%',
+    scope: 'on the test set, against 50% for guessing and 99.99% on its training data; the sequences were generated, not read from a genome',
+    text: 'Quixer puts every word in its window into one superposition instead of an attention matrix. We asked it to find the switch that turns a gene on, then worked out why it could not: the signal lay outside the short window a simulated quantum model can afford.',
+  },
+  {
     slug: 'causal-jepa-reproduction',
     title: 'Checking a world-model paper',
     number: '49.3%',
     scope: 'of Push-T plans worked with the authors’ own checkpoint, where the paper reports 88.7%; my setup may differ from theirs',
     text: 'Four of the Causal-JEPA paper’s claims, run again in public. The theory held up. The headline gains did not reproduce.',
+  },
+  {
+    slug: 'h-cgqe-conditional-gqe',
+    title: 'A Transformer that writes quantum circuits',
+    number: '0.15 mHa',
+    scope: 'from exact on H₂ at its usual bond length; on larger molecules the circuits do not reliably beat where they start',
+    text: 'Choosing a circuit for a molecule is a design problem, so we had a model read the molecule and write one. It works end to end, and stops working as soon as the molecule gets interesting.',
   },
   {
     slug: 'warpphysics',
@@ -50,11 +64,6 @@ export const ALSO = [
     slug: 'dalton-mills-vr-reconstruction',
     title: 'A burnt mill, rebuilt in VR',
     text: 'Dalton Mills in Keighley was gutted by fire in 2022. We rebuilt it for the Science Museum Group’s Congruence Engine, from a 3D model made with ten photographs. I built the pipeline that finds shape from so few.',
-  },
-  {
-    slug: 'h-cgqe-conditional-gqe',
-    title: 'A Transformer that writes quantum circuits',
-    text: 'It comes within 0.15 mHa of exact on H₂. On larger molecules it does not reliably beat its starting point. Built with Quantum Buddies.',
   },
   {
     slug: 'yquantum-2025-yale',

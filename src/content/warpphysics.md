@@ -1,4 +1,4 @@
-A cloth simulator does the same small job over and over. Given where every point of the cloth is and how fast it is moving, it works out where they will all be one sixtieth of a second later, then does it again. Suppose a neural network could learn that one step. It would be a simulator made of matrix multiplications, which GPUs are good at, and you could differentiate through it, which helps when you want to plan or fit parameters.
+A cloth simulator does the same small job over and over. Given where every point of the cloth is and how fast it is moving, it works out where they will all be one sixtieth of a second later, then does it again. Suppose a neural network could learn that one step. It would be a simulator made of matrix multiplications, which GPUs are good at, and one you could differentiate through, which helps when you want to plan or fit parameters.
 
 The hard part is the "again". Left to run, the network soon stops seeing true states. It sees its own last answers, with small errors in them, and has to carry on from there.
 

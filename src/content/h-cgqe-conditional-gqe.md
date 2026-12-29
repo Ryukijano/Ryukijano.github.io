@@ -1,6 +1,6 @@
 Finding the ground-state energy of a molecule is one of the jobs quantum computers are meant to be good at. Before you can run anything, though, you have to choose a circuit, and it has to be short enough to survive today's noisy hardware and expressive enough to reach the right state. For the Mitsubishi Chemical Group and AIST track of the 2026 Global Industry Challenge, our team, Quantum Buddies, built H-cGQE to learn that choice from the molecule itself.
 
-It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it does not yet reliably move off the starting line. This is how it was built, what it has managed, and what is still open.
+It works from end to end, and it finds the right circuit for the smallest molecule. On larger ones it does not yet reliably move off the starting line.
 
 ## From GQE to a conditioned GQE
 
@@ -26,7 +26,7 @@ Training has two stages.
 
 The reward is mostly energy, with smaller terms for entanglement (0.1), circuit depth (0.05), commuting structure (0.05) and diversity (0.2). An optional quality-diversity mode, QD-GRPO, keeps a MAP-Elites archive: a 10 × 10 grid over entanglement density and circuit depth that holds the best circuit found in each cell. It adds a novelty bonus that decays from 1.0 to 0.1 over training, so early exploration gives way to exploitation.
 
-Each proposed circuit still needs its rotation angles. L-BFGS-B tunes them, cheaply during training (three to five iterations) and fully for evaluation (200 iterations, tolerance 10⁻¹⁰). Simulation ran on CUDA-Q, on NVIDIA L40S GPUs on the AIRE cluster and B200s through qBraid, behind a cache of more than 24,000 computed energies.
+Each proposed circuit still needs its rotation angles. L-BFGS-B tunes them, cheaply during training (three to five iterations) and fully for evaluation (200 iterations, tolerance 10⁻¹⁰). Simulation ran on CUDA-Q, on NVIDIA L40S GPUs, and on B200s through qBraid, behind a cache of more than 24,000 computed energies.
 
 ## Where it works: H₂
 
@@ -42,7 +42,7 @@ On hydrogen, the smallest molecule there is, the model found something. These ar
 | 1.5 Å | 87.28 | 19.93 |
 | 2.0 Å | 164.85 | 66.54 |
 
-Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside it. Every circuit pairs a word such as `XYYX`, which moves both electrons at once, with a word of `Z`s. (The figure shows the one for 0.74 Å.) The error left at the longer bond lengths belongs to the optimiser and not to the circuits: tune the same five to convergence, and every one of them reaches the exact energy.
+Chemical accuracy is usually taken as 1.6 mHa, and three of the five are inside it. Each circuit pairs a word such as `XYYX`, which moves both electrons at once, with a word of `Z`s. (The figure shows the one for 0.74 Å.) The error left at the longer bond lengths belongs to the optimiser and not to the circuits: tune the same five to convergence, and every one of them reaches the exact energy.
 
 ## Where it stops for now: anything larger
 

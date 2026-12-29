@@ -1,4 +1,4 @@
-QuantumForge began as a holiday exercise: a quantum-circuit simulator written from scratch in Rust. It is a statevector simulator with a Python bridge, so a circuit written for Qiskit can run on it, plus two small variational algorithms built on top.
+QuantumForge began as a holiday exercise: a quantum-circuit simulator written from scratch in Rust. It is a statevector simulator with a Python bridge, so a circuit written for Qiskit can run on it, and two small variational algorithms sit on top.
 
 It will not replace Qiskit Aer, and the benchmarks below show exactly where it stops keeping up.
 
@@ -14,7 +14,7 @@ The gate set covers what most textbook circuits need:
 - rotations and phases: RX, RY, RZ, P and the general U3;
 - controlled: CX, CY, CZ and the Toffoli (CCX).
 
-Each gate kernel is a straight loop over the state, run with Python's global interpreter lock released so the Python side is not blocked while Rust works. The loops themselves are serial; rayon is used elsewhere in the workspace, not yet on the statevector path. Parallel gate application is the obvious next step.
+Each gate kernel is a straight loop over the state, run with Python's global interpreter lock released so the Python side is not blocked while Rust works. The loops themselves are serial; rayon is used elsewhere in the workspace, not yet on the statevector path.
 
 There is also a small noise module: Pauli channels simulated with Monte Carlo trajectories, general Kraus operators on a density matrix, and correlated Pauli noise. The amplitude-damping channel is tested against Qiskit's own implementation.
 

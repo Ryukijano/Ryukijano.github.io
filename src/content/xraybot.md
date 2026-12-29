@@ -48,7 +48,7 @@ Each declares what it reads and produces. If the cameras, state or actions do no
 
 The parts often cannot share a Python environment, so they can run as separate processes or on separate machines. Messages are JSON and raw array bytes, never pickled objects, because unpickling a message can run whatever code is in it. Both ends prove that they hold a shared key without sending it.
 
-Time also needed care. Physics advances only while actions are being played, unless you let it run, so a slow model pauses the world and the scene does not drift while it thinks.
+Time needed care too. Physics advances only while actions are being played, unless you let it run, so a slow model pauses the world instead of letting the scene drift while it thinks.
 
 ## Does it change the policy?
 

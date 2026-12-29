@@ -32,7 +32,7 @@ The study tried more than this. The project's final report also lists PERF, whic
 
 The result runs in Unreal Engine as a virtual-reality experience on a PC headset. You move around the mill and pick objects up with your own hands, which the headset tracks. Voiceovers in a Yorkshire accent, synthesised with Coqui XTTS, tell you about the place.
 
-It was team work. Alex Neish, Yuan Gao and I were the three current or recent students on the study, over about two months. Simon Popple and Alex Butterworth, both co-investigators on the Congruence Engine, guided it, and it was meant to inform their work on the aesthetics and ethics of using AI to bring the past back. HELIX gave us the machines and advice. The [final report](https://zenodo.org/records/14770779) names the five of us under investigation 32, and the [study's repository](https://github.com/congruence-engine/Aesthetics-of-AI-Reconstruction) lists the others who contributed.
+It was teamwork. Alex Neish, Yuan Gao and I were the three current or recent students on the study, over about two months. Simon Popple and Alex Butterworth, both co-investigators on the Congruence Engine, guided it, and it was meant to inform their work on the aesthetics and ethics of using AI to bring the past back. HELIX gave us the machines and advice. The [final report](https://zenodo.org/records/14770779) names the five of us under investigation 32, and the [study's repository](https://github.com/congruence-engine/Aesthetics-of-AI-Reconstruction) lists the others who contributed.
 
 ## The trouble with a good guess
 
@@ -51,4 +51,4 @@ I do not think the answer is to refuse the tools. Without them there would be a 
 - It needs a headset connected to a PC. People who tried it were mostly positive, and asked for a standalone version and more accessible controls.
 - Using it to teach younger visitors about the building raises ethical questions of its own, which we noted and did not settle.
 
-The study's report expects reconstruction of this kind to replace photogrammetry for quick jobs. That may be so. It makes it more important to keep the photographs next to the model, so that the next person can see what we had to go on.
+The study's report expects reconstruction of this kind to replace photogrammetry for quick jobs. That may be so. If it is, keeping the photographs beside the model matters all the more, so that the next person can see what we had to go on.

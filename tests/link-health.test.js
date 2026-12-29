@@ -17,7 +17,8 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { DIRECTIONS, FOUNDATION } from '../src/data/directions.js';
+import { DIRECTIONS } from '../src/data/directions.js';
+import { QUESTIONS } from '../src/data/questions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
 import { PLATE } from '../src/data/plate.js';
 import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
@@ -415,8 +416,16 @@ describe('what kind of work each project is', () => {
     }
   });
 
+  it('gives every line of work its question and its longer account', () => {
+    expect(Object.keys(QUESTIONS)).toEqual(DIRECTIONS.map(({ title }) => title));
+    for (const { question, detail } of Object.values(QUESTIONS)) {
+      expect(question.endsWith('?')).toBe(true);
+      expect(detail.length).toBeGreaterThan(120);
+    }
+  });
+
   it('and the lines of work and the milestones point only at real ones', () => {
-    const slugs = [...DIRECTIONS.flatMap(({ now, earlier }) => [...now, ...earlier]), ...FOUNDATION.projects, ...MILESTONES.map(({ slug }) => slug)];
+    const slugs = [...DIRECTIONS.flatMap(({ now, earlier }) => [...now, ...earlier]), ...MILESTONES.map(({ slug }) => slug)];
     expect(slugs.filter((slug) => !findProject(slug))).toEqual([]);
   });
 });
@@ -477,7 +486,9 @@ describe('the selected work on the home page', () => {
     const stated = {
       xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
+      'bradford-quantum-hackathon-2025': ['52.2%', '52.2%'],
       'causal-jepa-reproduction': ['49.3%', '49.3%'],
+      'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
       warpphysics: ['1 mm', 'about a millimetre'],
       branchrt: ['2.3×', '2.3 times faster'],
     };

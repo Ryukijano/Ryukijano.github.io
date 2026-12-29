@@ -16,7 +16,7 @@ Language-model servers already do this when they sample several answers to one p
 
 Before writing any CUDA I profiled a step of the rollout on a DGX Spark. It was a synthetic loop with the shape of a 22-million-parameter robot world model, 128 futures at a time.
 
-It took 767 ms, and more than half of that was rotary position encoding. The Python was working out the same tables of sines and cosines again at every layer, and the cache was being joined into a new tensor each time it grew. Computing the tables once and writing the cache in place brought the step to 329 ms. That is 2.3 times faster, with no new kernel at all.
+It took 767 ms, and more than half of that was rotary position encoding. Python was working out the same tables of sines and cosines over again at every layer, and joining the cache into a new tensor each time it grew. Computing the tables once and writing the cache in place brought the step to 329 ms, 2.3 times faster, with no new kernel at all.
 
 What was left for a kernel was smaller and easier to see: 75 ms a step, 23% of the time, spent rotating keys and appending them to the cache.
 
@@ -47,10 +47,10 @@ The wins are for one layout, with the cache in one piece and 128 values to a gro
 
 > A kernel is worth writing for what the compiler cannot see.
 
-The compiler is very good at one tidy loop over one tidy array. It does not know that a hundred futures share a past. That is the part I think is worth building, and it is the part that is still unfinished.
+The compiler is very good at one tidy loop over one tidy array. It does not know that a hundred futures share a past. That is the part I think is worth building, and the part that is still unfinished.
 
 ## Where it stands
 
 It is early. The Rust runtime keeps its books correctly in its own tests, with a stand-in for the GPU. The piece that joins it to the CUDA kernels is not written yet, and refuses to run rather than pretend. No real robot model has planned with it, so I cannot say what sharing saves from end to end.
 
-That is the next measurement: one real checkpoint, the same plans chosen with and without the shared cache, and the time for the whole step.
+The next measurement is one real checkpoint, the same plans chosen with and without the shared cache, and the time for the whole step.
