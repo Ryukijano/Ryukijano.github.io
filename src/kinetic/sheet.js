@@ -142,10 +142,13 @@ export function canvasSurface(ctx) {
   const set = (alpha) => {
     ctx.globalAlpha = alphas.at(-1) * alpha;
   };
-  const font = ({ size, face, weight, italic }) => {
+  const letterIn = ({ size, face, weight, italic }) => {
     const cut = `${italic ? 'italic ' : ''}${weight} 20px ${FACES[face]}`;
     faces.add(cut);
-    return cut.replace('20px', `${size}px`);
+    ctx.font = cut.replace('20px', `${size}px`);
+    // The letters as they were drawn, where they fall. Fitted to whole pixels
+    // they come out heavier and wider than they are on the still.
+    ctx.textRendering = 'geometricPrecision';
   };
   return {
     faces,
@@ -195,13 +198,13 @@ export function canvasSurface(ctx) {
     },
     text(string, x, y, { size, fill, anchor, face, weight, italic, alpha }) {
       set(alpha);
-      ctx.font = font({ size, face, weight, italic });
+      letterIn({ size, face, weight, italic });
       ctx.textAlign = anchor === 'middle' ? 'center' : anchor;
       ctx.fillStyle = fill;
       ctx.fillText(string, x, y);
     },
     measure(string, style) {
-      ctx.font = font(style);
+      letterIn(style);
       return ctx.measureText(string).width;
     },
     open({ at, scale, turn, alpha, clip }) {
