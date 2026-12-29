@@ -183,7 +183,7 @@ which `tests/link-health.test.js` measures. Nineteen came with an animation, 180
 460px wide. `scripts/make-loops.py` reads the motion out of each one and gives it to
 the full picture: the surf, sky and grids are pulled the same way, and birds, petals
 and sparks are laid over. Fifteen came without one, and in eleven of the nineteen
-only something small moved. For those `scripts/make-motion.py` moves the picture
+only something small moved. In the two on Home everything did, the sword and the boats too. For those `scripts/make-motion.py` moves the picture
 itself, the way what it shows would move: water ripples, clouds drift, trains follow
 their lines, flowers sway. The result is a silent video of two to eight seconds and
 under a megabyte.

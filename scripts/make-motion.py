@@ -1,12 +1,12 @@
-"""Makes loops for the pictures that came without one, and gives more to eleven
+"""Makes loops for the pictures that came without one, and gives more to those
 whose own loop barely moves.
 
     pip install numpy opencv-python-headless    (and ffmpeg on the path)
     python3 scripts/make-motion.py [print ...]
 
 Each picture moves the way what it shows would move: water ripples, clouds drift,
-flowers sway, light runs along a circuit. Nothing is drawn that is not in the
-picture. Every motion takes a whole number of turns in the loop, so the last
+flowers sway, light runs along a circuit. Hardly anything is drawn that is
+not in the picture: a glint on water, a lit cell on a board. Every motion takes a whole number of turns in the loop, so the last
 frame leads into the first. It reads the deployed stills, and writes over what
 scripts/make-loops.py writes, so run it after that.
 """
@@ -79,6 +79,14 @@ class Picture:
         return sum(size * np.sin(TAU * (kx * self.x + ky * self.y - turns * t + at)) for kx, ky, turns, size, at in waves)
 
 
+def inside(p, soft, *shapes):
+    """1 inside the shapes and 0 outside, with an edge `soft` widths wide. Points are in widths."""
+    field = np.zeros(p.shape, np.float32)
+    for shape in shapes:
+        cv2.fillPoly(field, [np.round(np.float32(shape) * p.w).astype(np.int32)], 1)
+    return blur(field, soft * p.w)
+
+
 def over(base, top, mask):
     return base + (top - base) * mask[..., None]
 
@@ -122,14 +130,14 @@ def tower(p, t):
     out = p.art.copy()
     front = 1 - np.clip(sky + p.cloud, 0, 1)
     out = over(out, p.blue, np.clip(sky + p.cloud, 0, 1) * above)
-    for size, top, copies, turns, flip in ((0.62, 0.055, 3, 1, False), (0.36, 0.20, 4, 1, True), (0.42, 0.36, 3, 1, False)):
+    for size, top, copies, turns, flip, start in ((0.66, 0.03, 2, 1, False, 0.1), (0.34, 0.27, 2, 1, True, 0.62), (0.26, 0.13, 3, 1, True, 0.35), (0.48, 0.40, 2, 1, True, 0.45)):
         ch, cw = (round(v * size) for v in p.cut.shape[:2])
         cut, mask = cv2.resize(p.cut, (cw, ch), interpolation=cv2.INTER_AREA), cv2.resize(p.cutmask, (cw, ch), interpolation=cv2.INTER_AREA)
         if flip:
             cut, mask = cut[:, ::-1], mask[:, ::-1]
         round_trip = p.w + 1.6 * cw
         for k in range(copies):
-            at = ((k + t * turns) / copies % 1) * round_trip - 1.3 * cw
+            at = (((k + t * turns) / copies + start) % 1) * round_trip - 1.3 * cw
             shift = np.float32([[1, 0, at], [0, 1, top * p.w]])
             here = cv2.warpAffine(cut.copy(), shift, (p.w, p.h), flags=cv2.INTER_LINEAR)
             seen = cv2.warpAffine(mask.copy(), shift, (p.w, p.h), flags=cv2.INTER_LINEAR)
@@ -456,6 +464,54 @@ def canopy(p, t):
     return over(p.art, p.moved(0.011 * wind, 0.007 * lift), leaves)
 
 
+def pine(p, t):
+    """The sea rolls, the branches and the grass sway, the moon glows. The figure keeps still, and the sword straight."""
+    if not hasattr(p, "sea"):
+        p.sea = inside(
+            p, 0.006,
+            [(0.64, 1.108), (1.01, 1.108), (1.01, 1.79), (0.90, 1.79), (0.80, 1.60), (0.72, 1.49), (0.62, 1.44), (0.53, 1.34), (0.46, 1.25), (0.52, 1.215), (0.63, 1.205)],
+            [(0.0, 1.12), (0.24, 1.115), (0.21, 1.27), (0.16, 1.35), (0.155, 1.47), (0.05, 1.45), (0.07, 1.30), (0.0, 1.22)],
+        ) * smooth(p.y, 1.10, 1.13)
+        p.grass = inside(p, 0.01, [(0, 1.49), (0.14, 1.52), (0.22, 1.62), (0.42, 1.68), (0.62, 1.70), (0.72, 1.80), (0, 1.80)])
+        p.needles = smooth(-p.y, -0.80, -0.55) * (1 - inside(p, 0.01, [(0.91, 0), (1.01, 0), (1.01, 0.36), (0.91, 0.36)]))
+        p.moon = np.exp(-(((p.x - 0.632) ** 2 + (p.y - 0.869) ** 2) / 0.085**2))
+    near = smooth(p.y, 1.1, 1.6)
+    swell = p.ripple(t, [(1.6, 5.0, 1, 1, 0), (-2.4, 8.0, 1, 0.5, 0.3)]) * (0.3 + near)
+    sea = p.flowing(t, -0.030 - 0.035 * near, 0.004 + 0.012 * near)
+    p.art, still = sea, p.art
+    sea = p.moved(0.008 * swell + 0.004 * p.ripple(t, [(3, 24, 2, 1, 0)]), 0.009 * swell)
+    p.art = still
+    out = over(still, sea, p.sea)
+    wind = p.ripple(t, [(0.9, 0.6, 1, 1, 0), (2.6, -1.4, 2, 0.4, 0.2)])
+    rustle = p.ripple(t, [(13, 8, 3, 1, 0), (-17, 11, 2, 0.7, 0.4)])
+    out = over(out, p.moved((0.010 * wind + 0.002 * rustle), 0.004 * wind + 0.002 * rustle), p.needles)
+    blades = p.ripple(t, [(3.2, 1, 2, 1, 0), (9, 4, 3, 0.4, 0.3)])
+    out = over(out, p.moved(0.007 * blades, 0.001 * blades), p.grass)
+    glow = p.moon * (0.55 + 0.45 * np.sin(TAU * t))
+    return out + glow[..., None] * np.float32([8, 24, 110])
+
+
+def cove(p, t):
+    """The supplied surf, with the cloud drifting behind the headland. The boats and the rocks keep still."""
+    if not hasattr(p, "still"):
+        p.still = cv2.imread(str(OUT / "cove.webp")).astype(np.float32)
+        headland = inside(p, 0.003, [(0.28, 0.68), (0.36, 0.645), (0.47, 0.60), (0.60, 0.53), (0.72, 0.485), (0.86, 0.475), (0.92, 0.44), (1.01, 0.41), (1.01, 0.68)])
+        p.sky = smooth(-p.y, -0.665, -0.655) * smooth(p.y, 0.10, 0.25) * (1 - headland)
+        # The sky as it is behind the headland, so that what drifts there is cloud.
+        behind = cv2.dilate((headland > 0.02).astype(np.uint8), np.ones((9, 9)))
+        p.air = cv2.inpaint(p.still.astype(np.uint8), behind, 5, cv2.INPAINT_TELEA).astype(np.float32)
+        p.boats = inside(p, 0.01, [(0.34, 1.42), (0.90, 1.40), (1.01, 1.45), (1.01, 1.80), (0, 1.80), (0, 1.63), (0.30, 1.56), (0.36, 1.50)], [(0.78, 1.30), (1.01, 1.28), (1.01, 1.45), (0.88, 1.38)])
+    film, p.art = p.art, p.still
+    out = over(film, p.still, p.boats)
+    bend = 0.3 * noise(p.shape, 5, 7)
+    billow = p.ripple(t, [(2.2, 1.5, 1, 1, bend)]), p.ripple(t, [(1.7, -2.4, 1, 1, bend + 0.25)])
+    out = over(out, p.moved(0.030 * np.sin(TAU * t) + 0.007 * billow[0], 0.007 * billow[1], p.air), p.sky)
+    sea = smooth(p.y, 0.675, 0.69) * smooth(-p.y, -0.88, -0.84)
+    glint = np.maximum(p.ripple(t, [(3, 38, 2, 1, 0.8 * noise(p.shape, 14, 4)), (-5, 57, 3, 0.8, noise(p.shape, 6, 3))]) - 1.25, 0)
+    p.art = film
+    return out + (sea * 110 * glint)[..., None]
+
+
 def supplied(name, size):
     """The frames of the loop that came with a picture, as scripts/make-loops.py rebuilds them."""
     spec = importlib.util.spec_from_file_location("loops", Path(__file__).with_name("make-loops.py"))
@@ -470,24 +526,27 @@ def supplied(name, size):
     return frames, each / 1000 * len(frames)
 
 
-SECONDS = dict(tower=8, river=6, moon=8, meadow=5, offline=5, shore=6, torii=4, hall=4)
+SECONDS = dict(tower=8, river=6, moon=8, pine=6, meadow=5, offline=5, shore=6, torii=4, hall=4)
+# How often a supplied loop goes round while the rest of the picture goes round once.
+TURNS = dict(cove=4)
 # How much harder to press the ones that are all fine detail.
 COARSER = dict(garden=3, harbour=5, canal=9, ridges=9, rail=4, tower=6, tiles=6, agate=4, moon=4, reeds=3, meadow=3, river=2, shore=2)
 
 if __name__ == "__main__":
-    FAINT = [canopy, contact, dusk, garden, orbit, paint, palms, rail, ridges, signal, wires]
-    ALL = [agate, canal, crossing, hall, harbour, meadow, moon, offline, reeds, river, shore, street, tiles, torii, tower, *FAINT]
+    SUPPLIED = [canopy, contact, cove, dusk, garden, orbit, paint, palms, rail, ridges, signal, wires]
+    ALL = [agate, canal, crossing, hall, harbour, meadow, moon, offline, reeds, river, shore, street, tiles, torii, tower, pine, *SUPPLIED]
     chosen = [f for f in ALL if f.__name__ in sys.argv[1:]] or ALL
     for make in chosen:
         name = make.__name__
         p = Picture(name)
         w, h = p.w // 2 * 2, p.h // 2 * 2
-        film, seconds = supplied(name, (p.w, p.h)) if make in FAINT else (None, SECONDS.get(name, 5))
-        count = round(seconds * RATE)
+        film, seconds = supplied(name, (p.w, p.h)) if make in SUPPLIED else (None, SECONDS.get(name, 5))
+        turns = TURNS.get(name, 1)
+        count = round(seconds * turns * RATE)
         raw = bytearray()
         for k in range(count):
             if film:
-                p.art = film[k * len(film) // count].astype(np.float32)
+                p.art = film[k * turns * len(film) // count % len(film)].astype(np.float32)
             raw += np.clip(make(p, k / count)[:h, :w], 0, 255).astype(np.uint8).tobytes()
         raw = bytes(raw)
         take = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(RATE), "-i", "-"]
