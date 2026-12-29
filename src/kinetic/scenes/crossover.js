@@ -83,7 +83,7 @@ export default {
         const tall = h * scale;
         const size = Math.max(18, lerp(0.34, 0.52, settled) * tall);
         const y = Math.max(sheet[2][1] - lerp(0.24, 0.5, settled) * tall + 0.34 * size, 9 + 0.7 * size);
-        s.text(MEET, (sheet[0][0] + sheet[1][0]) / 2, y, { size, face: 'serif', italic: true, anchor: 'middle', fill: 'paper', alpha: out > 0 && n > now ? move(out, 0.6, 0.4) * on : on, always: true });
+        s.text(MEET, (sheet[0][0] + sheet[1][0]) / 2, y, { size, face: 'serif', italic: true, anchor: 'middle', fill: 'paper', alpha: out > 0 && n > now ? move(out, 0.6, 0.4) * on : on });
       }
     }
 
@@ -94,6 +94,6 @@ export default {
     const slip = box(24, 320, s.measure(count, face) + 34, 56);
     s.fill(slip, 'paper', { alpha: on });
     s.line(slip, { close: true, w: 2.2, alpha: on });
-    s.text(count, 41, 363, { ...face, alpha: on, always: true });
+    s.text(count, 41, 363, { ...face, alpha: on });
   },
 };

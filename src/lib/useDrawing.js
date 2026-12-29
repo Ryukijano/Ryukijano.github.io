@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchScene } from '../kinetic';
-import { askFor, audition, giveWay, useMotion, useTheme } from './motion';
+import { audition, useMotion, useTheme } from './motion';
 
 /** Puts the playhead at `t` without asking React, sixty times a second. */
 export function mark(rail, t) {
@@ -16,13 +16,10 @@ export const beatAt = ({ beats }, t) => beats.reduce((found, { at }, k) => (at <
  * One live drawing and what the reader has asked of it.
  *
  * It plays while it can be seen well, unless the reader wants stillness or has
- * stopped it. Where there are more than may move at once they take turns, a
- * whole loop each, and stop on the still. One with no Play button of its own is
- * `pointed` at instead, and moves while the pointer is on it. Stopping or starting one drawing is about
- * that drawing; the switch in the footer is about all of them, and takes back
- * whatever was said before it.
+ * stopped it. Stopping or starting one drawing is about that drawing; the switch
+ * in the footer is about all of them, and takes back whatever was said before it.
  */
-export function useDrawing(id, { paper, pointed = false } = {}) {
+export function useDrawing(id) {
   const box = useRef(null);
   const rail = useRef(null);
   const player = useRef(null);
@@ -35,13 +32,9 @@ export function useDrawing(id, { paper, pointed = false } = {}) {
   const [asked, setAsked] = useState({ motion, playing: null });
   if (asked.motion !== motion) setAsked({ motion, playing: null });
   const playing = lead && (asked.playing ?? motion);
-  const onPlay = (next) => {
-    setAsked({ motion, playing: next });
-    if (next) askFor(setLead);
-  };
+  const onPlay = (next) => setAsked({ motion, playing: next });
 
-  const theme = useTheme();
-  const stock = paper ?? theme;
+  const stock = useTheme();
   const latest = useRef(stock);
   useEffect(() => {
     latest.current = stock;
@@ -62,7 +55,6 @@ export function useDrawing(id, { paper, pointed = false } = {}) {
           mark(rail.current, t);
           setBeat(beatAt(found, t));
         },
-        onRound: () => giveWay(setLead),
       });
       setKnobs(settings(found));
       setBeat(beatAt(found, found.still));
@@ -88,28 +80,12 @@ export function useDrawing(id, { paper, pointed = false } = {}) {
   useEffect(() => audition(box.current, setLead), []);
 
   useEffect(() => {
-    if (!pointed) return undefined;
-    // The whole entry it stands in is one link, so that is what is pointed at.
-    const host = box.current.closest('li') ?? box.current;
-    const point = ({ type, pointerType }) => pointerType === 'mouse' && askFor(type === 'pointerenter' ? setLead : null);
-    host.addEventListener('pointerenter', point);
-    host.addEventListener('pointerleave', point);
-    return () => {
-      host.removeEventListener('pointerenter', point);
-      host.removeEventListener('pointerleave', point);
-    };
-  }, [pointed]);
-
-  useEffect(() => {
     if (playing) player.current?.play();
     else player.current?.stop();
   }, [playing, scene]);
 
   return {
     box,
-    player,
-    scene,
-    stock,
     /** Everything the transport under it needs. */
     controls: {
       rail,

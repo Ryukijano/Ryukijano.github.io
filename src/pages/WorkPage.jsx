@@ -6,6 +6,7 @@ import SiteNav from '../components/SiteNav';
 import { DATA, KINDS, SUBJECTS, allProjects, isFeatured, projectYear, withinYear } from '../data/portfolio';
 import { YEAR_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
+import { unbroken } from '../lib/unbroken';
 
 const PROJECTS = allProjects();
 const FILTERS = [{ id: null, label: 'Everything' }, ...SUBJECTS].map((filter) => ({
@@ -83,7 +84,7 @@ export default function WorkPage({ id: initial = null }) {
                       {project.title}
                     </Link>
                     <span className="catalog__lane">{KINDS[project.kind]}</span>
-                    <p className="catalog__desc">{project.desc}</p>
+                    <p className="catalog__desc">{unbroken(project.desc)}</p>
                   </li>
                 ))}
               </ul>

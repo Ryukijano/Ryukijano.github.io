@@ -2,7 +2,7 @@
 
 The personal site of Gyanateet Dutta, who builds and studies intelligent systems:
 world models and robot policies, learning from surgical video, graphics and GPU
-computing, with earlier work in quantum algorithms.
+computing, and quantum computing.
 
 Live at **[ryukijano.github.io](https://ryukijano.github.io)**.
 
@@ -18,8 +18,7 @@ Graphics & Systems, AI & Robotics, and Quantum Computing.
 
 The method figures draw themselves. Each is a small program that is given a sheet
 of paper and a time, and draws that moment, so the same code plays on the page,
-prints its own still, hands over a frame or a film in the studio (`/studio`) and
-is rendered by Remotion. `src/kinetic/README.md` says how to write one.
+prints its own still and is filmed by Remotion. `src/kinetic/README.md` says how to write one.
 
 The large prints move too. A small WebGL shader animates each still, and the home
 print can be redrawn as pixels or wireframe. Everything pauses, and stays still
@@ -41,7 +40,7 @@ src/
   kinetic/       the drawings, and what runs, prints and films them
   optics/        the live WebGL2 pictures, and the stage they share
   lib/           navigation, pages, usePath, Link, routeMeta, motion, shaders
-  pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, …
+  pages/         Home, Work, CaseStudy, Research, Playground, Tools, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, SurfaceCode, …
   index.css      the whole design system, one file
 scripts/

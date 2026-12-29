@@ -13,7 +13,7 @@ test('nothing is requested from a third-party origin', async ({ page }) => {
     const host = new URL(r.url()).host;
     if (!host.startsWith('127.0.0.1') && !host.startsWith('localhost')) external.push(r.url());
   });
-  for (const route of ['/', '/work', '/research', '/playground', '/figures', '/studio', '/tools', '/work/aims-surgical-phase-detection', '/work/city-of-london-quantum-hackathon', '/notes/beige-pc']) {
+  for (const route of ['/', '/work', '/research', '/playground', '/tools', '/work/aims-surgical-phase-detection', '/work/city-of-london-quantum-hackathon', '/notes/beige-pc']) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
   }
@@ -121,17 +121,22 @@ test('recorded loops load with a still poster', async ({ page }) => {
   }
 });
 
-test('reduced motion stills carry a play chip that starts that loop, and no other', async ({ page }) => {
+test('under reduced motion a loop has a Play button that starts it, and no other, and stops it again', async ({ page }) => {
   // One route for the expensive painted-frames check; the swap itself is
   // the same mechanism on every loop.
   await page.goto('/work/deep-rl-and-hugging-face');
-  const sheet = page.locator('.plate__sheet--loop').first();
+  const figure = page.locator('.plate', { has: page.locator('.plate__sheet--loop') });
+  const sheet = figure.first().locator('.plate__sheet');
   const gif = sheet.locator('img');
-  const play = sheet.locator('.plate__play');
+  const play = figure.first().getByRole('button');
   await gif.scrollIntoViewIfNeeded();
-  await expect(play).toBeVisible();
+  await expect(play).toHaveText('Play');
+  // Beside the picture and not on it: some of them have lettering in every corner.
+  const [under, picture] = [await play.locator('..').boundingBox(), await sheet.boundingBox()];
+  expect(under.y).toBeGreaterThanOrEqual(picture.y + picture.height);
   await play.click();
-  await expect(play).toBeHidden();
+  await expect(play).toHaveText('Pause');
+  await expect(play).toBeFocused();
   await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/\.gif$/);
   const box = await sheet.boundingBox();
   const clip = { x: box.x, y: box.y, width: Math.min(box.width, 600), height: Math.min(box.height, 400) };
@@ -140,13 +145,20 @@ test('reduced motion stills carry a play chip that starts that loop, and no othe
   const b = await page.screenshot({ clip });
   expect(a.equals(b), 'loop should paint changing frames after play').toBe(false);
 
-  const other = page.locator('.plate__sheet--loop').nth(1);
+  const other = figure.nth(1);
   await other.scrollIntoViewIfNeeded();
-  await expect(other.locator('.plate__play')).toBeVisible();
+  await expect(other.getByRole('button')).toHaveText('Play');
   await expect.poll(() => other.locator('img').evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.webp$/);
+
+  await play.click();
+  await expect(play).toHaveText('Play');
+  await expect.poll(() => gif.evaluate((img) => img.complete && img.currentSrc)).toMatch(/-poster\.(webp|avif)$/);
+  // The switch in the footer speaks for all of them.
+  await page.getByRole('button', { name: 'Play the pictures' }).click();
+  await expect(figure.getByRole('button', { name: /^Pause/ })).toHaveCount(2);
 });
 
-test('the play chip stays hidden under normal motion', async ({ browser }) => {
+test('under normal motion a loop needs no Play button', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   await page.goto('/work/deep-rl-and-hugging-face');

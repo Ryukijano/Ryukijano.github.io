@@ -1,6 +1,6 @@
 /**
  * Layout assertions at the viewports where this design actually breaks: the
- * 899px breakpoint where the prints move above the text, and the 720px one
+ * 899px breakpoint where the text goes to one column, and the 720px one
  * where the bar takes two lines.
  */
 import { expect, test } from '@playwright/test';
@@ -23,15 +23,12 @@ const VIEWPORTS = [
 
 // The CUDA case study is a long-form article with an unbreakable PTX
 // mnemonic in it: the likeliest page to overflow a phone. The note's kicker
-// is a single flex row that does not wrap. Of the thirty benches in the studio,
-// the one for the warps has the longest label on its knob.
+// is a single flex row that does not wrap. Of the drawings, the one for
+// the warps has the longest label on its knob.
 const ROUTES = [
   '/',
   '/work',
   '/tools',
-  '/studio',
-  '/studio/warps',
-  '/figures',
   '/research',
   '/playground',
   '/writing',
@@ -40,6 +37,8 @@ const ROUTES = [
   '/work/aims-surgical-phase-detection',
   '/work/cuda-blackwell-labs',
   '/work/branchrt',
+  '/work/cuda-kernel-development',
+  '/work/pothole-detection-arxiv',
   '/work/city-of-london-quantum-hackathon',
   '/notes/beige-pc',
 ];
@@ -232,17 +231,46 @@ test.describe('hydration', () => {
   });
 });
 
+test('on Home two picks side by side are the same height, and fill their columns', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const all = await page.locator('.pick').evaluateAll((picks) =>
+    picks.slice(1).map((pick) => {
+      const box = pick.getBoundingClientRect();
+      const { left, right, height } = pick.querySelector('.pick__figure').getBoundingClientRect();
+      return { in: left - box.left, out: box.right - right, height: Math.round(height) };
+    }),
+  );
+  for (const pick of all) expect(pick).toEqual({ in: 0, out: 0, height: all[0].height });
+});
+
+test('the line under the water keeps to one line on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  const words = page.locator('.optic--strip .caption');
+  await words.scrollIntoViewIfNeeded();
+  expect(await words.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().height;
+  })).toBeLessThan(30);
+});
+
 test.describe('theme control', () => {
-  test('the wordmark and switch do not collide on a narrow phone', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/research');
-    await page.evaluate(() => document.fonts.ready);
-    const wordmark = await page.locator('.site-nav__wordmark').boundingBox();
-    const links = await page.locator('.site-nav__links').boundingBox();
-    const toggle = await page.locator('.site-nav__theme').boundingBox();
-    expect(wordmark.y + wordmark.height).toBeLessThanOrEqual(links.y);
-    expect(toggle.x + toggle.width).toBeLessThanOrEqual(320);
-  });
+  for (const width of [320, 360, 390]) {
+    test(`at ${width} the switch stands beside the name and the links keep to one line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto('/research');
+      await page.evaluate(() => document.fonts.ready);
+      const wordmark = await page.locator('.site-nav__wordmark').boundingBox();
+      const toggle = await page.locator('.site-nav__theme').boundingBox();
+      expect(toggle.x).toBeGreaterThan(wordmark.x + wordmark.width);
+      expect(toggle.x + toggle.width).toBeLessThanOrEqual(width);
+      const links = await page.locator('.site-nav__links a').evaluateAll((all) => all.map((link) => link.getBoundingClientRect().toJSON()));
+      expect(new Set(links.map(({ top }) => top)).size, 'the links are on more than one line').toBe(1);
+      expect(links[0].top).toBeGreaterThanOrEqual(Math.max(wordmark.y + wordmark.height, toggle.y + toggle.height));
+    });
+  }
 
   test('follows the system preference without a saved choice', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });

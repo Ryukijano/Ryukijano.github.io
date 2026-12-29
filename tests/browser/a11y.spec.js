@@ -2,8 +2,7 @@
  * axe-core on each distinct page type.
  *
  * Types, not every route: the case studies are one component rendering one data
- * shape, and so are the studio's thirty benches, so auditing them all costs five
- * times the runtime for no extra signal. Both viewport projects run, because the
+ * shape, so auditing them all costs five times the runtime for no extra signal. Both viewport projects run, because the
  * layout changes at 899px.
  *
  * WCAG 2.1 A + AA only. Not `best-practice`, whose `region` and
@@ -19,9 +18,7 @@ const PAGES = [
   ['work catalogue', '/work'],
   ['case study', '/work/aims-surgical-phase-detection'],
   ['case study with a live figure', '/work/city-of-london-quantum-hackathon'],
-  ['gallery', '/figures'],
-  ['studio', '/studio'],
-  ['studio with one drawing asked for', '/studio/quantum-walk'],
+  ['case study with recordings', '/work/pothole-detection-arxiv'],
   ['tools', '/tools'],
   ['note', '/notes/beige-pc'],
   ['research', '/research'],
@@ -106,7 +103,7 @@ test('lists keep their list semantics', async ({ page }) => {
   // Tailwind's preflight sets `list-style: none` on every ul, which drops the
   // `list` role in Safari/VoiceOver -- so a reader cannot tell where the
   // publication list starts or how long it is. role="list" restores it.
-  for (const path of ['/', '/work', '/research', '/writing', '/playground', '/studio', '/tools']) {
+  for (const path of ['/', '/work', '/research', '/writing', '/playground', '/tools']) {
     await page.goto(path);
     const uls = await page.locator('ul').count();
     const roled = await page.locator('ul[role="list"]').count();

@@ -32,7 +32,7 @@ describe('what the pages say', () => {
   });
 
   it('is never how the site or a picture was made', () => {
-    expect(pages.length).toBeGreaterThan(60);
+    expect(pages.length).toBeGreaterThan(45);
     const said = pages.flatMap((file) => {
       const text = readFileSync(file, 'utf8')
         .replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ')

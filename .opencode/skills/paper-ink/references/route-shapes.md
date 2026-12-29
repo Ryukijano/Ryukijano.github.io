@@ -1,8 +1,8 @@
 # The five new route shapes
 
-Markup and rules for the sections added in September 2026. CSS lives in
-`src/index.css` (paper-ink route shapes block). Nothing here needs a token
-that the stylesheet does not already define.
+Markup and rules proposed in September 2026. Only the note is on the site, and its CSS
+is under *the long note* in `src/index.css`; the others have none. Nothing here needs a
+token that the stylesheet does not already define.
 
 ---
 

@@ -35,7 +35,7 @@ Work filters can overlap. Link CV directly from the header as well. Inspect the 
 
 ## Artwork and handoff
 
-[Asset index](assets.md) · [GIF exports](gifs/) · [Animated WebPs](loops/) · [Still WebPs](thumbs/) · [Original JPGs](source-images/) · [Existing figure definitions](../src/data/figures.js) · [Existing diagrams](../media/)
+[Asset index](assets.md) · [GIF exports](gifs/) · [Animated WebPs](loops/) · [Still WebPs](thumbs/) · [Original JPGs](source-images/) · [Existing figure definitions](../src/data/drawings.js) · [Existing diagrams](../media/)
 
 The first eight WebP pairs are from the supplied ZIP. Twelve more have procedural motion. GIFs use a smaller palette and resolution for compatibility. Prefer the WebPs on the existing site. Confirm credits and reuse permissions before featuring collected artwork publicly.
 

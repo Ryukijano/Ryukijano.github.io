@@ -66,26 +66,24 @@ export default function PlaygroundPage() {
 
         <section className="band" aria-labelledby="more">
           <h2 id="more">Also here</h2>
-          <ul role="list" className="lines">
+          <ul role="list" className="texts texts--wide">
             <li>
-              <Link href="/work/cuda-blackwell-labs">A corridor of memory</Link>
-              <span>How fast a GPU copies data, as light that falls off a cliff</span>
+              <Link href="/work/cuda-blackwell-labs" className="texts__title">
+                A corridor of memory
+              </Link>
+              <p>How fast a GPU copies data, as light that falls off a cliff.</p>
             </li>
             <li>
-              <Link href="/work/dalton-mills-vr-reconstruction">A mill from ten photographs</Link>
-              <span>Take the photographs one at a time and watch it come into focus</span>
+              <Link href="/work/dalton-mills-vr-reconstruction" className="texts__title">
+                A mill from ten photographs
+              </Link>
+              <p>Take the photographs one at a time and watch it come into focus.</p>
             </li>
             <li>
-              <Link href="/studio">Kinetic Studio</Link>
-              <span>Thirty-two moving drawings from my projects</span>
-            </li>
-            <li>
-              <Link href="/figures">Pinned figures</Link>
-              <span>Six figures from the projects, and three drawing exercises</span>
-            </li>
-            <li>
-              <Link href="/tools">Tools</Link>
-              <span>My own software, and the two tools I use to make things move</span>
+              <Link href="/tools" className="texts__title">
+                Tools
+              </Link>
+              <p>My own software, and the two tools I use to make things move.</p>
             </li>
           </ul>
         </section>

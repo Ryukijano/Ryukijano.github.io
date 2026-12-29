@@ -17,10 +17,10 @@ function applyTheme(theme) {
 }
 
 const LINKS = [
-  { href: '/work', label: 'Work', also: ['/persona/'] },
+  { href: '/work', label: 'Work', also: ['/persona/', '/figures', '/studio'] },
   { href: '/research', label: 'Research', also: ['/academic'] },
   { href: '/writing', label: 'Writing', also: ['/notes/'] },
-  { href: '/playground', label: 'Playground', also: ['/studio', '/tools', '/figures'] },
+  { href: '/playground', label: 'Playground', also: ['/tools'] },
   { href: '/about', label: 'About', also: [] },
 ];
 

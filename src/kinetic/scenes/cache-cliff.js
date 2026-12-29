@@ -62,7 +62,6 @@ export default {
   id: 'cache-cliff',
   seconds: 15,
   still: 12.6,
-  small: { at: [0, 46] },
   beats: [
     { at: 0, say: 'Height is speed. Further right, there is more data to copy.' },
     { at: 1.4, say: 'The red line is 273 GB/s, all that the memory is rated for.' },

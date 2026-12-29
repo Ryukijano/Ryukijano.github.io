@@ -4,4 +4,4 @@ const scenes = import.meta.glob('./scenes/*.js', { import: 'default' });
 export const fetchScene = (id) => scenes[`./scenes/${id}.js`]();
 
 /** The still the build prints from the same program, one for each stock. */
-export const stillSrc = (id, stock, small) => `/assets/drawings/${id}-${stock}${small ? '-small' : ''}.svg`;
+export const stillSrc = (id, stock) => `/assets/drawings/${id}-${stock}.svg`;

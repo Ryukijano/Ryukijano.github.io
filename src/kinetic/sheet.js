@@ -17,22 +17,14 @@ export const FACES = {
   serif: '"Source Serif 4", Palatino, serif',
 };
 
-/** How a figure is drawn when it is shown the size of a postcard. */
-export const POSTCARD = { heavy: 1.8, quiet: true };
-
 const parts = new Map();
 const rgb = (hex) => {
   if (!parts.has(hex)) parts.set(hex, [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)));
   return parts.get(hex);
 };
 
-/**
- * What a drawing can do.
- *
- * `heavy` thickens every line and `quiet` drops the lettering, for a figure
- * shown the size of a postcard.
- */
-export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
+/** What a drawing can do. */
+export function makeSheet(surface, stock) {
   const inks = STOCKS[stock];
   const tone = (name) => inks[name] ?? name;
 
@@ -49,8 +41,8 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
     surface.path(trace, {
       fill: fill && tone(fill),
       stroke: stroke && tone(stroke),
-      w: w * heavy,
-      dash: dash?.map((n) => n * Math.sqrt(heavy)),
+      w,
+      dash,
       cap,
       join,
       alpha,
@@ -63,7 +55,6 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
   };
 
   return {
-    quiet,
     stock,
     mix,
     /** The paper with a fraction `p` of ink in it. */
@@ -94,17 +85,16 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
 
     /** `null` for the fill leaves a ring. */
     dot([x, y], r, fill = 'ink', style = {}) {
-      if (r > 0) shape((pen) => pen.arc(x, y, r * Math.sqrt(heavy), 0, 2 * Math.PI), { fill, ...style });
+      if (r > 0) shape((pen) => pen.arc(x, y, r, 0, 2 * Math.PI), { fill, ...style });
     },
 
     /** Many dots of one size and ink, laid down together. */
     dots(points, r, fill = 'ink', { alpha } = {}) {
       if (!points.length || r <= 0) return;
-      const size = r * Math.sqrt(heavy);
       shape((pen) => {
         for (const [x, y] of points) {
-          pen.moveTo(x + size, y);
-          pen.arc(x, y, size, 0, 2 * Math.PI);
+          pen.moveTo(x + r, y);
+          pen.arc(x, y, r, 0, 2 * Math.PI);
         }
       }, { fill, alpha });
     },
@@ -123,8 +113,8 @@ export function makeSheet(surface, stock, { heavy = 1, quiet = false } = {}) {
      * Lettering. Six words at a time is plenty, and nothing under 18: the sheet
      * is 360 pixels wide on a phone.
      */
-    text(string, x, y, { size = 20, fill = 'ink', anchor = 'start', face = 'mono', weight = 400, italic = false, alpha = 1, always = false } = {}) {
-      if ((quiet && !always) || alpha <= 0) return;
+    text(string, x, y, { size = 20, fill = 'ink', anchor = 'start', face = 'mono', weight = 400, italic = false, alpha = 1 } = {}) {
+      if (alpha <= 0) return;
       surface.text(String(string), x, y, { size, fill: tone(fill), anchor, face, weight, italic, alpha });
     },
     measure: (string, { size = 20, face = 'mono', weight = 400, italic = false } = {}) => surface.measure(String(string), { size, face, weight, italic }),

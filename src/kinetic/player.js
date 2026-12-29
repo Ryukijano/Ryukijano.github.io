@@ -1,43 +1,34 @@
 import { H, W } from './geometry.js';
 import { pace as tempo } from './pace.js';
-import { POSTCARD, STOCKS, canvasSurface, makeSheet } from './sheet.js';
+import { STOCKS, canvasSurface, makeSheet } from './sheet.js';
 
 /** Past two dots to a pixel nobody sees the difference, and every frame pays for it. */
 const SHARPEST = 2;
-/** A pinned figure hangs at a slant, and lines drawn at one dot to a pixel go soft in turning. */
-const SOFTEST = 1.5;
 /** A frame that takes longer than this, in milliseconds, is drawn coarser. */
 const SLOW = 11;
 
 export const settings = (scene) => Object.fromEntries((scene.knobs ?? []).map((knob) => [knob.id, knob.value]));
 
-const figure = (s, { scene, t, data, knobs }) => scene.draw(s, t, data, knobs);
-
 /** Draws one moment of a drawing on a canvas `width` pixels wide. */
-export function paintOn(ctx, surface, moment, width, small = false) {
-  const { scene, stock, size = [W, H], paint = figure } = moment;
-  const height = Math.round((width * size[1]) / size[0]);
+function paintOn(ctx, surface, moment, width) {
+  const { scene, stock, t, knobs } = moment;
+  const height = Math.round((width * H) / W);
   if (ctx.canvas.width !== width || ctx.canvas.height !== height) Object.assign(ctx.canvas, { width, height });
-  moment.data ??= scene.setup?.(moment.knobs) ?? {};
-  const scale = width / size[0];
+  moment.data ??= scene.setup?.(knobs) ?? {};
+  const scale = width / W;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = STOCKS[stock].paper;
-  ctx.fillRect(0, 0, ...size);
-  const s = makeSheet(surface, stock, small ? POSTCARD : undefined);
-  s.group((small && scene.small) || {}, () => paint(s, moment));
+  ctx.fillRect(0, 0, W, H);
+  scene.draw(makeSheet(surface, stock), t, moment.data, knobs);
 }
 
 /**
  * Runs one drawing on a canvas laid over its still. The canvas joins the page
  * once it has something to show that the still does not: when the drawing plays,
  * or is dragged.
- *
- * A moment may bring its own `size` and `paint(s, moment)`, for a sheet with
- * more on it than the figure. `onRound` is called each time a playing drawing
- * comes back to the moment of its still.
  */
-export function perform(box, scene, { stock, small = false, onTime, onRound }) {
+export function perform(box, scene, { stock, onTime }) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const surface = canvasSurface(ctx);
@@ -45,7 +36,7 @@ export function perform(box, scene, { stock, small = false, onTime, onRound }) {
   canvas.setAttribute('aria-hidden', 'true');
 
   const moment = { scene, stock, t: scene.still, knobs: settings(scene), data: null };
-  let sharp = Math.min(SHARPEST, Math.max(SOFTEST, window.devicePixelRatio || 1));
+  let sharp = Math.min(SHARPEST, window.devicePixelRatio || 1);
   let pace = 0;
   let wide = box.clientWidth;
   let frame = 0;
@@ -57,7 +48,7 @@ export function perform(box, scene, { stock, small = false, onTime, onRound }) {
     const width = Math.round(wide * sharp);
     if (!width) return;
     const began = performance.now();
-    paintOn(ctx, surface, moment, width, small);
+    paintOn(ctx, surface, moment, width);
     pace = pace * 0.9 + (performance.now() - began) * 0.1;
     if (pace > SLOW && sharp > 1) [sharp, pace] = [Math.max(1, sharp * 0.75), 0];
   }
@@ -94,12 +85,9 @@ export function perform(box, scene, { stock, small = false, onTime, onRound }) {
     moment.t = (before + (rate(before) * Math.min(100, now - (last || now))) / 1000) % scene.seconds;
     last = now;
     show();
-    if (before < scene.still && moment.t >= scene.still) onRound?.();
   }
 
   const player = {
-    moment,
-    surface,
     async play() {
       if (frame) return;
       frame = -1;
@@ -110,21 +98,14 @@ export function perform(box, scene, { stock, small = false, onTime, onRound }) {
       if (frame > 0) cancelAnimationFrame(frame);
       frame = 0;
     },
-    /** Goes to a moment, or takes another stock, knob or sheet, and shows it. */
+    /** Goes to a moment, or takes another stock or knob, and shows it. */
     async set(change) {
       if (change.knobs) moment.data = null;
       Object.assign(moment, change);
       // The still is there on both stocks, so there is nothing to draw yet.
       if (!canvas.isConnected && Object.keys(change).join() === 'stock') return;
-      if (!canvas.isConnected || change.paint) await prepare();
+      if (!canvas.isConnected) await prepare();
       if (frame <= 0) show();
-    },
-    /** Back to the still. */
-    rest() {
-      player.stop();
-      canvas.remove();
-      moment.t = scene.still;
-      onTime?.(moment.t);
     },
     destroy() {
       gone = true;

@@ -53,7 +53,7 @@ const PlateFilm: React.FC<Props> = ({ scene, stock, format }) => {
           {
             format,
             words: wordsFor(scene),
-            address: `ryukijano.github.io/studio/${scene}`,
+            address: "ryukijano.github.io",
           },
         )
       }

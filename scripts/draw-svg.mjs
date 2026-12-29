@@ -1,6 +1,6 @@
 /** One moment of a drawing as an SVG file, lettering outlined. */
 import { H, W } from '../src/kinetic/geometry.js';
-import { POSTCARD, STOCKS, makeSheet } from '../src/kinetic/sheet.js';
+import { STOCKS, makeSheet } from '../src/kinetic/sheet.js';
 import { svgSurface } from '../src/kinetic/svg.js';
 import { letter } from './lettering.mjs';
 
@@ -14,9 +14,8 @@ export function prepare(scene, knobs) {
   return ready.get(scene).data;
 }
 
-export function drawSvg(scene, t, { stock = 'light', small = false, knobs = defaults(scene) } = {}) {
+export function drawSvg(scene, t, { stock = 'light', knobs = defaults(scene) } = {}) {
   const surface = svgSurface({ letter });
-  const s = makeSheet(surface, stock, small ? POSTCARD : undefined);
-  s.group((small && scene.small) || {}, () => scene.draw(s, t, prepare(scene, knobs), knobs));
+  scene.draw(makeSheet(surface, stock), t, prepare(scene, knobs), knobs);
   return surface.svg({ width: W, height: H, paper: STOCKS[stock].paper });
 }

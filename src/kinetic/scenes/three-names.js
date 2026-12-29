@@ -137,7 +137,7 @@ export default {
       s.group({ at: [264, lane(0)], scale: 1.35 - 0.35 * stamp, alpha: stamp }, () => {
         s.fill(box(-17, -17, 34, 34), 'paper');
         s.line(box(-17, -17, 34, 34), { close: true, stroke: 'seal', w: 3 });
-        s.text('H', -0.5, 9, { size: 27, face: 'serif', italic: true, anchor: 'middle', fill: 'seal', always: true });
+        s.text('H', -0.5, 9, { size: 27, face: 'serif', italic: true, anchor: 'middle', fill: 'seal' });
       });
     }
     [0, 1].forEach((k) => {

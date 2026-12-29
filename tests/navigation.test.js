@@ -8,7 +8,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizePath, resolveRoute } from '../src/lib/navigation.js';
 import { routeMeta } from '../src/lib/routeMeta.js';
-import { DRAWINGS } from '../src/data/drawings.js';
 import { allProjects } from '../src/data/portfolio.js';
 import { NOTES } from '../src/data/notes.js';
 
@@ -21,7 +20,6 @@ describe('normalizePath', () => {
     expect(normalizePath('/work/index.html')).toBe('/work');
     expect(normalizePath('/figures.html')).toBe('/figures');
     expect(normalizePath('/studio.html')).toBe('/studio');
-    expect(normalizePath('/studio/quantum-walk.html')).toBe('/studio/quantum-walk');
     expect(normalizePath('/404.html')).toBe('/404');
   });
 
@@ -48,15 +46,13 @@ describe('resolveRoute', () => {
     }
   });
 
-  it('puts every drawing on the bench under both spellings, and opens the studio on none', () => {
-    for (const drawing of Object.keys(DRAWINGS)) {
-      expect(resolveRoute(`/studio/${drawing}`)).toEqual({ kind: 'studio', drawing });
-      expect(resolveRoute(`/studio/${drawing}.html`)).toEqual({ kind: 'studio', drawing });
-      expect(routeMeta(`/studio/${drawing}.html`).canonical).toBe(`/studio/${drawing}`);
+  it('sends the two pages that have gone to the work, and nothing deeper', () => {
+    for (const gone of ['/figures', '/figures.html', '/studio', '/studio/', '/studio.html']) {
+      expect(resolveRoute(gone), gone).toEqual({ kind: 'work' });
+      expect(routeMeta(gone).canonical, gone).toBe('/work');
     }
-    // The page itself decides which drawing comes first.
-    expect(resolveRoute('/studio')).toEqual({ kind: 'studio' });
-    expect(resolveRoute('/studio/')).toEqual({ kind: 'studio' });
+    // No drawing ever had an address on the live site, so there is none to keep.
+    expect(resolveRoute('/studio/quantum-walk')).toEqual({ kind: 'unknown' });
   });
 
   it('opens the old profile pages as the work page, filtered', () => {
@@ -71,7 +67,7 @@ describe('resolveRoute', () => {
   it('still 404s a slug that never existed', () => {
     const route = resolveRoute('/work/not-a-project.html');
     expect(route.slug).toBe('not-a-project');
-    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/studio/not-a-drawing', '/nowhere']) {
+    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/nowhere']) {
       expect(routeMeta(lost), lost).toMatchObject({ title: 'Not found · Gyanateet Dutta', canonical: null, noindex: true });
     }
   });

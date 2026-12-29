@@ -1,4 +1,5 @@
 import { PUBLISHED } from '../data/writing';
+import { unbroken } from '../lib/unbroken';
 
 /** Articles published elsewhere. Links leave the site, so each says where it goes. */
 export default function Published() {
@@ -7,7 +8,7 @@ export default function Published() {
       {PUBLISHED.map((article) => (
         <li key={article.href}>
           <a href={article.href} target="_blank" rel="noopener noreferrer" className="texts__title">
-            {article.title}
+            {unbroken(article.title)}
           </a>
           <p>{article.text}</p>
           <span className="catalog__lane">

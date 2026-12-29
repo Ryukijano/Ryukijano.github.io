@@ -109,7 +109,6 @@ export default {
   id: 'mill',
   seconds: 15,
   still: 12.8,
-  small: { at: [5, -1], scale: 1.05 },
   beats: [
     { at: 0, say: 'A mill stands blank, with ten cameras set up in front of it.' },
     { at: 2, say: 'Each photograph fixes the piece of wall it was pointed at.' },

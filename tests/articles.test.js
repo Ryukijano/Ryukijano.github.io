@@ -58,6 +58,7 @@ describe('long-form case studies', () => {
 
   it('sets quotes, units and raised figures, and leaves code alone', () => {
     const [html] = compileArticle("It's \"fine\" at 4 MB and 2⁻¹², says `don't \"4 MB\"`. H₂'s (p = 0.4).").chunks;
+    expect(compileArticle('44 mm, then 1.07 × 10⁻⁶ hartree').chunks[0]).toContain('44\u00a0mm, then 1.07\u00a0×\u00a010<sup>−6</sup>\u00a0hartree');
     expect(html).toContain('It’s “fine” at 4\u00a0MB and 2<sup>−12</sup>');
     expect(html).toContain('don&#39;t &quot;4 MB&quot;');
     expect(html).toContain('H<sub>2</sub>’s (p\u00a0=\u00a00.4)');

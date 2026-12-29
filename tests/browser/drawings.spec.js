@@ -1,7 +1,7 @@
 /**
  * The figures that draw themselves. Each is a picture first: there without a
  * script, and at rest for a reader who has asked for less motion. Then it
- * plays, one on a page at a time, and can be stopped, dragged and turned.
+ * plays, and can be stopped, dragged and turned.
  */
 import { expect, test } from '@playwright/test';
 import { drawSvg } from '../../scripts/draw-svg.mjs';
@@ -10,14 +10,22 @@ import { PLATE } from '../../src/data/plate.js';
 import walk from '../../src/kinetic/scenes/quantum-walk.js';
 import { SAME, hold, off, picture, settle, since, stepAt, transport } from './live.js';
 import { SELECTED } from '../../src/data/selected.js';
-import { findProject, projectFigures } from '../../src/data/portfolio.js';
+import { allProjects, findProject, projectFigures } from '../../src/data/portfolio.js';
 
 /** The picks whose figure is a drawing rather than a recording. */
 const DRAWN_PICKS = SELECTED.filter(
   ({ slug, figure = 1 }) => projectFigures(findProject(slug))[figure - 1]?.kind === 'drawing',
 );
 
-const CASE = '/work/city-of-london-quantum-hackathon';
+/** Every project with a drawing, and which. */
+const CASES = allProjects().flatMap((project) =>
+  projectFigures(project)
+    .filter(({ kind }) => kind === 'drawing')
+    .map(({ scene }) => [`/work/${project.slug}`, scene]),
+);
+const caseFor = (id) => CASES.find(([, scene]) => scene === id)[0];
+
+const CASE = caseFor('quantum-walk');
 const WALK = DRAWINGS['quantum-walk'].name;
 
 const drawing = (page, id) => page.locator(`[data-drawing="${id}"]`);
@@ -50,7 +58,7 @@ const moving = (page) =>
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const [route, count] of [[CASE, 1], ['/figures', 8], ['/studio/quantum-walk', 1], ['/404.html', 1]]) {
+  for (const [route, count] of [['/', DRAWN_PICKS.length], [CASE, 1]]) {
     test(`${route} has its stills, and no transport that would do nothing`, async ({ page }) => {
       await page.goto(route);
       const drawings = page.locator('.drawing[data-drawing]');
@@ -88,7 +96,7 @@ test.describe('before it is asked for anything', () => {
     expect(fetched).toEqual(['quantum-walk-light', 'quantum-walk-dark']);
   });
 
-  for (const route of ['/', CASE, '/figures', '/tools', '/studio']) {
+  for (const route of ['/', CASE, caseFor('crossover'), '/tools']) {
     test(`${route} lays no canvas over a still under reduced motion`, async ({ page }) => {
       await page.goto(route);
       await settle(page);
@@ -100,7 +108,8 @@ test.describe('before it is asked for anything', () => {
   test('the still stays up until the face a drawing is lettered in is here', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const { send } = await hold(page, /\/fonts\/ibm-plex-mono-400\.woff2$/);
-    await page.goto('/studio/quantum-walk');
+    await page.goto(CASE);
+    await drawing(page, 'quantum-walk').scrollIntoViewIfNeeded();
     await expect(transport(page, WALK).slider).toBeEnabled();
     await page.waitForTimeout(500);
     expect(await live(page, 'quantum-walk').count(), 'it is up in a stand-in').toBe(0);
@@ -111,9 +120,10 @@ test.describe('before it is asked for anything', () => {
   for (const [id, what] of [['burgers', 'steps'], ['quantum-walk', 'steps and a knob']]) {
     test(`a transport has its full size before its ${what} arrive`, async ({ page }) => {
       const { send } = await hold(page, new RegExp(`/assets/${id}-[\\w-]+\\.js$`));
-      await page.goto(`/studio/${id}`);
+      await page.goto(caseFor(id));
       await page.evaluate(() => document.fonts.ready);
       const run = page.locator('.run');
+      await run.scrollIntoViewIfNeeded();
       const rail = run.locator('.run__rule input');
       await expect(rail).toBeDisabled();
       const before = (await run.boundingBox()).height;
@@ -159,7 +169,7 @@ test.describe('in the reader’s hands', () => {
     const { slider, button, said, at } = transport(page, WALK);
     const canvas = live(page, 'quantum-walk');
     const rail = await slider.boundingBox();
-    // The pin is 10px wide, so its middle runs from 5px in to 5px short.
+    // The marker is 10px wide, so its middle runs from 5px in to 5px short.
     const x = (t) => rail.x + 5 + (t / walk.seconds) * (rail.width - 10);
     const y = rail.y + rail.height / 2;
     await page.mouse.move(x(walk.still), y);
@@ -246,7 +256,7 @@ test.describe('in the reader’s hands', () => {
     // that plays by itself moves everything under it up and down.
     const moved = [];
     const { width: own, height } = page.viewportSize();
-    for (const route of ['/figures', CASE, '/studio/period']) {
+    for (const route of ['quantum-walk', 'period', 'burgers', 'warps', 'branches'].map(caseFor)) {
       for (const width of own < 400 ? [own, 320] : [own]) {
         await page.setViewportSize({ width, height });
         await page.goto(route);
@@ -315,50 +325,35 @@ test.describe('left to play', () => {
     expect(await moving(page)).toEqual([]);
   });
 
-  test('all that can be seen well play together, and each can be stopped by itself', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/figures');
-    const [cloth, chart] = ['surface-code', 'hopfield-tour'].map((id) => ({ name: DRAWINGS[id].name, box: drawing(page, id) }));
-    // Two that hang side by side, so both are in full view.
-    await cloth.box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    for (const { box } of [cloth, chart]) await expect(box).toBeInViewport({ ratio: 0.99 });
-    await expect.poll(() => moving(page)).toEqual(expect.arrayContaining([cloth.name, chart.name]));
-
-    await transport(page, cloth.name).button.click();
-    await expect.poll(() => moving(page)).not.toContain(cloth.name);
-    expect(await moving(page)).toContain(chart.name);
-
-    // Out of sight it rests, and the picture the reader has gone to plays.
-    await drawing(page, 'study-tree').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect.poll(() => moving(page)).toContain(DRAWINGS['study-tree'].name);
-    expect(await moving(page)).not.toContain(chart.name);
+  test('out of sight it rests, and it goes on when the reader comes back', async ({ page }) => {
+    await page.goto(CASE);
+    await settle(page);
+    await expect.poll(() => moving(page)).toEqual([WALK]);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => moving(page)).toEqual([]);
+    await drawing(page, 'quantum-walk').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => moving(page)).toEqual([WALK]);
   });
 
-  test('Pause in the footer stops them all, until one of them is asked or all are', async ({ page }) => {
-    const { name } = DRAWINGS.burgers;
-    const go = (id) => drawing(page, id).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await page.goto('/figures');
-    await go('burgers');
-    await expect.poll(() => moving(page)).toContain(name);
+  test('Pause in the footer stops it, until it is asked or all are', async ({ page }) => {
+    await page.goto(CASE);
+    await settle(page);
+    const { button } = transport(page, WALK);
+    const go = () => drawing(page, 'quantum-walk').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => moving(page)).toEqual([WALK]);
     await page.getByRole('button', { name: 'Pause the pictures' }).click();
-    for (const id of ['hopfield-tour', 'burgers']) {
-      await go(id);
-      expect(await moving(page), `Pause did not reach ${id}`).toEqual([]);
-    }
+    await go();
+    expect(await moving(page), 'Pause did not reach it').toEqual([]);
 
-    // One may be started again without starting the rest.
-    await transport(page, name).button.click();
-    await expect.poll(() => moving(page)).toEqual([name]);
-    await go('hopfield-tour');
-    await expect.poll(() => moving(page)).toEqual([]);
-    await go('burgers');
-    await transport(page, name).button.click();
+    await button.click();
+    await expect.poll(() => moving(page)).toEqual([WALK]);
+    await button.click();
     await expect.poll(() => moving(page)).toEqual([]);
 
     // The switch is about all of them, and takes back what was said before it.
     await page.getByRole('button', { name: 'Play the pictures' }).click();
-    await go('burgers');
-    await expect.poll(() => moving(page)).toContain(name);
+    await go();
+    await expect.poll(() => moving(page)).toEqual([WALK]);
   });
 
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
@@ -397,80 +392,30 @@ test.describe('left to play', () => {
   });
 });
 
-test.describe('the 404', () => {
-  test('hangs a drawing with nothing to press but the switch in the footer', async ({ page }) => {
-    await page.goto('/404.html');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This path isn’t on the site.');
-    const canvas = live(page, 'study-wave');
-    await expect(drawing(page, 'study-wave').locator('.ink__still--light')).toBeVisible();
-    await expect(page.locator('.run')).toHaveCount(0);
-    await page.waitForTimeout(300);
-    await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
-
-    await page.getByRole('button', { name: 'Play the pictures' }).click();
-    await drawing(page, 'study-wave').scrollIntoViewIfNeeded();
-    await expect(canvas).toBeVisible();
-    await runs(canvas);
-    await page.getByRole('button', { name: 'Pause the pictures' }).click();
-    await rests(canvas);
-  });
-});
-
-test.describe('the wall', () => {
-  test('a tile draws itself under the mouse, first moment at the left and last at the right', async ({ page }) => {
-    await page.goto('/studio');
-    const tiles = page.locator('.wall .drawing');
-    await expect(tiles).toHaveCount(Object.keys(DRAWINGS).length);
-    const place = Object.keys(DRAWINGS).indexOf('quantum-walk');
-    const tile = tiles.nth(place);
-    await tile.scrollIntoViewIfNeeded();
-    const { x, y, width, height } = await tile.boundingBox();
-    const canvas = page.locator('.wall canvas');
-    await expect(canvas).toHaveCount(0);
-    for (const share of [0.25, 0.75, 0.5]) {
-      await page.mouse.move(x + share * width, y + height / 2);
-      await expect(tile.locator('canvas')).toBeVisible();
-      await shows(canvas, walk, share * walk.seconds, { small: true });
+// One program and two pens: SVG for the still, and a canvas for everything else.
+// Where they part, the figure jumps as the canvas takes over. In four parts, so
+// that they can run side by side.
+for (const part of [0, 1, 2, 3]) {
+  test(`each is the same picture live as it is printed, part ${part + 1} of 4`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const jumps = [];
+    for (const [route, id] of CASES.filter((_, k) => k % 4 === part)) {
+      const { default: scene } = await import(`../../src/kinetic/scenes/${id}.js`);
+      const { name } = DRAWINGS[id];
+      await page.goto(route);
+      await drawing(page, id).scrollIntoViewIfNeeded();
+      const { slider, at } = transport(page, name);
+      await expect(slider).toBeEnabled();
+      for (const t of [0, scene.still]) await slider.fill(String(t));
+      await expect.poll(at).toBe(scene.still);
+      const by = () => off(live(page, id), drawSvg(scene, scene.still));
+      // A moment for its lettering, and then it is as near as it will get.
+      await expect.poll(by, { timeout: 1500 }).toBeLessThan(SAME).catch(() => {});
+      if ((await by()) >= SAME) jumps.push(`${name}, by ${Math.round(await by())} of 255`);
     }
-
-    // One at a time, and the still is put back when the pointer goes.
-    const next = await tiles.nth(place + 1).boundingBox();
-    await page.mouse.move(next.x + next.width / 2, next.y + next.height / 2);
-    await expect(tiles.nth(place + 1).locator('canvas')).toBeVisible();
-    await expect(canvas).toHaveCount(1);
-    await page.mouse.move(0, 0);
-    await expect(canvas).toHaveCount(0);
+    expect(jumps).toEqual([]);
   });
-
-  test('a tile that is left before it could draw keeps its still', async ({ page }) => {
-    // The face it letters in is asked for when the pointer comes, and may take
-    // longer than the pointer stays.
-    const { asked, send } = await hold(page, /\/fonts\/source-serif-4-italic\.woff2$/);
-    await page.goto('/studio');
-    const tile = page.locator('.wall a[href="/studio/noise-to-motion"]');
-    await tile.scrollIntoViewIfNeeded();
-    await tile.hover();
-    await asked;
-    await page.mouse.move(0, 0);
-    send();
-    await page.waitForTimeout(500);
-    await expect(page.locator('.wall canvas')).toHaveCount(0);
-  });
-});
-
-test.describe('the wall under a finger', () => {
-  test.use({ hasTouch: true });
-
-  test('a tap opens the drawing in the studio', async ({ page }) => {
-    await page.goto('/studio');
-    const [id, { name }] = Object.entries(DRAWINGS)[4];
-    const tile = page.locator(`.wall a[href="/studio/${id}"]`);
-    await tile.scrollIntoViewIfNeeded();
-    await tile.tap();
-    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe(`/studio/${id}`);
-  });
-});
+}
 
 test.describe('the Kanagawa plate', () => {
   const { build } = PLATE;

@@ -37,7 +37,7 @@ disagreement.
 - **No label in capitals, in a box, or above a heading.**
 - **Two stocks.** Light washi and dark indigo paper are separately inked,
   never inverted. The owner explicitly requested both; see `DESIGN.md`.
-- **Grain is under the text layer**, not over it. Fibre first, ink on top.
+- **The paper is plain.** No grain and no fibres; what lies on it is light (`DESIGN.md`, *The lamp*).
 - **Nothing decorative is load-bearing.** Kill every texture and the site is
   still the print system it was.
 
@@ -50,8 +50,9 @@ and the lettering in drawings. Set `font-variant-numeric: tabular-nums` where
 years or measured values stand in a column.
 
 Space is six tokens on a 1.6 ratio, `--space-1` 0.25rem to `--space-6` 3.2rem.
-Measures: `--measure` 40rem is the sheet, `--measure-wide` 58rem the
-catalogue, `--measure-read` 34rem the column of running text.
+Measures: `--measure-read` 34rem is the column of a project or a note, and
+everything in it ends on that edge. `--measure` 40rem is the longest line of a
+paragraph on a full-width page.
 
 Everything is square. The only radius in the stylesheet is 3px on `.seal`.
 
@@ -75,7 +76,7 @@ No emoji, no icons, no icon font, no sprite. The seal is the only mark.
 ## The route shapes
 
 Twelve surfaces, all set by three knobs — stock, screen, gradation. The
-shipped system now has light washi and dark indigo stocks with grain. Other
+shipped system now has light washi and dark indigo stocks. Other
 screens and gradations are still proposed rather than shipped.
 
 | surface | what it is |
@@ -83,7 +84,7 @@ screens and gradations are still proposed rather than shipped.
 | Home | the hung print, sized to one screen |
 | Work catalogue | one line per project, year bands |
 | Case study | opener, prose, then figures as evidence |
-| Academic | publications, quiet, grain only |
+| Research | the questions, then the publications |
 | Persona | one per lane |
 | **Notes — index** | two-line entries under year bands |
 | **Notes — a note** | the quietest sheet; reading, not evidence |
@@ -91,9 +92,9 @@ screens and gradations are still proposed rather than shipped.
 | **Collection** | a theme that crosses lanes without becoming one |
 | **Ledger** | competitions, with what each rests on |
 
-The five in bold are new. `references/route-shapes.md` has the markup and the
-rules for each. Their CSS is in the paper-ink route shapes block in
-`src/index.css`, written against the shipped tokens.
+The five in bold are proposals, and `references/route-shapes.md` has the markup and the
+rules for each. Only the note is on the site; its CSS is under *the long note* in
+`src/index.css`.
 
 ## Adding a page
 

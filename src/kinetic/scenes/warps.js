@@ -37,7 +37,7 @@ export default {
     { at: 12.6, say: 'Here a group is a row of 32. Blocks of 8 by 4 would wait less.' },
   ],
   knobs: [
-    { id: 'rows', label: 'Rows in a group of 32', min: 1, max: 4, step: 3, value: 1 },
+    { id: 'rows', label: 'Rows in each group', min: 1, max: 4, step: 3, value: 1 },
   ],
 
   /** The groups in the order they are launched, each into the next free slot. */

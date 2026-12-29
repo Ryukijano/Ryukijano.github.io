@@ -3,7 +3,7 @@
  * to, its caption and its scope printed round it. A frame or a film leaves the
  * site without the page that explains it, so what it may claim goes with it.
  *
- * The studio, the link cards and the films all print the same plates.
+ * The films print these, and the link cards share their lettering.
  */
 import { H, W } from './geometry.js';
 

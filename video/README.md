@@ -7,18 +7,15 @@ never show two versions of one figure.
 
 | composition | what it is |
 |---|---|
-| `Reel-wide` | the 52-second film, 1920 by 1080, for YouTube and X |
-| `Reel-tall` | the same film, 1080 by 1920, for a phone |
 | `Plate` | any one drawing as a finished plate, with its caption and scope |
 
-All of them run at 60 frames a second and are silent.
+It runs at 60 frames a second and is silent.
 
 ```sh
 npm install --prefix video     # once
 npm run video                  # Remotion Studio, to look and scrub
 
 cd video
-npx remotion render Reel-wide out/reel-wide.mp4
 npx remotion render Plate out/walk.mp4 \
   --props='{"scene":"quantum-walk","stock":"dark","format":"1:1"}'
 npm run lint                   # eslint and the type checker
@@ -26,13 +23,6 @@ npm run lint                   # eslint and the type checker
 
 `scene` is a file name from `src/kinetic/scenes`, `stock` is `light` or `dark`,
 and `format` is one of the shapes in `src/kinetic/plate.js`.
-
-## Changing the reel
-
-`src/Reel.tsx` lists the excerpts: which drawing, from which moment to which, the
-sentence under it and its scope. Keep the scope. A film travels without the page
-that explains it. Look at a few frames with `npx remotion still` before
-rendering the whole of it.
 
 ## Licence
 

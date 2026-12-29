@@ -23,8 +23,10 @@ export default function AboutPage() {
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="About" print="shore">
           <div>
-            {ABOUT.opening.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            {ABOUT.opening.map((paragraph, k) => (
+              <p key={paragraph} className={k ? undefined : 'head__lede'}>
+                {paragraph}
+              </p>
             ))}
             <p>
               <Link href="/notes/beige-pc">How I got here</Link> · <a href={CV_URL}>CV</a>

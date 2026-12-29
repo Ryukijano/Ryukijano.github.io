@@ -1,6 +1,6 @@
 /**
- * The same sheet, written out as SVG: the stills on the page, the frames the
- * scripts look at, and the vector copy the studio hands over.
+ * The same sheet, written out as SVG: the stills on the page and the
+ * frames the scripts look at.
  *
  * `letter(string, style)` returns `{ width, glyphs }` with each glyph as an
  * outline, for a renderer that has no fonts. Without it the lettering is text,

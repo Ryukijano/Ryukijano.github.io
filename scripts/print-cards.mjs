@@ -6,11 +6,10 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
-import { DRAWINGS } from '../src/data/drawings.js';
 import { allProjects, projectFigures } from '../src/data/portfolio.js';
 import { H, W } from '../src/kinetic/geometry.js';
 import { paragraph, sign } from '../src/kinetic/plate.js';
-import { POSTCARD, STOCKS, makeSheet } from '../src/kinetic/sheet.js';
+import { STOCKS, makeSheet } from '../src/kinetic/sheet.js';
 import { svgSurface } from '../src/kinetic/svg.js';
 import { defaults, prepare } from './draw-svg.mjs';
 import { letter } from './lettering.mjs';
@@ -26,29 +25,22 @@ const TALL = (WIDE * H) / W;
 const [LEFT, COLUMN] = [872, 284];
 
 /** What each page's card shows. A page that is not here carries the plate. */
-export const CARDS = {
-  '/studio': { file: 'studio', alt: 'Thirty small ink drawings hung in five rows of six.', wall: true },
-  ...Object.fromEntries(Object.entries(DRAWINGS).map(([id, { name, alt }]) => [`/studio/${id}`, { file: id, title: name, alt, scene: id }])),
-  ...Object.fromEntries(
-    allProjects().map((project) => {
-      const { scene, alt, poster, src } = projectFigures(project)[0];
-      return [`/work/${project.slug}`, { file: `work-${project.slug}`, title: project.title, alt, scene, still: poster ?? src }];
-    }),
-  ),
-};
+export const CARDS = Object.fromEntries(
+  allProjects().map((project) => {
+    const { scene, alt, poster, src } = projectFigures(project)[0];
+    return [`/work/${project.slug}`, { file: `work-${project.slug}`, title: project.title, alt, scene, still: poster ?? src }];
+  }),
+);
 export const cardSrc = ({ file }) => `${FOLDER}${file}.jpg`;
 
 const fetchScene = async (id) => (await import(`../src/kinetic/scenes/${id}.js`)).default;
 
-/** One drawing at its still, on part of a larger sheet. */
-async function hang(surface, id, at, wide, small) {
+/** A drawing at its still, on part of a larger sheet. */
+async function hang(s, id) {
   const scene = await fetchScene(id);
   const knobs = defaults(scene);
-  const s = makeSheet(surface, 'light', small ? POSTCARD : undefined);
   const frame = [[0, 0], [W, 0], [W, H], [0, H]];
-  s.group({ at, scale: wide / W, clip: frame }, () =>
-    s.group((small && scene.small) || {}, () => scene.draw(s, scene.still, prepare(scene, knobs), knobs)),
-  );
+  s.group({ at: [X, Y], scale: WIDE / W, clip: frame }, () => scene.draw(s, scene.still, prepare(scene, knobs), knobs));
 }
 
 /** The largest size at which the longest word fits the column, and the rest fits beside the figure. */
@@ -60,20 +52,10 @@ function fit(s, title) {
   }
 }
 
-async function draw(path, { title, scene, still, wall }) {
+async function draw(path, { title, scene, still }) {
   const surface = svgSurface({ letter });
   const s = makeSheet(surface, 'light');
-  if (wall) {
-    const [across, gap] = [6, 14];
-    const wide = (SIZE.width - 2 * 30 - (across - 1) * gap) / across;
-    const tall = (wide * H) / W;
-    const top = (SIZE.height - 5 * tall - 4 * gap) / 2;
-    for (const [k, id] of Object.keys(DRAWINGS).entries()) {
-      await hang(surface, id, [30 + (k % across) * (wide + gap), top + Math.floor(k / across) * (tall + gap)], wide, true);
-    }
-    return surface.svg({ ...SIZE, paper: PAPER });
-  }
-  if (scene) await hang(surface, scene, [X, Y], WIDE);
+  if (scene) await hang(s, scene);
   else if (still) s.line([[X, Y], [X + WIDE, Y], [X + WIDE, Y + TALL], [X, Y + TALL]], { close: true, stroke: 'faint', w: 2, join: 'miter' });
   paragraph(s, title, [LEFT, Y - 8, COLUMN, fit(s, title)], { face: 'serif', weight: 600, lead: 1.08 });
   s.text(`ryukijano.github.io${path}`, X, 590, { size: 22, face: 'sans', fill: 'muted' });

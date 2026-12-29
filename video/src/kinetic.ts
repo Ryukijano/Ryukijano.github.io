@@ -4,37 +4,12 @@
  * a film and the page can never show two versions of one figure.
  */
 import { DRAWINGS } from "../../src/data/drawings.js";
-import {
-  paragraph as setParagraph,
-  sign as setSign,
-} from "../../src/kinetic/plate.js";
 import { canvasSurface, makeSheet } from "../../src/kinetic/sheet.js";
 import { staticFile } from "remotion";
 
 export type Stock = "light" | "dark";
-export type Point = readonly [number, number] | number[];
-type Letters = {
-  size?: number;
-  fill?: string;
-  anchor?: "start" | "middle" | "end";
-  face?: "mono" | "sans" | "serif";
-  weight?: number;
-  italic?: boolean;
-  alpha?: number;
-};
-/** The part of the sheet in `src/kinetic/sheet.js` that the films use themselves. */
-export type Sheet = {
-  group: (
-    how: { at?: Point; scale?: number; alpha?: number; clip?: Point[] },
-    body: () => void,
-  ) => void;
-  fill: (points: Point[], ink?: string) => void;
-  line: (
-    points: Point[],
-    style?: { close?: boolean; stroke?: string; w?: number },
-  ) => void;
-  text: (string: string, x: number, y: number, style?: Letters) => void;
-};
+/** What a scene draws on. Only `src/kinetic` ever calls anything on it. */
+export type Sheet = ReturnType<typeof makeSheet>;
 export type Beat = { at: number; say: string };
 export type Knob = { id: string; value: number };
 export type Scene = {
@@ -43,7 +18,6 @@ export type Scene = {
   still: number;
   beats: Beat[];
   knobs?: Knob[];
-  small?: { at?: [number, number]; scale?: number };
   setup?: (knobs: Record<string, number>) => unknown;
   draw: (
     s: Sheet,
@@ -54,7 +28,6 @@ export type Scene = {
 };
 export type Words = { name: string; caption: string; scope: string };
 
-export const IDS = Object.keys(DRAWINGS);
 export const wordsFor = (id: string): Words =>
   (DRAWINGS as Record<string, Words>)[id];
 
@@ -97,16 +70,4 @@ export const loadFonts = () =>
   );
 
 export const sheetFor = (ctx: CanvasRenderingContext2D, stock: Stock) =>
-  makeSheet(canvasSurface(ctx), stock) as unknown as Sheet;
-
-/** A paragraph hung from [x, y, width, size], or stood on it. */
-export const paragraph = setParagraph as unknown as (
-  s: Sheet,
-  text: string,
-  place: readonly number[],
-  style: Letters & { lead?: number; stand?: boolean },
-) => number;
-export const sign = setSign as unknown as (
-  s: Sheet,
-  place: readonly number[],
-) => void;
+  makeSheet(canvasSurface(ctx), stock);

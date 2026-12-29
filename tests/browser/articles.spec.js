@@ -13,7 +13,7 @@ test('a direct load shows the article and hydrates cleanly', async ({ page }) =>
   });
   await page.goto('/work/quantumforge');
   await expect(page.getByRole('heading', { level: 2, name: 'How it compares' })).toBeVisible();
-  await expect(page.locator('.byline')).toContainText(/min read/i);
+  await expect(page.locator('.byline')).toContainText(/min\sread/);
   // The figure the text places sits inside the article, before the scope.
   await expect(page.locator('.plate')).toHaveCount(2);
   await page.waitForLoadState('networkidle');
@@ -68,6 +68,6 @@ test('a project without a long write-up fetches its short text, and only that', 
   await page.locator('.catalog__title', { hasText: 'Quantum Error Correction' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quantum Error Correction');
   await expect(page.locator('.print__body-copy p').first()).toContainText('Syndrome-Net');
-  await expect(page.locator('.byline')).not.toContainText(/min read/i);
+  await expect(page.locator('.byline')).not.toContainText(/min\sread/);
   expect(requests.map((url) => new URL(url).pathname)).toEqual(['/content/quantum-error-correction.json']);
 });

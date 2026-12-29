@@ -1,6 +1,9 @@
 import { SUBJECT_BY_OLD_SLUG } from '../data/portfolio';
 
-const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools', 'figures', 'studio'];
+const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools'];
+
+/** Pages that have gone, and where each address leads now. */
+const MOVED = { '/academic': 'research', '/figures': 'work', '/studio': 'work' };
 
 export function normalizePath(pathname) {
   if (!pathname) return '/';
@@ -18,8 +21,7 @@ export function normalizePath(pathname) {
 export function resolveRoute(pathname) {
   const path = normalizePath(pathname);
   if (path === '/') return { kind: 'home' };
-  // The research page lived at /academic until the redesign.
-  if (path === '/academic') return { kind: 'research' };
+  if (Object.hasOwn(MOVED, path)) return { kind: MOVED[path] };
   if (PAGES.includes(path.slice(1))) return { kind: path.slice(1) };
   if (path.startsWith('/work/')) {
     const slug = path.split('/')[2] || '';
@@ -28,9 +30,6 @@ export function resolveRoute(pathname) {
   if (path.startsWith('/notes/')) {
     const slug = path.split('/')[2] || '';
     return { kind: 'note', slug };
-  }
-  if (path.startsWith('/studio/')) {
-    return { kind: 'studio', drawing: path.split('/')[2] };
   }
   if (path.startsWith('/persona/')) {
     const slug = path.split('/')[2] || '';

@@ -31,14 +31,15 @@ const MARKER = /^<!--\s*(?:figure\s+(\d+)|optic)\s*-->$/;
 // Typing is plain and printing is not: straight quotes are turned here, and a
 // number is tied to its unit so the two never part at the end of a line. Code
 // is left alone, because only text tokens pass through.
-const UNITS = 'mHa|hartree|[GM]B/s|[GM]B|dB|ms|W|nm|Å|qubits|shots';
+const UNITS = 'mHa|hartree|TFLOP/s|[GM]B/s|[GM]B|dB|ms|W|nm|mm|Å|qubits|shots|bp|min';
 const setType = (text) =>
   text
     .replace(/(^|[\s([—–])"(?=\S)/g, '$1“')
     .replace(/"/g, '”')
     .replace(/(^|[\s([—–“])'(?=[^\s.,;:)]{2})(?!s\b)/g, '$1‘')
     .replace(/'/g, '’')
-    .replace(new RegExp(`(\\d) (?=(${UNITS})(?![\\w/]))`, 'g'), '$1\u00a0')
+    .replace(new RegExp(`([\\d⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=(${UNITS})(?![\\w/]))`, 'g'), '$1\u00a0')
+    .replace(/(\d) × (?=\d)/g, '$1\u00a0×\u00a0')
     .replace(/\bp = (?=0)/g, 'p\u00a0=\u00a0');
 
 const marked = new Marked({

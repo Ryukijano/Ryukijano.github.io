@@ -2,17 +2,16 @@
 
 Every method figure on the site is a small program: a function that is given a
 sheet of paper and a time, and draws that moment. The same function makes the
-live figure on the page, the still underneath it, the frame or clip the studio
-hands over, and the film rendered by Remotion.
+live figure on the page, the still underneath it, the picture a shared link
+carries, and the film rendered by Remotion.
 
 ```
 geometry.js   points, easing, curves, hatching, repeatable random numbers
 sheet.js      the sheet a drawing is made on, its five inks, and a canvas pen
 svg.js        the same sheet written out as SVG
 pace.js       how fast it goes by, so that every sentence can be read
-plate.js      the figure with its words printed round it, for a frame or a film
+plate.js      the figure with its words printed round it, for a film
 player.js     runs one on the page
-take.js       hands one over from the studio, as a frame, as shapes or as a film
 index.js      fetches a scene by its id
 scenes/       one file per drawing; its name is its id
 ```
@@ -32,7 +31,6 @@ export default {
   knobs: [                     // optional, at most two: a number worth turning
     { id: 'coin', label: 'Quantum coin', min: 15, max: 75, step: 1, value: 45, unit: '°' },
   ],
-  small: { at: [0, 10] },      // optional: how to centre it when the lettering is dropped
   setup: (knobs) => data,      // optional: the heavy sums, done once per turn of a knob
   draw(s, t, data, knobs) {},  // one moment, `t` seconds in
 };
@@ -54,7 +52,7 @@ moment and a film renders its frames out of order. The sheet is 640 by 400.
 | `s.dots(points, r, fill, { alpha })` | many dots of one size and ink, in one mark |
 | `s.wash(points, [a, ink], [b, ink])` | bokashi: a shape inked from one tone at `a` to another at `b` |
 | `s.splat(point, [rx, ry], turn, ink, alpha)` | one soft Gaussian |
-| `s.text(string, x, y, { size, fill, anchor, face, alpha, always })` | lettering; `always` keeps it on a small figure |
+| `s.text(string, x, y, { size, fill, anchor, face, alpha })` | lettering |
 | `s.group({ at, scale, turn, alpha, clip }, () => {…})` | everything inside moved, turned, faded or cut to a polygon |
 | `s.mix(ink, ink, t)`, `s.tint(p)` | a tone between two inks; the paper with `p` of ink in it |
 
@@ -103,7 +101,6 @@ the page, and they carry the drawing for anyone who cannot see it.
 node scripts/look.mjs <id>                 a contact sheet of twelve moments
 node scripts/look.mjs <id> --dark          on the dark stock
 node scripts/look.mjs <id> --at 3,4.5      those moments, large
-node scripts/look.mjs <id> --small         as on the home page
 node scripts/look.mjs <id> --<knob> <n>    with a knob turned
 npx vitest run tests/kinetic.test.js -t <id>
 ```

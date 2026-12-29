@@ -3,7 +3,6 @@
  *
  *   node scripts/look.mjs quantum-walk            twelve moments, light stock
  *   node scripts/look.mjs quantum-walk --dark     the dark stock
- *   node scripts/look.mjs quantum-walk --small    as on the home page
  *   node scripts/look.mjs quantum-walk --at 3,4.5 these moments, full size
  *   node scripts/look.mjs quantum-walk --coin 60  with a knob turned
  *   --out <file.png>   where to put it (default /tmp/look/<id>.png)
@@ -28,15 +27,14 @@ for (let k = 0; k < rest.length; k += 1) {
 const file = resolve(import.meta.dirname, '..', 'src', 'kinetic', 'scenes', `${id}.js`);
 const scene = (await import(pathToFileURL(file))).default;
 const stock = flags.dark ? 'dark' : 'light';
-const small = Boolean(flags.small);
 const knobs = Object.fromEntries((scene.knobs ?? []).map((knob) => [knob.id, flags[knob.id] === undefined ? knob.value : Number(flags[knob.id])]));
 const times = flags.at ? String(flags.at).split(',').map(Number) : Array.from({ length: 12 }, (_, k) => (scene.seconds * (k + 0.5)) / 12);
 
-const width = flags.at ? 1280 : small ? 320 : 640;
+const width = flags.at ? 1280 : 640;
 const across = Math.min(times.length, flags.at ? 1 : 3);
 const gap = 12;
 const tiles = times.map((t) =>
-  new Resvg(drawSvg(scene, t, { stock, small, knobs }), { fitTo: { mode: 'width', value: width } }).render(),
+  new Resvg(drawSvg(scene, t, { stock, knobs }), { fitTo: { mode: 'width', value: width } }).render(),
 );
 const { height } = tiles[0];
 const out = flags.out === undefined ? join('/tmp/look', `${id}.png`) : String(flags.out);

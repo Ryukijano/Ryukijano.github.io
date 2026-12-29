@@ -47,15 +47,7 @@ export async function hold(page, file) {
   return { asked, send };
 }
 
-const url = (bytes, type) => `data:image/${type};base64,${Buffer.from(bytes).toString('base64')}`;
-
-/** A PNG, opened in the page so that it can be read as a canvas is. */
-export const opened = (page, png) =>
-  page.evaluateHandle(async (src) => {
-    const picture = Object.assign(new Image(), { src });
-    await picture.decode();
-    return picture;
-  }, url(png, 'png'));
+const url = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
 /**
  * A canvas as cells of grey, 16 across and each the average of what is in it,
@@ -85,7 +77,7 @@ const read = (canvas, svg = null) =>
     const still = Object.assign(new Image(), { src });
     await still.decode();
     return [live, cells(still)];
-  }, svg && url(svg, 'svg+xml'));
+  }, svg && url(svg));
 
 const apart = (one, other) => Math.max(...one.map((grey, cell) => Math.abs(grey - other[cell])));
 

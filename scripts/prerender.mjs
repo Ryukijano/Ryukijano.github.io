@@ -133,8 +133,16 @@ for (const [kind, compiled] of Object.entries(texts)) {
 write('work/index.html', readFileSync(join(DIST, 'work.html')));
 
 // 404.html is rendered from an unknown route, not copied from the home page,
-// so a genuinely missing URL no longer claims to be the home page.
-write('404.html', pageFor('/__not-found__', render('/__not-found__', { articles, notes }), { withPreload: false }));
+// so a genuinely missing URL no longer claims to be the home page. Pages also
+// serves it for a page typed with a slash on the end, so it looks there first.
+const WITHOUT_SLASH =
+  `<script>(() => {const {pathname: p, search, hash} = location;` +
+  // With the origin in front, since a path may itself begin with two slashes and be read as another site.
+  `if (/[^/]\\/+$/.test(p)) location.replace(location.origin + p.replace(/\\/+$/, '') + search + hash);})();</script>`;
+write(
+  '404.html',
+  pageFor('/__not-found__', render('/__not-found__', { articles, notes }), { withPreload: false }).replace('</title>', `</title>\n    ${WITHOUT_SLASH}`),
+);
 
 // Sitemap lists canonical URLs only, so old addresses do not compete with the
 // pages that replaced them.

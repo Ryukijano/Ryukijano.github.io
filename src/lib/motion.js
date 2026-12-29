@@ -26,59 +26,40 @@ function subscribe(listener) {
 
 export const useMotion = () => useSyncExternalStore(subscribe, playing, () => false);
 
-/** True only once the reader has pressed Pause, for the figures' own loops. */
-export const useHeld = () => useSyncExternalStore(subscribe, () => choice === false, () => false);
+/** What the reader last said about all of them, or null: for the recorded loops, which a media query stills. */
+export const useChoice = () => useSyncExternalStore(subscribe, () => choice, () => null);
 
 export function setMotion(next) {
   choice = next;
   announce();
 }
 
-/** Prints on this page, how much of each is on screen, in pixels, and when it last had a turn. */
+/** The pictures on this page, and how much of each is on screen: in pixels, and as a share of it. */
 const onScreen = new Map();
-/** Prints shown within this much of each other are seen equally well. */
+/** The best seen always moves, however little of it there is, and so does any seen nearly as well. */
 const LEVEL = 0.9;
 /** A still at the edge of the window reads as a page of stills, so a sixth of a picture is enough to move it. */
 const ENOUGH = 0.15;
-/** As many as move at once. No window shows more pictures than this but the walls of drawings. */
+/** As many as move at once. A window would have to be very large to show more. */
 const CAST = 6;
-let turns = 0;
-/** The one whose Play the reader pressed, or that they point at, which moves for as long as it can be seen. */
-let asked = null;
 
 function cast() {
   const most = Math.max(...[...onScreen.values()].map(({ area }) => area));
-  const level = ({ area }) => area >= LEVEL * most;
-  const seen = [...onScreen].filter(([, print]) => print.area > 0 && (print.share >= ENOUGH || level(print)));
-  // The best seen first, and of those seen equally well the one that has waited longest.
-  seen.sort(([a, x], [b, y]) => (b === asked) - (a === asked) || level(y) - level(x) || x.turn - y.turn || y.area - x.area);
+  const seen = [...onScreen].filter(([, { area, share }]) => area > 0 && (share >= ENOUGH || area >= LEVEL * most));
+  seen.sort(([, a], [, b]) => b.area - a.area);
   const moving = new Set(seen.slice(0, CAST).map(([cue]) => cue));
   for (const cue of onScreen.keys()) cue(moving.has(cue));
 }
 
-export function askFor(cue) {
-  asked = cue;
-  cast();
-}
-
-/** Has had its turn, so a neighbour that is seen as well goes next. */
-export function giveWay(cue) {
-  if (!onScreen.has(cue)) return;
-  turns += 1;
-  onScreen.get(cue).turn = turns;
-  cast();
-}
-
 /** Calls `cue(true)` while `element` is among the pictures that move, else false. */
 export function audition(element, cue) {
-  const print = { area: 0, share: 0, turn: 0 };
+  const print = { area: 0, share: 0 };
   onScreen.set(cue, print);
   const observer = new IntersectionObserver(
     ([entry]) => {
       const { width, height } = entry.intersectionRect;
       print.area = entry.isIntersecting ? width * height : 0;
       print.share = entry.intersectionRatio;
-      if (asked === cue && !entry.isIntersecting) asked = null;
       cast();
     },
     { threshold: [0, 0.15, 0.2, 0.4, 0.6, 0.8, 1] },

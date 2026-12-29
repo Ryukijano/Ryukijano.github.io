@@ -197,11 +197,11 @@ export default {
     const front = lerp(-60, 460, clamp((t - 8) / 4.7)); // how far down the sheet the noise has settled
     const tone = s.mix('paper', 'muted', 0.67);
 
-    /** Strokes of one width go down together. On a postcard the broad ones are held back, or they would close up. */
+    /** Strokes of one width go down together. */
     const lay = (strokes, stroke = 'ink', alpha = 1) => {
       const widths = new Map();
       for (const k of strokes) {
-        const w = Math.round(2 * (s.quiet ? Math.min(k.w, 3.4) : k.w)) / 2;
+        const w = Math.round(2 * k.w) / 2;
         if (!widths.has(w)) widths.set(w, []);
         widths.get(w).push(k);
       }

@@ -3,8 +3,6 @@
  * someone who cannot see it, and what it may claim. The programs themselves are
  * in `src/kinetic/scenes`, under the same names. `turns` says how many numbers
  * in it the reader can turn, so the page can keep room for them.
- *
- * Kept in the order the studio hangs them.
  */
 export const DRAWINGS = {
   // Graphics & Systems
@@ -189,25 +187,6 @@ export const DRAWINGS = {
     alt: 'Three broad sashes lettered Gyanateet Dutta, Sid Iliyasu and Dat Chi Le run in from the left. A small red circuit ties them together, and they go on as one plait in front of a moon. Then the third is drawn out, and the other two fall apart.',
     caption: 'Three names on three wires, tied by a circuit that really does put three qubits into one shared state. Take any strand out of a plait and the other two come apart, and so it is with that state.',
     scope: 'A banner for the three of us, not a result.',
-  },
-  // Studies
-  'study-spiral': {
-    name: 'Spiral tunnel',
-    alt: 'A spiral tunnel of nested rings, one side of it closed up into solid ink, with one thread winding out from the far end.',
-    caption: 'A spiral tunnel, wound from one thread.',
-    scope: 'A drawing exercise.',
-  },
-  'study-wave': {
-    name: 'Wave lines',
-    alt: 'Thirteen close-set wave lines run across the sheet, broad where they climb and thin where they fall. The middle one is picked out in a softer ink.',
-    caption: 'Thirteen lines of sea.',
-    scope: 'A drawing exercise.',
-  },
-  'study-tree': {
-    name: 'Circuit tree',
-    alt: 'A tree of circuit traces, shaped like a bonsai in its tray. Nineteen lines climb from one root pad, leave the trunk in four branches and end in square pads among clouds of thin ink, with one line picked out from root to tip.',
-    caption: 'A bonsai, grown from circuit traces.',
-    scope: 'A drawing exercise.',
   },
 };
 

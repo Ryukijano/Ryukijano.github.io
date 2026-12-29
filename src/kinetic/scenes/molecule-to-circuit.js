@@ -90,7 +90,6 @@ export default {
     { at: 8.6, say: 'The state slides down from Hartree–Fock, the usual first guess.' },
     { at: 11.2, say: 'It stops 0.147 millihartree above the line no circuit can go below.' },
   ],
-  small: { at: [0, 20] },
 
   setup: () => [0.45, 0.72, 1].map(profile),
 

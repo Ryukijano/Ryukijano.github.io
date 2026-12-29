@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * What leaves the site with its words printed on it: the studio's four sheets,
- * the films made on them, and the link cards. Nobody proofreads those one by
+ * What leaves the site with its words printed on it: the films, on any of four
+ * sheets, and the link cards. Nobody proofreads those one by
  * one, so this does: that the site's faces have every letter, and that on every
  * sheet, at every step, the lettering keeps to its own part of the paper.
  */
@@ -17,7 +17,7 @@ import { makeSheet } from '../src/kinetic/sheet.js';
 const drawings = await Promise.all(
   Object.entries(DRAWINGS).map(async ([id, words]) => ({ id, words, scene: (await import(`../src/kinetic/scenes/${id}.js`)).default })),
 );
-const address = (id) => `ryukijano.github.io/studio/${id}`;
+const ADDRESS = 'ryukijano.github.io';
 
 const name = { face: 'serif', weight: 600, italic: false, size: 60 };
 const prose = { face: 'serif', weight: 400, italic: false, size: 33 };
@@ -29,10 +29,10 @@ const lettering = [
     [words.name, name],
     [words.caption, prose],
     [words.scope, small],
-    [address(id), plain],
     ...scene.beats.map(({ say }) => [say, prose]),
   ]),
   ...Object.entries(CARDS).flatMap(([path, { title }]) => [...(title ? [[title, name]] : []), [`ryukijano.github.io${path}`, plain]]),
+  [ADDRESS, plain],
   ['Gyanateet Dutta', name],
   ['G', name],
 ];
@@ -123,7 +123,7 @@ function read({ id, words, scene }, format, t) {
     },
   };
   // The drawing itself stays out of it: kinetic.test.js reads its own lettering.
-  printPlate(makeSheet(surface, 'light'), { scene: { ...scene, draw() {} }, t, data: {}, knobs: {} }, { format, words, address: address(id) });
+  printPlate(makeSheet(surface, 'light'), { scene: { ...scene, draw() {} }, t, data: {}, knobs: {} }, { format, words, address: ADDRESS });
   return { lines, figure };
 }
 
@@ -139,9 +139,9 @@ describe.each(Object.keys(FORMATS))('the %s sheet', (format) => {
   const all = (check) => plates.flatMap((plate) => check(plate).map((problem) => `${plate.id} at ${plate.at} s: ${problem}`));
 
   it('prints the name, the step, the scope, the address and the signature, whole', () => {
-    expect(all(({ id, words, say, lines }) => {
+    expect(all(({ words, say, lines }) => {
       const printed = lines.map(({ string }) => string).join(' ');
-      return [words.name, say, ...(caption ? [words.caption] : []), words.scope, address(id), 'Gyanateet Dutta G'].filter((text) => !printed.includes(text)).map((text) => `no “${text}”`);
+      return [words.name, say, ...(caption ? [words.caption] : []), words.scope, ADDRESS, 'Gyanateet Dutta G'].filter((text) => !printed.includes(text)).map((text) => `no “${text}”`);
     })).toEqual([]);
   });
 
@@ -155,7 +155,7 @@ describe.each(Object.keys(FORMATS))('the %s sheet', (format) => {
 
   it('sets no line on another, on the figure or on the rule', () => {
     expect(all(({ lines, figure }) => {
-      // The rule under the figure, with the pin that rides on it.
+      // The rule under the figure, with the marker that rides on it.
       const rule = { x0: 0, x1: figure.x1, y0: figure.y1, y1: figure.y1 + 34 + 10 };
       return lines.flatMap((line, k) => [
         ...lines.slice(k + 1).filter((other) => apart(line, other) < 1).map(({ string }) => `“${line.string}” touches “${string}”`),

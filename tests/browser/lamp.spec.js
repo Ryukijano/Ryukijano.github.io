@@ -64,7 +64,7 @@ const readings = (page) => page.evaluate(() => {
   return worst;
 });
 
-const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/figures', '/studio'];
+const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/work/aims-surgical-phase-detection'];
 for (const colorScheme of ['light', 'dark']) {
   for (const route of LIT) {
     test(`all text on ${route} can be read on it, ${colorScheme}`, async ({ page }) => {
@@ -85,14 +85,15 @@ for (const colorScheme of ['light', 'dark']) {
 
 test('it goes on from page to page, and Pause holds it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/figures');
+  // Two projects one after the other that open on plain paper.
+  await page.goto('/work/aims-surgical-phase-detection');
   await lit(page);
   const now = () => page.locator('.lamp--top').evaluate((el) => el.lamp.moment());
   const from = await now();
   await expect.poll(async () => (await now()).t).toBeGreaterThan(from.t);
   await page.evaluate(() => (document.querySelector('.lamp--top').kept = true));
-  await page.locator('main a[href^="/studio"]').first().click();
-  await expect(page).not.toHaveURL(/figures/);
+  await page.locator('.next a').click();
+  await expect(page).toHaveURL(/got-jepa/);
   expect(await page.evaluate(() => document.querySelector('.lamp--top').kept), 'it started again').toBe(true);
   await page.getByRole('button', { name: 'Pause the pictures' }).first().click();
   const held = await now();

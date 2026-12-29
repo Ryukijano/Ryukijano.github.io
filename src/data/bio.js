@@ -2,14 +2,12 @@
 export const ACADEMIC_PROFILES = {
   email: 'gyanateet@gmail.com',
   orcid: 'https://orcid.org/0009-0008-0480-9241',
-  dblp: null,
   googleScholar: 'https://scholar.google.com/citations?user=fEb6N9sAAAAJ',
   x: 'https://x.com/gyanateet',
   linkedin: 'https://www.linkedin.com/in/gyanateet-dutta-386215192/',
   github: 'https://github.com/Ryukijano',
   huggingface: 'https://huggingface.co/Ryukijano',
   wandb: 'https://wandb.ai/ryukijano',
-  ieee: 'https://doi.org/10.1109/isbi61048.2026.11515812',
 };
 
 /** One line for search results and shared links. */
@@ -29,7 +27,6 @@ export const ACADEMIC_BIO = {
  */
 export const HOME_BIO = {
   statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
-  subjects: 'These are the subjects I keep coming back to.',
   person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: '.' },
   common:
     'These run from a robot policy down to the memory of a GPU. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
@@ -77,13 +74,6 @@ export const ELSEWHERE = [
       { label: 'SoundCloud', href: 'https://soundcloud.com/user-294342891/sets/running-wild-1' },
       { label: 'YouTube', href: 'https://www.youtube.com/channel/UCf1XZKm0A_LoZj6Y22fIfcg' },
       { label: 'Twitch', href: 'https://www.twitch.tv/ryukijano13' },
-    ],
-  },
-  {
-    label: 'Say hello',
-    links: [
-      { label: 'LinkedIn', href: ACADEMIC_PROFILES.linkedin },
-      { label: 'X', href: ACADEMIC_PROFILES.x },
     ],
   },
 ];

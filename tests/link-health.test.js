@@ -149,17 +149,24 @@ describe('the picture a shared link carries', () => {
     }
   });
 
-  it('is its own for a project, a drawing and the studio, and the plate for the rest', () => {
+  it('is its own for a project, and the plate for the rest', () => {
     const own = new Map();
     for (const { file, html } of pages) {
       const card = cardOf(html).slice(ORIGIN.length);
-      if (/^(?:studio|studio\/[\w-]+|work\/(?!index)[\w-]+)\.html$/.test(file)) own.set(file, card);
+      if (/^work\/(?!index)[\w-]+\.html$/.test(file)) own.set(file, card);
       else expect(card, file).toBe(OG_IMAGE);
     }
-    expect(own.size).toBe(1 + Object.keys(DRAWINGS).length + allProjects().length);
+    expect(own.size).toBe(allProjects().length);
     for (const [file, card] of own) expect(card, file).toMatch(/^\/assets\/cards\/[\w-]+\.jpg$/);
     // No two share one, or a link to one project would show another.
     expect(new Set(own.values()).size).toBe(own.size);
+  });
+});
+
+describe('the studio and the pinned figures', () => {
+  it('are gone from every page', () => {
+    const left = pages.filter(({ html }) => /href="\/(?:studio|figures)\b|kinetic studio|pinned figure|plate__(?:tape|pin|kento)/i.test(html));
+    expect(left.map(({ file }) => file)).toEqual([]);
   });
 });
 
@@ -211,8 +218,8 @@ describe('the prerender manifest', () => {
 
   it('keeps every old address as a real page that defers to its replacement', () => {
     const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
-    const old = [['/academic', '/research'], ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => [`/persona/${slug}`, '/work'])];
-    expect(old).toHaveLength(5);
+    const old = [['/academic', '/research'], ['/figures', '/work'], ['/studio', '/work'], ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => [`/persona/${slug}`, '/work'])];
+    expect(old).toHaveLength(7);
     for (const [from, to] of old) {
       expect(resolves(from), from).toBe(true);
       expect(routeMeta(from).canonical, from).toBe(to);
@@ -323,7 +330,7 @@ describe('case-study figures', () => {
         expect(statSync(file).size, `${title}: ${path}`).toBeLessThan(CAP);
       }
       if (f.kind !== 'drawing') continue;
-      for (const kind of ['light', 'dark', 'light-small', 'dark-small']) {
+      for (const kind of ['light', 'dark']) {
         const path = `assets/drawings/${f.scene}-${kind}.svg`;
         expect(existsSync(join(DIST, path)), `${title}: ${path}`).toBe(true);
         expect(gzipSync(readFileSync(join(DIST, path))).length, `${title}: ${path}`).toBeLessThan(DRAWN_CAP);
@@ -455,7 +462,8 @@ describe('what a first-time visitor needs', () => {
 
   it('puts the result, my part and the links of a project before its long text', () => {
     for (const { slug, found, role, links = [] } of allProjects()) {
-      const html = page(`work/${slug}.html`);
+      // A word with a hyphen in it is kept whole by a span, which is not part of what is said.
+      const html = page(`work/${slug}.html`).replace(/<span class="whitespace-nowrap">(.*?)<\/span>/g, '$1');
       const text = html.indexOf('print__body-copy');
       if (existsSync(join(ROOT, 'src/content', `${slug}.md`))) expect(found, slug).toBeTruthy();
       for (const said of [found, role, ...links.map(({ href }) => `href="${href}"`)].filter(Boolean)) {

@@ -27,6 +27,7 @@ export const DATA = {
             kind: 'image',
             src: '/assets/media/warpphysics-rollout.webp',
             poster: '/assets/media/warpphysics-rollout-poster.webp',
+            ground: '#0d1114', // its own, so that Home can give it the shape of the others
             width: 900,
             height: 352,
             alt: 'Three square cloths swing past a sphere side by side: the solver’s in blue, and two from networks, coloured by error. The networks’ cloths brighten from purple to yellow as the clip runs, and by the last frame both hang in a different shape from the solver’s.',
@@ -217,6 +218,14 @@ export const DATA = {
             src: '/assets/media/xraybot-app.webp',
             width: 844,
             height: 574,
+            // The scene and what the policy saw of it, for a column too narrow for the whole
+            // page. Where the two may change places the words have to be true of both.
+            phone: {
+              src: '/assets/media/xraybot-app-phone.webp',
+              width: 472,
+              height: 560,
+              alt: 'The Xraybot page during a cube transfer. Two simulated robot arms meet over a dark table with a red cube between them, and below is the overhead camera frame the policy saw.',
+            },
             alt: 'The Xraybot page during a cube transfer. Two simulated robot arms meet over a dark table with a red cube between them; below is the overhead camera frame the policy saw, and on the right its 14 action values are plotted over 100 steps, marked “task solved”.',
             caption: 'ACT handing a cube from one arm to the other in the ALOHA simulator: the scene, the camera frame the policy was given, and the 100 actions it chose from it.',
             scope: 'The checkpoint and simulator are LeRobot’s.',
@@ -510,7 +519,7 @@ export const DATA = {
             width: 1120,
             height: 708,
             alt: 'A log-scale chart of execution time against qubit count for NumPy, Qiskit Aer and the Rust simulator. The Rust line starts lowest and crosses above Aer at about 19 qubits.',
-            caption: 'Time to run one circuit at 4 to 26 qubits, on a naive NumPy simulator, Qiskit Aer and QuantumForge. Lower is faster.',
+            caption: 'Time to run one circuit at 4 to 26 qubits, on a naive NumPy simulator (blue, stopped at 16), Qiskit Aer (orange) and QuantumForge (green, labelled qhybrid in the chart). Lower is faster, and each step up the scale is ten times slower.',
             scope: 'Chart from Ryukijano/quantumforge, one run of the stress test on a local CPU.',
           },
           drawing('crossover'),
@@ -539,7 +548,6 @@ export const DATA = {
         note: "Three people, independent of any lab.",
         link: "https://quantum-buddies.github.io",
         links: [{ href: "https://quantum-buddies.github.io", label: "Website" }],
-        isBanner: true,
         year: 2025,
         figure: drawing('three-names'),
       },

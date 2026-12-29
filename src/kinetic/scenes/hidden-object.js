@@ -14,7 +14,7 @@ const START = {
 };
 const HIDDEN = 3;
 const [SECONDS, COVERED, EVERY] = [15.8, 2.88, 0.36];
-const PRINT = box(24, 24, 592, 352);
+const PRINT = box(0, 0, 640, 376);
 
 /** Every stretch between two knocks: when it starts, and where and how fast each ball is. */
 export function roll({ at, v }, end) {
@@ -95,12 +95,12 @@ export default {
       for (const when of times.filter((v) => v >= from && v < to).sort((a, b) => a - b)) s.dot(where(ballsAt(legs, when), when), R, 'paper', { stroke, w: 1.4 });
     };
 
-    s.wash(PRINT, [[0, 24], s.mix('paper', 'muted', 0.5)], [[0, 300], 'paper']);
+    s.wash(PRINT, [[0, 0], s.mix('paper', 'muted', 0.5)], [[0, 300], 'paper']);
     trail(HIDDEN, 'ink', (all) => all[HIDDEN]);
     ball(balls[HIDDEN]);
     if (over > 0) {
       const bars = MIST.map(({ a, b, y }, k) => {
-        const out = (1 - over) * (k % 2 ? 460 : -460);
+        const out = (1 - over) * (k % 2 ? 500 : -500);
         return { y, a: a + out, b: b + out };
       });
       const bar = ({ a, b, y }, w, stroke) => s.line([[a, y], [b, y]], { w, stroke });

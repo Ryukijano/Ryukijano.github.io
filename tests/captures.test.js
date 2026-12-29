@@ -106,7 +106,7 @@ describe('recorded loops', () => {
 
 describe('what is shipped', () => {
   it('is what the projects show, and nothing else', () => {
-    const shown = captures.flatMap(({ src, poster }) => [src, poster]).filter(Boolean);
+    const shown = captures.flatMap(({ src, poster, phone }) => [src, poster, phone?.src]).filter(Boolean);
     expect(readdirSync(MEDIA).map((name) => `/assets/media/${name}`).sort()).toEqual([...new Set(shown)].sort());
   });
 
@@ -122,7 +122,7 @@ describe('what is shipped', () => {
     const texts = [join(ROOT, 'index.html'), ...files.filter((file) => /\.(?:[cm]?jsx?|css|md|json|html|svg|txt|xml)$/.test(file))];
     const named = texts.flatMap((file) => {
       const text = readFileSync(file, 'utf8');
-      // Whole names only: `study-wave` is a drawing, and `study-wave.svg` was not.
+      // Whole names only: one drawing’s file may end in the name of another’s.
       return retired.filter((name) => new RegExp(`(?<![\\w-])${name.replaceAll('.', '\\.')}`).test(text)).map((name) => `${file.slice(ROOT.length)} -> ${name}`);
     });
     expect(named).toEqual([]);

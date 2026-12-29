@@ -119,8 +119,8 @@
   --step-7: 5.06rem;
   --step-8: 6.33rem;
   --measure: 40rem;
-  --measure-wide: 58rem;
-  /* The sheet is --measure; the column of running text is narrower. */
+  /* A project and a note are one column of running text, and everything in it
+     ends on the same edge. */
   --measure-read: 34rem;
   --hairline: 1px solid var(--color-rule);
 
@@ -337,7 +337,7 @@ html[data-top] .site-nav :is(a, button):hover {
   max-width: var(--nav-measure);
   align-items: baseline;
   justify-content: space-between;
-  padding: 0.9rem 1.5rem 0;
+  padding: 0.25rem 1.5rem 0;
 }
 
 /* On the type scale, and baseline-aligned with the nav links rather than
@@ -400,6 +400,7 @@ html[data-top] .site-nav :is(a, button):hover {
   }
 
   .site-nav__bar {
+    position: relative;
     height: auto;
     flex-direction: column;
     gap: 0.1rem;
@@ -409,21 +410,28 @@ html[data-top] .site-nav :is(a, button):hover {
   .site-nav__links {
     width: 100%;
     flex-wrap: wrap;
-    gap: 0.1rem 0.8rem;
+    gap: 0.1rem 1.2rem;
   }
 
+  /* Beside the name, so the links keep a row to themselves on the smallest phone. */
   .site-nav__theme {
-    margin-left: auto;
+    position: absolute;
+    top: 0.8rem;
+    right: 1.25rem;
+    margin: 0;
   }
 }
 
 @media (max-width: 420px) {
   .site-nav__links {
-    column-gap: 0.62rem;
-    font-size: 0.8125rem;
+    justify-content: space-between;
+    column-gap: 0.5rem;
   }
+}
 
-  .site-nav__theme {
+@media (max-width: 350px) {
+  .site-nav__links {
+    column-gap: 0.35rem;
     font-size: 0.8125rem;
   }
 }
@@ -443,12 +451,9 @@ html[data-top] .site-nav :is(a, button):hover {
   padding: 3rem 1.5rem 6rem;
 }
 
-.print__body--narrow {
-  max-width: var(--measure);
-}
-
-.print__body--wide {
-  max-width: var(--measure-wide);
+.print__body--narrow,
+.note {
+  max-width: calc(var(--measure-read) + 3rem);
 }
 
 /* One h1 per sheet, one size. */
@@ -473,21 +478,6 @@ html[data-top] .site-nav :is(a, button):hover {
   margin-top: 0.7rem;
   font-family: var(--font-sans);
   font-size: var(--step--1);
-  color: var(--color-ink-muted);
-}
-
-.print__lede {
-  margin-top: var(--space-4);
-  max-width: var(--measure-read);
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-
-.print__lede--muted {
-  max-width: 48ch;
-  font-family: var(--font-sans);
-  font-size: var(--step-0);
-  line-height: 1.55;
   color: var(--color-ink-muted);
 }
 
@@ -516,22 +506,8 @@ html[data-top] .site-nav :is(a, button):hover {
   border-bottom: var(--hairline);
 }
 
-.print__section > p,
-.print__stack {
+.print__section > p {
   margin-top: 1rem;
-}
-
-.print__stack {
-  display: grid;
-  gap: 1.4rem;
-}
-
-.print__note {
-  margin-top: 0.35rem;
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  line-height: 1.5;
-  color: var(--color-ink-muted);
 }
 
 .print__pubs {
@@ -610,6 +586,7 @@ html[data-top] .site-nav :is(a, button):hover {
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr);
   gap: 1.25rem;
+  align-items: baseline;
   line-height: 1.45;
 }
 
@@ -787,6 +764,7 @@ figcaption a {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 1rem;
+  align-items: baseline;
   padding: 0.9rem 0;
   border-top: var(--hairline);
   font-family: var(--font-sans);
@@ -804,47 +782,51 @@ figcaption a {
   font-family: var(--font-sans);
   font-size: var(--step--1);
   color: var(--color-seal);
-  padding-top: 0.15rem;
 }
 
-/* --------------------------------------------------------- case-study plate */
+/* --------------------------------------------------------- figures */
 
-/*
- * A figure treated as a hung print, the same way the home page's plate is: an
- * untrimmed block whose padding is the paper margin, one kento mark in that
- * margin, and a caption slip beneath. Sits after the first paragraph, never
- * above the title -- the title is still the page.
- */
+/* A figure is a picture in the text and its caption under it. There is no card
+   round it: a drawing is made on the page's own paper, and a recording has a
+   hairline to end on. */
 .plate {
-  position: relative;
-  box-sizing: border-box;
-  margin: var(--space-5) 0 0;
-  padding: var(--space-3) var(--space-3) 0;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+/* A drawing is sharp at any size, and a large recording has the pixels, so
+   where there is a margin they take some of it. */
+@media (min-width: 1100px) {
+  .print__body--narrow :is(.plate--wide, .optic) {
+    margin-inline: -7.5rem;
+  }
 }
 
 .plate__sheet {
   position: relative;
-  width: 100%;
-  background: var(--color-washi-deep);
   box-shadow: 0 0 0 1px var(--color-rule);
   overflow: hidden;
 }
 
-.plate__sheet img,
-.plate__sheet video {
+.plate__sheet img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* A white ground is a lamp on the dark stock, so there it takes the cream of the type. */
+html[data-theme='dark'] .plate__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 .plate__slip {
-  display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  gap: 0 var(--space-3);
-  padding: var(--space-3) 0;
+  margin-top: var(--space-3);
+  max-width: var(--measure);
   font-family: var(--font-sans);
   font-size: var(--step--1);
   line-height: 1.5;
@@ -852,73 +834,25 @@ figcaption a {
 }
 
 .plate__slug {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
+  margin-right: 0.35em;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.15rem;
 }
 
-/* The figure's own scope note, in the same voice as .scope but quieter -- it
-   qualifies one image, not the whole project. */
-.plate__scope {
-  color: var(--color-ink-muted);
-}
-
-.plate__kento {
-  position: absolute;
-  right: calc(var(--space-3) - 12px);
-  bottom: calc(var(--space-3) - 4px);
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  box-sizing: content-box;
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-/* Under reduced motion the loop's <picture> has already swapped to the
-   poster; the play chip sits under the figure's number, clear of the drawing,
-   so the reader can still ask for the loop. Once it is playing the [hidden] attribute keeps it gone
-   even inside the media query, where the base rule would not apply. */
+/* Under reduced motion the loop's <picture> has already swapped to its still,
+   and this asks for the loop, or for the still again. */
 .plate__play {
   display: none;
-  position: absolute;
-  top: calc(100% + 2.3rem);
-  left: 0;
-  padding: 0.3rem 0.5rem;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink);
-  cursor: pointer;
-}
-
-.plate__play:hover {
-  color: var(--color-seal);
-}
-
-.plate__play[hidden] {
-  display: none;
+  margin-top: var(--space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* A muted video is motion. A looping GIF is too, but its <picture> swaps
-     to the poster by itself, so only the video needs hiding here. */
-  .plate__sheet--loop video {
-    display: none;
-  }
-
   .plate__sheet--loop {
-    overflow: visible;
-    background-image: var(--plate-poster, none);
-    background-size: cover;
-    background-position: center;
+    background: var(--plate-poster, none) center / cover;
   }
 
   .plate__play {
-    display: inline-flex;
+    display: block;
   }
 }
 
@@ -997,24 +931,7 @@ figcaption a {
   font-variant-numeric: tabular-nums;
 }
 
-/* ======================================================== paper-ink route shapes */
-/*
- * paper-ink — the five new route shapes.
- *
- * Written against the SHIPPED tokens in src/index.css (--color-*, --step-*,
- * --space-*, --measure-*). No screens, no keyblocks, no dark stock: every rule
- * below works on the system as it stands today. Where the proposed layer would
- * change something, a comment says so.
- *
- * Nothing here introduces a token; if a value below is not a var(), that is a
- * bug — report it rather than tuning it.
- */
-
-
-
-/* ------------------------------------------------------------ note sheet */
-
-.note { max-width: var(--measure); }
+/* --------------------------------------------------------- the long note */
 
 .note__standfirst {
   font-size: var(--step-0);
@@ -1035,60 +952,12 @@ figcaption a {
 }
 
 
-/* ======================================================== end paper-ink */
-
-/* --------------------------------------------------------- pinned figures */
-
-/*
- * A figure pinned to the sheet rather than hung in it. The block, sheet,
- * caption slip and scope line are unchanged; the card gains a tilt, one
- * fastener on its top edge, and a hard offset edge. The tilt alternates
- * (±1-2deg), and so does the fastener: tape on odd figures, a square pin on
- * even ones. Captions stay in normal flow below the sheet and are never
- * under a fastener or another card. At 640px and below the tilt is off --
- * a phone column has no room for it -- but the fastener stays, smaller.
- */
-.plate--pinned {
-  --pin-tilt: -1.4deg;
-  transform: rotate(var(--pin-tilt));
-  box-shadow: 6px 6px 0 var(--color-rule);
-}
-
-.plate--flip {
-  --pin-tilt: 1.2deg;
-}
-
-.plate__tape,
-.plate__pin {
-  position: absolute;
-  top: -0.7rem;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.plate__tape {
-  left: 50%;
-  width: 5.5rem;
-  height: 1.1rem;
-  transform: translateX(-50%);
-  background: var(--color-washi-deep);
-  border: var(--hairline);
-}
-
-.plate__pin {
-  left: calc(62% - 5px);
-  width: 10px;
-  height: 10px;
-  background: var(--color-ink);
-}
-
 /* --------------------------------------------------------- live drawings */
 
 /*
  * A figure that draws itself: two stills, one for each stock, and a canvas over
  * them once it moves. Under it a ruled margin to drag along, with a tick where
- * each step begins, and the step in words. The pin that marks the place is the
- * one that holds the figures up.
+ * each step begins, and the step in words.
  */
 .drawing {
   position: relative;
@@ -1107,7 +976,7 @@ figcaption a {
 .run {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 var(--space-4);
+  gap: 0.75rem var(--space-4);
 }
 
 .run__rule {
@@ -1116,13 +985,13 @@ figcaption a {
   height: 1.75rem;
 }
 
-/* The pin is 10px wide, so its middle runs from 5px in to 5px short. */
+/* The marker is 10px wide, so its middle runs from 5px in to 5px short. */
 .run__rule i {
   position: absolute;
-  top: calc(50% - 5px);
+  top: calc(50% - 3px);
   left: calc(5px + var(--at) * (100% - 10px));
   width: 1px;
-  height: 11px;
+  height: 7px;
   background: var(--color-ink-muted);
 }
 
@@ -1183,24 +1052,13 @@ figcaption a {
   background: var(--color-seal);
 }
 
-/* A drawing has a rule to drag and sentences to read under it, so it hangs
-   straight. It is sharp at any size, and where there is a margin it takes some. */
-.plate--live,
-.plate--live.plate--flip {
-  --pin-tilt: 0deg;
-}
-
-@media (min-width: 1100px) {
-  .print__body--narrow .plate--live {
-    margin-inline: -6rem;
-  }
-}
-
 /* The first layer holds the place of the longest step there may be, unseen, so
    the page keeps still while they change. `tests/kinetic.test.js` holds the
    steps to it. */
 .run__say {
   display: grid;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   line-height: 1.5;
 }
 
@@ -1215,17 +1073,15 @@ figcaption a {
 }
 
 .run__do {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
   font-family: var(--font-sans);
   font-size: var(--step--1);
-  line-height: 1.8;
+  line-height: 1.5;
 }
 
-.run__do button,
-.run__do a {
-  padding: 0;
+/* The word is small and what answers to a thumb is not. */
+.run__do button {
+  padding: 0.75rem 1rem;
+  margin: -0.75rem -1rem;
   background: none;
   border: 0;
   color: var(--color-ink);
@@ -1234,21 +1090,24 @@ figcaption a {
   cursor: pointer;
 }
 
-.run__do button:hover,
-.run__do a:hover {
+.run__do button:hover {
   color: var(--color-seal);
 }
 
 .run__knob {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(6rem, 14rem);
+  grid-template-columns: minmax(0, max-content) minmax(6rem, 1fr);
   gap: var(--space-4);
   align-items: center;
   height: 2.75rem;
   line-height: 1.3;
   font-family: var(--font-sans);
   font-size: var(--step--1);
+}
+
+.run__knob input {
+  max-width: 14rem;
 }
 
 /* The number may go from one figure to three without pushing the rule along. */
@@ -1263,273 +1122,13 @@ figcaption a {
   .run {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .run__do {
-    flex-direction: row;
-    gap: 1.5rem;
-  }
-}
-
-/* The wall: every drawing the size of a postcard, on the bare paper. */
-
-/* Thirty-two fill four columns, and two on a phone, with no row left short. */
-.wall {
-  margin-top: var(--space-6);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-4);
-}
-
-@media (max-width: 520px) {
-  .wall:not(.wall--close) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .wall--close {
-    gap: var(--space-3);
-  }
-
-  /* Still the name of the link, for anyone who hears it. */
-  .wall--close span {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-}
-
-.wall a {
-  display: block;
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-.wall span {
-  display: block;
-  margin-top: var(--space-2);
-  color: var(--color-ink-muted);
-}
-
-.wall a:hover span,
-.wall a[aria-current] span {
-  color: var(--color-ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
-}
-
-/* The studio: a sheet on the bench, and its record beside it. */
-
-.studio__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem 3.5rem;
-  align-items: end;
-  padding: 3rem var(--edge) 2.5rem;
-}
-
-.studio__head p {
-  max-width: var(--measure-read);
-}
-
-.bench {
-  display: grid;
-  grid-template: 'table words' 1fr 'run words' auto / minmax(0, 1fr) minmax(0, 24rem);
-  gap: 0 3.5rem;
-  padding: 0 var(--edge);
-}
-
-.bench__table {
-  grid-area: table;
-  display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  background: var(--color-washi-deep);
-}
-
-/* As large as the bench is wide or the window is tall, whichever is less. */
-.bench__sheet {
-  width: min(100%, var(--ratio) * max(24rem, 100svh - 22rem));
-}
-
-.bench__sheet .drawing {
-  aspect-ratio: var(--ratio);
-}
-
-/* The bench may hold the other stock from the page's. */
-.bench__sheet[data-paper='dark'] .ink__still--light,
-.bench__sheet[data-paper='light'] .ink__still--dark {
-  display: none;
-}
-
-.bench__sheet[data-paper='light'] .ink__still--light,
-.bench__sheet[data-paper='dark'] .ink__still--dark {
-  display: block;
-}
-
-.bench__run {
-  grid-area: run;
-}
-
-/* A printed sheet has the step written on it. */
-.bench__run[data-printed='true'] .run__say {
-  visibility: hidden;
-}
-
-.bench__words {
-  grid-area: words;
-}
-
-.bench__words h2 {
-  font-size: var(--step-2);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.bench__words p {
-  margin-top: var(--space-3);
-}
-
-.bench__words .plate__scope {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  line-height: 1.5;
-}
-
-.bench__record {
-  margin-top: var(--space-4);
-  border-bottom: var(--hairline);
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-}
-
-.bench__record > div {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  align-items: baseline;
-  border-top: var(--hairline);
-  padding: 0.4rem 0;
-}
-
-.bench__record dt {
-  color: var(--color-ink-muted);
-}
-
-.bench__record dd,
-.bench__record [role='group'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.1rem;
-}
-
-.bench__record button,
-.bench__record a {
-  min-height: 1.9rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--color-ink);
-  cursor: pointer;
-  line-height: 1.9rem;
-  text-decoration: underline 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 4px;
-}
-
-.bench__record button[aria-pressed='false'] {
-  color: var(--color-ink-muted);
-  text-decoration-color: transparent;
-}
-
-.bench__record button[aria-pressed='true'] {
-  text-decoration-color: currentColor;
-}
-
-.bench__record button:hover,
-.bench__record a:hover {
-  color: var(--color-seal);
-}
-
-@media (max-width: 999px) {
-  .studio__head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bench {
-    grid-template: 'table' 'run' 'words' / minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .bench__table {
-    margin: 0 calc(-1 * var(--edge));
-    padding: var(--space-4) var(--edge);
-  }
-
-  .bench__words {
-    margin-top: var(--space-5);
-  }
-
-  .bench__record button,
-  .bench__record a {
-    min-height: 44px;
-    line-height: 44px;
-  }
 }
 
 /* Without a script there is nothing to run, and the still stands alone. */
 @media (scripting: none) {
-  .run {
+  .run,
+  .plate__play {
     display: none;
-  }
-}
-
-/* --------------------------------------------------------- gallery */
-
-.gallery {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6) var(--space-4);
-  margin-top: var(--space-6);
-}
-
-.gallery .plate {
-  margin-top: 0;
-  min-width: 0;
-}
-
-/* Staggered: even cards sit lower and tuck under their neighbour's edge.
-   The tuck is shallow enough that only card edges meet -- the caption
-   slip starts a full padding inside the card, clear of the overlap. */
-.gallery .plate:nth-child(even) {
-  margin-top: var(--space-5);
-  margin-left: calc(var(--space-4) * -0.75);
-}
-
-@media (max-width: 640px) {
-  .plate--pinned {
-    transform: none;
-    box-shadow: 3px 3px 0 var(--color-rule);
-  }
-
-  .plate__tape {
-    top: -0.55rem;
-    width: 4rem;
-    height: 0.9rem;
-  }
-
-  .plate__pin {
-    left: calc(62% - 4px);
-    width: 8px;
-    height: 8px;
-  }
-
-  .gallery {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery .plate:nth-child(even) {
-    margin-top: 0;
-    margin-left: 0;
   }
 }
 
@@ -1646,15 +1245,15 @@ html:not([data-theme='dark']) .ink__still--dark {
 
 /* ======================================================== full-width pages */
 
-/* The picture runs across the page, and the name stands under it on the first
-   screen. The buttons that change the picture come last. */
+/* The picture runs across the page, and who this is and what they do stand under
+   it on the first screen. The buttons that change the picture come last. */
 .hero {
   position: relative;
   padding-bottom: 3rem;
 }
 
 .hero__print {
-  height: clamp(15rem, 100svh - 5.75rem - max(6rem, 6.2vw), 52vw);
+  height: clamp(15rem, 100svh - 22rem, 52vw);
 }
 
 .hero .ink__controls {
@@ -1687,7 +1286,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 
 .hero__first {
   margin-top: var(--space-3);
-  max-width: 44ch;
+  max-width: 56ch;
 }
 
 .hero__first + .hero__first {
@@ -1744,11 +1343,7 @@ html:not([data-theme='dark']) .ink__still--dark {
   color: var(--color-ink-muted);
 }
 
-.strip {
-  height: clamp(15rem, 38vw, 36rem);
-}
-
-/* Selected work: one large, then four with a drawing each. */
+/* Selected work: one large, then the rest two to a row, each with a figure. */
 
 .picks {
   margin-top: var(--space-6);
@@ -1769,7 +1364,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 
 .pick__figure {
   position: relative;
-  align-self: center;
+  align-self: end;
 }
 
 .pick__text .catalog__lane {
@@ -1794,7 +1389,14 @@ html:not([data-theme='dark']) .ink__still--dark {
   height: 100%;
   object-fit: contain;
   background: #fffdf7;
+  background-clip: padding-box;
   border: var(--hairline);
+}
+
+/* A wide recording stands on more of its own ground, so it is as tall as its neighbour. */
+.pick__figure > picture > img.is-letterboxed {
+  aspect-ratio: 8 / 5;
+  height: auto;
 }
 
 .pick__title {
@@ -1867,29 +1469,32 @@ html:not([data-theme='dark']) .ink__still--dark {
 @media (min-width: 900px) {
   .pick:first-child {
     grid-row: auto;
-    grid-template: 'figure text' 1fr 'figure result' auto / minmax(0, 7fr) minmax(0, 5fr);
+    grid-template: 'figure text' auto 'figure result' 1fr / minmax(0, 7fr) minmax(0, 5fr);
     gap: 1.5rem 3.5rem;
   }
 
   .pick:first-child .pick__figure {
     grid-area: figure;
+    align-self: start;
   }
 
   .pick:first-child .pick__result {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: 0.5rem;
+  }
+}
+
+@media (max-width: 999px) {
+  .pick__result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
   }
 }
 
 @media (max-width: 720px) {
   .picks {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (hover: none) {
-  .for-pointers {
-    display: none;
   }
 }
 
@@ -1950,10 +1555,6 @@ html:not([data-theme='dark']) .ink__still--dark {
   line-height: 1.4;
 }
 
-.band--first {
-  padding-top: 3rem;
-}
-
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1963,17 +1564,43 @@ html:not([data-theme='dark']) .ink__still--dark {
   padding-top: 2.5rem;
 }
 
-.sheet > *,
-.sheet .print__pub {
-  max-width: var(--measure-wide);
+/* What it is on the left, and what there is to say about it on the right, down
+   the whole page. */
+.sheet .print__section {
+  border-top: var(--hairline);
 }
 
 .sheet .print__section > h2 {
-  font-size: var(--step-4);
+  padding-block: var(--space-4) 0;
+  border: 0;
 }
 
-.texts,
-.lines {
+.sheet .texts li:last-child {
+  border-bottom: 0;
+}
+
+.sheet .print__pub,
+.sheet .texts p {
+  max-width: var(--measure);
+}
+
+@media (min-width: 900px) {
+  .sheet .print__section:not(:first-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 0 2.5rem;
+  }
+
+  .sheet .print__section > :is(.print__pubs, .print__timeline) {
+    margin-top: var(--space-4);
+  }
+
+  .sheet .print__pub:first-child {
+    margin-top: 0;
+  }
+}
+
+.texts {
   margin-top: var(--space-5);
   border-top: var(--hairline);
 }
@@ -2011,7 +1638,11 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 .texts__title,
-.lines a {
+.catalog__title {
+  text-wrap: balance;
+}
+
+.texts__title {
   font-size: var(--step-2);
   font-weight: 600;
   line-height: 1.2;
@@ -2019,18 +1650,8 @@ html:not([data-theme='dark']) .ink__still--dark {
   text-decoration: underline transparent;
 }
 
-a.texts__title:hover,
-.lines a:hover {
+a.texts__title:hover {
   text-decoration-color: currentColor;
-}
-
-.lines li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2rem;
-  align-items: baseline;
-  padding: 1.1rem 0;
-  border-bottom: var(--hairline);
 }
 
 .facts,
@@ -2047,6 +1668,12 @@ a.texts__title:hover,
 .facts h2 {
   font-size: var(--step-2);
   margin-bottom: var(--space-3);
+}
+
+.facts p + p {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--hairline);
 }
 
 .elsewhere {
@@ -2074,12 +1701,6 @@ a.texts__title:hover,
 .work__strip .lamp--foot,
 .optic .lamp--foot {
   height: 18rem;
-}
-
-/* The sea at the foot of the site starts here, and the light lies on it. */
-.strip .lamp--foot {
-  z-index: 1;
-  height: 5rem;
 }
 
 .work__strip {
@@ -2214,6 +1835,7 @@ a.texts__title:hover,
 
 .optic--strip .caption {
   margin-top: 0;
+  max-width: none;
   padding: 1.75rem var(--edge) 0;
   color: var(--color-ink);
 }
@@ -2226,12 +1848,6 @@ a.texts__title:hover,
 @media (max-width: 640px) {
   .optic .optic__void {
     aspect-ratio: 4 / 3;
-  }
-}
-
-@media (min-width: 1100px) {
-  .print__body--narrow .optic {
-    margin-inline: -6rem;
   }
 }
 
@@ -2284,8 +1900,9 @@ a.texts__title:hover,
 }
 
 .ledge nav a {
-  min-width: 1.5rem;
-  padding-block: 0.25rem;
+  /* X is one letter wide, and still has to be something a finger can hit. */
+  margin-inline: -0.5rem;
+  padding: 0.25rem 0.5rem;
   text-decoration-line: underline;
 }
 
@@ -2329,6 +1946,11 @@ a.texts__title:hover,
 .check {
   fill: var(--color-washi-deep);
   transition: fill 150ms ease;
+}
+
+/* The two papers of the dark stock are nearly one colour. */
+html[data-theme='dark'] .check:not(.is-on) {
+  fill: color-mix(in srgb, var(--color-ink) 10%, var(--color-washi-lift));
 }
 
 .check.is-on {
@@ -2436,6 +2058,10 @@ a.texts__title:hover,
   accent-color: var(--color-ink);
 }
 
+.toy__panel .toy__range {
+  margin-bottom: var(--space-3);
+}
+
 .toy__buttons {
   display: flex;
   flex-wrap: wrap;
@@ -2487,9 +2113,16 @@ a.texts__title:hover,
   min-height: 0;
 }
 
+/* Beside the board every verdict fits on two lines. */
+@media (min-width: 1200px) {
+  .toy__verdict {
+    min-height: 2.7em;
+  }
+}
+
 @media (max-width: 899px) {
   .hero__print {
-    height: clamp(15rem, 100svh - 22rem, 130vw);
+    height: clamp(15rem, 100svh - 26.5rem, 130vw);
   }
 
   .hero__text,
@@ -2526,6 +2159,14 @@ a.texts__title:hover,
 
   .toy__verdict {
     min-height: 7.5em;
+  }
+}
+
+@media (max-width: 640px) {
+  .ledge nav {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.6rem 2rem;
   }
 }
 

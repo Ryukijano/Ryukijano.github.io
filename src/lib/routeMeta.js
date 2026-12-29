@@ -1,5 +1,4 @@
 import { ACADEMIC_BIO, TAGLINE } from '../data/bio';
-import { DRAWINGS } from '../data/drawings';
 import { NOTES, findNote } from '../data/notes';
 import { DATA, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, projectSubject, projectYear } from '../data/portfolio';
 import { resolveRoute } from './navigation';
@@ -77,32 +76,6 @@ export function routeMeta(pathname) {
         canonical: '/tools',
       };
 
-    case 'figures':
-      return {
-        title: `Pinned figures · ${SITE_NAME}`,
-        description:
-          'Six figures from Gyanateet Dutta’s projects, and three drawing exercises.',
-        canonical: '/figures',
-      };
-
-    case 'studio': {
-      if (!route.drawing) {
-        return {
-          title: `Kinetic Studio · ${SITE_NAME}`,
-          description:
-            'Thirty-two moving drawings of the ideas in Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away.',
-          canonical: '/studio',
-        };
-      }
-      const words = Object.hasOwn(DRAWINGS, route.drawing) && DRAWINGS[route.drawing];
-      if (!words) return notFoundMeta(pathname);
-      return {
-        title: `${words.name} · Kinetic Studio · ${SITE_NAME}`,
-        description: clamp(words.caption),
-        canonical: `/studio/${route.drawing}`,
-      };
-    }
-
     case 'case-study': {
       const project = allProjects().find((p) => p.slug === route.slug);
       if (!project) return notFoundMeta(pathname);
@@ -156,11 +129,10 @@ export function allRoutes() {
     '/writing',
     '/about',
     '/tools',
-    '/figures',
-    '/studio',
-    ...Object.keys(DRAWINGS).map((id) => `/studio/${id}`),
     // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
+    '/figures',
+    '/studio',
     ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => `/persona/${slug}`),
     ...allProjects().map((project) => `/work/${project.slug}`),
     ...NOTES.map((note) => `/notes/${note.slug}`),

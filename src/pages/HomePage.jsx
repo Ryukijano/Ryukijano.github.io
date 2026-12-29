@@ -14,7 +14,8 @@ import { KINDS, findProject, projectFigures, projectYear } from '../data/portfol
 import { HERO, HERO_ALT } from '../data/prints';
 import { ALSO, SELECTED } from '../data/selected';
 import Link from '../lib/Link';
-import { useHeld, useMotion, useTheme } from '../lib/motion';
+import { useChoice, useTheme } from '../lib/motion';
+import { unbroken } from '../lib/unbroken';
 
 const HERO_STILLS = Object.entries(HERO).map(([stock, id]) => ({ stock, id, alt: HERO_ALT[stock] }));
 
@@ -27,14 +28,23 @@ const PROFILES = [
 
 /** A project's figure at the size of a pick: a live drawing, or something recorded, moving if it was. */
 function PickFigure({ figure }) {
-  const playing = useMotion();
-  const held = useHeld();
+  const playing = useChoice();
   if (figure.kind === 'drawing') return <Drawing figure={figure} />;
-  const { src, poster, width, height, alt } = figure;
+  const { src, poster, phone, ground, width, height, alt } = figure;
   return (
     <picture>
       {poster && !playing ? <source media="(prefers-reduced-motion: reduce)" srcSet={poster} /> : null}
-      <img src={held && poster ? poster : src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      {phone ? <source media="(max-width: 720px)" srcSet={phone.src} width={phone.width} height={phone.height} /> : null}
+      <img
+        className={ground ? 'is-letterboxed' : undefined}
+        style={ground ? { backgroundColor: ground } : undefined}
+        src={poster && playing === false ? poster : src}
+        alt={phone?.alt ?? alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+      />
     </picture>
   );
 }
@@ -49,7 +59,7 @@ function Selected({ item, lit }) {
       </div>
       <div className="pick__text">
         <h3 className="pick__title">
-          <Link href={`/work/${item.slug}`}>{item.title}</Link>
+          <Link href={`/work/${item.slug}`}>{unbroken(item.title)}</Link>
         </h3>
         <span className="catalog__lane">{KINDS[project.kind]}</span>
         <p>{item.text}</p>
@@ -103,7 +113,6 @@ export default function HomePage() {
             <h2 id="now">What I work on</h2>
             <Link href="/research">The questions behind it</Link>
           </div>
-          <p className="band__lede">{HOME_BIO.subjects}</p>
           <ul role="list" className="texts texts--wide">
             {DIRECTIONS.map((direction) => (
               <li key={direction.title}>
@@ -131,7 +140,7 @@ export default function HomePage() {
               return (
                 <li key={slug}>
                   <Link href={`/work/${slug}`} className="texts__title">
-                    {title}
+                    {unbroken(title)}
                   </Link>
                   <p>{text}</p>
                   <span className="catalog__lane">
@@ -170,7 +179,7 @@ export default function HomePage() {
           <Optic id="cloth" />
           <p className="caption">
             The networks in <Link href="/work/warpphysics">WarpPhysics</Link> have this problem, and so does any model that
-            plans from its own predictions. There are more moving drawings in <Link href="/studio">the studio</Link>.
+            plans from its own predictions.
           </p>
         </section>
 

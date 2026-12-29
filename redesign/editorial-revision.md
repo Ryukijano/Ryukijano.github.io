@@ -14,7 +14,7 @@ What the site said before this revision, read against the public record.
 | Finding | Where | Decision |
 |---|---|---|
 | The opening line, the story heading, the note and the meta description all said the author's interest is pictures. | `bio.js`, `HomePage.jsx`, `notes.js`, `beige-pc.md`, `routeMeta.js` | Rewritten around building and studying computational systems. |
-| The largest section on the home page after the projects was a wall of the site's own thirty-one drawings. | `HomePage.jsx` | Moved out. It stays on `/studio`. |
+| The largest section on the home page after the projects was a wall of the site's own thirty-one drawings. | `HomePage.jsx` | Moved out, to `/studio`. Both went on 29 December 2026 (`DESIGN.md`, Figures). |
 | The first link on the page was one paper. | `bio.js` | Now current work. The paper is still among the first projects. |
 | Nothing said what is being worked on now, as opposed to what is finished. | Home, Research | New section, "What I work on", from `src/data/directions.js`. Research lists the projects under each line as Now and Earlier. |
 | Quantum computing and GPU work were explained through pictures. | note, About | They stand on their own. |
@@ -66,8 +66,8 @@ why two interests belong together. One wry sentence a page is plenty.
 | Research | questions, papers, reproductions |
 | Writing | articles published elsewhere, write-ups, one personal essay |
 | About | the person, and life outside the projects |
-| Playground, Studio, Figures | experiments and the site's own art |
-| Tools | software to use: mine first, then the drawing workbench, then other people's |
+| Playground | experiments |
+| Tools | software to use: mine first, then other people's |
 
 Home runs: identity; what I work on; selected work; how I got here; recent
 writing; something to play with; where to find me.
@@ -84,7 +84,7 @@ shore, which opens About.
 statement, the personal essay (same address, new title), every page's description,
 and the text of all the other projects.
 
-**Relocated.** The wall of drawings, from Home to the studio. The Kanagawa plate
+**Relocated.** The wall of drawings, from Home to a studio page, which has since gone. The Kanagawa plate
 stays with the story on Home and leaves About. The thesis leaves the home page's
 picks for Research and Work. Project text moved from `portfolio.js` to Markdown
 in `src/content/short/`.
@@ -93,8 +93,7 @@ in `src/content/short/`.
 that explained one interest by another. Claims the public record does not support
 (section 2, and the review below).
 
-**Kept.** Every address, both stocks, all the artwork, every drawing and its
-studio, the moving prints, the toys, pause and reduced motion.
+**Kept.** Every address, both stocks, all the artwork, every drawing, the moving prints, the toys, pause and reduced motion.
 
 ## 7. The independent review
 

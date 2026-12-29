@@ -1,4 +1,4 @@
-import { W, H, between, box, clamp, curve, distance, move, random, ring } from '../geometry.js';
+import { between, box, clamp, curve, distance, move, random, ring } from '../geometry.js';
 
 /**
  * Three tools seen down an endoscope. The camera drifts, one of them leaves the

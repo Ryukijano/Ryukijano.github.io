@@ -112,7 +112,6 @@ export default {
   id: 'next-frames',
   seconds: 16,
   still: 14,
-  small: { at: [0, -14] },
   beats: [
     { at: 0, say: 'The model is shown a curved needle passing through tissue.' },
     { at: 1.6, say: 'Each frame becomes a code: 128 numbers for content, 64 for motion, 3 for gesture.' },

@@ -1,5 +1,5 @@
 import Optic from '../components/Optic';
-import PinnedFigure from '../components/PinnedFigure';
+import Figure from '../components/Figure';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -8,6 +8,7 @@ import { OPTIC_FOR } from '../data/optics';
 import { PROJECT_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
+import { unbroken } from '../lib/unbroken';
 import NotFoundPage from './NotFoundPage';
 
 function labelFromHref(href) {
@@ -63,13 +64,13 @@ function Article({ article, plates, optic }) {
         return (
           <div key={i}>
             <div className="print__body-copy article" dangerouslySetInnerHTML={{ __html: html }} />
-            {figure ? <PinnedFigure figure={figure} index={n} /> : null}
+            {figure ? <Figure figure={figure} index={n} /> : null}
             {n === 0 && optic ? <Optic id={optic} /> : null}
           </div>
         );
       })}
       {plates.map((figure, index) =>
-        placed.has(index + 1) ? null : <PinnedFigure key={index} figure={figure} index={index + 1} />,
+        placed.has(index + 1) ? null : <Figure key={index} figure={figure} index={index + 1} />,
       )}
     </>
   );
@@ -103,9 +104,9 @@ export default function CaseStudyPage({ project }) {
 
         <h1 className="print__title">{project.title}</h1>
         <p className="byline">
-          {[KINDS[project.kind], year].filter(Boolean).join(', ')}, in{' '}
+          {[KINDS[project.kind], year].filter(Boolean).join(', ')},{' '}
           <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
-          {article && !article.short ? `, ${article.minutes} min read` : null}
+          {article && !article.short ? `, ${article.minutes}\u00a0min\u00a0read` : null}
         </p>
 
         {/* What came of it, whose work it was and where to check, before the long read. */}
@@ -114,13 +115,13 @@ export default function CaseStudyPage({ project }) {
             {project.found ? (
               <div>
                 <dt>Result</dt>
-                <dd>{project.found}</dd>
+                <dd>{unbroken(project.found)}</dd>
               </div>
             ) : null}
             {project.role ? (
               <div>
                 <dt>My part</dt>
-                <dd>{project.role}</dd>
+                <dd>{unbroken(project.role)}</dd>
               </div>
             ) : null}
             {links.length > 0 ? (
@@ -166,7 +167,7 @@ export default function CaseStudyPage({ project }) {
 
         {related.length > 0 ? (
           <section className="print__section">
-            <h2>Also</h2>
+            <h2>Related work</h2>
             <ul role="list" className="work-also">
               {related.map((item) => {
                 const itemYear = projectYear(item);

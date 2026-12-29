@@ -131,7 +131,7 @@ export default {
         else s.line(stitch, { close: true, w: 1.5, alpha: on });
       }
     });
-    const number = { size: 150, face: 'serif', italic: true, fill: answer, always: true };
+    const number = { size: 150, face: 'serif', italic: true, fill: answer };
     s.text(states[n].energy, LEFT - 2, 370, { ...number, alpha: out * (1 - 2 * half) });
     if (half > 0.5) s.text(states[n + 1].energy, LEFT - 2, 370, { ...number, alpha: out * (2 * half - 1) });
   },

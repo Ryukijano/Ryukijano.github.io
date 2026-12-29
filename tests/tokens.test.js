@@ -110,14 +110,12 @@ describe('type scale', () => {
 });
 
 describe('measures', () => {
-  it('the reading column is narrower than the sheet', () => {
-    // The lede used to be capped at 62ch inside a 40rem sheet the body copy
-    // filled, so the introduction was narrower than what it introduced.
+  it('the column of a project is narrower than a paragraph on a full-width page, and that is narrower than the page', () => {
     const read = parseFloat(customProperty('measure-read'));
-    const sheet = parseFloat(customProperty('measure'));
-    const wide = parseFloat(customProperty('measure-wide'));
-    expect(read).toBeLessThan(sheet);
-    expect(sheet).toBeLessThan(wide);
+    const longest = parseFloat(customProperty('measure'));
+    const page = parseFloat(customProperty('nav-measure'));
+    expect(read).toBeLessThan(longest);
+    expect(longest).toBeLessThan(page);
   });
 
   it('the nav keeps one width, so its links do not jump between routes', () => {

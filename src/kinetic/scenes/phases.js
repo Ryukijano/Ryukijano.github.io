@@ -13,7 +13,7 @@ import { box, clamp, curve, lerp, move, random, ring } from '../geometry.js';
 const SECONDS = 16.8;
 const STEP = 176; // along the scroll, from one state of the growth to the next
 const [FROM, TO] = [-240, 940];
-const [LEFT, RIGHT, TOP, FOOT] = [46, 594, 50, 300];
+const [LEFT, RIGHT, TOP, FOOT] = [22, 618, 50, 300];
 const [LAND, ROCK, SKIN] = [218, 254, 15];
 const [EYE, R] = [174, 108];
 const [HEM, DEEP] = [312, 42];
@@ -161,7 +161,7 @@ export default {
           if (many) s.lines(points.filter(([[x]]) => x > left - 8 && x < right + 8), style);
           else outline(points, style);
         }
-        const thick = s.quiet ? 6.5 : 9;
+        const thick = 9;
         for (const [line, bare] of tools) {
           if (line.at(-1)[0] < left || line[0][0] > right) continue;
           const sheath = line.slice(0, -Math.round(bare / 8));
@@ -202,7 +202,7 @@ export default {
           const x = [0, 1, 2, 4][n] * STEP;
           const half = 6 * name.length + 9; // a letter is 12 wide
           const alpha = clamp(Math.min(x - left - half - 16, right - half - 16 - x, front - x - half - 2) / 6);
-          if (s.quiet || !alpha) return;
+          if (!alpha) return;
           s.fill(box(x - half, HEM + 7, 2 * half, 28), 'paper', { alpha });
           s.text(name, x, HEM + 27, { size: 20, anchor: 'middle', alpha });
         });

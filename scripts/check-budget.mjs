@@ -83,7 +83,7 @@ for (const f of files) {
 const referenced = new Set();
 
 const collect = (text) => {
-  for (const m of text.matchAll(/(?:src|href|content)="([^"]+)"/g)) {
+  for (const m of text.matchAll(/(?:src|srcset|href|content)="([^"]+)"/gi)) {
     if (m[1].startsWith('/')) referenced.add(m[1].slice(1));
     else if (m[1].includes('ryukijano.github.io/')) {
       referenced.add(m[1].split('ryukijano.github.io/')[1]);

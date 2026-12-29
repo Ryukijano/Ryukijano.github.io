@@ -26,8 +26,7 @@ medium. Write about systems, problems and results, never about pictures, paper
 or ink, and never about the site.
 
 The site is a print on washi paper. Reflected light, never emitted. Eight ink
-tokens per stock, one accent, everything square, grain under the text rather
-than over it. The owner requested light washi and dark indigo stocks. Three
+tokens per stock, one accent, everything square, no texture on the paper. The owner requested light washi and dark indigo stocks. Three
 families: Source Serif 4 for anything readable, IBM Plex Sans for interface
 chrome at weight 400 only, IBM Plex Mono for code
 and the lettering in drawings. Labels are sentences, never capitals, and never above
@@ -44,8 +43,8 @@ src/
   content/       long-form case studies; short/ for the other projects, notes/ for essays
   kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
-  pages/         Home, Work, CaseStudy, Research, Playground, Studio, Tools, Writing, About, …
-  components/    SiteNav, SiteFooter, Print, Plate, Drawing, PinnedFigure, SurfaceCode, Workbench, …
+  pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, …
+  components/    SiteNav, SiteFooter, Print, Plate, Drawing, Figure, SurfaceCode, …
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
@@ -96,8 +95,7 @@ Read `src/kinetic/README.md`. A drawing is one file in `src/kinetic/scenes/` and
 one entry in `src/data/drawings.js` (name, alt, caption, scope), shown with
 `drawing('<id>')` in a project's `figure` or `figures`. Look at it with
 `node scripts/look.mjs <id>` on both stocks before calling it done. The build
-prints its stills and share card, and it joins the studio and the wall by itself.
-The number of drawings is written out in a few headings: `grep -ri thirty-two src`.
+prints its stills and share card.
 
 ## Commands
 
@@ -108,7 +106,7 @@ npm run video        # Remotion Studio, from video/ (npm install there first)
 npm test             # design tokens, link health, drawings, surface code, assets
 npm run build        # client build, SSR build, prerender, budget check
 npm run lint
-npx playwright test  # layout, motion and accessibility across ten viewports
+npx playwright test  # layout, motion and accessibility across twelve viewports
 ```
 
 `npm run build` must come before `npm test` in CI, because the link-health
