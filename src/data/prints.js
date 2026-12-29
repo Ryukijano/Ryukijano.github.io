@@ -1,8 +1,8 @@
 /**
- * The thirty-five prints. Every one plays a loop; what stands here is added to it.
+ * The thirty-seven prints. Every one plays a loop; what stands here is added to it.
  *
  * Nineteen came with an animation, rebuilt at the size of the still by
- * scripts/make-loops.py, and sixteen without. scripts/make-motion.py moves all of
+ * scripts/make-loops.py, and eighteen without. scripts/make-motion.py moves all of
  * them, the first with or without what came with them. What is laid over a loop
  * moves what the loop leaves at rest.
  * Decoration, never evidence: a print is not captioned as a result, and no
@@ -12,6 +12,8 @@
  *   twinkle cells across the picture that breathe independently
  *   focus   which part is kept when the picture is cropped to run across a page,
  *           from 0.3 for its top to 0.7 for its foot
+ *   whole   its sides are never cut: on a narrow page the strip gets lower instead
+ *   alt     said wherever it hangs, for a picture that has to be credited
  */
 export const PRINTS = {
   cove: { w: 563, h: 1000, focus: 0.63 },
@@ -49,6 +51,14 @@ export const PRINTS = {
   river: { w: 1200, h: 1593, focus: 0.5 },
   street: { w: 736, h: 1040, focus: 0.5 },
   board: { w: 736, h: 1308, focus: 0.547 },
+  glitch: { w: 736, h: 370, focus: 0.7 },
+  archive: {
+    w: 736,
+    h: 410,
+    focus: 0.3,
+    whole: true,
+    alt: 'Hundreds of small pictures from a museum’s archive, piled into a hill and rising from its top as a flock. A slide on Unsupervised, Machine Hallucinations: MoMA, by Refik Anadol Studio.',
+  },
 };
 
 export const printSrc = (id) => `/assets/prints/${id}.webp`;
@@ -91,7 +101,9 @@ export const PROJECT_PRINTS = {
   'pcos-edge-agent': 'signal',
   'b3tt3r-3d-reconstruction': 'street',
   'multiview-diffusion-3d': 'shrine',
-  'jax-diffusers-sprint': 'paint',
+  'lgm-3d-model-generation': 'paint',
+  'jax-diffusers-sprint': 'archive',
+  'pothole-detection-arxiv': 'glitch',
   'physics-informed-neural-networks': 'reeds',
   'deep-rl-and-hugging-face': 'offline',
   'aws-ai-ml-scholar': 'torii',

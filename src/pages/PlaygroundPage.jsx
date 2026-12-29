@@ -21,7 +21,7 @@ export default function PlaygroundPage() {
           <h2 id="water">Touch the water</h2>
           <p className="band__lede">
             Three prints stand at the far end of a dark pool. Drag across the water, or press to drop a stone. Leave it
-            alone and three others take their place.
+            alone and others take their place.
           </p>
           <Optic id="water" />
         </section>

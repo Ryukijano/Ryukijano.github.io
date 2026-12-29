@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { OPTICS, OPTIC_FOR } from '../../src/data/optics.js';
 import { PRINTS } from '../../src/data/prints.js';
+import { SHOWN } from '../../src/optics/water.js';
 
 const PAGES = [...Object.entries(OPTIC_FOR).map(([slug, id]) => [id, `/work/${slug}`]), ['water', '/playground']];
 const optic = (page, id) => page.locator(`.optic:not(.optic--strip):has([data-optic="${id}"])`);
@@ -45,8 +46,8 @@ test.describe('under reduced motion', () => {
     await expect(own.locator('.optic__void canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
     const all = [...Object.keys(PRINTS), 'cat'];
     // Two sets ahead of the one that shows are fetched, and each turn fetches one more.
-    for (let sets = 3; sets <= all.length / 3; sets += 1) {
-      await expect.poll(() => came.size, { timeout: 15_000 }).toBeGreaterThanOrEqual(3 * sets - 1);
+    for (let sets = 3; sets <= SHOWN.length; sets += 1) {
+      await expect.poll(() => came.size, { timeout: 15_000 }).toBeGreaterThanOrEqual(SHOWN.slice(0, sets).flat().length - 1);
       await own.getByRole('button', { name: 'Other prints' }).click();
     }
     // The page opens on one of them, which it already had.

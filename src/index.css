@@ -1531,7 +1531,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 /* Inside pages: a print across the page, the title on the paper below it. */
 
 .opening {
-  height: clamp(15rem, 48svh, 36rem);
+  height: min(clamp(15rem, 48svh, 36rem), var(--lowest, 100vh));
 }
 
 .head__text {
@@ -2141,7 +2141,7 @@ html[data-theme='dark'] .check:not(.is-on) {
   }
 
   .opening {
-    height: clamp(13rem, 40svh, 24rem);
+    height: min(clamp(13rem, 40svh, 24rem), var(--lowest, 100vh));
   }
 
   .head__text {

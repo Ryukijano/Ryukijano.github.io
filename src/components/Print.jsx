@@ -114,9 +114,10 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
     ink.current?.point((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
   };
 
-  const layers = stills ?? [{ id, alt }];
+  const { w, h, whole } = PRINTS[id];
+  const layers = stills ?? [{ id, alt: alt || PRINTS[id].alt || '' }];
   return (
-    <div className={`ink ${className}`}>
+    <div className={`ink ${className}`} style={whole ? { '--lowest': `${(100 * h) / w}vw` } : undefined}>
       <div className="ink__frame">
         <div
           ref={host}

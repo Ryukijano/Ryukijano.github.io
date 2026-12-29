@@ -343,13 +343,13 @@ describe('the moving prints', () => {
   /** Two to eight seconds of a picture that moves all over. */
   const LOOP_CAP = 1_000_000;
 
-  it('puts all thirty-six supplied pictures somewhere on the site', () => {
+  it('puts all thirty-eight supplied pictures somewhere on the site', () => {
     const seen = new Set();
     for (const { html } of pages) {
       for (const m of html.matchAll(/src="\/assets\/prints\/([a-z]+)(?:-still)?\.webp"/g)) seen.add(m[1]);
     }
     expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
-    expect(seen.size).toBe(36);
+    expect(seen.size).toBe(38);
   });
 
   it('opens a project on one only if there is such a project, and never the same one twice', () => {

@@ -417,7 +417,7 @@ TURNS = dict(cove=4)
 COARSER = dict(garden=3, harbour=5, canal=9, ridges=9, rail=4, tower=6, tiles=6, agate=4, moon=4, reeds=3, meadow=3, river=2, shore=2)
 
 # The longer ones have a file each in motions/, with these numbers at the top of it.
-APART = "blossom board cloud frames isoline savanna shrine".split()
+APART = "archive blossom board cloud frames glitch isoline savanna shrine".split()
 
 if __name__ == "__main__":
     SUPPLIED = [canopy, contact, cove, dusk, garden, orbit, paint, palms, rail, ridges, signal, wires]

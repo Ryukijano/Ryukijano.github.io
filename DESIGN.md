@@ -178,25 +178,26 @@ three different section separations on the same page.
 
 ## The moving prints
 
-Thirty-six supplied pictures run through the site: thirty-five moving prints and
+Thirty-eight supplied pictures run through the site: thirty-seven moving prints and
 the cat. They are the furniture of the pages, not a gallery. No caption ties one to
 a piece of research, and **a print is never evidence**: figures and results live
 in the project record and carry a scope line; prints carry only alt text.
 
 **Where they hang.** Pages open on a print that runs right across the top,
 with the name on the paper below it. Home has
-the coastal cove on washi and the moonlit pine on indigo. All thirty-six stand in the
+the coastal cove on washi and the moonlit pine on indigo. All thirty-eight stand in the
 water further down, three at a time (see *The optics*): a strip across a page shows a
-fifth of a tall picture, and there most of it can be seen. The essay ends on the figure at a beige
+fifth of a tall picture, and there most of it can be seen. The two widest stand across
+all three places. The essay ends on the figure at a beige
 computer in a meadow. On Work each year opens on
 its own. Research, Playground, Writing, Tools and About open on one each, and so does the
 page for a wrong address, whose picture also parts the questions on Research from the papers. The cat sleeps on the footer's ledge.
 
-**On a project's page.** Twenty-two of the thirty-four projects open on a print that shows
+**On a project's page.** Twenty-four of the thirty-four projects open on a print that shows
 what the work is about: lines of rolling stock for memory bandwidth, a sky with pieces
 missing for a model that predicts what is hidden, a skater on lines of equal height for
 an energy search (`PROJECT_PRINTS` in `src/data/prints.js`). The page does not explain the
-match, and the print is no more evidence there than anywhere else. The other twelve
+match, and the print is no more evidence there than anywhere else. The other ten
 have no honest match and open on plain paper, and work about patients, a fire or a sick
 child is not given a print at all. Until 29 December 2026 a formula hung an
 arbitrary one at the foot of every project, and a sunset closed the surgical paper.
@@ -206,13 +207,13 @@ that it moves: at some point in it at least a twentieth of the picture has chang
 which `tests/link-health.test.js` measures. Nineteen came with an animation, 180 to
 460px wide. `scripts/make-loops.py` reads the motion out of each one and gives it to
 the full picture: the surf, sky and grids are pulled the same way, and birds, petals
-and sparks are laid over. Sixteen came without one. In eleven of the nineteen only
+and sparks are laid over. Eighteen came without one. In eleven of the nineteen only
 something small moved; in the two on Home everything did, the sword and the boats too;
 and the last six were over in two or three seconds, or stood still in the part a strip
 shows. So `scripts/make-motion.py` moves all of the pictures themselves, the way what
 they show would move: water ripples, clouds drift, trains follow their lines, flowers
 sway, a street of rectangles closes up and opens again, current runs along the traces of
-a circuit board. The longer of these motions are in `scripts/motions`, one to a file. The
+a circuit board, small pictures leave a hill of them and join a flock. The longer of these motions are in `scripts/motions`, one to a file. The
 result is a silent video of two to eight seconds and under a megabyte.
 
 `src/lib/ink-gl.js` plays it in a small WebGL2 shader, which also carries the lens
@@ -517,8 +518,10 @@ Decisions not yet made, kept here so they are not mistaken for defects.
 **Credits for the prints.** The pictures were collected by the owner, who
 approved the use of the first twenty on 24 December 2026, added the shore on the
 26th, and approved fourteen more on the 28th. Their artists are not
-identified, so nothing on the site names one. The shore is the owner's own, and
-needs no credit. If an artist turns up for another,
+identified, so nothing on the site names one, but for `archive`, added on the 29th: a slide
+on *Unsupervised*, by Refik Anadol Studio. Its printed labels say so, so they stay in the
+picture, still and unpainted, its sides are never cut off on a page, and its alt text names
+the studio. The shore is the owner's own, and needs no credit. If an artist turns up for another,
 credit them, or replace the picture: change its file, its line in
 `scripts/make-prints.mjs` and its entry in `src/data/prints.js`.
 

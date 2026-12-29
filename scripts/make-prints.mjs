@@ -26,7 +26,7 @@ const box = (colour, x, y, w, h, opacity = 1) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${colour}" opacity="${opacity}"/>`;
 const [G, B, K] = ['#0f0', '#00f', '#000'];
 
-/** [source file, mask shapes, optional crop as top, bottom, left and right fractions] */
+/** [source file, mask shapes, optional crop as top, bottom, left and right fractions, optional shade to lift: from, to and how deep there] */
 const CUTS = {
   cove: ['1000492121.jpg', ''],
   pine: ['1000492230.jpg',
@@ -81,21 +81,32 @@ const CUTS = {
     box(B, 0, 20, 34, 80, 0.8) + box(B, 66, 20, 34, 80, 0.8)],
   street: ['street.jpg', oval(B, 72, 38, 11, 24)],
   board: ['board.jpg', ''],
+  // Cut above the controls it was photographed with, which also threw a shade up to 255.
+  glitch: ['glitch.jpg', '', [0, 376 / 412], [255, 371, 0.27]],
+  archive: ['archive.jpg', ''],
 };
 
 const asked = process.argv.slice(2);
 for (const [id, { w, h }] of Object.entries(PRINTS)) {
   if (asked.length && !asked.includes(id)) continue;
-  const [file, shapes, crop] = CUTS[id];
+  const [file, shapes, crop, shade] = CUTS[id];
   const source = sharp(join(SOURCE, file));
   const meta = await source.metadata();
   const [top, bottom, left, right] = crop ?? [0, 1];
   const [from, until] = [top, bottom].map((share) => Math.round(meta.height * share));
   const [start, end] = [left ?? 0, right ?? 1].map((share) => Math.round(meta.width * share));
   // A few pixels in from each side: several scans carry a dark border.
-  const still = source
-    .extract({ left: start + TRIM, top: from + TRIM, width: end - start - 2 * TRIM, height: until - from - 2 * TRIM })
-    .resize(w, h, { fit: 'fill' });
+  const [wide, high] = [end - start - 2 * TRIM, until - from - 2 * TRIM];
+  let still = source.extract({ left: start + TRIM, top: from + TRIM, width: wide, height: high });
+  if (shade) {
+    const [first, last, deep] = shade;
+    const grey = Math.round(255 * deep);
+    const lift =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${high}"><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${first - TRIM}" y2="${last - TRIM}">` +
+      `<stop offset="0" stop-color="#000"/><stop offset="1" stop-color="rgb(${grey},${grey},${grey})"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+    still = sharp(await still.composite([{ input: Buffer.from(lift), blend: 'colour-dodge' }]).png().toBuffer());
+  }
+  still = still.resize(w, h, { fit: 'fill' });
   const made = await still.webp({ quality: w * h > 9e5 ? 60 : 80, effort: 6 }).toFile(join(OUT, `${id}.webp`));
 
   const mw = 96;

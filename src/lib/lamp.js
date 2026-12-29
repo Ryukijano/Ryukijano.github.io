@@ -63,6 +63,8 @@ const SPILL = {
   offline: '2f56d8 4a72ec e85a40 4f9a50 2f56d8',
   street: '5a9ad0 7fa648 e0b050 5f9a48 5a9ad0',
   board: '3f8ad0 3fa66a d8b880 e0503c 3fa66a',
+  glitch: 'f078d0 5ac0e0 e88ad8 2aa9b8 b04ae0',
+  archive: 'e8c890 e8604a f0b84a 4fae62 8aa0c8',
 };
 /** Where there is no picture: the site's own indigo, and what a lamp and the seal would add to it. */
 const PLAIN = '2f5bf0 6a6cf4 c55b86 e0a060 4a86ee';

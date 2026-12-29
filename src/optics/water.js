@@ -29,17 +29,19 @@ const HORIZON = EDGE + (LENS * HIGH) / FAR;
 /** The nearest water in the frame. */
 const NEAR = (LENS * HIGH) / HORIZON;
 
-/** Every print stands there in its turn, three at a time, each with the height it is cut about. */
+/** Every print stands there in its turn, three at a time, each with the height it is cut about. A wide one has all three places. */
 export const SHOWN = [
   [['torii', 0.4], ['moon', 0.42], ['tower', 0.3]],
   [['hall', 0.5], ['meadow', 0.7], ['orbit', 0.6]],
   [['reeds', 0.4], ['harbour', 0.4], ['canal', 0.4]],
   [['cove', 0.62], ['dusk', 0.5], ['palms', 0.7]],
+  [['glitch', 0.6]],
   [['agate', 0.5], ['board', 0.52], ['signal', 0.4]],
   [['pine', 0.66], ['cat', 0.6], ['offline', 0.62]],
   [['canopy', 0.5], ['blossom', 0.5], ['garden', 0.6]],
   [['river', 0.5], ['cloud', 0.5], ['street', 0.5]],
   [['isoline', 0.66], ['ridges', 0.5], ['contact', 0.42]],
+  [['archive', 0.3]],
   [['rail', 0.4], ['shrine', 0.6], ['crossing', 0.5]],
   [['tiles', 0.5], ['paint', 0.5], ['wires', 0.45]],
   [['frames', 0.5], ['savanna', 0.5], ['shore', 0.45]],
@@ -51,6 +53,8 @@ const STAY = 14;
 /** The shape they are all cut to: in pixels, then in metres with the gap. */
 const CUT = [576, 720];
 const [WIDE, TALL, APART] = [1.2, 1.5, 1.34];
+/** All three and the gaps between them, against one. */
+const SPAN = (2 * APART + WIDE) / WIDE;
 const START = 3;
 
 // In pieces, so that the notes between them are not sent to the reader.
@@ -231,13 +235,14 @@ export function create(gl) {
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   if (fine) gl.texParameterf(gl.TEXTURE_2D_ARRAY, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  /** Cuts one print to the common shape about its own focus, and puts it on its sheet of the stack. */
-  const mount = async (id, focus, sheet) => {
+  /** Cuts one print, or what is seen of it in one of the three places, to the common shape about its own focus, and puts it on its sheet of the stack. */
+  const mount = async (id, focus, sheet, place) => {
     const img = Object.assign(new Image(), { src: `/assets/prints/${id}.webp` });
     await img.decode();
     const cut = Object.assign(document.createElement('canvas'), { width: CUT[0], height: CUT[1] });
-    const [x, y, across, down] = crop({ w: img.width, h: img.height, focus }, ...CUT).map((v, k) => v * (k % 2 ? img.height : img.width));
-    cut.getContext('2d').drawImage(img, across, down, x, y, 0, 0, ...CUT);
+    const span = place === undefined ? 1 : SPAN;
+    const [x, y, across, down] = crop({ w: img.width, h: img.height, focus }, CUT[0] * span, CUT[1]).map((v, k) => v * (k % 2 ? img.height : img.width));
+    cut.getContext('2d').drawImage(img, across + (x / span) * (APART / WIDE) * (place ?? 0), down, x / span, y, 0, 0, ...CUT);
     gl.activeTexture(gl.TEXTURE1);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, sheet, ...CUT, 1, gl.RGBA, gl.UNSIGNED_BYTE, cut);
   };
@@ -252,7 +257,8 @@ export function create(gl) {
   let loading = null;
   const load = async () => {
     const k = sets;
-    await Promise.all(SHOWN[k % SHOWN.length].map(([id, focus], n) => mount(id, focus, 3 * (k % HELD) + n)));
+    const set = SHOWN[k % SHOWN.length];
+    await Promise.all([0, 1, 2].map((n) => mount(...(set[n] ?? set[0]), 3 * (k % HELD) + n, set[1] ? undefined : n)));
     gl.activeTexture(gl.TEXTURE1);
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     sets += 1;
