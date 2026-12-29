@@ -30,6 +30,6 @@ I have also kept working on graphics hardware. On an NVIDIA DGX Spark I went thr
 
 ## What I am building now
 
-At the moment I work mostly on world models and robot policies. I am building [Xraybot](/work/xraybot), an open-source tool that shows what a robot policy saw, what it did and which parts of the network responded. I write up what I learn as I go, [starting with motor control](https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics).
+I build systems, and I care about every layer of them. At the moment that means world models, which let a machine imagine many futures before it chooses one, [GPU code to make the imagining cheaper](/work/branchrt), and [Xraybot](/work/xraybot), an open-source tool for looking inside a model while it decides. It also means quantum computing, where the machine itself is still being invented.
 
-Next, I want to design model architectures of my own. I want to keep releasing open-source tools that cover a whole system, from the GPU code to what the robot does. And I want to do research on world models and physical systems whose results still hold when the actions are really carried out. I am a research technician at the University of Leeds, and I still play games.
+The computers I grew up with did what they were told. The next ones will predict, act, and in some cases compute with quantum physics. I want to help design them as whole systems: the architecture, the hardware underneath, and the evidence that any of it works. And I want to do it in the open, so that someone else can take it apart and build what I did not think of.

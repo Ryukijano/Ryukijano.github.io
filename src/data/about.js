@@ -14,5 +14,5 @@ export const ABOUT = {
     'Co-founder of Quantum Buddies, with Sid Iliyasu and Dat Chi Le',
   ],
   studied: ['KIIT University, Bhubaneswar', 'University of Leeds'],
-  outside: ['I play games, I make music, and I follow graphics cards more closely than is strictly necessary.'],
+  outside: ['I make music, and I follow graphics cards more closely than is strictly necessary.'],
 };

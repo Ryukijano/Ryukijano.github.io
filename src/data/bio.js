@@ -14,7 +14,7 @@ export const ACADEMIC_PROFILES = {
 
 /** One line for search results and shared links. */
 export const TAGLINE =
-  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, graphics and GPU computing, with earlier work in quantum algorithms.';
+  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, quantum computing, graphics and GPU computing.';
 
 /** The opening of the Research page. */
 export const ACADEMIC_BIO = {
@@ -29,8 +29,8 @@ export const ACADEMIC_BIO = {
  */
 export const HOME_BIO = {
   statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
-  role: 'I am a research technician at the University of Leeds. These are the subjects I keep coming back to.',
-  person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: ', and I still play.' },
+  subjects: 'These are the subjects I keep coming back to.',
+  person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: '.' },
   common:
     'These run from a robot policy down to the memory of a GPU. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
 };

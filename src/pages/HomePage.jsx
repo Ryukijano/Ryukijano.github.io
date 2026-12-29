@@ -103,7 +103,7 @@ export default function HomePage() {
             <h2 id="now">What I work on</h2>
             <Link href="/research">The questions behind it</Link>
           </div>
-          <p className="band__lede">{HOME_BIO.role}</p>
+          <p className="band__lede">{HOME_BIO.subjects}</p>
           <ul role="list" className="texts texts--wide">
             {DIRECTIONS.map((direction) => (
               <li key={direction.title}>
