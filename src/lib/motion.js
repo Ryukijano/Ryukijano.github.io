@@ -38,10 +38,10 @@ export function setMotion(next) {
 const onScreen = new Map();
 /** Prints shown within this much of each other are seen equally well. */
 const LEVEL = 0.9;
-/** Half of a picture is enough to be worth moving. */
-const ENOUGH = 0.5;
-/** As many as move at once. A phone has fewer in view than this. */
-const CAST = 4;
+/** A still at the edge of the window reads as a page of stills, so a sixth of a picture is enough to move it. */
+const ENOUGH = 0.15;
+/** As many as move at once. No window shows more pictures than this but the walls of drawings. */
+const CAST = 6;
 let turns = 0;
 /** The one whose Play the reader pressed, or that they point at, which moves for as long as it can be seen. */
 let asked = null;
@@ -81,7 +81,7 @@ export function audition(element, cue) {
       if (asked === cue && !entry.isIntersecting) asked = null;
       cast();
     },
-    { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] },
+    { threshold: [0, 0.15, 0.2, 0.4, 0.6, 0.8, 1] },
   );
   observer.observe(element);
   return () => {

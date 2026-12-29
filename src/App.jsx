@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import Lamp from './components/Lamp';
+import { DRAWINGS } from './data/drawings';
+import { findNote } from './data/notes';
 import { findProject } from './data/portfolio';
+import { PROJECT_PRINTS } from './data/prints';
 import { resolveRoute } from './lib/navigation';
 import { FETCHED } from './lib/pages';
 import { routeMeta } from './lib/routeMeta';
@@ -9,8 +12,13 @@ import CaseStudyPage from './pages/CaseStudyPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 
-/** These open on a picture, which is their light. */
-const PICTURED = new Set(['home', 'work', 'research', 'writing', 'playground', 'about', 'tools']);
+/** Opens on plain paper. Every other page has a picture, the wrong address too, and takes its light from that. */
+function plain({ kind, slug, drawing }) {
+  if (kind === 'case-study') return Boolean(findProject(slug)) && !Object.hasOwn(PROJECT_PRINTS, slug);
+  if (kind === 'studio') return !drawing || Object.hasOwn(DRAWINGS, drawing);
+  if (kind === 'note') return Boolean(findNote(slug));
+  return kind === 'figures';
+}
 
 function Page({ route }) {
   const Fetched = FETCHED[route.kind];
@@ -64,7 +72,7 @@ function Routed() {
 
   return (
     <>
-      {PICTURED.has(route.kind) ? null : <Lamp kind="top" path={path} />}
+      {plain(route) ? <Lamp kind="top" /> : null}
       <Page key={path} route={route} />
     </>
   );

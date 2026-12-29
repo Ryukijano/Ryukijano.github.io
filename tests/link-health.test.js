@@ -20,7 +20,7 @@ import sharp from 'sharp';
 import { HOME_BIO } from '../src/data/bio.js';
 import { DIRECTIONS, FOUNDATION } from '../src/data/directions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
-import { PRINTS } from '../src/data/prints.js';
+import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
 import { MILESTONES } from '../src/data/publications.js';
 import { KINDS, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
@@ -342,6 +342,15 @@ describe('the moving prints', () => {
     }
     expect([...seen].sort()).toEqual([...Object.keys(PRINTS), 'cat'].sort());
     expect(seen.size).toBe(35);
+  });
+
+  it('opens a project on one only if there is such a project, and never the same one twice', () => {
+    const hung = Object.entries(PROJECT_PRINTS);
+    for (const [slug, id] of hung) {
+      expect(findProject(slug), slug).toBeTruthy();
+      expect(readFileSync(join(DIST, `work/${slug}.html`), 'utf8'), slug).toContain(`src="/assets/prints/${id}.webp"`);
+    }
+    expect(new Set(hung.map(([, id]) => id)).size).toBe(hung.length);
   });
 
   it('has a loop of each as video in both formats and as a small image, light enough to load on a page', () => {

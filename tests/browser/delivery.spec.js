@@ -196,6 +196,8 @@ test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   await print.getByRole('button', { name: 'Wireframe' }).click();
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
   // A view was asked for, not motion: the picture changes and then holds.
+  // The light lies on the picture's foot, and comes up over a second or two.
+  await expect(print.locator('.lamp--over')).toHaveCSS('opacity', '1');
   const sheet = print.locator('.ink__sheet');
   const a = await sheet.screenshot();
   await page.waitForTimeout(600);
@@ -226,6 +228,8 @@ test('a print moves, and Pause stops every print', async ({ browser }) => {
   await page.goto('/');
   const print = page.locator('.hero__print');
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
+  // The light lies on the picture's foot, and comes up over a second or two.
+  await expect(print.locator('.lamp--over')).toHaveCSS('opacity', '1');
   const sheet = print.locator('.ink__sheet');
   const a = await sheet.screenshot();
   await page.waitForTimeout(700);

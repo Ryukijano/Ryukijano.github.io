@@ -5,8 +5,8 @@
  * still by scripts/make-loops.py. The other fifteen came without one, and theirs
  * are made from the still by scripts/make-motion.py. What is laid over a loop
  * moves what the loop leaves at rest.
- * Decoration, never evidence: a print is not captioned as a result and is not
- * tied to the project it sits beside. scripts/make-prints.mjs cuts the stills
+ * Decoration, never evidence: a print is not captioned as a result, and no
+ * caption says why it opens the project it does. scripts/make-prints.mjs cuts the stills
  * and motion masks from redesign/source-images; src/lib/ink.js draws them.
  *
  *   twinkle cells across the picture that breathe independently
@@ -16,9 +16,9 @@
 export const PRINTS = {
   cove: { w: 563, h: 1000, focus: 0.63 },
   pine: { w: 563, h: 1000, focus: 0.55 },
-  shrine: { w: 427, h: 640, focus: 0.6 },
+  shrine: { w: 427, h: 640, focus: 0.55 },
   cloud: { w: 736, h: 736, focus: 0.42 },
-  isoline: { w: 563, h: 1000, twinkle: 60, focus: 0.62 },
+  isoline: { w: 563, h: 1000, twinkle: 60, focus: 0.56 },
   savanna: { w: 735, h: 554, focus: 0.72 },
   blossom: { w: 736, h: 997, twinkle: 50, focus: 0.5 },
   dusk: { w: 563, h: 450, focus: 0.66 },
@@ -26,10 +26,10 @@ export const PRINTS = {
   canopy: { w: 736, h: 981, focus: 0.4 },
   wires: { w: 667, h: 1000, focus: 0.34 },
   ridges: { w: 563, h: 1000, focus: 0.6 },
-  orbit: { w: 500, h: 1000, twinkle: 70, focus: 0.72 },
+  orbit: { w: 500, h: 1000, twinkle: 70, focus: 0.58 },
   rail: { w: 736, h: 920, twinkle: 24, focus: 0.36 },
   signal: { w: 563, h: 1000, twinkle: 12, focus: 0.18 },
-  contact: { w: 448, h: 1000, focus: 0.38 },
+  contact: { w: 448, h: 1000, focus: 0.49 },
   frames: { w: 736, h: 736, focus: 0.45 },
   paint: { w: 667, h: 1000, focus: 0.42 },
   garden: { w: 667, h: 1000, focus: 0.72 },
@@ -37,7 +37,7 @@ export const PRINTS = {
   moon: { w: 720, h: 1280, focus: 0.44 },
   agate: { w: 640, h: 1141, focus: 0.4 },
   reeds: { w: 736, h: 980, focus: 0.4 },
-  torii: { w: 533, h: 1300, focus: 0.6 },
+  torii: { w: 533, h: 1300, focus: 0.49 },
   meadow: { w: 960, h: 1201, focus: 0.7 },
   hall: { w: 736, h: 1104, focus: 0.5 },
   harbour: { w: 736, h: 981, focus: 0.45 },
@@ -45,7 +45,7 @@ export const PRINTS = {
   tiles: { w: 736, h: 874, focus: 0.5 },
   canal: { w: 736, h: 920, focus: 0.4 },
   crossing: { w: 736, h: 610, focus: 0.5 },
-  offline: { w: 690, h: 1380, focus: 0.6 },
+  offline: { w: 690, h: 1380, focus: 0.48 },
   river: { w: 1200, h: 1593, focus: 0.5 },
   street: { w: 736, h: 1040, focus: 0.5 },
 };
@@ -67,12 +67,36 @@ export const HERO_ALT = {
 export const YEAR_PRINTS = {
   2026: 'tower',
   2025: 'moon',
-  2024: 'shrine',
-  2023: 'torii',
-  2022: 'canopy',
+  2024: 'blossom',
+  2023: 'palms',
+  2022: 'dusk',
   undated: 'paint',
 };
 
-/** The strip that closes a case study. The order is arbitrary by design. */
-const STRIPS = Object.keys(PRINTS);
-export const stripFor = (index) => STRIPS[(index * 7 + 5) % STRIPS.length];
+/**
+ * The print a project's page opens on, where one shows what the work is about.
+ * A project that has no honest match opens on plain paper: to take a print off a
+ * page, take its line out. Nothing about patients, a fire or a sick child has one.
+ */
+export const PROJECT_PRINTS = {
+  xraybot: 'frames',
+  warpphysics: 'ridges',
+  'cuda-blackwell-labs': 'rail',
+  'causal-jepa-reproduction': 'cloud',
+  'agentic-structure-from-motion': 'crossing',
+  'gemma-le-vla-policy': 'contact',
+  'pcos-edge-agent': 'signal',
+  'b3tt3r-3d-reconstruction': 'street',
+  'multiview-diffusion-3d': 'shrine',
+  'jax-diffusers-sprint': 'paint',
+  'physics-informed-neural-networks': 'reeds',
+  'deep-rl-and-hugging-face': 'offline',
+  'aws-ai-ml-scholar': 'torii',
+  'hopfield-networks-and-tsp': 'wires',
+  'h-cgqe-conditional-gqe': 'isoline',
+  'quantum-error-correction': 'tiles',
+  'quantum-continuous-thought-machines': 'hall',
+  'yquantum-2025-yale': 'savanna',
+  'bradford-quantum-hackathon-2025': 'canal',
+  'quantum-buddies': 'canopy',
+};

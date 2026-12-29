@@ -9,9 +9,8 @@ const pixels = (page) => page.locator('.lamp').first().evaluate((el) => {
 
 /**
  * The least contrast each line of text over any light on the page ever has. The colours
- * take twenty seconds to go by: every second of that is drawn on the paper,
- * settled and flaring, with the pointer on it and off, and every line is read
- * against the worst pixel behind it. Large type is allowed 3:1, so its figure is
+ * lamp leans and breathes over about a minute and a quarter: moments all through that are
+ * drawn on the paper, and every line is read against the worst pixel behind it. Large type is allowed 3:1, so its figure is
  * scaled to be held to 4.5 with the rest.
  */
 const readings = (page) => page.evaluate(() => {
@@ -43,7 +42,7 @@ const readings = (page) => page.evaluate(() => {
     }
     if (!over.length) continue;
     for (let t = 0; t < 20; t += 1) {
-      lamp.lamp.photograph({ t: 6 + t * 1.05, flare: t % 2, hand: [light.width * ((t * 0.37) % 1), t % 3 ? 0 : 1] });
+      lamp.lamp.photograph({ t: 6 + t * 3.9 });
       Object.assign(sheet, { width: lamp.width, height: lamp.height });
       paint.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
       paint.fillRect(0, 0, sheet.width, sheet.height);
@@ -65,7 +64,7 @@ const readings = (page) => page.evaluate(() => {
   return worst;
 });
 
-const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/figures', '/studio'];
+const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/dalton-mills-vr-reconstruction', '/figures', '/studio'];
 for (const colorScheme of ['light', 'dark']) {
   for (const route of LIT) {
     test(`all text on ${route} can be read on it, ${colorScheme}`, async ({ page }) => {
@@ -86,17 +85,15 @@ for (const colorScheme of ['light', 'dark']) {
 
 test('it goes on from page to page, and Pause holds it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/notes/beige-pc');
+  await page.goto('/figures');
   await lit(page);
   const now = () => page.locator('.lamp--top').evaluate((el) => el.lamp.moment());
   const from = await now();
   await expect.poll(async () => (await now()).t).toBeGreaterThan(from.t);
   await page.evaluate(() => (document.querySelector('.lamp--top').kept = true));
-  await page.getByRole('contentinfo').getByRole('link').first().waitFor();
-  await page.locator('a[href="/studio"], a[href^="/work/"]').first().click();
-  await expect(page).not.toHaveURL(/notes/);
+  await page.locator('main a[href^="/studio"]').first().click();
+  await expect(page).not.toHaveURL(/figures/);
   expect(await page.evaluate(() => document.querySelector('.lamp--top').kept), 'it started again').toBe(true);
-  await expect.poll(async () => (await now()).flare, 'it never settles').toBeLessThan(0.2);
   await page.getByRole('button', { name: 'Pause the pictures' }).first().click();
   const held = await now();
   await page.waitForTimeout(300);
@@ -117,7 +114,7 @@ test('the bar is clear at the top of a page without a picture, and paper over it
   await page.goto('/research');
   await lit(page);
   await expect(bar).toHaveCSS('background-color', paper);
-  await page.goto('/work/xraybot');
+  await page.goto('/work/dalton-mills-vr-reconstruction');
   await lit(page);
   await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.evaluate(() => window.scrollTo(0, 600));
@@ -126,7 +123,7 @@ test('the bar is clear at the top of a page without a picture, and paper over it
 });
 
 test('a picture’s light starts at its lower edge and goes right across', async ({ page }) => {
-  for (const route of ['/', '/work', '/about']) {
+  for (const route of ['/', '/work', '/about', '/work/xraybot']) {
     await page.goto(route);
     await lit(page);
     const picture = await page.locator('.ink__sheet').first().boundingBox();
@@ -138,40 +135,71 @@ test('a picture’s light starts at its lower edge and goes right across', async
   }
 });
 
-/** Brightness and colour of the light at `share` of the way along, `down` pixels from the edge. */
-const along = (page, lamp, down) => page.locator(lamp).first().evaluate((el, row) => {
-  el.lamp.photograph({ t: 6, flare: 0, hand: [0, 0] });
-  const scale = el.height / el.clientHeight;
-  const { data } = el.getContext('2d').getImageData(0, Math.round(row * scale), el.width, 1);
-  let sum = 0;
-  for (let i = 3; i < data.length; i += 4) sum += data[i] / 255;
-  return sum / el.width;
-}, down);
+const EDGES = [['/', '.lamp--foot'], ['/work', '.work__strip .lamp--foot'], ['/work/dalton-mills-vr-reconstruction', '.lamp--top']];
+const reach = async (page, [route, lamp]) => {
+  await page.goto(route);
+  await page.locator(lamp).first().scrollIntoViewIfNeeded();
+  await expect(page.locator(lamp).first()).toHaveAttribute('data-lit', '');
+  return page.locator(lamp).first();
+};
 
 for (const colorScheme of ['light', 'dark']) {
-  test(`the edge is a crisp line with a soft tail, and not a tint, ${colorScheme}`, async ({ page }) => {
+  test(`it is graded into the paper a long way, from a hair of warmth, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const [route, lamp] of [['/', '.lamp--foot'], ['/work', '.work__strip .lamp--foot'], ['/work/xraybot', '.lamp--top']]) {
-      await page.goto(route);
-      await page.locator(lamp).first().scrollIntoViewIfNeeded();
-      await expect(page.locator(lamp).first()).toHaveAttribute('data-lit', '');
-      const [line, near, far] = [await along(page, lamp, 0), await along(page, lamp, 12), await along(page, lamp, 60)];
-      expect(line, `${route}: the line`).toBeGreaterThan(0.75);
-      expect(near, `${route}: the tail`).toBeLessThan(line - 0.15);
-      expect(far, `${route}: further out`).toBeLessThan(near);
-      expect(far, `${route}: it reaches`).toBeGreaterThan(0.05);
+    for (const edge of EDGES) {
+      const lamp = await reach(page, edge);
+      const [line, ...grade] = await lamp.evaluate((el) => {
+        el.lamp.photograph({ t: 6 });
+        const scale = el.height / el.clientHeight;
+        return [0, 4, 30, 60, 120].map((row) => {
+          const { data } = el.getContext('2d').getImageData(0, Math.round(row * scale), el.width, 1);
+          let sum = 0;
+          for (let i = 3; i < data.length; i += 4) sum += data[i] / 255;
+          return sum / el.width;
+        });
+      });
+      expect(line, `${edge[0]}: the hair`).toBeGreaterThan(grade[0]);
+      expect(grade, `${edge[0]}: it only ever thins`).toEqual([...grade].sort((a, b) => b - a));
+      expect(grade[0], `${edge[0]}: it stands clear of the paper`).toBeGreaterThan(0.4);
+      expect(grade[2], `${edge[0]}: and is no thin outline`).toBeGreaterThan(grade[0] / 4);
+      expect(grade[3], `${edge[0]}: it reaches`).toBeGreaterThan(0.05);
     }
   });
 }
 
-test('every picture on every page has the light at its edge', async ({ page }) => {
-  for (const route of ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/warpphysics']) {
+test('it moves too slowly to catch, and has moved when looked at again', async ({ page }) => {
+  for (const edge of EDGES) {
+    const lamp = await reach(page, edge);
+    const [second, minute] = await lamp.evaluate((el) => {
+      const at = (t) => {
+        el.lamp.photograph({ t });
+        return el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+      };
+      const [now, next, later] = [at(6), at(7), at(36)];
+      const most = (then) => now.reduce((found, v, i) => (i % 4 === 3 ? Math.max(found, Math.abs(v - then[i])) : found), 0);
+      return [most(next), most(later)];
+    });
+    expect(second, edge[0]).toBeLessThanOrEqual(6);
+    expect(minute, edge[0]).toBeGreaterThan(12);
+  }
+});
+
+test('one light at a time: a picture across the page, a page without one, and the first of the selected work', async ({ page }) => {
+  for (const route of ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/warpphysics', '/work/dalton-mills-vr-reconstruction', '/404.html']) {
     await page.goto(route);
     await lit(page);
-    const dark = await page.evaluate(() =>
-      [...document.querySelectorAll('.ink__frame, .optic__frame, .pick__figure')].filter((el) => !el.querySelector('.lamp[data-lit]')).length);
-    expect(dark, route).toBe(0);
-    if (!(await page.locator('main .ink__frame, .head .ink__frame').count())) await expect(page.locator('.lamp--top'), route).toHaveCount(1);
+    const { unlit, framed, top, opening } = await page.evaluate(() => {
+      const wide = [...document.querySelectorAll('.ink__frame, .optic__frame')].filter((el) => el.clientWidth >= document.documentElement.clientWidth - 1);
+      return {
+        unlit: wide.filter((el) => !el.querySelector('.lamp[data-lit]')).length,
+        framed: [...document.querySelectorAll('.lamp--round')].map((el) => el.closest('li')?.querySelector('a').getAttribute('href')),
+        top: document.querySelectorAll('.lamp--top').length,
+        opening: document.querySelectorAll('.opening, .hero').length,
+      };
+    });
+    expect(unlit, route).toBe(0);
+    expect(framed, route).toEqual(route === '/' ? ['/work/xraybot'] : []);
+    expect(top, route).toBe(opening ? 0 : 1);
   }
 });
 
@@ -186,8 +214,18 @@ test('one graphics context draws them all, so the pictures keep theirs', async (
   });
   await page.goto('/');
   await lit(page);
-  expect(await page.locator('.lamp').count()).toBeGreaterThan(6);
+  expect(await page.locator('.lamp').count()).toBeGreaterThan(3);
   expect(await page.evaluate(() => window.contexts)).toBe(1);
+});
+
+test('a browser that says yes and then plays nothing gets one too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => new Promise(() => {});
+    Object.defineProperty(HTMLMediaElement.prototype, 'paused', { get: () => false });
+  });
+  await page.goto('/work/xraybot');
+  await expect(page.locator('.opening img.ink__reel')).toHaveAttribute('src', '/assets/prints/frames-small.webp', { timeout: 15_000 });
 });
 
 test('a phone that refuses video gets a picture that moves', async ({ page }) => {

@@ -6,12 +6,12 @@ const TOP = 8;
 
 /**
  * Light at the edge of whatever it stands in: `foot` of a picture across the
- * page, `round` a framed one, or through the `top` of a page that opens without
- * one. At the top it outlives the page, so it does not start again at each link:
- * it flares, and settles. The site bar is clear while such a page stands at its
+ * page, `round` a framed one, or from the `top` of a page that opens without
+ * one. At the top it outlives the page, so it does not start again at each link.
+ * The site bar is clear while such a page stands at its
  * top, and paper once text goes under it.
  */
-export default function Lamp({ kind, print, path }) {
+export default function Lamp({ kind, print }) {
   const canvas = useRef(null);
   const over = useRef(null);
   const lamp = useRef(null);
@@ -23,8 +23,6 @@ export default function Lamp({ kind, print, path }) {
     wants.current = { moving, dark, print };
     lamp.current?.look(wants.current);
   }, [moving, dark, print]);
-
-  useEffect(() => lamp.current?.flare(), [path]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -38,7 +36,6 @@ export default function Lamp({ kind, print, path }) {
         lamp.current = made;
         element.lamp = made;
         made.look(wants.current);
-        made.flare();
         for (const sheet of [element, over.current]) if (sheet) sheet.dataset.lit = '';
         if (kind !== 'top') return;
         scrolled();

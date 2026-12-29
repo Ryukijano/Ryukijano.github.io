@@ -1,4 +1,5 @@
 import Drawing from '../components/Drawing';
+import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { drawing } from '../data/drawings';
@@ -15,6 +16,7 @@ export default function NotFoundPage() {
   return (
     <div className="print">
       <SiteNav />
+      <Print id="orbit" className="opening" lens lit="foot" />
       <main id="main" tabIndex={-1} className="route print__body print__body--narrow">
         <p className="print__kicker">404</p>
         <h1 className="print__title" style={{ marginTop: '0.75rem' }}>

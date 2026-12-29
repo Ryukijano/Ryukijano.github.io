@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { KINDS, allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
 import { OPTIC_FOR } from '../data/optics';
-import { stripFor } from '../data/prints';
+import { PROJECT_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
 import NotFoundPage from './NotFoundPage';
@@ -84,6 +84,7 @@ export default function CaseStudyPage({ project }) {
   const subject = projectSubject(project);
   const tags = Array.isArray(project.tags) ? project.tags.filter(Boolean) : [];
   const links = collectLinks(project);
+  const print = PROJECT_PRINTS[project.slug];
   const related = relatedProjects(project);
   const plates = projectFigures(project);
   const all = allProjects();
@@ -93,6 +94,7 @@ export default function CaseStudyPage({ project }) {
   return (
     <div className="print">
       <SiteNav />
+      {print ? <Print id={print} className="opening" lens lit="foot" /> : null}
 
       <article id="main" tabIndex={-1} className="route print__body print__body--narrow">
         <p className="print__crumb">
@@ -170,7 +172,6 @@ export default function CaseStudyPage({ project }) {
           <span>Next project</span>
           <strong>{next.title}</strong>
         </Link>
-        <Print id={stripFor(index)} className="strip strip--short" lens lit="foot" />
       </nav>
       <SiteFooter />
     </div>

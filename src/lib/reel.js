@@ -12,8 +12,17 @@ export function reel(id) {
   return film;
 }
 
-/** Plays it. `refused` hears of a phone that will not, as one saving power does. */
-export const roll = (film, refused) => film.play().catch(({ name }) => name === 'AbortError' || refused());
+/** Milliseconds a loop may take to show its first frame. */
+const WAIT = 6000;
+
+/**
+ * Plays it. `refused` hears of a browser that will not, as a phone saving power
+ * will not, and of one that says yes and then shows nothing.
+ */
+export function roll(film, refused) {
+  film.play().catch(({ name }) => name === 'AbortError' || refused());
+  setTimeout(() => film.paused || film.currentTime > 0 || refused(), WAIT);
+}
 
 /**
  * The loop laid straight over the still, for a browser without WebGL2. It

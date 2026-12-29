@@ -38,13 +38,13 @@ function PickFigure({ figure }) {
   );
 }
 
-function Selected({ item }) {
+function Selected({ item, lit }) {
   const project = findProject(item.slug);
   return (
     <li className="pick">
       <div className="pick__figure">
         <PickFigure figure={projectFigures(project)[(item.figure ?? 1) - 1]} />
-        <Lamp kind="round" />
+        {lit ? <Lamp kind="round" /> : null}
       </div>
       <div className="pick__text">
         <h3 className="pick__title">
@@ -106,8 +106,8 @@ export default function HomePage() {
             <Link href="/work">All projects</Link>
           </div>
           <ul role="list" className="picks">
-            {SELECTED.map((item) => (
-              <Selected key={item.slug} item={item} />
+            {SELECTED.map((item, i) => (
+              <Selected key={item.slug} item={item} lit={i === 0} />
             ))}
           </ul>
           <p className="caption">

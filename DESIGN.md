@@ -174,8 +174,17 @@ with the name on the paper below it. Home has
 the coastal cove on washi and the moonlit pine on indigo. Three more stand in the
 water further down (see *The optics*). The essay ends on the figure at a beige
 computer in a meadow. On Work each year opens on
-its own. Research, Playground, Writing, Tools and About open on one each. A case study ends
-with a strip leading to the next project, and the cat sleeps on the footer's ledge.
+its own. Research, Playground, Writing, Tools and About open on one each, and so does the
+page for a wrong address. The cat sleeps on the footer's ledge.
+
+**On a project's page.** Twenty of the thirty-three projects open on a print that shows
+what the work is about: lines of rolling stock for memory bandwidth, a sky with pieces
+missing for a model that predicts what is hidden, a skater on lines of equal height for
+an energy search (`PROJECT_PRINTS` in `src/data/prints.js`). The page does not explain the
+match, and the print is no more evidence there than anywhere else. The other thirteen
+have no honest match and open on plain paper, and work about patients, a fire or a sick
+child is not given a print at all. Until 29 December 2026 a formula hung an
+arbitrary one at the foot of every project, and a sunset closed the surgical paper.
 
 **How they move.** Every print plays a loop, and a reader should see at a glance
 that it moves: at some point in it at least a twentieth of the picture has changed,
@@ -193,7 +202,8 @@ and the other two views. A mask from `scripts/make-prints.mjs` adds a little tha
 never repeats: green sways, blue breathes. The cat's loop is cut out of its
 background.
 
-A phone saving power refuses to play video by itself. It does move an image, so then
+A phone saving power refuses to play video by itself, and an app's own window may say yes
+and show nothing. Both do move an image, so then
 a small animated one (`scripts/make-small-loops.sh`) is fetched and laid over the still.
 
 The stills are 427 to 1200px wide and are drawn larger than that, so the shader
@@ -205,9 +215,9 @@ moon once lost a slice to a cell boundary.
 same picture. The pointer carries a small lens of the next state. These are the
 only controls on it, set as plain text with an underline; there is no panel.
 
-**All of them.** Every picture that is at least half in view moves, prints,
-drawings and recordings alike. It used to be one at a time, which read as a page of
-stills. Four prints and drawings at most move at once; past that they take turns, a
+**All of them.** Every picture with a sixth of it in view moves, prints,
+drawings and recordings alike. It used to be one at a time, and then only those half in
+view, and both read as a page of stills. Six prints and drawings at most move at once; past that they take turns, a
 loop each, and one the reader points at or presses Play on goes first. Pause stops
 all of them, the cat and the recordings included. Under
 `prefers-reduced-motion` nothing moves until the reader presses Play, and asking
@@ -388,36 +398,47 @@ The raised sheet and the ink are tokens, never a CSS inversion of the image.
 
 The paper is plain. On 29 December 2026 the owner turned down round glows, drawn
 fibres and a tear in the sheet, one after another, so there is no fibre, grain,
-engraving or registration tick on a page. What moves is light, and it is always the
-same thing: **an edge**. A crisp bright line where the light meets the paper, a short
-saturated tail, then a long soft one, with two brighter runs of light travelling
-slowly along it, one each way. A soft fall without the line read as a flat tint.
+engraving or registration tick on a page. What there is instead is light. The first
+version of it was a white-hot line with two bright runs racing along it, in up to five
+colours. The owner liked the light on the paper and found its edge "too much flashy,
+like selling a product". So it is now **light in a room, and not a lit outline**:
+
+- **It stands somewhere.** A lamp behind a paper screen is brighter in one place, a
+  little to one side, and dimmer away from it. An even line of light is a sign.
+- **It is graded.** In a woodblock print one pigment is thinned across the block by
+  hand (*bokashi*). The light starts at the picture's edge and thins for some two
+  hundred pixels, unevenly, because a hand is uneven. It falls off as light does, fast
+  and then for a long time, and never as a band.
+- **Two pigments.** One found in the picture lies furthest into the paper, and a warmer
+  one stands where the lamp is (`PIGMENT` in `src/lib/lamp.js`, picked by eye; an
+  average of the pixels is mud). There is no third.
+- **The edge is a hair of warmth**, a pixel and a half of it, stronger near the lamp. It is
+  never white, and Tanizaki's word for the difference is lustre against shine.
+- **It moves the way Turrell's rooms do.** The lamp leans to and fro in a minute and a
+  quarter and breathes in half of one. Nothing travels along the edge, nothing follows
+  the pointer and nothing flares on arrival. A second changes too little to see, half a
+  minute enough to notice, and a test holds both.
+
+One light at a time, in one of three places:
 
 - **Below a picture that runs across the page** (`foot`): the openings, the year
-  pictures on Work, the strips that close a case study, the water on Home. The
-  picture's own colours spill onto the paper, each under the part they come from, and
-  a little of the light lies on the picture's foot. They are the hues found there,
-  cleared of grey and picked by eye (`SPILL` in `src/lib/lamp.js`), because an average
-  of the pixels is mud.
-- **Round a framed picture** (`round`): the picks on Home, the optics, the picture
-  that ends the essay. The figures inside a case study are evidence and have none, and
-  neither has the childhood photograph.
-- **Through the top of a page without a picture** (`top`): blue, violet, rose and
-  sand, going round in twenty seconds. The site bar is clear while the page stands at
-  its top, and paper once text goes under it. While it is clear the current page is
-  marked by its line and not in red, which cannot be read on every colour of the light.
-- On indigo the line is white-hot. On washi light can only show as colour, so the line
-  is a deep one, with white on the picture's side of it.
+  pictures on Work, the water on Home. A little of it lies on the picture's foot.
+- **From the top of a page without a picture** (`top`): the site's indigo, and
+  lamplight. The site bar is clear while the page stands at its top, and paper once
+  text goes under it. While it is clear the current page is marked by its line and not
+  in red, which cannot be read on every part of the light.
+- **Behind one framed picture** (`round`): the first of the selected work on Home, and
+  nothing else. A lamp stands behind its upper edge, so the lower one is nearly dark.
+  Seven glowing frames made a shop window.
+
 - `src/lib/lamp.js` draws every light with one WebGL2 context and copies each to its
   own canvas, because a browser allows only so many contexts and the prints need
   theirs. Each scrolls with the page, and runs only while it is seen. Without WebGL2 or
   script the page is plain paper.
-- Arriving at a page is the event. The light reaches further and moves faster,
-  then settles in about two seconds. It leans towards a mouse that comes near.
 - No text ever moves, blurs or fades with it.
 - `tests/browser/lamp.spec.js` reads every line of text over every light on twelve
-  pages, on a desktop and a phone, in light and dark, through a whole turn of the
-  colours, settled and flaring. The worst pixel must give 4.5:1, or 3:1 for large
+  pages, on a desktop and a phone, in light and dark, through a whole lean
+  of the lamp. The worst pixel must give 4.5:1, or 3:1 for large
   type. What stands close under a picture is in full ink for that reason.
 - Pause and reduced motion hold one quiet frame.
 

@@ -272,7 +272,7 @@ html[data-theme='dark'] {
   height: 24rem;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 600ms ease-out;
+  transition: opacity 1600ms ease-out;
 }
 
 .lamp--foot {
@@ -2060,7 +2060,7 @@ a.texts__title:hover,
 
 .work__strip .lamp--foot,
 .optic .lamp--foot {
-  height: 11rem;
+  height: 18rem;
 }
 
 /* The sea at the foot of the site starts here, and the light lies on it. */
@@ -2119,8 +2119,6 @@ a.texts__title:hover,
 
 .next {
   position: relative;
-  z-index: 2;
-  background: var(--color-washi);
   border-top: var(--hairline);
 }
 
@@ -2147,10 +2145,6 @@ a.texts__title:hover,
 .next a:hover strong {
   text-decoration: underline 1px;
   text-underline-offset: 6px;
-}
-
-.strip--short {
-  height: clamp(11rem, 24vw, 22rem);
 }
 
 /* An optic: a black area with a live picture in it. Its words and its rule stay

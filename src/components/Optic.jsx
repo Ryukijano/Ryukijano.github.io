@@ -124,7 +124,7 @@ export default function Optic({ id, strip = false }) {
         >
           <img src={opticSrc(id)} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />
         </div>
-        <Lamp kind={strip ? 'foot' : 'round'} />
+        {strip ? <Lamp kind="foot" /> : null}
       </div>
       {strip ? (
         <p className="caption">
