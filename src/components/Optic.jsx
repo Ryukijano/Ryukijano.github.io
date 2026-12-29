@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { OPTICS, opticSrc } from '../data/optics';
 import Link from '../lib/Link';
 import { audition, setMotion, useMotion } from '../lib/motion';
+import Lamp from './Lamp';
 
 const PROGRAMS = {
   cloth: () => import('../optics/cloth'),
@@ -110,17 +111,20 @@ export default function Optic({ id, strip = false }) {
 
   return (
     <div className={strip ? 'optic optic--strip' : 'optic'}>
-      <div
-        ref={box}
-        className="optic__void"
-        data-optic={id}
-        onPointerMove={point}
-        onPointerDown={point}
-        onPointerUp={leave}
-        onPointerLeave={leave}
-        onPointerCancel={leave}
-      >
-        <img src={opticSrc(id)} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />
+      <div className="optic__frame">
+        <div
+          ref={box}
+          className="optic__void"
+          data-optic={id}
+          onPointerMove={point}
+          onPointerDown={point}
+          onPointerUp={leave}
+          onPointerLeave={leave}
+          onPointerCancel={leave}
+        >
+          <img src={opticSrc(id)} alt={alt} width={1600} height={900} loading="lazy" decoding="async" />
+        </div>
+        <Lamp kind={strip ? 'foot' : 'round'} />
       </div>
       {strip ? (
         <p className="caption">

@@ -12,23 +12,26 @@ export function reel(id) {
   return film;
 }
 
+/** Plays it. `refused` hears of a phone that will not, as one saving power does. */
+export const roll = (film, refused) => film.play().catch(({ name }) => name === 'AbortError' || refused());
+
 /**
  * The loop laid straight over the still, for a browser without WebGL2. It
  * answers to what src/lib/ink-gl.js does, less the lens and the other views.
  */
-export function createPlain(box, id) {
+export function createPlain(box, id, refused) {
   let film = null;
   let running = false;
   const nothing = () => {};
-  const roll = () => {
-    if (!running || PRINTS[id].loop === false) return;
+  const go = () => {
+    if (!running) return;
     if (!film) {
       film = reel(id);
       film.className = 'ink__reel';
       film.style.objectPosition = `50% ${cropShare(PRINTS[id].focus) * 100}%`;
       box.append(film);
     }
-    film.play().catch(nothing);
+    roll(film, refused);
   };
   const stop = () => {
     running = false;
@@ -41,14 +44,14 @@ export function createPlain(box, id) {
   return {
     play() {
       running = true;
-      roll();
+      go();
     },
     stop,
     show(next) {
       if (next === id) return;
       clear();
       id = next;
-      roll();
+      go();
     },
     destroy() {
       stop();

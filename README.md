@@ -51,6 +51,8 @@ scripts/
   make-prints.mjs    cuts the moving prints and their motion masks
   make-optics.mjs    takes the stills of the WebGL pictures
   make-loops.py      rebuilds the supplied animations at the size of the prints
+  make-motion.py     moves the prints whose animation is missing or faint
+  make-small-loops.sh  animated images for phones that refuse video
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy — see media/README.md
 video/         Remotion project that films the drawings — see video/README.md

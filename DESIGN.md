@@ -69,7 +69,6 @@ AI & Robotics, Quantum Computing) and may belong to more than one.
 | `--color-seal` | `#a8301b` | the artist's vermilion — the only accent |
 | `--color-seal-bright` | `#c8452c` | the seal chip only |
 | `--color-void` | `#000000` | the ground of an optic, on both stocks; no text goes on it |
-| `--color-glow`, `--color-glow-far` | `#5252f2`, `#fa5c42` | the light behind a picked project; never text |
 
 Measured contrast, and the floors the tests hold:
 
@@ -178,22 +177,26 @@ computer in a meadow. On Work each year opens on
 its own. Research, Playground, Writing, Tools and About open on one each. A case study ends
 with a strip leading to the next project, and the cat sleeps on the footer's ledge.
 
-**How they move.** Each plays the animation supplied for it, because the owner
-asked for those and not for ours alone. The files are 180 to 460px wide and would
-blur at this size, so `scripts/make-loops.py` reads the motion out of each one and
-gives it to the full picture: the surf, sky and grids are pulled the same way, and
-birds, petals and sparks are laid over. The result is a silent video about as heavy
-as the file it came from, 30 to 400 kB. `src/lib/ink-gl.js` plays it in a small
-WebGL2 shader, which also carries the lens and the other two views.
+**How they move.** Every print plays a loop, and a reader should see at a glance
+that it moves: at some point in it at least a twentieth of the picture has changed,
+which `tests/link-health.test.js` measures. Nineteen came with an animation, 180 to
+460px wide. `scripts/make-loops.py` reads the motion out of each one and gives it to
+the full picture: the surf, sky and grids are pulled the same way, and birds, petals
+and sparks are laid over. Fifteen came without one, and in eleven of the nineteen
+only something small moved. For those `scripts/make-motion.py` moves the picture
+itself, the way what it shows would move: water ripples, clouds drift, trains follow
+their lines, flowers sway. The result is a silent video of two to eight seconds and
+under a megabyte.
 
-A few of the animations leave most of the picture at rest. For those
-`scripts/make-prints.mjs` paints a mask beside the still, and the shader adds to
-the loop: red travels (water, cloud), green sways (branches), blue breathes
-(light). Anything outside the mask is still, so a rock never wobbles. The shore
-and the fourteen pictures added on 28 December 2026 came without an animation and
-have only their masks: the surf and the code move, and the people stand still. The cat's loop is cut out of its background.
+`src/lib/ink-gl.js` plays it in a small WebGL2 shader, which also carries the lens
+and the other two views. A mask from `scripts/make-prints.mjs` adds a little that
+never repeats: green sways, blue breathes. The cat's loop is cut out of its
+background.
 
-The stills are 427 to 736px wide and are drawn larger than that, so the shader
+A phone saving power refuses to play video by itself. It does move an image, so then
+a small animated one (`scripts/make-small-loops.sh`) is fetched and laid over the still.
+
+The stills are 427 to 1200px wide and are drawn larger than that, so the shader
 also sharpens them. Breathing works in square cells that can show their edges,
 so blue stays off flat skies and never crosses a single glowing thing: the pine's
 moon once lost a slice to a cell boundary.
@@ -385,31 +388,38 @@ The raised sheet and the ink are tokens, never a CSS inversion of the image.
 
 The paper is plain. On 29 December 2026 the owner turned down round glows, drawn
 fibres and a tear in the sheet, one after another, so there is no fibre, grain,
-engraving or registration tick on a page. What moves is light, and a page has one
-source of it.
+engraving or registration tick on a page. What moves is light, and it is always the
+same thing: **an edge**. A crisp bright line where the light meets the paper, a short
+saturated tail, then a long soft one, with two brighter runs of light travelling
+slowly along it, one each way. A soft fall without the line read as a flat tint.
 
-- **Below a picture**, the picture's own colours spill onto the paper, each under
-  the part they come from. They are the hues found there, cleared of grey and
-  picked by eye (`SPILL` in `src/lib/lamp.js`), because an average of the pixels is
-  mud. To take it away from a picture, drop `lit` from its `<Print>`.
-- **On a page without one**, light comes through the top edge: blue, violet, rose
-  and sand, going round in twenty seconds. The site bar is clear while the page
-  stands at its top, and paper once text goes under it. While it is clear the
-  current page is marked by its line and not in red, which cannot be read on
-  every colour of the light.
-- `src/lib/lamp.js` draws both with WebGL2 on a clear canvas that scrolls away
-  with the page. It is fetched after the page is up. Without WebGL2 or script the
-  page is plain paper.
+- **Below a picture that runs across the page** (`foot`): the openings, the year
+  pictures on Work, the strips that close a case study, the water on Home. The
+  picture's own colours spill onto the paper, each under the part they come from, and
+  a little of the light lies on the picture's foot. They are the hues found there,
+  cleared of grey and picked by eye (`SPILL` in `src/lib/lamp.js`), because an average
+  of the pixels is mud.
+- **Round a framed picture** (`round`): the picks on Home, the optics, the picture
+  that ends the essay. The figures inside a case study are evidence and have none, and
+  neither has the childhood photograph.
+- **Through the top of a page without a picture** (`top`): blue, violet, rose and
+  sand, going round in twenty seconds. The site bar is clear while the page stands at
+  its top, and paper once text goes under it. While it is clear the current page is
+  marked by its line and not in red, which cannot be read on every colour of the light.
+- On indigo the line is white-hot. On washi light can only show as colour, so the line
+  is a deep one, with white on the picture's side of it.
+- `src/lib/lamp.js` draws every light with one WebGL2 context and copies each to its
+  own canvas, because a browser allows only so many contexts and the prints need
+  theirs. Each scrolls with the page, and runs only while it is seen. Without WebGL2 or
+  script the page is plain paper.
 - Arriving at a page is the event. The light reaches further and moves faster,
   then settles in about two seconds. It leans towards a mouse that comes near.
 - No text ever moves, blurs or fades with it.
-- `tests/browser/lamp.spec.js` reads every line of text over the light on eleven
+- `tests/browser/lamp.spec.js` reads every line of text over every light on twelve
   pages, on a desktop and a phone, in light and dark, through a whole turn of the
   colours, settled and flaring. The worst pixel must give 4.5:1, or 3:1 for large
   type. What stands close under a picture is in full ink for that reason.
 - Pause and reduced motion hold one quiet frame.
-- The first pick on Home has a soft light behind it, and so has any other the
-  reader points at. That is CSS, in `--color-glow` and `--color-glow-far`.
 
 ## Page transitions
 

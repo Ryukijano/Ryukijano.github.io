@@ -1,5 +1,6 @@
 import Contact from '../components/Contact';
 import Drawing from '../components/Drawing';
+import Lamp from '../components/Lamp';
 import Optic from '../components/Optic';
 import Print from '../components/Print';
 import Published from '../components/Published';
@@ -43,6 +44,7 @@ function Selected({ item }) {
     <li className="pick">
       <div className="pick__figure">
         <PickFigure figure={projectFigures(project)[(item.figure ?? 1) - 1]} />
+        <Lamp kind="round" />
       </div>
       <div className="pick__text">
         <h3 className="pick__title">
@@ -67,7 +69,7 @@ export default function HomePage() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
         <section className="hero">
-          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens lit />
+          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens lit="foot" />
           <div className="hero__text">
             <h1 className="hero__name">
               Gyanateet Dutta

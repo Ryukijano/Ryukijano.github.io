@@ -15,10 +15,10 @@ test.describe('under reduced motion', () => {
       await own.scrollIntoViewIfNeeded();
       const reads = own.locator('.toy__result');
       await expect(reads).toHaveText(OPTICS[id].reads);
-      await expect(own.locator('canvas')).toHaveCount(0);
+      await expect(own.locator('.optic__void canvas')).toHaveCount(0);
 
       await own.getByRole('slider').press('ArrowRight');
-      const canvas = own.locator('canvas.is-drawn');
+      const canvas = own.locator('.optic__void canvas.is-drawn');
       await expect(canvas).toBeVisible({ timeout: 20_000 });
       await expect(reads).not.toHaveText(OPTICS[id].reads);
       // Back where it was, it measures what the still's words say: they are the program's own.
@@ -39,7 +39,7 @@ test.describe('left to play', () => {
     await page.goto('/');
     const own = optic(page, 'cloth');
     await own.scrollIntoViewIfNeeded();
-    await expect(own.locator('canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
+    await expect(own.locator('.optic__void canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
     const reads = own.locator('.toy__result');
     const step = async () => Number((await reads.textContent()).match(/Step (\d+)/)[1]);
     const from = await step();
@@ -55,7 +55,7 @@ test.describe('left to play', () => {
     await page.goto('/playground');
     const own = optic(page, 'water');
     await own.locator('.optic__void').scrollIntoViewIfNeeded();
-    await expect(own.locator('canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
+    await expect(own.locator('.optic__void canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
     await own.getByRole('slider').fill('0');
     await expect(own.locator('.toy__result')).toContainText(/leans|flat/);
     const { x, y, width, height } = await own.locator('.optic__void').boundingBox();
@@ -74,7 +74,7 @@ test.describe('left to play', () => {
     const own = optic(page, 'corridor');
     await own.scrollIntoViewIfNeeded();
     await expect(own.getByRole('slider')).toHaveCount(0);
-    await expect(own.locator('canvas')).toHaveCount(0);
+    await expect(own.locator('.optic__void canvas')).toHaveCount(0);
     await expect(own.locator('img')).toBeVisible();
     await expect(own.locator('.caption')).toContainText('273 GB/s');
   });

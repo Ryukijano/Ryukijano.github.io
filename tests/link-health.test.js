@@ -332,8 +332,8 @@ describe('case-study figures', () => {
 });
 
 describe('the moving prints', () => {
-  /** The heaviest supplied loop was 294 kB, at a fifth of the pixels. */
-  const LOOP_CAP = 400_000;
+  /** Two to eight seconds of a picture that moves all over. */
+  const LOOP_CAP = 1_000_000;
 
   it('puts all thirty-five supplied pictures somewhere on the site', () => {
     const seen = new Set();
@@ -344,15 +344,32 @@ describe('the moving prints', () => {
     expect(seen.size).toBe(35);
   });
 
-  it('has the supplied animation of each in both formats, light enough to load on a page', () => {
-    for (const [id, { loop }] of Object.entries(PRINTS)) {
-      for (const type of ['webm', 'mp4']) {
-        const path = join(DIST, `assets/prints/${id}.${type}`);
-        expect(existsSync(path), path).toBe(loop !== false);
-        if (loop !== false) expect(statSync(path).size, path).toBeLessThan(LOOP_CAP);
+  it('has a loop of each as video in both formats and as a small image, light enough to load on a page', () => {
+    for (const id of Object.keys(PRINTS)) {
+      for (const file of [`${id}.webm`, `${id}.mp4`, `${id}-small.webp`]) {
+        const path = join(DIST, 'assets/prints', file);
+        expect(existsSync(path), path).toBe(true);
+        expect(statSync(path).size, path).toBeLessThan(LOOP_CAP);
       }
     }
   });
+
+  it('moves each enough to be seen, not a speck in a still picture', async () => {
+    const faint = [];
+    for (const id of Object.keys(PRINTS)) {
+      const path = join(DIST, `assets/prints/${id}-small.webp`);
+      const { pages: count } = await sharp(path, { animated: true }).metadata();
+      const at = (page) => sharp(path, { page }).resize(160).greyscale().raw().toBuffer();
+      const first = await at(0);
+      let most = 0;
+      for (const share of [0.25, 0.5, 0.75]) {
+        const then = await at(Math.floor(share * count));
+        most = Math.max(most, first.filter((v, i) => Math.abs(v - then[i]) > 16).length / first.length);
+      }
+      if (most < 0.05) faint.push(`${id}: ${(100 * most).toFixed(1)}%`);
+    }
+    expect(faint).toEqual([]);
+  }, 60_000);
 
   it('declares each still at its real size, beside its motion mask', async () => {
     for (const [id, { w, h }] of Object.entries(PRINTS)) {

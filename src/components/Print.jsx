@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PRINTS, maskSrc, printSrc } from '../data/prints';
+import { PRINTS, maskSrc, printSrc, smallSrc } from '../data/prints';
 import { cropShare } from '../lib/ink';
 import { audition, setMotion, useMotion } from '../lib/motion';
 import Lamp from './Lamp';
@@ -11,15 +11,17 @@ const VIEWS = ['Print', 'Pixels', 'Wireframe'];
  * before the script and without it; the canvas is laid over it once drawn.
  *
  * `stills` lets a print carry one still per stock and leave the choice to CSS,
- * because the server cannot know which stock the reader is on. `lit` lets its
- * colours fall on the paper below it.
+ * because the server cannot know which stock the reader is on. `lit` puts
+ * its colours on the paper at its edge: see `kind` in Lamp.
  */
-export default function Print({ id, alt = '', stills, controls = false, lens = false, lit = false, className = '' }) {
+export default function Print({ id, alt = '', stills, controls = false, lens = false, lit = null, className = '' }) {
   const host = useRef(null);
   const ink = useRef(null);
   const live = useRef({ id, playing: false, lead: false });
   const [view, setView] = useState(0);
   const [ready, setReady] = useState(false);
+  // A phone saving power plays no video by itself, but it does move an image.
+  const [refused, setRefused] = useState(false);
   const playing = useMotion();
 
   const sync = () => {
@@ -58,11 +60,11 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
       canvas.className = 'ink__canvas';
       box.append(canvas);
       const { createInk } = await import('../lib/ink-gl');
-      let made = await createInk(canvas, live.current.id).catch(() => null);
+      let made = await createInk(canvas, live.current.id, () => setRefused(true)).catch(() => null);
       if (!made) {
         canvas.remove();
         const { createPlain } = await import('../lib/reel');
-        made = createPlain(box, live.current.id);
+        made = createPlain(box, live.current.id, () => setRefused(true));
       }
       if (gone) {
         made.destroy();
@@ -138,8 +140,11 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
               decoding="async"
             />
           ))}
+          {refused && playing && view === 0 ? (
+            <img className="ink__reel" src={smallSrc(id)} alt="" style={{ objectPosition: `50% ${cropShare(PRINTS[id].focus) * 100}%` }} />
+          ) : null}
         </div>
-        {lit ? <Lamp print={id} /> : null}
+        {lit ? <Lamp kind={lit} print={id} /> : null}
       </div>
       {controls ? (
         <div className="ink__controls">

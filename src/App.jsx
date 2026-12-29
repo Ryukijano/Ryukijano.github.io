@@ -64,7 +64,7 @@ function Routed() {
 
   return (
     <>
-      {PICTURED.has(route.kind) ? null : <Lamp path={path} />}
+      {PICTURED.has(route.kind) ? null : <Lamp kind="top" path={path} />}
       <Page key={path} route={route} />
     </>
   );

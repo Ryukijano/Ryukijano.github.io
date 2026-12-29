@@ -103,10 +103,6 @@
   --color-seal-bright: #c8452c;
   /* The ground of an optic, on both stocks. Only light goes on it. */
   --color-void: #000000;
-
-  /* The light behind a picked project. Never text. */
-  --color-glow: #5252f2;
-  --color-glow-far: #fa5c42;
 }
 
 /* 1.25 modular scale on a 17px body. */
@@ -279,9 +275,25 @@ html[data-theme='dark'] {
   transition: opacity 600ms ease-out;
 }
 
-.lamp--spill {
+.lamp--foot {
   top: 100%;
   height: 28rem;
+}
+
+/* The last of it lies on the picture itself. */
+.lamp--over {
+  top: auto;
+  bottom: 0;
+  z-index: 1;
+  height: 2.5rem;
+}
+
+.lamp--round {
+  --out: max(-4.5rem, -1 * var(--edge));
+  top: -4.5rem;
+  left: var(--out);
+  width: calc(100% - 2 * var(--out));
+  height: calc(100% + 9rem);
 }
 
 .lamp[data-lit] {
@@ -1585,6 +1597,10 @@ figcaption a {
   object-fit: cover;
 }
 
+.ink__reel {
+  z-index: 1;
+}
+
 .ink__canvas {
   opacity: 0;
 }
@@ -1758,6 +1774,7 @@ html:not([data-theme='dark']) .ink__still--dark {
 }
 
 .pick__figure {
+  position: relative;
   align-self: center;
 }
 
@@ -1771,15 +1788,6 @@ html:not([data-theme='dark']) .ink__still--dark {
   content: '';
   position: absolute;
   inset: 0;
-}
-
-/* Light behind the first of them, and behind any other the reader points at. */
-.pick:first-child .pick__figure > picture > img,
-.pick:hover .pick__figure > * > img {
-  box-shadow:
-    0 0 1.1rem color-mix(in srgb, var(--color-glow) 45%, transparent),
-    -0.6rem 0.8rem 3.2rem color-mix(in srgb, var(--color-glow) 38%, transparent),
-    0.9rem -0.4rem 3rem color-mix(in srgb, var(--color-glow-far) 30%, transparent);
 }
 
 /* A capture keeps the white ground it was made on. */
@@ -2050,6 +2058,17 @@ a.texts__title:hover,
   padding: 0 var(--edge) 6rem;
 }
 
+.work__strip .lamp--foot,
+.optic .lamp--foot {
+  height: 11rem;
+}
+
+/* The sea at the foot of the site starts here, and the light lies on it. */
+.strip .lamp--foot {
+  z-index: 1;
+  height: 5rem;
+}
+
 .work__strip {
   height: clamp(9rem, 20vw, 19rem);
   margin: var(--space-6) calc(-1 * var(--edge)) 0;
@@ -2100,7 +2119,7 @@ a.texts__title:hover,
 
 .next {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   background: var(--color-washi);
   border-top: var(--hairline);
 }
@@ -2135,11 +2154,15 @@ a.texts__title:hover,
 }
 
 /* An optic: a black area with a live picture in it. Its words and its rule stay
-   on the paper, and no light leaves its edge. */
+   on the paper. */
 .optic {
   margin-top: var(--space-5);
   font-family: var(--font-sans);
   font-size: var(--step--1);
+}
+
+.optic__frame {
+  position: relative;
 }
 
 .optic__void {
@@ -2183,7 +2206,9 @@ a.texts__title:hover,
 }
 
 .optic--strip .caption {
-  padding: 0 var(--edge);
+  margin-top: 0;
+  padding: 1.75rem var(--edge) 0;
+  color: var(--color-ink);
 }
 
 .note .ink {

@@ -1,9 +1,9 @@
 /**
  * One picture, three ways: print, pixels, wireframe.
  *
- * Plays a print from src/data/prints.js on a canvas, its supplied loop over its
- * still, and adds motion from a small mask: red travels, green sways, blue breathes. The same shader breaks
- * the picture into pixels and then into a wireframe, under the pointer, by
+ * Plays a print from src/data/prints.js on a canvas, its loop over its still, and
+ * adds motion from a small mask: green sways, blue breathes. The same shader
+ * breaks the picture into pixels and then into a wireframe, under the pointer, by
  * choice, or in a front that sweeps across when one print replaces another.
  *
  * Loaded on demand. The page is complete without it: the still is an <img>
@@ -11,7 +11,7 @@
  */
 import { PRINTS, maskSrc, printSrc } from '../data/prints';
 import { crop } from './ink';
-import { reel } from './reel';
+import { reel, roll } from './reel';
 
 const VERT = `#version 300 es
 in vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0,1);}`;
@@ -20,22 +20,17 @@ const FRAG = `#version 300 es
 precision highp float;
 in vec2 q;out vec4 o;
 uniform sampler2D ta,ma,tb,mb;
-uniform vec4 ca,cb,fa,fb;
+uniform vec4 ca,cb;
 uniform vec2 res,ptr;
-uniform float t,lens,view,front,cell;
+uniform float t,lens,view,front,cell,fa,fb;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-vec2 shift(vec2 u,vec4 m,vec4 f,float ph){
-  return u-f.xy*m.r*(ph-.5)+vec2(sin(t*1.3+u.y*9.+u.x*5.),.35*cos(t*1.1+u.x*8.))*.005*m.g;
-}
-vec3 art(sampler2D s,sampler2D k,vec4 f,vec2 u,float lod){
+vec3 art(sampler2D s,sampler2D k,float cells,vec2 u,float lod){
   vec4 m=texture(k,u);
-  float a=fract(t*.16),b=fract(a+.5);
-  vec2 ua=shift(u,m,f,a),ub=shift(u,m,f,b);
-  float x=abs(a*2.-1.);
-  vec3 c=mix(textureLod(s,ua,lod).rgb,textureLod(s,ub,lod).rgb,x);
+  vec2 g=floor(u*cells);
+  u+=vec2(sin(t*1.3+u.y*9.+u.x*5.),.35*cos(t*1.1+u.x*8.))*.005*m.g;
+  vec3 c=textureLod(s,u,lod).rgb;
   // The stills are drawn larger than life; put back the edge that costs them.
-  if(lod<.5)c+=.7*(c-mix(textureLod(s,ua,1.5).rgb,textureLod(s,ub,1.5).rgb,x));
-  vec2 g=floor(u*max(f.w,1.));
+  if(lod<.5)c+=.7*(c-textureLod(s,u,1.5).rgb);
   float w=.5+.5*sin(t*(.8+1.4*h(g+3.))+6.28*h(g));
   return c*(1.+m.b*(w*.55-.2));
 }
@@ -110,8 +105,8 @@ function expose(gl, { still, film }) {
 const FRAME = 1000 / 30;
 const SWEEP = 1500;
 
-/** Returns null when WebGL2 is not available. */
-export async function createInk(canvas, id) {
+/** `refused` is called if the browser will not play the loop. Returns null when WebGL2 is not available. */
+export async function createInk(canvas, id, refused) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   const prog = gl && program(gl);
   if (!prog) return null;
@@ -160,10 +155,9 @@ export async function createInk(canvas, id) {
   let raf = 0;
   /** The loops that have been asked for, by print. */
   const films = [];
-  const roll = (print) => {
-    if (print.loop === false) return;
+  const start = (print) => {
     if (!print.film) films.push((print.film = reel(print.key)));
-    print.film.play().catch(() => {}); // A phone saving power may refuse. The still sways on.
+    roll(print.film, refused);
   };
   const hold = (but) => films.forEach((film) => film !== but && film.pause());
   let running = false;
@@ -185,11 +179,10 @@ export async function createInk(canvas, id) {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, tex);
     });
-    const motion = (print) => [...(print.flow ?? [0, 0]), 0, print.twinkle ?? 1];
     gl.uniform4fv(at.ca, crop(from, width, height));
     gl.uniform4fv(at.cb, crop(to, width, height));
-    gl.uniform4fv(at.fa, motion(from));
-    gl.uniform4fv(at.fb, motion(to));
+    gl.uniform1f(at.fa, from.twinkle ?? 1);
+    gl.uniform1f(at.fb, to.twinkle ?? 1);
     gl.uniform2f(at.res, width, height);
     gl.uniform2fv(at.ptr, ptr);
     gl.uniform1f(at.t, clock);
@@ -231,7 +224,7 @@ export async function createInk(canvas, id) {
       if (running || gone) return;
       running = true;
       last = performance.now();
-      roll(to);
+      start(to);
       raf = requestAnimationFrame(tick);
     },
     stop() {
@@ -256,7 +249,7 @@ export async function createInk(canvas, id) {
       from = to;
       to = print;
       front = running ? -0.6 : 2;
-      if (running) roll(to);
+      if (running) start(to);
       else from = to;
       draw();
     },

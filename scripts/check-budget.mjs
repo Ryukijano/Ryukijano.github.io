@@ -95,7 +95,7 @@ const collect = (text) => {
   }
   // A print's animation goes by the name of its mask (src/data/prints.js).
   for (const m of text.matchAll(/\/(assets\/prints\/[a-z]+)-motion\.png/g)) {
-    referenced.add(`${m[1]}.webm`).add(`${m[1]}.mp4`);
+    referenced.add(`${m[1]}.webm`).add(`${m[1]}.mp4`).add(`${m[1]}-small.webp`);
   }
   for (const m of text.matchAll(/url\(\s*['"]?(\/[^'")]+)['"]?\s*\)/g)) {
     referenced.add(m[1].slice(1));
