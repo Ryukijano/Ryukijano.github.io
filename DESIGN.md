@@ -288,13 +288,18 @@ on 28 December 2026, when the cloth took its place.
 
 ## The Kanagawa plate
 
-The plate beside the short story on the home page rolls by itself like every other
-picture. One swell passes under all three thirds: the print goes round as water in
+The first time the plate beside the short story on the home page is seen, it is
+made in front of the reader, and then it rolls by itself like every other picture.
+The bare paper is laid a screen ahead, so nothing changes under their eyes, and a
+making they scrolled past starts again when they come back. Once they have seen it
+through, or touched it, it only rolls. One swell passes under all three thirds: the print goes round as water in
 a swell does, the pixels stay on their grid and hand their colours on, and the
 wires bend with a light running along them. `scripts/make-wave.py` makes the film
-from the photograph. Its first frame is the still, so it can start over it unseen.
+from the photograph. Its first frame is the still, so it can start over it unseen,
+and it gathers speed over the first second, since the picture it takes over from is
+at rest.
 
-Play shows the picture being made. The print goes down a block at a time, the
+Play shows it being made again. The print goes down a block at a time, the
 pixels light red, green, then blue, and the wireframe is traced before its cells
 fill. Then it rolls again. It has the same rule and sentences as any drawing.
 

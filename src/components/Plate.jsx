@@ -6,11 +6,14 @@ import Transport from './Transport';
 
 const { build } = PLATE;
 
+/** Whether it has been made in front of this reader, right through or as far as they let it. */
+let seen = false;
+
 /**
- * The Kanagawa plate. Its sea rolls while it is one of the pictures that move,
- * and Play makes the picture from its first block, after which it rolls again.
- * The picture is an ordinary <img>. The film starts on the same frame, and the
- * canvas over it is only there once the reader has asked to see it made.
+ * The Kanagawa plate. The first time it is seen it is made, block by block, and
+ * then its sea rolls. After that it only rolls, and Play makes it again.
+ * The picture is an ordinary <img>. The making ends on it, pixel for pixel, and
+ * the film of the sea starts on it, so one runs into the other.
  */
 export default function Plate() {
   const box = useRef(null);
@@ -42,32 +45,37 @@ export default function Plate() {
   };
 
   /** The press, warmed up on the first call. Null where there is no WebGL2. */
-  const ready = async () => {
-    if (press.current) return press.current;
-    const canvas = document.createElement('canvas');
-    canvas.className = 'drawing__live';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.visibility = 'hidden';
-    box.current.append(canvas);
-    const [{ createPress }, { pace }] = await Promise.all([import('../lib/press'), import('../kinetic/pace')]);
-    now.current.rate = pace(build);
-    const working = await createPress(canvas, still.current, PLATE.plan).catch(() => null);
-    if (!working) setAble(false);
-    if (!working || !box.current || press.current) {
-      working?.destroy();
-      canvas.remove();
-      return press.current;
-    }
-    // A phone may take the context back. The finished picture is underneath.
-    canvas.addEventListener('webglcontextlost', () => {
-      canvas.remove();
-      press.current = null;
-      setPlaying(false);
-    });
-    press.current = working;
-    working.draw(now.current.t);
-    canvas.style.visibility = '';
-    return working;
+  const ready = () => {
+    now.current.press ??= (async () => {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'drawing__live';
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.style.visibility = 'hidden';
+      box.current.append(canvas);
+      const [{ createPress }, { pace }] = await Promise.all([import('../lib/press'), import('../kinetic/pace')]);
+      now.current.rate = pace(build);
+      const working = await createPress(canvas, still.current, PLATE.plan).catch(() => null);
+      if (!working) setAble(false);
+      if (!working || !box.current) {
+        working?.destroy();
+        canvas.remove();
+        return null;
+      }
+      // A phone may take the context back. The finished picture is underneath.
+      canvas.addEventListener('webglcontextlost', () => {
+        canvas.remove();
+        press.current = null;
+        now.current.press = null;
+        now.current.t = build.seconds;
+        setMade(true);
+        setPlaying(false);
+      });
+      press.current = working;
+      working.draw(now.current.t);
+      canvas.style.visibility = '';
+      return working;
+    })();
+    return now.current.press;
   };
 
   useEffect(() => {
@@ -79,8 +87,10 @@ export default function Plate() {
       clock.last = time;
       const t = clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
       show(Math.min(build.seconds, t));
-      if (t >= build.seconds) setPlaying(false);
-      else clock.frame = requestAnimationFrame(step);
+      if (t >= build.seconds) {
+        seen = true;
+        setPlaying(false);
+      } else clock.frame = requestAnimationFrame(step);
     };
     ready().then((working) => {
       if (gone) return;
@@ -94,39 +104,78 @@ export default function Plate() {
     };
   }, [playing]);
 
+  /** From where it is, or from bare paper, which comes up over the finished picture. */
+  const go = (working) => {
+    if (working && now.current.t >= build.seconds) {
+      now.current.t = 0;
+      working.draw(0);
+      box.current.querySelector('canvas').animate({ opacity: [0, 1] }, 600);
+    }
+    setMade(!working);
+    setPlaying(!!working);
+  };
   const play = async (next) => {
-    if (next && !(await ready())) return;
-    if (next && now.current.t >= build.seconds) show(0);
-    setPlaying(next);
+    seen = true;
+    if (next) go(await ready());
+    else setPlaying(false);
   };
 
   useEffect(() => audition(box.current, setLead), []);
+  // Its first showing. The paper is laid a screen ahead, where nobody is looking.
+  useEffect(() => {
+    if (seen || !motion) return undefined;
+    const ahead = new IntersectionObserver(
+      async ([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        ahead.disconnect();
+        const working = await ready();
+        const { top, bottom } = box.current?.getBoundingClientRect() ?? {};
+        if (working && !seen && (top > innerHeight || bottom < 0)) show(0);
+      },
+      { rootMargin: '100% 0px' },
+    );
+    ahead.observe(box.current);
+    return () => ahead.disconnect();
+  }, [motion]);
+  useEffect(() => {
+    if (seen || !lead || !motion) return undefined;
+    let gone = false;
+    setMade(false);
+    // They may have taken hold of it meanwhile.
+    ready().then((working) => gone || (seen && working) || go(working));
+    return () => {
+      gone = true;
+    };
+  }, [lead, motion]);
   // Left half made, it is whole and rolling again by the time they come back.
   useEffect(() => {
     if (lead || !motion || now.current.t >= build.seconds) return;
+    // The next frame is already asked for, and would take this for the end.
+    cancelAnimationFrame(now.current.frame);
     setPlaying(false);
     show(build.seconds);
   }, [lead, motion]);
 
-  // The film, whenever the picture is whole and it is among those that move.
-  const rolls = made && motion && lead;
+  // The film, fetched while the picture is being made and started once it is whole.
+  const moves = motion && lead;
   useEffect(() => {
-    if (!rolls) return undefined;
+    if (!moves) return undefined;
     let gone = false;
     import('../lib/reel').then(({ reel, roll }) => {
       if (gone) return;
       if (!film.current) {
         film.current = reel(PLATE.loop);
         film.current.className = 'ink__reel';
+        film.current.hidden = !made;
         box.current.append(film.current);
       }
-      roll(film.current, () => setRefused(true));
+      if (made) roll(film.current, () => setRefused(true), true);
     });
     return () => {
       gone = true;
       film.current?.pause();
     };
-  }, [rolls]);
+  }, [moves, made]);
 
   // Out of the way while the picture is being made, and back at its first
   // frame, which is the finished picture.

@@ -492,13 +492,63 @@ test.describe('the Kanagawa plate', () => {
 
     const film = (page) => page.locator('.story__plate video');
     const where = (page) => film(page).evaluate((el) => el.currentTime);
+    /** Its first showing takes half a minute, so a test drags to the end of it. */
+    const toTheEnd = async (page) => {
+      const { slider } = transport(page, NAME);
+      await slider.fill('13');
+      await slider.fill(String(build.seconds));
+    };
+    const whole = async (page) => {
+      await page.goto('/');
+      await go(page);
+      const { at } = transport(page, NAME);
+      await toTheEnd(page);
+      await expect.poll(at, { timeout: 15_000 }).toBe(build.seconds);
+      await expect(film(page)).toBeVisible({ timeout: 15_000 });
+    };
+
+    test('is made the first time it is seen, runs on into the film, and is not made again unasked', async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.goto('/');
+      const { button, at } = transport(page, NAME);
+      const top = await page.locator('.story__plate .drawing').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      // The bare paper is down before the reader gets there.
+      await page.evaluate((y) => window.scrollTo(0, y - 1.5 * window.innerHeight), top);
+      await expect.poll(at, { timeout: 15_000 }).toBe(0);
+      await expect(button).toHaveAccessibleName(`Play: ${NAME}`);
+      await go(page);
+      await expect(button).toHaveAccessibleName(`Pause: ${NAME}`, { timeout: 15_000 });
+      await expect.poll(at, { timeout: 15_000 }).toBeGreaterThan(1);
+      await expect(film(page)).toBeHidden();
+      // Every moment is under the finished picture's, and the film starts on that.
+      await expect.poll(at, { timeout: 80_000 }).toBe(build.seconds);
+      await expect(film(page)).toBeVisible();
+      await expect(button).toHaveAccessibleName(`Play: ${NAME}`);
+      await expect.poll(() => where(page), { timeout: 15_000 }).toBeGreaterThan(0.3);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(300);
+      await go(page);
+      await page.waitForTimeout(800);
+      expect(await at()).toBe(build.seconds);
+      await expect(film(page)).toBeVisible();
+    });
+
+    test('gone past half made, it is made again when they come back', async ({ page }) => {
+      await page.goto('/');
+      await go(page);
+      const { button, at } = transport(page, NAME);
+      await expect.poll(at, { timeout: 20_000 }).toBeLessThan(build.seconds);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(at).toBe(build.seconds);
+      await go(page);
+      await expect.poll(at, { timeout: 15_000 }).toBeLessThan(build.seconds);
+      await expect(button).toHaveAccessibleName(`Pause: ${NAME}`);
+    });
 
     test('rolls by itself, makes itself on Play, and rolls again', async ({ page }) => {
       test.setTimeout(90_000);
-      await page.goto('/');
-      await go(page);
+      await whole(page);
       const { button, slider, said, at } = transport(page, NAME);
-      await expect(film(page)).toBeVisible({ timeout: 15_000 });
       await expect.poll(() => where(page), { timeout: 15_000 }).toBeGreaterThan(0.3);
       expect(await at()).toBe(build.still);
       await expect(said).toHaveText(build.beats.at(-1).say);
@@ -530,12 +580,12 @@ test.describe('the Kanagawa plate', () => {
       });
       await page.goto('/');
       await go(page);
+      await toTheEnd(page);
       await expect(page.locator('.story__plate img.ink__reel')).toHaveAttribute('src', `${PLATE.loop}-small.webp`, { timeout: 15_000 });
     });
 
     test('stops with the rest on Pause in the footer', async ({ page }) => {
-      await page.goto('/');
-      await go(page);
+      await whole(page);
       const { button } = transport(page, NAME);
       await expect.poll(() => film(page).evaluate((el) => !el.paused).catch(() => false), { timeout: 15_000 }).toBe(true);
       // Pressed where it is: scrolling down to it would take the plate out of
@@ -567,8 +617,7 @@ test.describe('the Kanagawa plate', () => {
       };
       await finished();
       await expect(film(page)).toBeVisible({ timeout: 15_000 });
-      // Play cannot do anything here, so once that is known it does not offer.
-      await button.click();
+      // Play cannot do anything here, and that is known by the time it is seen.
       await expect(button).toBeDisabled();
       await finished();
     });

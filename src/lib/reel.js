@@ -17,9 +17,19 @@ const WAIT = 6000;
 
 /**
  * Plays it. `refused` hears of a browser that will not, as a phone saving power
- * will not, and of one that says yes and then shows nothing.
+ * will not, and of one that says yes and then shows nothing. With `rise`, a film
+ * at its first frame comes up over the picture at rest that it takes over from,
+ * and gathers speed.
  */
-export function roll(film, refused) {
+export function roll(film, refused, rise = false) {
+  if (rise && !film.currentTime) {
+    film.animate({ opacity: [0, 1] }, 600);
+    film.playbackRate = 0.2;
+    const quicken = setInterval(() => {
+      film.playbackRate = Math.min(1, film.playbackRate + 0.1);
+      if (film.playbackRate === 1) clearInterval(quicken);
+    }, 150);
+  }
   film.play().catch(({ name }) => name === 'AbortError' || refused());
   setTimeout(() => film.paused || film.currentTime > 0 || refused(), WAIT);
 }
