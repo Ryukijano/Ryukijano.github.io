@@ -1,13 +1,13 @@
 import { PRINTS, loopSrc } from '../data/prints';
 import { cropShare } from './ink';
 
-/** A print's supplied loop, silent and round and round. */
+/** A loop, silent and round and round. `id` is a print, or the path of a film less its ending. */
 export function reel(id) {
   const film = document.createElement('video');
   Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'auto' });
   film.setAttribute('aria-hidden', 'true');
   for (const type of ['webm', 'mp4']) {
-    film.append(Object.assign(document.createElement('source'), { src: loopSrc(id, type), type: `video/${type}` }));
+    film.append(Object.assign(document.createElement('source'), { src: id.includes('/') ? `${id}.${type}` : loopSrc(id, type), type: `video/${type}` }));
   }
   return film;
 }

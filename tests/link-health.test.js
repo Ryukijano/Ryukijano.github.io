@@ -19,6 +19,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { DIRECTIONS, FOUNDATION } from '../src/data/directions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
+import { PLATE } from '../src/data/plate.js';
 import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
 import { MILESTONES } from '../src/data/publications.js';
@@ -360,6 +361,21 @@ describe('the moving prints', () => {
         expect(statSync(path).size, path).toBeLessThan(LOOP_CAP);
       }
     }
+  });
+
+  it('has the Kanagawa wave as a film too, which starts on the picture itself', async () => {
+    const film = (end) => join(DIST, `${PLATE.loop}${end}`);
+    for (const end of ['.webm', '.mp4', '-small.webp']) expect(statSync(film(end)).size, end).toBeLessThan(1.5 * LOOP_CAP);
+    const at = (file, page = 0) => sharp(file, { page }).resize(160, 88, { fit: 'fill' }).greyscale().raw().toBuffer();
+    const apart = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    const first = await at(film('-small.webp'));
+    const { pages: count } = await sharp(film('-small.webp'), { animated: true }).metadata();
+    const whole = await at(join(DIST, PLATE.src));
+    const middle = await at(film('-small.webp'), Math.round(count / 2));
+    // As small and as hard pressed as it is, it is much nearer to the picture than to its own middle.
+    expect(2 * apart(first, whole)).toBeLessThan(apart(middle, whole));
+    // The sea has moved by then, all over.
+    expect(first.filter((v, i) => Math.abs(v - middle[i]) > 16).length / first.length).toBeGreaterThan(0.2);
   });
 
   it('moves each enough to be seen, not a speck in a still picture', async () => {

@@ -490,43 +490,65 @@ test.describe('the Kanagawa plate', () => {
   test.describe('left to play', () => {
     test.use({ reducedMotion: 'no-preference' });
 
-    test('builds itself when it is well in view, rests, and does it again', async ({ page }) => {
-      test.setTimeout(60_000);
+    const film = (page) => page.locator('.story__plate video');
+    const where = (page) => film(page).evaluate((el) => el.currentTime);
+
+    test('rolls by itself, makes itself on Play, and rolls again', async ({ page }) => {
+      test.setTimeout(90_000);
       await page.goto('/');
-      const { button, said, at } = transport(page, NAME);
-      expect(await at()).toBe(build.still);
       await go(page);
-      await expect(button).toHaveAccessibleName(`Pause: ${NAME}`, { timeout: 15_000 });
-      expect(await at()).toBeLessThan(build.still);
-      // Fourteen seconds, or fewer where it would stutter and is left finished.
-      await expect.poll(at, { timeout: 40_000 }).toBe(build.still);
+      const { button, slider, said, at } = transport(page, NAME);
+      await expect(film(page)).toBeVisible({ timeout: 15_000 });
+      await expect.poll(() => where(page), { timeout: 15_000 }).toBeGreaterThan(0.3);
+      expect(await at()).toBe(build.still);
       await expect(said).toHaveText(build.beats.at(-1).say);
-      // Where it stuttered it has stopped for good, and offers Play.
-      if ((await button.getAttribute('aria-label')).startsWith('Play')) return;
-      await page.waitForTimeout(1000);
-      expect(await at(), 'the finished picture should stay a while').toBe(build.still);
-      await expect.poll(at, { timeout: 15_000 }).toBeLessThan(build.still);
-      // Left in the middle of it, it is finished.
+      // A picture that moves by itself has Play, which is for the making of it.
+      await button.click();
+      await expect(button).toHaveAccessibleName(`Pause: ${NAME}`, { timeout: 15_000 });
+      await expect(film(page)).toBeHidden();
+      await expect(canvas(page)).toBeVisible();
+      await slider.fill('13.9');
+      await button.click();
+      await expect.poll(at, { timeout: 30_000 }).toBe(build.still);
+      await expect(film(page)).toBeVisible();
+      await expect.poll(() => where(page), { timeout: 15_000 }).toBeGreaterThan(0.3);
+    });
+
+    test('left half made, it is whole again', async ({ page }) => {
+      await page.goto('/');
+      await go(page);
+      const { slider, at } = transport(page, NAME);
+      await slider.fill('3');
+      await expect.poll(at, { timeout: 15_000 }).toBe(3);
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(at).toBe(build.still);
+    });
+
+    test('moves as an image where video is refused', async ({ page }) => {
+      await page.addInitScript(() => {
+        HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+      });
+      await page.goto('/');
+      await go(page);
+      await expect(page.locator('.story__plate img.ink__reel')).toHaveAttribute('src', `${PLATE.loop}-small.webp`, { timeout: 15_000 });
     });
 
     test('stops with the rest on Pause in the footer', async ({ page }) => {
       await page.goto('/');
       await go(page);
-      const { button, at } = transport(page, NAME);
-      await expect(button).toHaveAccessibleName(`Pause: ${NAME}`, { timeout: 15_000 });
+      const { button } = transport(page, NAME);
+      await expect.poll(() => film(page).evaluate((el) => !el.paused).catch(() => false), { timeout: 15_000 }).toBe(true);
       // Pressed where it is: scrolling down to it would take the plate out of
       // view, and it stops for that as well.
       await page.getByRole('button', { name: 'Pause the pictures' }).dispatchEvent('click');
       await page.waitForTimeout(200);
-      const stopped = await at();
+      const stopped = await where(page);
       await page.waitForTimeout(600);
-      expect(await at()).toBe(stopped);
+      expect(await where(page)).toBe(stopped);
       await expect(button).toHaveAccessibleName(`Play: ${NAME}`);
     });
 
-    test('is the finished picture, and says no other, where there is no WebGL2', async ({ page }) => {
+    test('still rolls, and offers no making of it, where there is no WebGL2', async ({ page }) => {
       await page.addInitScript(() => {
         const { getContext } = HTMLCanvasElement.prototype;
         HTMLCanvasElement.prototype.getContext = function get(kind, ...rest) {
@@ -544,8 +566,11 @@ test.describe('the Kanagawa plate', () => {
         await expect(said).toHaveText(build.beats.at(-1).say);
       };
       await finished();
+      await expect(film(page)).toBeVisible({ timeout: 15_000 });
       // Play cannot do anything here, so once that is known it does not offer.
+      await button.click();
       await expect(button).toBeDisabled();
+      await finished();
     });
   });
 });

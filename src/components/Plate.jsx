@@ -5,25 +5,26 @@ import { beatAt, mark } from '../lib/useDrawing';
 import Transport from './Transport';
 
 const { build } = PLATE;
-/** Longer than this for a frame, in milliseconds, and the still is better. */
-const TOO_SLOW = 60;
-/** Seconds the finished picture is left up before it is made again. */
-const REST = 5;
 
 /**
- * The Kanagawa plate, which makes itself while it is well on screen, holds, and
- * does it again. Once the reader has played or dragged it, it is theirs. The picture is an ordinary <img>; the canvas over it is only there
- * once it has been built.
+ * The Kanagawa plate. Its sea rolls while it is one of the pictures that move,
+ * and Play makes the picture from its first block, after which it rolls again.
+ * The picture is an ordinary <img>. The film starts on the same frame, and the
+ * canvas over it is only there once the reader has asked to see it made.
  */
 export default function Plate() {
   const box = useRef(null);
   const still = useRef(null);
   const rail = useRef(null);
   const press = useRef(null);
-  const now = useRef({ t: build.still, frame: 0, last: 0, slow: 0 });
+  const film = useRef(null);
+  const now = useRef({ t: build.still, frame: 0, last: 0 });
   const [beat, setBeat] = useState(build.beats.length - 1);
   const [playing, setPlaying] = useState(false);
   const [able, setAble] = useState(true);
+  const [made, setMade] = useState(true);
+  const [lead, setLead] = useState(false);
+  const [refused, setRefused] = useState(false);
   const motion = useMotion();
   // The switch in the footer is about this one as well.
   const [before, setBefore] = useState(motion);
@@ -37,6 +38,7 @@ export default function Plate() {
     press.current?.draw(t);
     mark(rail.current, t);
     setBeat(beatAt(build, t));
+    setMade(t >= build.seconds);
   };
 
   /** The press, warmed up on the first call. Null where there is no WebGL2. */
@@ -49,10 +51,10 @@ export default function Plate() {
     box.current.append(canvas);
     const [{ createPress }, { pace }] = await Promise.all([import('../lib/press'), import('../kinetic/pace')]);
     now.current.rate = pace(build);
-    const made = await createPress(canvas, still.current, PLATE.plan).catch(() => null);
-    if (!made) setAble(false);
-    if (!made || !box.current || press.current) {
-      made?.destroy();
+    const working = await createPress(canvas, still.current, PLATE.plan).catch(() => null);
+    if (!working) setAble(false);
+    if (!working || !box.current || press.current) {
+      working?.destroy();
       canvas.remove();
       return press.current;
     }
@@ -62,10 +64,10 @@ export default function Plate() {
       press.current = null;
       setPlaying(false);
     });
-    press.current = made;
-    made.draw(now.current.t);
+    press.current = working;
+    working.draw(now.current.t);
     canvas.style.visibility = '';
-    return made;
+    return working;
   };
 
   useEffect(() => {
@@ -75,73 +77,65 @@ export default function Plate() {
     const step = (time) => {
       const gap = time - (clock.last || time);
       clock.last = time;
-      // Without a graphics card it would stutter, so it is left as it was.
-      clock.slow = gap > TOO_SLOW ? clock.slow + 1 : 0;
-      const tired = clock.slow > 5 && clock.first;
-      const t = tired ? build.seconds : clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
-      if (clock.t < build.seconds) show(Math.min(build.seconds, t));
-      if (tired || (t >= build.seconds && !clock.first)) {
-        clock.first = false;
-        setPlaying(false);
-      } else if (t >= build.seconds) {
-        clock.rest = (clock.rest ?? 0) + gap / 1000;
-        if (clock.rest > REST) {
-          clock.rest = 0;
-          show(0);
-        }
-        clock.frame = requestAnimationFrame(step);
-      }
+      const t = clock.t + (clock.rate(clock.t) * Math.min(100, gap)) / 1000;
+      show(Math.min(build.seconds, t));
+      if (t >= build.seconds) setPlaying(false);
       else clock.frame = requestAnimationFrame(step);
     };
-    ready().then((made) => {
+    ready().then((working) => {
       if (gone) return;
-      if (!made) setPlaying(false);
+      if (!working) setPlaying(false);
       else clock.frame = requestAnimationFrame(step);
     });
     return () => {
       gone = true;
       cancelAnimationFrame(clock.frame);
-      Object.assign(clock, { last: 0, slow: 0 });
+      clock.last = 0;
     };
   }, [playing]);
 
   const play = async (next) => {
-    now.current.first = false;
     if (next && !(await ready())) return;
     if (next && now.current.t >= build.seconds) show(0);
     setPlaying(next);
   };
 
-  // By itself, when most of it can be seen, and again from where it was if the
-  // reader stopped every picture and then let them go on. Finished if they leave
-  // before it is.
-  const started = useRef(false);
+  useEffect(() => audition(box.current, setLead), []);
+  // Left half made, it is whole and rolling again by the time they come back.
   useEffect(() => {
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.intersectionRatio > 0.6 && motion && !started.current) {
-          started.current = true;
-          ready().then((made) => {
-            if (!made || !box.current) return;
-            now.current.first = true;
-            show(0);
-            setPlaying(true);
-          });
-        } else if (entry.intersectionRatio > 0.6 && motion && now.current.first) {
-          setPlaying(true);
-        } else if (!entry.isIntersecting && now.current.first) {
-          setPlaying(false);
-          show(build.seconds);
-        }
-      },
-      { threshold: [0, 0.65] },
-    );
-    seen.observe(box.current);
-    return () => seen.disconnect();
-  }, [motion]);
+    if (lead || !motion || now.current.t >= build.seconds) return;
+    setPlaying(false);
+    show(build.seconds);
+  }, [lead, motion]);
 
-  // It counts as one of the pictures that move.
-  useEffect(() => audition(box.current, () => {}), []);
+  // The film, whenever the picture is whole and it is among those that move.
+  const rolls = made && motion && lead;
+  useEffect(() => {
+    if (!rolls) return undefined;
+    let gone = false;
+    import('../lib/reel').then(({ reel, roll }) => {
+      if (gone) return;
+      if (!film.current) {
+        film.current = reel(PLATE.loop);
+        film.current.className = 'ink__reel';
+        box.current.append(film.current);
+      }
+      roll(film.current, () => setRefused(true));
+    });
+    return () => {
+      gone = true;
+      film.current?.pause();
+    };
+  }, [rolls]);
+
+  // Out of the way while the picture is being made, and back at its first
+  // frame, which is the finished picture.
+  useEffect(() => {
+    if (!film.current) return;
+    film.current.hidden = !made;
+    if (!made) film.current.currentTime = 0;
+  }, [made]);
+
   useEffect(
     () => () => {
       press.current?.destroy();
@@ -161,6 +155,7 @@ export default function Plate() {
             ref={still}
             src={PLATE.src}
             data-motion-src={PLATE.plan}
+            data-loop={PLATE.loop}
             alt={PLATE.alt}
             width={PLATE.width}
             height={PLATE.height}
@@ -168,6 +163,7 @@ export default function Plate() {
             decoding="async"
           />
         </picture>
+        {refused && motion && made ? <img className="ink__reel" src={`${PLATE.loop}-small.webp`} alt="" /> : null}
       </div>
       <Transport
         rail={rail}
@@ -179,7 +175,9 @@ export default function Plate() {
         onPlay={play}
         onSeek={(t) => {
           play(false);
-          ready().then((made) => made && show(t));
+          now.current.t = t;
+          // They may have gone on before the press was warm.
+          ready().then((working) => working && show(now.current.t));
         }}
       />
       <figcaption className="caption">{PLATE.caption}</figcaption>

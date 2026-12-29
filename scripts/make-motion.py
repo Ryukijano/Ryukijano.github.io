@@ -48,9 +48,9 @@ def cells(shape, side, seed):
 
 
 class Picture:
-    def __init__(self, name):
+    def __init__(self, name, art=None):
         self.name = name
-        self.art = cv2.imread(str(OUT / f"{name}.webp")).astype(np.float32)
+        self.art = (cv2.imread(str(OUT / f"{name}.webp")) if art is None else art).astype(np.float32)
         self.h, self.w = self.art.shape[:2]
         self.shape = (self.h, self.w)
         self.py, self.px = np.mgrid[0 : self.h, 0 : self.w].astype(np.float32)
@@ -527,6 +527,21 @@ def supplied(name, size):
     return frames, each / 1000 * len(frames)
 
 
+def save(raw, w, h, path, webm, mp4):
+    """Frames to a video in both formats. The last two are how hard to press each."""
+    take = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(RATE), "-i", "-"]
+    take += ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
+    take += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", "999"]
+    kinds = {
+        "webm": ["-c:v", "libvpx-vp9", "-crf", str(webm), "-b:v", "0", "-row-mt", "1", "-cpu-used", "3"],
+        "mp4": ["-c:v", "libx264", "-crf", str(mp4), "-preset", "slow", "-movflags", "+faststart"],
+    }
+    for kind, how in kinds.items():
+        out = path.with_name(f"{path.name}.{kind}")
+        subprocess.run([*take, *how, str(out)], input=raw, check=True)
+        print(f"{out.name}  {w}x{h}  {out.stat().st_size / 1000:.0f} kB", flush=True)
+
+
 SECONDS = dict(tower=8, river=6, moon=8, pine=6, meadow=5, offline=5, shore=6, torii=4, hall=4)
 # How often a supplied loop goes round while the rest of the picture goes round once.
 TURNS = dict(cove=4)
@@ -550,15 +565,4 @@ if __name__ == "__main__":
                 p.art = film[k * turns * len(film) // count % len(film)].astype(np.float32)
             raw += np.clip(make(p, k / count)[:h, :w], 0, 255).astype(np.uint8).tobytes()
         raw = bytes(raw)
-        take = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(RATE), "-i", "-"]
-        take += ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
-        take += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", "999"]
-        more = COARSER.get(name, 0)
-        kinds = {
-            "webm": ["-c:v", "libvpx-vp9", "-crf", str(42 + 2 * more), "-b:v", "0", "-row-mt", "1", "-cpu-used", "3"],
-            "mp4": ["-c:v", "libx264", "-crf", str(29 + more), "-preset", "slow", "-movflags", "+faststart"],
-        }
-        for kind, how in kinds.items():
-            path = OUT / f"{name}.{kind}"
-            subprocess.run([*take, *how, str(path)], input=raw, check=True)
-            print(f"{name}.{kind}  {w}x{h}  {path.stat().st_size / 1000:.0f} kB", flush=True)
+        save(raw, w, h, OUT / name, 42 + 2 * COARSER.get(name, 0), 29 + COARSER.get(name, 0))

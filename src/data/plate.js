@@ -26,6 +26,8 @@ export const PLATE = {
       sizes: PLATE_SIZES,
     },
   ],
+  /** The rolling sea: .webm, .mp4 and -small.webp, from scripts/make-wave.py. */
+  loop: '/assets/images/kanagawa-loop',
   /** The plan `src/lib/press.js` builds it from, and what it does on the way. */
   plan: '/assets/images/kanagawa-build.webp',
   build: {

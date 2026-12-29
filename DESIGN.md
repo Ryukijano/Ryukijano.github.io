@@ -288,15 +288,20 @@ on 28 December 2026, when the cloth took its place.
 
 ## The Kanagawa plate
 
-The plate beside the short story on the home page makes itself while it is well on
-screen, stays finished for five seconds, and does it again. The print goes down a block at a time, the
+The plate beside the short story on the home page rolls by itself like every other
+picture. One swell passes under all three thirds: the print goes round as water in
+a swell does, the pixels stay on their grid and hand their colours on, and the
+wires bend with a light running along them. `scripts/make-wave.py` makes the film
+from the photograph. Its first frame is the still, so it can start over it unseen.
+
+Play shows the picture being made. The print goes down a block at a time, the
 pixels light red, green, then blue, and the wireframe is traced before its cells
-fill. After that it has the same rule, Play and sentences as any drawing.
+fill. Then it rolls again. It has the same rule and sentences as any drawing.
 
 `src/lib/press.js` builds it from the finished photograph and one small plan
 that `scripts/make-plate.mjs` read out of it, so its last frame is the picture,
-pixel for pixel. With no WebGL2, no JavaScript or a slow graphics card, the still
-is there from the start and the button is disabled.
+pixel for pixel. With no WebGL2 it still
+rolls and the button is disabled. With no JavaScript the still is there.
 
 ## Drawings that draw themselves
 

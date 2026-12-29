@@ -55,6 +55,7 @@ scripts/
   make-prints.mjs    cuts the moving prints and their motion masks
   make-loops.py      rebuilds the supplied animations at the size of the prints
   make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
+  make-wave.py       makes the film of the Kanagawa plate rolling
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
@@ -96,7 +97,7 @@ one entry in `src/data/drawings.js` (name, alt, caption, scope), shown with
 `drawing('<id>')` in a project's `figure` or `figures`. Look at it with
 `node scripts/look.mjs <id>` on both stocks before calling it done. The build
 prints its stills and share card, and it joins the studio and the wall by itself.
-The number of drawings is written out in a few headings: `grep -ri thirty-one src`.
+The number of drawings is written out in a few headings: `grep -ri thirty-two src`.
 
 ## Commands
 
