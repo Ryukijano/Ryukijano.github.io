@@ -177,7 +177,7 @@ export default {
       const p = move(t, 0.3 + 0.34 * k, 0.7) * on;
       s.line(shape, { close: true, stroke: s.tint(0.45), w: 1.2 });
       if (p <= 0) return;
-      s.wash(shape, [shape[7], s.mix('paper', 'ink', p)], [shape[22], s.mix('paper', s.tint(0.7), p)]);
+      s.wash(shape, [shape[7], 'ink'], [shape[22], s.tint(0.7)], { alpha: p });
     });
 
     const step = [COPIED, ...STARTS.slice(1)].filter((start) => t >= start + 0.5).length;
