@@ -108,28 +108,19 @@ export default function CaseStudyPage({ project }) {
           {article && !article.short ? `, ${article.minutes} min read` : null}
         </p>
 
-        {project.role ? <p className="print__role print__role--italic">{project.role}</p> : null}
-
-        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} /> : null}
-
-        {/* Nothing while the text is on its way, so that the page never shows
-            one text and then swaps it for another. If it will not come, the
-            line from the catalogue stands in. */}
-        {article === null ? <Article article={{ chunks: [project.desc], figures: [] }} plates={plates} /> : null}
-
-        {project.note ? (
-          <aside className="scope">
-            <span className="scope__label">Scope</span>
-            <p>{project.note}</p>
-          </aside>
-        ) : null}
-
-        {tags.length > 0 || links.length > 0 ? (
-          <dl className="print__meta">
-            {tags.length > 0 ? (
+        {/* What came of it, whose work it was and where to check, before the long read. */}
+        {project.found || project.role || links.length > 0 ? (
+          <dl className="print__meta print__meta--first">
+            {project.found ? (
               <div>
-                <dt>Built with</dt>
-                <dd>{tags.join(', ')}</dd>
+                <dt>Result</dt>
+                <dd>{project.found}</dd>
+              </div>
+            ) : null}
+            {project.role ? (
+              <div>
+                <dt>My part</dt>
+                <dd>{project.role}</dd>
               </div>
             ) : null}
             {links.length > 0 ? (
@@ -147,6 +138,29 @@ export default function CaseStudyPage({ project }) {
                 </dd>
               </div>
             ) : null}
+          </dl>
+        ) : null}
+
+        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} /> : null}
+
+        {/* Nothing while the text is on its way, so that the page never shows
+            one text and then swaps it for another. If it will not come, the
+            line from the catalogue stands in. */}
+        {article === null ? <Article article={{ chunks: [project.desc], figures: [] }} plates={plates} /> : null}
+
+        {project.note ? (
+          <aside className="scope">
+            <span className="scope__label">Scope</span>
+            <p>{project.note}</p>
+          </aside>
+        ) : null}
+
+        {tags.length > 0 ? (
+          <dl className="print__meta">
+            <div>
+              <dt>Built with</dt>
+              <dd>{tags.join(', ')}</dd>
+            </div>
           </dl>
         ) : null}
 

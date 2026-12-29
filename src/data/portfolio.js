@@ -15,7 +15,8 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 4,
-        role: "Author, public repository",
+        role: 'My own study, from the solver to the checks.',
+        found: 'After one frame the best networks are about 1 mm out. After 32 they are about 80 mm out, because every step starts from the last one’s mistakes.',
         note: "One simulator, three random seeds and no real cloth. I have not timed the networks against the solver, so there is no claim that they are faster.",
         links: [
           { href: "https://github.com/Ryukijano/warpphysics-a100-ops", label: "Code and results" },
@@ -58,7 +59,8 @@ export const DATA = {
         year: 2024,
         featured: true,
         featuredOrder: 5,
-        role: "Research assistant, HELIX XR, University of Leeds",
+        role: 'Research assistant with HELIX, the XR lab at Leeds, as one of three students on the study. I built the pipeline that finds shape from very few photographs.',
+        found: 'Ten photographs were enough for a mill you can move around in. They were not enough to say how accurate it is.',
         note: "The geometry is only as good as ten photographs can make it, and we had no laser scan from before the fire to check it against.",
         figure: drawing('mill'),
         tags: ["Unreal Engine", "MASt3R", "Spann3R", "Gaussian splatting"]
@@ -96,6 +98,8 @@ export const DATA = {
       },
       {
         title: "Agentic structure-from-motion",
+        role: 'The implementation. The idea is Gabriele Berton’s.',
+        found: 'The trained agent solved 62% of 50 hard pairs. One matcher, run directly, solved 88%.',
         kind: 'research',
         desc: "A small model trained to choose the right matching tool for each hard pair of photographs. So far it loses to simply running LoFTR, 62% to 88%.",
         note: "The idea is Gabriele Berton’s; the implementation is mine. The comparison is on 50 hard validation pairs, training stopped early, and a held-out evaluation has not been run.",
@@ -125,7 +129,8 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 5,
-        role: "Author, public repository",
+        role: 'I wrote the labs and took every measurement. The largest matrix-multiply figures run on NVIDIA’s own libraries.',
+        found: 'A copy runs at about 980 GB/s while the data fits in the L2 cache, and about 200 GB/s once it does not.',
         note: "Every number is my own microbenchmark, on one DGX Spark with CUDA 13, and most are single runs. The large matrix-multiply figures come from NVIDIA’s cuBLAS and cuBLASLt; my own naive tensor-core kernel reached about 14 TFLOP/s.",
         links: [
           { href: "https://github.com/Ryukijano/cuda-blackwell-labs", label: "Code" },
@@ -184,7 +189,8 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 1,
-        role: "Author, public repository",
+        role: 'I built it. The policies it runs are other people’s.',
+        found: 'Two policies solved exactly as many tasks inside it as in their own evaluator: 10 of 10 and 7 of 10.',
         note: "An early research tool, and everything in it runs in simulation. The policies are other people’s: ACT and SmolVLA from LeRobot, Ora from Amazon FAR. It shows how strongly each module responds, not why.",
         links: [
           { href: "https://github.com/Ryukijano/xraybot", label: "Code" },
@@ -220,7 +226,8 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 3,
-        role: "Research intern, AIMS (AI in Medicine and Surgery), University of Leeds",
+        role: 'First author. I trained both halves of the model, as a research intern with the AIMS group at Leeds.',
+        found: '89.5% accuracy on patient video of one procedure, as the paper reports, with about fourteen times fewer parameters than models such as V-JEPA 2.',
         note: "Accuracies on the paper’s own patient and porcine datasets, for one procedure. They say nothing yet about an operating theatre.",
         links: [
           { href: 'https://doi.org/10.1109/isbi61048.2026.11515812', label: 'Paper' },
@@ -274,7 +281,7 @@ export const DATA = {
         desc: "I re-ran the main claims of a world-model paper. The theory held up. The headline gains did not reproduce on my setup.",
         link: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking",
         year: 2026,
-        role: "Independent reproduction",
+        role: 'An independent reproduction. I re-ran four of the paper’s claims with coding agents and logged every run. The paper and its checkpoint are the authors’.',
         note: "Not reproducing is not the same as being wrong. My encoder checkpoint, rollouts and settings may differ from the authors’, and the two planners ran in different codebases. It is their paper, and the checkpoints I host are copies of theirs.",
         figure: drawing('hidden-object'),
         links: [
@@ -463,7 +470,8 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 6,
-        role: "Team member, Quantum Buddies",
+        role: 'Team member, Quantum Buddies',
+        found: 'It finds the right circuit for hydrogen. On larger molecules it does not reliably beat the state it starts from.',
         note: "The 0.15 mHa quoted elsewhere is H₂ at its usual bond length. On larger molecules the model’s circuits, in simulation, do not yet reliably beat the Hartree–Fock state they start from, and how it does on molecules it has never seen is still open.",
         figure: drawing('molecule-to-circuit'),
         tags: ["CUDA-Q", "qBraid", "DAPO", "QD-GRPO"],
@@ -474,7 +482,8 @@ export const DATA = {
         desc: "A quantum-circuit simulator written from scratch in Rust. It takes circuits written for Qiskit, and two small quantum-chemistry solvers sit on top.",
         link: "https://github.com/Ryukijano/quantumforge",
         year: 2026,
-        role: "Author, public repository",
+        role: 'I wrote it.',
+        found: 'On one machine it is faster than Qiskit Aer up to 18 qubits, and slower from 19.',
         note: "Single runs, on one CPU machine, of one family of circuits. H₂ is the smallest molecule there is, so the energies show that the simulator is right, not that it scales.",
         links: [
           { href: "https://github.com/Ryukijano/quantumforge", label: "Code" },

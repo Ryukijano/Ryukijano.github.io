@@ -55,6 +55,13 @@ export default function WorkPage({ id: initial = null }) {
           <p className="head__lede" role="status">
             {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, with the larger projects first in each year.'}
           </p>
+          {subject ? null : (
+            <p>
+              If you only read three, start with <Link href="/work/xraybot">Xraybot</Link>,{' '}
+              <Link href="/work/aims-surgical-phase-detection">the ISBI paper</Link> and{' '}
+              <Link href="/work/warpphysics">WarpPhysics</Link>.
+            </p>
+          )}
         </PageHead>
         <div className="work__list">
           <div className="filters" role="group" aria-label="Show projects in">

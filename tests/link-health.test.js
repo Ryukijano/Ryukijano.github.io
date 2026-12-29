@@ -17,7 +17,6 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { HOME_BIO } from '../src/data/bio.js';
 import { DIRECTIONS, FOUNDATION } from '../src/data/directions.js';
 import { DRAWINGS } from '../src/data/drawings.js';
 import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
@@ -243,8 +242,8 @@ describe('the prerender manifest', () => {
   it('opens the home page on a real project and links the story note', () => {
     const home = readFileSync(join(DIST, 'index.html'), 'utf8');
     const main = home.slice(home.indexOf('<main'));
-    expect(main.match(/href="([^"]+)"/)[1]).toBe(HOME_BIO.first.href);
-    expect(findProject(HOME_BIO.first.href.replace('/work/', ''))).toBeTruthy();
+    expect(main.match(/href="(\/work\/[^"]+)"/)[1]).toBe(`/work/${SELECTED[0].slug}`);
+    expect(findProject(SELECTED[0].slug)).toBeTruthy();
     expect(main).toContain('href="/notes/beige-pc"');
   });
 
@@ -406,6 +405,43 @@ describe('what kind of work each project is', () => {
   });
 });
 
+describe('what a first-time visitor needs', () => {
+  const page = (path) => readFileSync(join(DIST, path), 'utf8');
+
+  it('has each selected project say whose work it was, and link to where it can be checked', () => {
+    const home = page('index.html');
+    for (const { slug } of SELECTED) {
+      const { role, links } = findProject(slug);
+      expect(home, slug).toContain(role);
+      expect(home, slug).toContain(`href="${links[0].href}"`);
+    }
+  });
+
+  it('says how to write to me under the name, and tells the story straight after the work', () => {
+    const home = page('index.html');
+    const at = ['id="now"', 'id="selected"', 'id="story"', 'id="play"', 'id="writing"'].map((id) => home.indexOf(id));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    for (const way of ['mailto:', 'https://www.linkedin.com/']) {
+      expect(home.indexOf(`href="${way}`), way).toBeGreaterThan(-1);
+      expect(home.indexOf(`href="${way}`), way).toBeLessThan(at[0]);
+    }
+    expect(home.indexOf('href="/notes/beige-pc"')).toBeLessThan(at[0]);
+  });
+
+  it('puts the result, my part and the links of a project before its long text', () => {
+    for (const { slug, found, role, links = [] } of allProjects()) {
+      const html = page(`work/${slug}.html`);
+      const text = html.indexOf('print__body-copy');
+      if (existsSync(join(ROOT, 'src/content', `${slug}.md`))) expect(found, slug).toBeTruthy();
+      for (const said of [found, role, ...links.map(({ href }) => `href="${href}"`)].filter(Boolean)) {
+        const at = html.indexOf(said);
+        expect(at, `${slug}: ${said}`).toBeGreaterThan(-1);
+        expect(at, `${slug}: ${said}`).toBeLessThan(text);
+      }
+    }
+  });
+});
+
 describe('the selected work on the home page', () => {
   it('shows a figure the case study has, and a recording moves unless the reader wants stillness', () => {
     const home = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -426,10 +462,8 @@ describe('the selected work on the home page', () => {
       xraybot: ['9.4 billion', '9.4-billion-parameter'],
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
       'causal-jepa-reproduction': ['49.3%', '49.3%'],
-      'cuda-blackwell-labs': ['980 GB/s', '980'],
       warpphysics: ['1 mm', 'about a millimetre'],
-      'dalton-mills-vr-reconstruction': ['10 photos', 'ten photographs'],
-      'h-cgqe-conditional-gqe': ['0.15 mHa', '0.15 mHa'],
+      'cuda-blackwell-labs': ['980 GB/s', '980'],
     };
     expect(SELECTED.map(({ slug }) => slug)).toEqual(Object.keys(stated));
     for (const { slug, number } of SELECTED) {

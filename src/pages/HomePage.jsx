@@ -1,4 +1,4 @@
-import Contact from '../components/Contact';
+import Contact, { Reach } from '../components/Contact';
 import Drawing from '../components/Drawing';
 import Lamp from '../components/Lamp';
 import Optic from '../components/Optic';
@@ -7,11 +7,12 @@ import Published from '../components/Published';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
+import { ABOUT } from '../data/about';
 import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
 import { DIRECTIONS, FOUNDATION } from '../data/directions';
-import { KINDS, findProject, projectFigures } from '../data/portfolio';
+import { KINDS, findProject, projectFigures, projectYear } from '../data/portfolio';
 import { HERO, HERO_ALT } from '../data/prints';
-import { SELECTED } from '../data/selected';
+import { ALSO, SELECTED } from '../data/selected';
 import Link from '../lib/Link';
 import { useHeld, useMotion, useTheme } from '../lib/motion';
 
@@ -52,6 +53,16 @@ function Selected({ item, lit }) {
         </h3>
         <span className="catalog__lane">{KINDS[project.kind]}</span>
         <p>{item.text}</p>
+        <p className="pick__part">
+          <span>My part:</span> {project.role}
+        </p>
+        <p className="pick__links">
+          {project.links.slice(0, 2).map(({ href, label }) => (
+            <a key={href} href={href} aria-label={`${label}, ${project.title}`} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
+          ))}
+        </p>
       </div>
       <p className="pick__result">
         <strong>{item.number}</strong> {item.scope}
@@ -62,7 +73,7 @@ function Selected({ item, lit }) {
 
 export default function HomePage() {
   const theme = useTheme();
-  const { first } = HOME_BIO;
+  const { person } = HOME_BIO;
 
   return (
     <div className="home">
@@ -77,7 +88,11 @@ export default function HomePage() {
             <div>
               <p className="hero__lede">{HOME_BIO.statement}</p>
               <p className="hero__first">
-                {first.lead} <Link href={first.href}>{first.text}</Link>.
+                {person.lead} <Link href={person.href}>{person.text}</Link>
+                {person.end}
+              </p>
+              <p className="hero__first">
+                You can write to me <Reach />.
               </p>
             </div>
           </div>
@@ -105,17 +120,43 @@ export default function HomePage() {
             <h2 id="selected">Selected work</h2>
             <Link href="/work">All projects</Link>
           </div>
+          <p className="band__lede">{HOME_BIO.common}</p>
           <ul role="list" className="picks">
             {SELECTED.map((item, i) => (
               <Selected key={item.slug} item={item} lit={i === 0} />
             ))}
           </ul>
-          <p className="caption">
-            Also from 2025: one of four finalists in the{' '}
-            <Link href="/work/city-of-london-quantum-hackathon">Lord Mayor’s Quantum Hackathon</Link>, and first prize
-            among the virtual participants in the Quantum Rings challenge at{' '}
-            <Link href="/work/yquantum-2025-yale">YQuantum</Link>.
-          </p>
+          <ul role="list" className="texts">
+            {ALSO.map(({ slug, title, text }) => {
+              const project = findProject(slug);
+              return (
+                <li key={slug}>
+                  <Link href={`/work/${slug}`} className="texts__title">
+                    {title}
+                  </Link>
+                  <p>{text}</p>
+                  <span className="catalog__lane">
+                    {KINDS[project.kind]}, {projectYear(project)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="band" aria-labelledby="story">
+          <div className="band__head">
+            <h2 id="story">How I got here</h2>
+            <Link href="/about">About me</Link>
+          </div>
+          <Story>
+            {[...HOME_STORY, ...ABOUT.outside].map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p>
+              <Link href="/notes/beige-pc">Read the long version</Link>
+            </p>
+          </Story>
         </section>
 
         <section className="band" aria-labelledby="play">
@@ -132,21 +173,6 @@ export default function HomePage() {
             The networks in <Link href="/work/warpphysics">WarpPhysics</Link> have this problem, and so does any model that
             plans from its own predictions. There are more moving drawings in <Link href="/studio">the studio</Link>.
           </p>
-        </section>
-
-        <section className="band" aria-labelledby="story">
-          <div className="band__head">
-            <h2 id="story">How I got here</h2>
-            <Link href="/about">About me</Link>
-          </div>
-          <Story>
-            {HOME_STORY.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <p>
-              <Link href="/notes/beige-pc">Read the long version</Link>
-            </p>
-          </Story>
         </section>
 
         <section className="band" aria-labelledby="writing">

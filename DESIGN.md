@@ -16,10 +16,22 @@ interest began with video games and moved to building. It is not about pictures,
 and it is not about itself.
 
 - **Work comes first.** Home runs: who this is; what they work on; selected work;
-  how they got here; recent writing; one thing to play with; how to reach them.
+  how they got here; one thing to play with; recent writing; how to reach them.
   How the site and its pictures were made is not on the site at all: it is in this
   repository. A caption says what a figure shows and, where it could be mistaken
   for a result, that it is an illustration. `tests/voice.test.js` reads every page.
+- **A first visit is about a minute.** The reader it is planned for works in machine
+  learning, for science or robotics, which is an assumption. What they should leave with
+  is the owner's own answer, given on 29 December 2026: "a mix of understanding my
+  strengths and understanding me a person". So there is no pitch. Such a reader asks
+  what this person works on, whether it is real, which part was theirs, who they are,
+  and how to write to them. Each selected project says whose work it was and links to
+  the paper or the code, and a project's page puts the result, the part and the links
+  before the long text. They used to stand five to eight screens down. How to write to
+  them, and where the interest came from, are under the name on Home. The story follows
+  the selected work directly. Five projects have a picture there and four more have a
+  line each. A project says "my part" only where the repository or the paper supports
+  it.
 - **No picture, paper, ink, print or frame as a metaphor** in the prose, and no
   artwork offered as the reason for a project. An artwork is there because the
   author likes it, and the copy does not explain it.

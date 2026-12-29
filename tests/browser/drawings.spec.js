@@ -357,20 +357,19 @@ test.describe('left to play', () => {
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
     await page.goto('/');
     const picks = page.locator('.pick__figure');
-    await expect(picks).toHaveCount(7);
+    await expect(picks).toHaveCount(5);
     // The other two show something recorded.
-    await expect(picks.locator('.drawing')).toHaveCount(5);
+    await expect(picks.locator('.drawing')).toHaveCount(3);
     await expect(picks.locator('.run')).toHaveCount(0);
     const ids = await picks.locator('.drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing));
-    // One from each row, going down the page.
-    for (const id of [ids[0], ids[2], ids[3]]) {
+    for (const id of ids) {
       await drawing(page, id).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(live(page, id)).toBeVisible();
       await runs(live(page, id));
     }
     await page.getByRole('button', { name: 'Pause the pictures' }).click();
-    await live(page, ids[3]).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await rests(live(page, ids[3]));
+    await live(page, ids[2]).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await rests(live(page, ids[2]));
   });
 
   test('every drawn pick on the home page runs when the reader comes to it', async ({ page }) => {

@@ -1,5 +1,6 @@
 /** Who, and where else to find them. The research record is in publications.js. */
 export const ACADEMIC_PROFILES = {
+  email: 'gyanateet@gmail.com',
   orcid: 'https://orcid.org/0009-0008-0480-9241',
   dblp: null,
   googleScholar: 'https://scholar.google.com/citations?user=fEb6N9sAAAAJ',
@@ -22,16 +23,21 @@ export const ACADEMIC_BIO = {
     'I study how models learn the structure of the physical world: what they can predict about it, whether those predictions lead to good decisions, and what it costs to compute them.',
 };
 
-/** The opening of the home page. `first` is the first link on it: whatever is newest. */
+/**
+ * The opening of the home page: the work, then the person. `common` stands over
+ * the selected work, which begins with whatever is newest.
+ */
 export const HOME_BIO = {
   statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
   role: 'I am a research technician at the University of Leeds. These are the subjects I keep coming back to.',
-  first: { lead: 'Newest:', text: 'Xraybot, a tool for seeing inside a robot policy while it runs', href: '/work/xraybot' },
+  person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: ', and I still play.' },
+  common:
+    'These run from a robot policy down to a single GPU instruction. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
 };
 
 /** The end of the home page and of About, before the ways to reach me. */
 export const INVITATION =
-  'If you are working on any of this and would like to compare notes, or build something together, write to me on';
+  'If you are working on any of this and would like to compare notes, or build something together, write to me';
 
 /** The short story on the home page. The long one is the note it links to. */
 export const HOME_STORY = [
