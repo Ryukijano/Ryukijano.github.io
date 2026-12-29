@@ -129,7 +129,7 @@ export const DATA = {
         year: 2026,
         featured: true,
         featuredOrder: 5,
-        role: 'My own project, built with coding agents.',
+        role: 'My own project.',
         found: 'Fixing the Python made a step 2.3 times faster before I wrote a kernel. Against PyTorch’s compiler, the kernels had two small wins, a draw and a loss.',
         note: "Early research code. The kernels are checked and timed on their own, on three GPUs. The Rust runtime that shares the memory is tested without a GPU, and no real robot model has run on the two together yet.",
         links: [
@@ -296,7 +296,7 @@ export const DATA = {
         desc: "I re-ran the main claims of a world-model paper. The theory held up. The headline gains did not reproduce on my setup.",
         link: "https://huggingface.co/spaces/Ryukijano/repro-causal-jepa-learning-world-models-through-object-level-latent-masking",
         year: 2026,
-        role: 'An independent reproduction. I re-ran four of the paper’s claims with coding agents and logged every run. The paper and its checkpoint are the authors’.',
+        role: 'An independent reproduction. I re-ran four of the paper’s claims and logged every run. The paper and its checkpoint are the authors’.',
         note: "Not reproducing is not the same as being wrong. My encoder checkpoint, rollouts and settings may differ from the authors’, and the two planners ran in different codebases. It is their paper, and the checkpoints I host are copies of theirs.",
         figure: drawing('hidden-object'),
         links: [
