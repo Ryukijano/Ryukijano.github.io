@@ -178,24 +178,25 @@ three different section separations on the same page.
 
 ## The moving prints
 
-Thirty-five supplied pictures run through the site: thirty-four moving prints and
+Thirty-six supplied pictures run through the site: thirty-five moving prints and
 the cat. They are the furniture of the pages, not a gallery. No caption ties one to
 a piece of research, and **a print is never evidence**: figures and results live
 in the project record and carry a scope line; prints carry only alt text.
 
 **Where they hang.** Pages open on a print that runs right across the top,
 with the name on the paper below it. Home has
-the coastal cove on washi and the moonlit pine on indigo. Three more stand in the
-water further down (see *The optics*). The essay ends on the figure at a beige
+the coastal cove on washi and the moonlit pine on indigo. All thirty-six stand in the
+water further down, three at a time (see *The optics*): a strip across a page shows a
+fifth of a tall picture, and there most of it can be seen. The essay ends on the figure at a beige
 computer in a meadow. On Work each year opens on
 its own. Research, Playground, Writing, Tools and About open on one each, and so does the
-page for a wrong address. The cat sleeps on the footer's ledge.
+page for a wrong address, whose picture also parts the questions on Research from the papers. The cat sleeps on the footer's ledge.
 
-**On a project's page.** Twenty-one of the thirty-four projects open on a print that shows
+**On a project's page.** Twenty-two of the thirty-four projects open on a print that shows
 what the work is about: lines of rolling stock for memory bandwidth, a sky with pieces
 missing for a model that predicts what is hidden, a skater on lines of equal height for
 an energy search (`PROJECT_PRINTS` in `src/data/prints.js`). The page does not explain the
-match, and the print is no more evidence there than anywhere else. The other thirteen
+match, and the print is no more evidence there than anywhere else. The other twelve
 have no honest match and open on plain paper, and work about patients, a fire or a sick
 child is not given a print at all. Until 29 December 2026 a formula hung an
 arbitrary one at the foot of every project, and a sunset closed the surgical paper.
@@ -205,11 +206,14 @@ that it moves: at some point in it at least a twentieth of the picture has chang
 which `tests/link-health.test.js` measures. Nineteen came with an animation, 180 to
 460px wide. `scripts/make-loops.py` reads the motion out of each one and gives it to
 the full picture: the surf, sky and grids are pulled the same way, and birds, petals
-and sparks are laid over. Fifteen came without one, and in eleven of the nineteen
-only something small moved. In the two on Home everything did, the sword and the boats too. For those `scripts/make-motion.py` moves the picture
-itself, the way what it shows would move: water ripples, clouds drift, trains follow
-their lines, flowers sway. The result is a silent video of two to eight seconds and
-under a megabyte.
+and sparks are laid over. Sixteen came without one. In eleven of the nineteen only
+something small moved; in the two on Home everything did, the sword and the boats too;
+and the last six were over in two or three seconds, or stood still in the part a strip
+shows. So `scripts/make-motion.py` moves all of the pictures themselves, the way what
+they show would move: water ripples, clouds drift, trains follow their lines, flowers
+sway, a street of rectangles closes up and opens again, current runs along the traces of
+a circuit board. The longer of these motions are in `scripts/motions`, one to a file. The
+result is a silent video of two to eight seconds and under a megabyte.
 
 `src/lib/ink-gl.js` plays it in a small WebGL2 shader, which also carries the lens
 and the other two views. A mask from `scripts/make-prints.mjs` adds a little that
@@ -261,7 +265,7 @@ colour split reads as data whether it is meant to or not, so here each one is:
 | `cloth` | Home, WarpPhysics | Three copies of one cloth, each in one ink, the inks adding up to white. Colour is where the copies disagree. |
 | `corridor` | CUDA Blackwell Labs | Each gate is as bright, and its streaks as fast, as the measured GB/s at that size. Blur is a lens focused on one gate. |
 | `mill` | Dalton Mills | Each point is drawn as its covariance: a streak after one photograph, a dot after two, a haze where none looked. |
-| `water` | Home, Playground | The wave equation and one ray for each pixel. Nothing bends the prints but the slope of the water. |
+| `water` | Home, Playground | The wave equation and one ray for each pixel. Nothing bends the prints but the slope of the water. Left alone for fourteen seconds, it goes on to the next three; nine are held at a time. |
 
 What is made up is said in the caption: the mill, the pool, the mistakes in the
 cloth. `scripts/make-optics.mjs` prints what each one measures at its still, and

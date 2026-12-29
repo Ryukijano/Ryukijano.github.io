@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PageHead from '../components/PageHead';
+import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { ACADEMIC_BIO, ACADEMIC_PROFILES } from '../data/bio';
@@ -132,6 +133,8 @@ export default function ResearchPage() {
               ))}
             </ul>
           </section>
+
+          <Print id="orbit" className="across" lens lit="foot" />
 
           {PAPERS.map(({ heading, type }) => (
             <section key={type} className="print__section">

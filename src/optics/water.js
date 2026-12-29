@@ -9,7 +9,6 @@
  * All waves here travel at one speed, that of long waves in 25 mm of water.
  * Real ripples run at a speed that depends on their length.
  */
-import { PRINTS } from '../data/prints.js';
 import { crop } from '../lib/ink.js';
 import { FINISH, SCREEN, inTurns, program } from './stage.js';
 
@@ -30,12 +29,26 @@ const HORIZON = EDGE + (LENS * HIGH) / FAR;
 /** The nearest water in the frame. */
 const NEAR = (LENS * HIGH) / HORIZON;
 
-/** Which prints stand there, three at a time, each with the height it is cut about; and the shape they are all cut to: in pixels, then in metres with the gap. */
-const SHOWN = [
+/** Every print stands there in its turn, three at a time, each with the height it is cut about. */
+export const SHOWN = [
   [['torii', 0.4], ['moon', 0.42], ['tower', 0.3]],
   [['hall', 0.5], ['meadow', 0.7], ['orbit', 0.6]],
   [['reeds', 0.4], ['harbour', 0.4], ['canal', 0.4]],
+  [['cove', 0.62], ['dusk', 0.5], ['palms', 0.7]],
+  [['agate', 0.5], ['board', 0.52], ['signal', 0.4]],
+  [['pine', 0.66], ['cat', 0.6], ['offline', 0.62]],
+  [['canopy', 0.5], ['blossom', 0.5], ['garden', 0.6]],
+  [['river', 0.5], ['cloud', 0.5], ['street', 0.5]],
+  [['isoline', 0.66], ['ridges', 0.5], ['contact', 0.42]],
+  [['rail', 0.4], ['shrine', 0.6], ['crossing', 0.5]],
+  [['tiles', 0.5], ['paint', 0.5], ['wires', 0.45]],
+  [['frames', 0.5], ['savanna', 0.5], ['shore', 0.45]],
 ];
+/** Sets kept on the card: the one that shows, and the two after it. */
+const HELD = 3;
+/** Seconds without a touch before the next three come by themselves. */
+const STAY = 14;
+/** The shape they are all cut to: in pixels, then in metres with the gap. */
 const CUT = [576, 720];
 const [WIDE, TALL, APART] = [1.2, 1.5, 1.34];
 const START = 3;
@@ -213,7 +226,7 @@ export function create(gl) {
 
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.SRGB8_ALPHA8, ...CUT, 3 * SHOWN.length);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.SRGB8_ALPHA8, ...CUT, 3 * HELD);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -223,32 +236,55 @@ export function create(gl) {
     const img = Object.assign(new Image(), { src: `/assets/prints/${id}.webp` });
     await img.decode();
     const cut = Object.assign(document.createElement('canvas'), { width: CUT[0], height: CUT[1] });
-    const [x, y, across, down] = crop({ ...PRINTS[id], focus }, ...CUT).map((v, k) => v * (k % 2 ? img.height : img.width));
+    const [x, y, across, down] = crop({ w: img.width, h: img.height, focus }, ...CUT).map((v, k) => v * (k % 2 ? img.height : img.width));
     cut.getContext('2d').drawImage(img, across, down, x, y, 0, 0, ...CUT);
     gl.activeTexture(gl.TEXTURE1);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, sheet, ...CUT, 1, gl.RGBA, gl.UNSIGNED_BYTE, cut);
   };
-  /** How many sets of three can be shown. The first is waited for, and the others come after it. */
-  let sets = 0;
-  const load = async () => {
-    const k = sets;
-    await Promise.all(SHOWN[k].map(([id, focus], n) => mount(id, focus, 3 * k + n)));
-    gl.activeTexture(gl.TEXTURE1);
-    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-    sets += 1;
-  };
-  const first = load();
-  first.then(load).then(load).catch(() => {}); // Fewer to choose from, then.
+  // Sets are counted on and on, and each lies on the sheets its number falls to.
   let from = 0;
   let to = 0;
   let fade = 0;
+  let idle = 0;
+  /** How many sets have come. */
+  let sets = 0;
+  let asked = false;
+  let loading = null;
+  const load = async () => {
+    const k = sets;
+    await Promise.all(SHOWN[k % SHOWN.length].map(([id, focus], n) => mount(id, focus, 3 * (k % HELD) + n)));
+    gl.activeTexture(gl.TEXTURE1);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    sets += 1;
+    turn();
+  };
+  /** Fetches as far ahead as there is room for. One that does not come is asked for again at the next turn. */
+  const fill = () => {
+    if (loading || sets >= from + HELD) return;
+    loading = load().then(() => {
+      loading = null;
+      fill();
+    }, () => (loading = null));
+  };
+  /** The next three, in a second, or at once where nothing is moving. */
+  function turn() {
+    if (asked && sets > to + 1) {
+      from = to;
+      to += 1;
+      [asked, fade, idle] = [false, 0, 0];
+      if (still) from = to;
+    }
+    fill();
+  }
+  const first = load();
+  first.then(fill, () => {});
 
   /** Seven seconds of the breeze, and a stone 0.9 s before the end. */
   const LEAD = 420;
   const calm = () => {
     now.fill(0);
     before.fill(0);
-    clock = owed = due = fade = 0;
+    clock = owed = due = fade = idle = 0;
     [from, last, lot, still] = [to, null, 1, true];
   };
   const blown = (k) => {
@@ -282,7 +318,15 @@ export function create(gl) {
         if (Math.floor(clock * 2) > Math.floor((clock - DT) * 2)) measure();
       }
       if (from !== to) fade += dt;
-      if (fade >= 1) [from, fade] = [to, 0];
+      if (fade >= 1) {
+        [from, fade] = [to, 0];
+        fill();
+      }
+      idle += dt;
+      if (idle > STAY) {
+        [asked, idle] = [true, 0];
+        turn();
+      }
     },
     point(x, y, down) {
       const fall = y - 1 + HORIZON;
@@ -301,16 +345,14 @@ export function create(gl) {
         for (let k = 1; k <= n; k += 1) press(last[0] + (a * k) / n, last[1] + (b * k) / n, 0.08, ((down ? 0.013 : 0.009) * far) / n);
       }
       last = [across, z, down];
+      idle = 0;
     },
     leave() {
       last = null;
     },
-    /** The next three prints, in a second, or at once where nothing is moving. */
     act() {
-      from = to;
-      to = (to + 1) % Math.max(1, sets);
-      fade = 0;
-      if (still) from = to;
+      asked = true;
+      turn();
     },
     draw({ crop: shown }) {
       gl.useProgram(prog);
@@ -318,7 +360,7 @@ export function create(gl) {
       gl.bindTexture(gl.TEXTURE_2D, sea);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NZ, gl.RED, gl.FLOAT, now);
       gl.uniform1i(at.art, 1);
-      gl.uniform3f(at.set, from, to, sets ? fade * fade * (3 - 2 * fade) : 0);
+      gl.uniform3f(at.set, from % HELD, to % HELD, sets ? fade * fade * (3 - 2 * fade) : 0);
       gl.uniform2fv(at.crop, shown);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

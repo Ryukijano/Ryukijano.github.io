@@ -1,9 +1,9 @@
 /**
- * The thirty-four prints. Every one plays a loop; what stands here is added to it.
+ * The thirty-five prints. Every one plays a loop; what stands here is added to it.
  *
- * Nineteen play the animation supplied for them, rebuilt at the size of the
- * still by scripts/make-loops.py. The other fifteen came without one, and theirs
- * are made from the still by scripts/make-motion.py. What is laid over a loop
+ * Nineteen came with an animation, rebuilt at the size of the still by
+ * scripts/make-loops.py, and sixteen without. scripts/make-motion.py moves all of
+ * them, the first with or without what came with them. What is laid over a loop
  * moves what the loop leaves at rest.
  * Decoration, never evidence: a print is not captioned as a result, and no
  * caption says why it opens the project it does. scripts/make-prints.mjs cuts the stills
@@ -21,7 +21,7 @@ export const PRINTS = {
   isoline: { w: 563, h: 1000, twinkle: 60, focus: 0.56 },
   savanna: { w: 735, h: 554, focus: 0.72 },
   blossom: { w: 736, h: 997, twinkle: 50, focus: 0.5 },
-  dusk: { w: 563, h: 450, focus: 0.66 },
+  dusk: { w: 563, h: 450, focus: 0.543 },
   palms: { w: 563, h: 1000, focus: 0.66 },
   canopy: { w: 736, h: 981, focus: 0.4 },
   wires: { w: 667, h: 1000, focus: 0.34 },
@@ -48,6 +48,7 @@ export const PRINTS = {
   offline: { w: 690, h: 1380, focus: 0.48 },
   river: { w: 1200, h: 1593, focus: 0.5 },
   street: { w: 736, h: 1040, focus: 0.5 },
+  board: { w: 736, h: 1308, focus: 0.547 },
 };
 
 export const printSrc = (id) => `/assets/prints/${id}.webp`;
@@ -83,6 +84,7 @@ export const PROJECT_PRINTS = {
   warpphysics: 'ridges',
   branchrt: 'canopy',
   'cuda-blackwell-labs': 'rail',
+  'cuda-kernel-development': 'board',
   'causal-jepa-reproduction': 'cloud',
   'agentic-structure-from-motion': 'crossing',
   'gemma-le-vla-policy': 'contact',

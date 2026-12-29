@@ -1,7 +1,7 @@
 /**
  * Cuts the deployed prints and their motion masks from redesign/source-images.
  *
- *   node scripts/make-prints.mjs
+ *   node scripts/make-prints.mjs [print ...]
  *
  * Each mask is drawn here as a few shapes on a 100 x 100 field, blurred, and
  * saved at 96 px wide. They add to the loops: green sways (leaves, grass), blue
@@ -80,9 +80,12 @@ const CUTS = {
   river: ['river.jpg',
     box(B, 0, 20, 34, 80, 0.8) + box(B, 66, 20, 34, 80, 0.8)],
   street: ['street.jpg', oval(B, 72, 38, 11, 24)],
+  board: ['board.jpg', ''],
 };
 
+const asked = process.argv.slice(2);
 for (const [id, { w, h }] of Object.entries(PRINTS)) {
+  if (asked.length && !asked.includes(id)) continue;
   const [file, shapes, crop] = CUTS[id];
   const source = sharp(join(SOURCE, file));
   const meta = await source.metadata();
@@ -109,6 +112,8 @@ for (const [id, { w, h }] of Object.entries(PRINTS)) {
  * from frame to frame, which would show as a patch on a flat footer.
  */
 async function cutCat() {
+  // Whole, on its wall, for the pool.
+  await sharp(join(SOURCE, '1000492231.jpg')).resize(500, 1000, { fit: 'fill' }).webp({ quality: 80, effort: 6 }).toFile(join(OUT, 'cat.webp'));
   const loop = join(ROOT, 'redesign', 'loops', 'dither_cat.webp');
   const { pages, delay } = await sharp(loop, { animated: true }).metadata();
   const [w, h, scale] = [180, 360, 2];
@@ -157,4 +162,4 @@ async function cutCat() {
   console.log(`cat  ${pages} frames  ${(made.size / 1000).toFixed(0)} kB`);
 }
 
-await cutCat();
+if (!asked.length || asked.includes('cat')) await cutCat();

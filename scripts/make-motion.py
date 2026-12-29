@@ -7,97 +7,17 @@ whose own loop barely moves.
 Each picture moves the way what it shows would move: water ripples, clouds drift,
 flowers sway, light runs along a circuit. Hardly anything is drawn that is not in
 the picture: a glint on water, a lit cell on a board. Every motion takes a whole
-number of turns in the loop, so the last frame leads into the first. It reads the
-deployed stills, and writes over what scripts/make-loops.py writes, so run it
-after that.
+number of turns in the loop, so the last frame leads into the first. The longer
+motions are in scripts/motions, one to a file. It reads the deployed stills, and
+writes over what scripts/make-loops.py writes, so run it after that.
 """
-import importlib.util
-import subprocess
+import importlib
 import sys
-from pathlib import Path
 
 import cv2
 import numpy as np
 
-OUT = Path(__file__).resolve().parent.parent / "public" / "assets" / "prints"
-RATE = 20
-TAU = 2 * np.pi
-
-
-def smooth(a, low, high):
-    t = np.clip((a - low) / (high - low), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def blur(a, by):
-    return cv2.GaussianBlur(a.astype(np.float32), (0, 0), by)
-
-
-def noise(shape, cells, seed):
-    """Smooth noise, -1 to 1, about `cells` lumps across."""
-    h, w = shape
-    grid = np.random.default_rng(seed).uniform(-1, 1, (max(2, round(cells * h / w)) + 1, cells + 1)).astype(np.float32)
-    return cv2.resize(grid, (w, h), interpolation=cv2.INTER_CUBIC)
-
-
-def cells(shape, side, seed):
-    """One number, 0 to 1, for each square of `side` pixels."""
-    h, w = shape
-    grid = np.random.default_rng(seed).random((h // side + 1, w // side + 1)).astype(np.float32)
-    return np.repeat(np.repeat(grid, side, 0), side, 1)[:h, :w]
-
-
-class Picture:
-    def __init__(self, name, art=None):
-        self.name = name
-        self.art = (cv2.imread(str(OUT / f"{name}.webp")) if art is None else art).astype(np.float32)
-        self.h, self.w = self.art.shape[:2]
-        self.shape = (self.h, self.w)
-        self.py, self.px = np.mgrid[0 : self.h, 0 : self.w].astype(np.float32)
-        self.x, self.y = self.px / self.w, self.py / self.w
-        self.b, self.g, self.r = np.moveaxis(self.art, -1, 0)
-        self.light = self.b * 0.11 + self.g * 0.59 + self.r * 0.3
-        self.span = self.art.max(-1) - self.art.min(-1)
-
-    def moved(self, dx, dy, art=None):
-        """The picture with what stood at (x, y) shown at (x + dx, y + dy), in widths."""
-        how = dict(interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-        return cv2.remap(self.art if art is None else art, self.px - np.float32(dx * self.w), self.py - np.float32(dy * self.w), **how)
-
-    def flowing(self, t, dx, dy, turns=1, art=None):
-        """Always on the way along (dx, dy): two copies, half a turn apart, each seen while it is near home."""
-        a = (t * turns) % 1
-        b = (a + 0.5) % 1
-        share = abs(2 * a - 1)
-        one, two = (self.moved(dx * (k - 0.5), dy * (k - 0.5), art) for k in (a, b))
-        # A blend of two is flatter than either, so its contrast is given back.
-        mixed = one * (1 - share) + two * share
-        soft = blur(mixed, 6)
-        return soft + (mixed - soft) * (1 + 0.45 * (1 - abs(2 * share - 1)))
-
-    def ripple(self, t, waves):
-        """A sum of travelling waves: (across, down, turns, size, phase) each, in cycles a width."""
-        return sum(size * np.sin(TAU * (kx * self.x + ky * self.y - turns * t + at)) for kx, ky, turns, size, at in waves)
-
-
-def inside(p, soft, *shapes):
-    """1 inside the shapes and 0 outside, with an edge `soft` widths wide. Points are in widths."""
-    field = np.zeros(p.shape, np.float32)
-    for shape in shapes:
-        cv2.fillPoly(field, [np.round(np.float32(shape) * p.w).astype(np.int32)], 1)
-    return blur(field, soft * p.w)
-
-
-def over(base, top, mask):
-    return base + (top - base) * mask[..., None]
-
-
-def water(p, t, size, lie=1.0):
-    """The wobble of a reflection. `lie` is how much further it goes across than down."""
-    bend = 0.35 * noise(p.shape, 5, 1)
-    dx = p.ripple(t, [(2.1, 9, 1, 1, bend), (-3.4, 15, 2, 0.55, bend * 2), (5, 27, 3, 0.25, bend)])
-    dy = p.ripple(t, [(5, 6, 1, 0.8, bend), (-9, 11, 2, 0.4, bend)])
-    return size * lie * dx, size * dy
+from motion_kit import OUT, RATE, TAU, Picture, blur, cells, grain, inside, noise, over, save, smooth, supplied, water
 
 
 def harbour(p, t):
@@ -320,16 +240,6 @@ def crossing(p, t):
     return over(out, p.moved(0.05 * (band - 0.92) * 12 * jolt + 0 * p.x, 0 * p.x, out.astype(np.float32)), np.broadcast_to(jolt, p.shape))
 
 
-def inward(p, t, cx, cy, how_far, keep=None):
-    """Always walking in: the picture grows about where its lines meet, and hands over to one that has not yet."""
-    frames = []
-    for a in (t % 1, (t + 0.5) % 1):
-        grown = how_far ** (a - 0.5)
-        frames.append(cv2.remap(p.art, (cx + (p.x - cx) / grown) * p.w, (cy + (p.y - cy) / grown) * p.w, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT))
-    share = smooth(abs(2 * (t % 1) - 1), 0.25, 0.75)
-    return frames[0] * (1 - share) + frames[1] * share
-
-
 def torii(p, t):
     cx, cy = 0.345, 1.18
     far = np.hypot((p.x - cx) * 1.3, p.y - cy)
@@ -355,19 +265,6 @@ def hall(p, t):
 # The rest have a loop of their own, supplied with the picture, in which only
 # something small moves. What follows moves the picture under it: `p.art` is the
 # supplied frame of the moment.
-
-
-def grain(p, toward, by):
-    """The way the picture's own lines run at each point, taken whichever way is nearer to `toward`."""
-    if not hasattr(p, "lines"):
-        grey = blur(p.light, 1)
-        gx, gy = cv2.Sobel(grey, cv2.CV_32F, 1, 0), cv2.Sobel(grey, cv2.CV_32F, 0, 1)
-        xx, yy, xy = (blur(v, by) for v in (gx * gx, gy * gy, gx * gy))
-        angle = 0.5 * np.arctan2(2 * xy, xx - yy) + np.pi / 2
-        dx, dy = np.cos(angle), np.sin(angle)
-        way = np.where(dx * toward[0] + dy * toward[1] < 0, -1, 1)
-        p.lines = blur(dx * way, by), blur(dy * way, by)
-    return p.lines
 
 
 def ridges(p, t):
@@ -513,56 +410,34 @@ def cove(p, t):
     return out + (sea * 110 * glint)[..., None]
 
 
-def supplied(name, size):
-    """The frames of the loop that came with a picture, as scripts/make-loops.py rebuilds them."""
-    spec = importlib.util.spec_from_file_location("loops", Path(__file__).with_name("make-loops.py"))
-    loops = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(loops)
-    trim = loops.TRIM
-    frames = []
-    for frame, each in loops.rebuild(name):
-        top = round(frame.shape[0] * loops.TOP.get(name, 0))
-        cut = loops.resize(frame[top + trim : -trim, trim:-trim], size)
-        frames.append(np.clip(cut[..., ::-1], 0, 255).astype(np.uint8))
-    return frames, each / 1000 * len(frames)
-
-
-def save(raw, w, h, path, webm, mp4):
-    """Frames to a video in both formats. The last two are how hard to press each."""
-    take = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(RATE), "-i", "-"]
-    take += ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
-    take += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", "999"]
-    kinds = {
-        "webm": ["-c:v", "libvpx-vp9", "-crf", str(webm), "-b:v", "0", "-row-mt", "1", "-cpu-used", "3"],
-        "mp4": ["-c:v", "libx264", "-crf", str(mp4), "-preset", "slow", "-movflags", "+faststart"],
-    }
-    for kind, how in kinds.items():
-        out = path.with_name(f"{path.name}.{kind}")
-        subprocess.run([*take, *how, str(out)], input=raw, check=True)
-        print(f"{out.name}  {w}x{h}  {out.stat().st_size / 1000:.0f} kB", flush=True)
-
-
 SECONDS = dict(tower=8, river=6, moon=8, pine=6, meadow=5, offline=5, shore=6, torii=4, hall=4)
 # How often a supplied loop goes round while the rest of the picture goes round once.
 TURNS = dict(cove=4)
 # How much harder to press the ones that are all fine detail.
 COARSER = dict(garden=3, harbour=5, canal=9, ridges=9, rail=4, tower=6, tiles=6, agate=4, moon=4, reeds=3, meadow=3, river=2, shore=2)
 
+# The longer ones have a file each in motions/, with these numbers at the top of it.
+APART = "blossom board cloud frames isoline savanna shrine".split()
+
 if __name__ == "__main__":
     SUPPLIED = [canopy, contact, cove, dusk, garden, orbit, paint, palms, rail, ridges, signal, wires]
     ALL = [agate, canal, crossing, hall, harbour, meadow, moon, offline, reeds, river, shore, street, tiles, torii, tower, pine, *SUPPLIED]
-    chosen = [f for f in ALL if f.__name__ in sys.argv[1:]] or ALL
-    for make in chosen:
-        name = make.__name__
+    names = [f.__name__ for f in ALL] + APART
+    for name in [n for n in names if n in sys.argv[1:]] or names:
+        if name in APART:
+            own = importlib.import_module(f"motions.{name}")
+            make, seconds, turns, coarser = getattr(own, name), own.SECONDS, getattr(own, "TURNS", 0), getattr(own, "COARSER", 0)
+        else:
+            make, turns, coarser = globals()[name], TURNS.get(name, 1), COARSER.get(name, 0)
+            seconds = 0 if make in SUPPLIED else SECONDS.get(name, 5)
         p = Picture(name)
         w, h = p.w // 2 * 2, p.h // 2 * 2
-        film, seconds = supplied(name, (p.w, p.h)) if make in SUPPLIED else (None, SECONDS.get(name, 5))
-        turns = TURNS.get(name, 1)
-        count = round(seconds * turns * RATE)
+        # A picture that came with a loop is given each frame of it in turn, and lasts as long unless it says otherwise.
+        film, long = supplied(name, (p.w, p.h)) if turns and (name in APART or make in SUPPLIED) else (None, 0)
+        count = round((seconds or long * turns) * RATE)
         raw = bytearray()
         for k in range(count):
             if film:
                 p.art = film[k * turns * len(film) // count % len(film)].astype(np.float32)
             raw += np.clip(make(p, k / count)[:h, :w], 0, 255).astype(np.uint8).tobytes()
-        raw = bytes(raw)
-        save(raw, w, h, OUT / name, 42 + 2 * COARSER.get(name, 0), 29 + COARSER.get(name, 0))
+        save(bytes(raw), w, h, OUT / name, 42 + 2 * coarser, 29 + coarser)

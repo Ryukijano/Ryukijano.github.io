@@ -62,6 +62,7 @@ const SPILL = {
   crossing: 'f0604a a56be0 50b8d8 5a7cf0 c05ad0',
   offline: '2f56d8 4a72ec e85a40 4f9a50 2f56d8',
   street: '5a9ad0 7fa648 e0b050 5f9a48 5a9ad0',
+  board: '3f8ad0 3fa66a d8b880 e0503c 3fa66a',
 };
 /** Where there is no picture: the site's own indigo, and what a lamp and the seal would add to it. */
 const PLAIN = '2f5bf0 6a6cf4 c55b86 e0a060 4a86ee';

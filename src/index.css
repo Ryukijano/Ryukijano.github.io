@@ -1570,6 +1570,11 @@ html:not([data-theme='dark']) .ink__still--dark {
   border-top: var(--hairline);
 }
 
+/* A picture has just drawn that line. */
+.sheet .across + .print__section {
+  border-top: 0;
+}
+
 .sheet .print__section > h2 {
   padding-block: var(--space-4) 0;
   border: 0;
@@ -1698,12 +1703,12 @@ a.texts__title:hover {
   padding: 0 var(--edge) 6rem;
 }
 
-.work__strip .lamp--foot,
+.across .lamp--foot,
 .optic .lamp--foot {
   height: 18rem;
 }
 
-.work__strip {
+.across {
   height: clamp(9rem, 20vw, 19rem);
   margin: var(--space-6) calc(-1 * var(--edge)) 0;
 }

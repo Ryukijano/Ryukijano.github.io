@@ -75,7 +75,7 @@ export default function WorkPage({ id: initial = null }) {
 
           {groups.map(([y, rows], i) => (
             <section key={y} aria-label={y === 'undated' ? 'Undated work' : `Work from ${y}`}>
-              {i > 0 ? <Print id={YEAR_PRINTS[y]} className="work__strip" lens lit="foot" /> : null}
+              {i > 0 ? <Print id={YEAR_PRINTS[y]} className="across" lens lit="foot" /> : null}
               <h2 className="work__year">{y === 'undated' ? 'Undated' : y}</h2>
               <ul role="list" className="catalog__rows">
                 {rows.map((project) => (

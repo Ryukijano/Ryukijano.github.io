@@ -9,6 +9,7 @@
  * Budgets are on gzip, not raw, because gzip is what crosses the wire.
  */
 import { gzipSync } from 'node:zlib';
+import { SHOWN } from '../src/optics/water.js';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
@@ -120,6 +121,9 @@ for (const f of read) {
     if (scripts.includes(join(DIST, named))) read.add(join(DIST, named));
   }
 }
+
+// The pool fetches its prints by name.
+for (const [print] of SHOWN.flat()) referenced.add(`assets/prints/${print}.webp`);
 
 const orphans = files
   .map((f) => relative(DIST, f))

@@ -9,7 +9,6 @@ and back in the trough, and climbs the hollow of the wave. The pixels stay on
 their grid and hand their colours on. The wires bend, and a light runs along
 them. The first frame is the still itself, so the film can start over it.
 """
-import importlib.util
 import re
 import subprocess
 import sys
@@ -18,12 +17,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from motion_kit import RATE, TAU, Picture, blur, inside, noise, over, save, smooth
+
 HERE = Path(__file__).resolve().parent
 IMAGES = HERE.parent / "public" / "assets" / "images"
-spec = importlib.util.spec_from_file_location("motion", HERE / "make-motion.py")
-motion = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(motion)
-smooth, blur, noise, inside, over, TAU, RATE = (getattr(motion, name) for name in ("smooth", "blur", "noise", "inside", "over", "TAU", "RATE"))
 
 WIDE, HIGH, SECONDS = 1200, 660, 7
 
@@ -109,7 +106,7 @@ def frame(p, t, tick):
 
 if __name__ == "__main__":
     master = cv2.imread(str(HERE.parent / "media" / "assets" / "images" / "kanagawa-master-3923.jpg"))
-    p = motion.Picture("kanagawa", cv2.resize(master, (WIDE, HIGH), interpolation=cv2.INTER_AREA))
+    p = Picture("kanagawa", cv2.resize(master, (WIDE, HIGH), interpolation=cv2.INTER_AREA))
     prepare(p)
     count = SECONDS * RATE
     take = lambda t: np.clip(frame(p, t, t * count // 2 * 2 / count), 0, 255).astype(np.uint8)
@@ -117,6 +114,6 @@ if __name__ == "__main__":
         cv2.imwrite(sys.argv[-1], np.concatenate([np.concatenate([take(a), take(b)], 1) for a, b in ((0, 0.25), (0.5, 0.75))]))
         sys.exit()
     path = IMAGES / "kanagawa-loop"
-    motion.save(b"".join(take(k / count).tobytes() for k in range(count)), WIDE, HIGH, path, 57, 34)
+    save(b"".join(take(k / count).tobytes() for k in range(count)), WIDE, HIGH, path, 57, 34)
     small = ["-vf", "fps=8,scale=400:-2:flags=lanczos", "-c:v", "libwebp_anim", "-q:v", "10", "-compression_level", "6", "-loop", "0"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{path}.webm", *small, f"{path}-small.webp"], check=True)

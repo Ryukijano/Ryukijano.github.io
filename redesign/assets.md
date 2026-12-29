@@ -25,4 +25,4 @@
 
 Added on 28 December 2026, without animations, as `source-images/<name>.jpg`: moon,
 agate, reeds, torii, meadow, hall, harbour, tower, tiles, canal, crossing, offline,
-river and street. `scripts/make-prints.mjs` cuts them and gives each a motion mask.
+river and street; and on 29 December, board. `scripts/make-prints.mjs` cuts them and gives each a motion mask.

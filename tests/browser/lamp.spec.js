@@ -136,7 +136,7 @@ test('a picture’s light starts at its lower edge and goes right across', async
   }
 });
 
-const EDGES = [['/', '.lamp--foot'], ['/work', '.work__strip .lamp--foot'], ['/work/dalton-mills-vr-reconstruction', '.lamp--top']];
+const EDGES = [['/', '.lamp--foot'], ['/work', '.across .lamp--foot'], ['/work/dalton-mills-vr-reconstruction', '.lamp--top']];
 const reach = async (page, [route, lamp]) => {
   await page.goto(route);
   await page.locator(lamp).first().scrollIntoViewIfNeeded();

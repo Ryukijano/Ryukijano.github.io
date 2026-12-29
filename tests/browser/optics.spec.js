@@ -1,6 +1,7 @@
 /** The black areas with a live picture in them, on the pages that show them. */
 import { expect, test } from '@playwright/test';
 import { OPTICS, OPTIC_FOR } from '../../src/data/optics.js';
+import { PRINTS } from '../../src/data/prints.js';
 
 const PAGES = [...Object.entries(OPTIC_FOR).map(([slug, id]) => [id, `/work/${slug}`]), ['water', '/playground']];
 const optic = (page, id) => page.locator(`.optic:not(.optic--strip):has([data-optic="${id}"])`);
@@ -30,6 +31,27 @@ test.describe('under reduced motion', () => {
       expect(wrong).toEqual([]);
     });
   }
+
+  test('every picture has its turn at the far end of the water', async ({ page }) => {
+    await page.goto('/playground');
+    const own = optic(page, 'water');
+    await own.scrollIntoViewIfNeeded();
+    const came = new Set();
+    page.on('response', async (r) => {
+      const print = r.url().match(/prints\/(\w+)\.webp$/)?.[1];
+      if (print && r.ok()) came.add(print);
+    });
+    await own.getByRole('slider').press('ArrowRight');
+    await expect(own.locator('.optic__void canvas.is-drawn')).toBeVisible({ timeout: 20_000 });
+    const all = [...Object.keys(PRINTS), 'cat'];
+    // Two sets ahead of the one that shows are fetched, and each turn fetches one more.
+    for (let sets = 3; sets <= all.length / 3; sets += 1) {
+      await expect.poll(() => came.size, { timeout: 15_000 }).toBeGreaterThanOrEqual(3 * sets - 1);
+      await own.getByRole('button', { name: 'Other prints' }).click();
+    }
+    // The page opens on one of them, which it already had.
+    await expect.poll(() => all.filter((id) => !came.has(id))).toEqual(['harbour']);
+  });
 });
 
 test.describe('left to play', () => {
