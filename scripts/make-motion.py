@@ -5,10 +5,11 @@ whose own loop barely moves.
     python3 scripts/make-motion.py [print ...]
 
 Each picture moves the way what it shows would move: water ripples, clouds drift,
-flowers sway, light runs along a circuit. Hardly anything is drawn that is
-not in the picture: a glint on water, a lit cell on a board. Every motion takes a whole number of turns in the loop, so the last
-frame leads into the first. It reads the deployed stills, and writes over what
-scripts/make-loops.py writes, so run it after that.
+flowers sway, light runs along a circuit. Hardly anything is drawn that is not in
+the picture: a glint on water, a lit cell on a board. Every motion takes a whole
+number of turns in the loop, so the last frame leads into the first. It reads the
+deployed stills, and writes over what scripts/make-loops.py writes, so run it
+after that.
 """
 import importlib.util
 import subprocess
@@ -470,7 +471,7 @@ def pine(p, t):
         p.sea = inside(
             p, 0.006,
             [(0.64, 1.108), (1.01, 1.108), (1.01, 1.79), (0.90, 1.79), (0.80, 1.60), (0.72, 1.49), (0.62, 1.44), (0.53, 1.34), (0.46, 1.25), (0.52, 1.215), (0.63, 1.205)],
-            [(0.0, 1.12), (0.24, 1.115), (0.21, 1.27), (0.16, 1.35), (0.155, 1.47), (0.05, 1.45), (0.07, 1.30), (0.0, 1.22)],
+            [(0.105, 1.12), (0.24, 1.115), (0.215, 1.27), (0.17, 1.35), (0.155, 1.46), (0.115, 1.46), (0.10, 1.30)],
         ) * smooth(p.y, 1.10, 1.13)
         p.grass = inside(p, 0.01, [(0, 1.49), (0.14, 1.52), (0.22, 1.62), (0.42, 1.68), (0.62, 1.70), (0.72, 1.80), (0, 1.80)])
         p.needles = smooth(-p.y, -0.80, -0.55) * (1 - inside(p, 0.01, [(0.91, 0), (1.01, 0), (1.01, 0.36), (0.91, 0.36)]))
