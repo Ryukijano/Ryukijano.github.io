@@ -9,9 +9,9 @@ const pixels = (page) => page.locator('.lamp').first().evaluate((el) => {
 
 /**
  * The least contrast each line of text over any light on the page ever has. The colours
- * lamp leans and breathes over about a minute and a quarter: moments all through that are
- * drawn on the paper, and every line is read against the worst pixel behind it. Large type is allowed 3:1, so its figure is
- * scaled to be held to 4.5 with the rest.
+ * lean and reach in cycles of sixteen to thirty seconds: moments all through more than a
+ * minute of that are drawn on the paper, and every line is read against the worst pixel
+ * behind it. Large type is allowed 3:1, so its figure is scaled to be held to 4.5 with the rest.
  */
 const readings = (page) => page.evaluate(() => {
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -151,38 +151,86 @@ for (const colorScheme of ['light', 'dark']) {
       const [line, ...grade] = await lamp.evaluate((el) => {
         el.lamp.photograph({ t: 6 });
         const scale = el.height / el.clientHeight;
-        return [0, 4, 30, 60, 120].map((row) => {
-          const { data } = el.getContext('2d').getImageData(0, Math.round(row * scale), el.width, 1);
+        const paper = getComputedStyle(document.documentElement).backgroundColor.match(/\d+/g).map(Number);
+        const sheet = Object.assign(document.createElement('canvas'), { width: el.width, height: el.height });
+        const paint = sheet.getContext('2d');
+        paint.fillStyle = `rgb(${paper})`;
+        paint.fillRect(0, 0, el.width, el.height);
+        paint.drawImage(el, 0, 0);
+        // How far each row is from plain paper, in levels of its most changed channel, on average.
+        return [0, 4, 30, 60, 120, 200].map((row) => {
+          const { data } = paint.getImageData(0, Math.round(row * scale), el.width, 1);
           let sum = 0;
-          for (let i = 3; i < data.length; i += 4) sum += data[i] / 255;
+          for (let i = 0; i < data.length; i += 4) sum += Math.max(...paper.map((v, k) => Math.abs(v - data[i + k])));
           return sum / el.width;
         });
       });
       expect(line, `${edge[0]}: the hair`).toBeGreaterThan(grade[0]);
-      expect(grade, `${edge[0]}: it only ever thins`).toEqual([...grade].sort((a, b) => b - a));
-      expect(grade[0], `${edge[0]}: it stands clear of the paper`).toBeGreaterThan(0.4);
-      expect(grade[2], `${edge[0]}: and is no thin outline`).toBeGreaterThan(grade[0] / 4);
-      expect(grade[3], `${edge[0]}: it reaches`).toBeGreaterThan(0.05);
+      // It may hold for the first rows, where its lightness is kept to what words need. It never swells into a band.
+      grade.slice(1).forEach((v, i) => expect(v, `${edge[0]}: it thins`).toBeLessThan(grade[i] + 8));
+      expect(grade[0], `${edge[0]}: it stands clear of the paper`).toBeGreaterThan(40);
+      expect(grade[2], `${edge[0]}: and is no thin outline`).toBeGreaterThan(grade[0] / 2);
+      expect(grade[3], `${edge[0]}: it reaches`).toBeGreaterThan(16);
     }
   });
 }
 
-test('it moves too slowly to catch, and has moved when looked at again', async ({ page }) => {
-  for (const edge of EDGES) {
-    const lamp = await reach(page, edge);
-    const [second, minute] = await lamp.evaluate((el) => {
-      const at = (t) => {
-        el.lamp.photograph({ t });
-        return el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
-      };
-      const [now, next, later] = [at(6), at(7), at(36)];
-      const most = (then) => now.reduce((found, v, i) => (i % 4 === 3 ? Math.max(found, Math.abs(v - then[i])) : found), 0);
-      return [most(next), most(later)];
-    });
-    expect(second, edge[0]).toBeLessThanOrEqual(6);
-    expect(minute, edge[0]).toBeGreaterThan(12);
-  }
-});
+/** What the light looks like on the page's own paper at each of `moments`, one row of it or all, as levels from 0 to 255. */
+const onPaper = (lamp, moments, row) => lamp.evaluate((el, [times, only]) => {
+  const sheet = document.createElement('canvas');
+  const paint = sheet.getContext('2d', { willReadFrequently: true });
+  return times.map((t) => {
+    el.lamp.photograph({ t });
+    Object.assign(sheet, { width: 48, height: only === null ? 24 : 1 });
+    paint.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+    paint.fillRect(0, 0, 48, 24);
+    if (only === null) paint.drawImage(el, 0, 0, 48, 24);
+    else paint.drawImage(el, 0, only, el.width, 1, 0, 0, 48, 1);
+    return [...paint.getImageData(0, 0, sheet.width, sheet.height).data];
+  });
+}, [moments, row ?? null]);
+const furthest = (one, other) => one.reduce((most, v, i) => Math.max(most, Math.abs(v - other[i])), 0);
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`the colour on the paper is seen to move, and never jumps, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const edge of EDGES) {
+      const [now, blink, look] = await onPaper(await reach(page, edge), [6, 6.1, 14]);
+      expect(furthest(now, blink), `${edge[0]}: a tenth of a second`).toBeLessThanOrEqual(3);
+      expect(furthest(now, look), `${edge[0]}: eight seconds`).toBeGreaterThan(20);
+    }
+  });
+
+  test(`the edge it falls from only breathes, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const edge of EDGES) {
+      const [now, ...rest] = await onPaper(await reach(page, edge), [6, 7, 9, 13, 21, 36], 0);
+      expect(furthest(now, rest[0]), `${edge[0]}: a second`).toBeLessThanOrEqual(8);
+      for (const then of rest) expect(furthest(now, then), `${edge[0]}: at any time`).toBeLessThanOrEqual(40);
+      // Lamplight all along, and never white.
+      for (let i = 0; i < now.length; i += 4) {
+        expect(now[i], `${edge[0]}: warm at ${i / 4}`).toBeGreaterThan(now[i + 2]);
+        expect(now[i + 2], `${edge[0]}: not white at ${i / 4}`).toBeLessThan(225);
+      }
+    }
+  });
+
+  test(`several colours lie on the paper, on pages with a picture and without, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const edge of EDGES) {
+      const [now] = await onPaper(await reach(page, edge), [6]);
+      const hues = new Set();
+      for (let i = 0; i < 48 * 8 * 4; i += 4) {
+        const [r, g, b] = now.slice(i, i + 3);
+        const [most, least] = [Math.max(r, g, b), Math.min(r, g, b)];
+        if (most - least < 24) continue;
+        const turn = most === r ? (g - b) / (most - least) : most === g ? 2 + (b - r) / (most - least) : 4 + (r - g) / (most - least);
+        hues.add(Math.floor(((turn + 6) % 6) * 2));
+      }
+      expect(hues.size, edge[0]).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
 
 test('one light at a time: a picture across the page, a page without one, and the first of the selected work', async ({ page }) => {
   for (const route of ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/warpphysics', '/work/dalton-mills-vr-reconstruction', '/404.html']) {

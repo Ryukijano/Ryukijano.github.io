@@ -410,35 +410,38 @@ The raised sheet and the ink are tokens, never a CSS inversion of the image.
 
 The paper is plain. On 29 December 2026 the owner turned down round glows, drawn
 fibres and a tear in the sheet, one after another, so there is no fibre, grain,
-engraving or registration tick on a page. What there is instead is light. The first
-version of it was a white-hot line with two bright runs racing along it, in up to five
-colours. The owner liked the light on the paper and found its edge "too much flashy,
-like selling a product". So it is now **light in a room, and not a lit outline**:
+engraving or registration tick on a page. What there is instead is light, and the owner
+judged its two halves differently. The colour on the paper was "really amazing". The
+edge it came from, a white-hot line with bright runs racing along it, was "too much
+flashy, like selling a product". A first correction quietened both, and the owner asked
+where the colour had gone. So they are two things now, and are tuned apart:
 
-- **It stands somewhere.** A lamp behind a paper screen is brighter in one place, a
-  little to one side, and dimmer away from it. An even line of light is a sign.
-- **It is graded.** In a woodblock print one pigment is thinned across the block by
-  hand (*bokashi*). The light starts at the picture's edge and thins for some two
-  hundred pixels, unevenly, because a hand is uneven. It falls off as light does, fast
-  and then for a long time, and never as a band.
-- **Two pigments.** One found in the picture lies furthest into the paper, and a warmer
-  one stands where the lamp is (`PIGMENT` in `src/lib/lamp.js`, picked by eye; an
-  average of the pixels is mud). There is no third.
-- **The edge is a hair of warmth**, a pixel and a half of it, stronger near the lamp. It is
-  never white, and Tanizaki's word for the difference is lustre against shine.
-- **It moves the way Turrell's rooms do.** The lamp leans to and fro in a minute and a
-  quarter and breathes in half of one. Nothing travels along the edge, nothing follows
-  the pointer and nothing flares on arrival. A second changes too little to see, half a
-  minute enough to notice, and a test holds both.
+- **The colour on the paper is generous.** Up to five hues, found in the picture and laid
+  in the order it has them (`SPILL` in `src/lib/lamp.js`, picked by eye; an average of the
+  pixels is mud), reach some two hundred pixels into the page. A page without a picture
+  has the site's indigo, with rose and lamplight in it.
+- **It moves, and is seen to.** The hues lean to and fro and reach further in one place
+  and then another, in cycles of sixteen to thirty seconds. In a tenth of a second nothing
+  jumps; in eight, a reader who looks can tell. Tests hold both.
+- **The edge is calm.** A pixel and a half of lamplight that only breathes, with a little
+  warmth close under it. It is never white, nothing travels along it, nothing follows the
+  pointer and nothing flares on arrival. Tanizaki's word for the difference is lustre
+  against shine.
+- **Words come first.** The light may change the paper's colour freely and its lightness
+  only so far: `DIMMEST` and `BRIGHTEST` are the relative luminances at which the page's
+  own inks still read at 4.5:1. On light
+  paper every hue is also brought to one strength (`DEPTH`), because yellow and blue are
+  not equally loud and leaves soon turn to neon. Turning the colour up can never cost a
+  reader a line.
 
 One light at a time, in one of three places:
 
 - **Below a picture that runs across the page** (`foot`): the openings, the year
   pictures on Work, the water on Home. A little of it lies on the picture's foot.
-- **From the top of a page without a picture** (`top`): the site's indigo, and
-  lamplight. The site bar is clear while the page stands at its top, and paper once
-  text goes under it. While it is clear the current page is marked by its line and not
-  in red, which cannot be read on every part of the light.
+- **From the top of a page without a picture** (`top`). The site bar is clear while the page
+  stands at its top, and paper once text goes under it. While it is clear the current
+  page is marked by its line and not in red, which cannot be read on every part of the
+  light.
 - **Behind one framed picture** (`round`): the first of the selected work on Home, and
   nothing else. A lamp stands behind its upper edge, so the lower one is nearly dark.
   Seven glowing frames made a shop window.
@@ -449,8 +452,8 @@ One light at a time, in one of three places:
   script the page is plain paper.
 - No text ever moves, blurs or fades with it.
 - `tests/browser/lamp.spec.js` reads every line of text over every light on twelve
-  pages, on a desktop and a phone, in light and dark, through a whole lean
-  of the lamp. The worst pixel must give 4.5:1, or 3:1 for large
+  pages, on a desktop and a phone, in light and dark, at twenty moments of its
+  drift. The worst pixel must give 4.5:1, or 3:1 for large
   type. What stands close under a picture is in full ink for that reason.
 - Pause and reduced motion hold one quiet frame.
 
