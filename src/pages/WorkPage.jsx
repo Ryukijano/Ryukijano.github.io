@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import PageHead from '../components/PageHead';
 import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -29,10 +30,7 @@ function byYear(projects) {
 
 export default function WorkPage({ id: initial = null }) {
   const [subject, setSubject] = useState(initial);
-  const [year, setYear] = useState(null);
-  const list = useRef(null);
   const groups = byYear(PROJECTS.filter((p) => !subject || p.subjects.includes(subject)));
-  const shown = groups.some(([y]) => String(y) === year) ? year : String(groups[0][0]);
 
   // The address can ask for a subject (/work?subject=quantum), and so can Back.
   useEffect(() => {
@@ -49,23 +47,16 @@ export default function WorkPage({ id: initial = null }) {
     window.history.replaceState(null, '', next ? `/work?subject=${next}` : '/work');
   }
 
-  // Whichever year crosses the middle of the window chooses the print.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && setYear(entry.target.dataset.year)),
-      { rootMargin: '-45% 0px -54% 0px' },
-    );
-    list.current.querySelectorAll('[data-year]').forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [subject]);
-
   return (
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route work">
-        <Print id={YEAR_PRINTS[shown]} className="work__print" lens />
-        <div className="work__list" ref={list}>
-          <h1 className="head__title">Work</h1>
+        <PageHead title="Work" print={YEAR_PRINTS[groups[0][0]]}>
+          <p className="head__lede" role="status">
+            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, with the larger projects first in each year.'}
+          </p>
+        </PageHead>
+        <div className="work__list">
           <div className="filters" role="group" aria-label="Show projects in">
             {FILTERS.map(({ id, label, count }) => (
               <button key={label} type="button" aria-pressed={subject === id} onClick={() => choose(id)}>
@@ -73,12 +64,10 @@ export default function WorkPage({ id: initial = null }) {
               </button>
             ))}
           </div>
-          <p className="work__about" role="status">
-            {subject ? DATA[subject].desc : 'Papers, software, experiments, hackathon entries and exercises, with the larger projects first in each year.'}
-          </p>
 
-          {groups.map(([y, rows]) => (
-            <section key={y} data-year={y} aria-label={y === 'undated' ? 'Undated work' : `Work from ${y}`}>
+          {groups.map(([y, rows], i) => (
+            <section key={y} aria-label={y === 'undated' ? 'Undated work' : `Work from ${y}`}>
+              {i > 0 ? <Print id={YEAR_PRINTS[y]} className="work__strip" lens /> : null}
               <h2 className="work__year">{y === 'undated' ? 'Undated' : y}</h2>
               <ul role="list" className="catalog__rows">
                 {rows.map((project) => (

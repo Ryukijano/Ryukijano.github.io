@@ -70,87 +70,20 @@ for (const { w, h, note } of VIEWPORTS) {
   });
 }
 
-test.describe('the interior atmosphere', () => {
-  test('each subject hangs its own motif in the same box', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    for (const [route, motif] of [
-      ['/work/aims-surgical-phase-detection', 'film'],
-      ['/work/quantumforge', 'lattice'],
-      ['/work/cuda-blackwell-labs', null],
-      ['/notes/beige-pc', null],
-    ]) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const atmo = page.locator('.atmo');
-      if (motif) {
-        await expect(atmo).toHaveAttribute('data-motif', motif);
-      } else {
-        expect(await atmo.getAttribute('data-motif'), `${route} should keep the default wave`).toBeNull();
-      }
-      // The motif box never moves: same ink, same opacity, only the mask swaps.
-      const box = await page.locator('.atmo__engraving').boundingBox();
-      expect(box.width, `${route} motif width`).toBeGreaterThan(0);
-      expect(box.width, `${route} motif width`).toBeLessThanOrEqual(25 * 16 + 1);
-    }
-  });
-
-  test('fibre and motif hide below 900px and never scroll the page', async ({ page }) => {
-    for (const [w, h] of [[899, 800], [390, 844]]) {
-      await page.setViewportSize({ width: w, height: h });
-      for (const route of ['/notes/beige-pc', '/work/quantumforge', '/figures']) {
-        await page.goto(route);
-        await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('.atmo__fibre')).toBeHidden();
-        await expect(page.locator('.atmo__engraving')).toBeHidden();
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        );
-        expect(overflow, `${route} at ${w}px overflows by ${overflow}px`).toBeLessThanOrEqual(1);
-      }
-    }
-  });
-
-  test('the fibre is clipped out of the sheet on both measures', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    for (const route of ['/notes/beige-pc', '/figures']) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const clip = await page.locator('.atmo__fibre').evaluate((el) => getComputedStyle(el).clipPath);
-      expect(clip, `${route} fibre lost its clip`).not.toBe('none');
-      expect(clip, `${route} fibre clip`).toMatch(/polygon/);
-    }
-  });
-});
-
-test.describe('the engraving stays in the margin', () => {
-  test('the engraving paints no pixel inside a wide sheet at 1440', async ({ page }) => {
-    // Pixel, not geometry: a clip-path leaves the bounding box where it was,
-    // so only the rendered sheet says whether the engraving still shows.
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/figures');
-    await page.evaluate(() => document.fonts.ready);
-    const sheet = await page.locator('main.route').boundingBox();
-    const clip = { x: Math.round(sheet.x), y: 0, width: Math.round(sheet.width), height: 900 };
-    const shown = await page.screenshot({ clip, animations: 'disabled' });
-    await page.addStyleTag({ content: '.atmo__engraving { visibility: hidden !important; }' });
-    const hidden = await page.screenshot({ clip, animations: 'disabled' });
-    expect(Buffer.compare(shown, hidden), 'the engraving paints inside the sheet').toBe(0);
-  });
-});
-
-test.describe('the opening fills one desktop screen', () => {
+test.describe('the picture runs across the top, and the name stands under it on the first screen', () => {
   for (const [w, h] of [[1024, 820], [1366, 768], [1440, 900], [1920, 1080]]) {
     test(`at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
-      await page.evaluate(() => document.fonts.ready);
-      const hero = await page.locator('.hero').boundingBox();
-      expect(Math.abs(hero.y + hero.height - h)).toBeLessThanOrEqual(2);
-      const first = await page.locator('.hero__first').last().boundingBox();
-      expect(first.y + first.height, 'the opening line runs past its own section').toBeLessThanOrEqual(h);
-      const name = await page.locator('.hero__name').boundingBox();
-      const print = await page.locator('.hero .ink__sheet').boundingBox();
-      expect(name.x + name.width, 'the name runs under the print').toBeLessThanOrEqual(print.x);
+      for (const [route, title] of [['/', '.hero__name'], ['/work', '.head__title'], ['/about', '.head__title']]) {
+        await page.goto(route);
+        await page.evaluate(() => document.fonts.ready);
+        const print = await page.locator('.ink__sheet').first().boundingBox();
+        expect(print.x, `${route} starts at the edge`).toBe(0);
+        expect(print.width, `${route} goes right across`).toBeGreaterThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth) - 1);
+        const name = await page.locator(title).boundingBox();
+        expect(name.y, `${route} has its name on the paper`).toBeGreaterThanOrEqual(print.y + print.height);
+        expect(name.y + name.height, `${route} has its name in view`).toBeLessThanOrEqual(h);
+      }
     });
   }
 });

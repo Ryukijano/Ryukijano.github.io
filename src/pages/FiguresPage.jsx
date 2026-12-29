@@ -1,4 +1,3 @@
-import Atmosphere from '../components/Atmosphere';
 import PinnedFigure from '../components/PinnedFigure';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -19,8 +18,7 @@ const CARDS = [...GALLERY_CASE_STUDIES.map(caseCard), ...GALLERY_STUDIES.map((fi
 
 export default function FiguresPage() {
   return (
-    <div className="print print--wide">
-      <Atmosphere variant="quiet" />
+    <div className="print">
       <SiteNav />
 
       <main id="main" tabIndex={-1} className="route print__body print__body--wide">

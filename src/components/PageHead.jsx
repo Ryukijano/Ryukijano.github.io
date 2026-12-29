@@ -1,14 +1,14 @@
 import Print from './Print';
 
-/** An inside page's opening: its name on the paper, one print off the edge. `tall` shows the whole print. */
-export default function PageHead({ title, children, print, tall = false }) {
+/** An inside page's opening: one print across the page, its name on the paper below. */
+export default function PageHead({ title, children, print }) {
   return (
-    <header className={tall ? 'head head--tall' : 'head'}>
+    <header className="head">
+      <Print id={print} className="opening" lens lit />
       <div className="head__text">
         <h1 className="head__title">{title}</h1>
-        {children}
+        <div>{children}</div>
       </div>
-      <Print id={print} className="head__print" lens />
     </header>
   );
 }

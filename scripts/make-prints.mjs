@@ -98,7 +98,7 @@ for (const [id, { w, h }] of Object.entries(PRINTS)) {
   const still = source
     .extract({ left: start + TRIM, top: from + TRIM, width: end - start - 2 * TRIM, height: until - from - 2 * TRIM })
     .resize(w, h, { fit: 'fill' });
-  const made = await still.webp({ quality: w * h > 9e5 ? 70 : 80, effort: 6 }).toFile(join(OUT, `${id}.webp`));
+  const made = await still.webp({ quality: w * h > 9e5 ? 60 : 80, effort: 6 }).toFile(join(OUT, `${id}.webp`));
 
   const mw = 96;
   const mh = Math.round((mw * h) / w);

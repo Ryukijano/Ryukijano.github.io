@@ -67,17 +67,18 @@ export default function HomePage() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
         <section className="hero">
+          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens lit />
           <div className="hero__text">
             <h1 className="hero__name">
-              Gyanateet <br />
-              Dutta
+              Gyanateet Dutta
             </h1>
-            <p className="hero__lede">{HOME_BIO.statement}</p>
-            <p className="hero__first">
-              {first.lead} <Link href={first.href}>{first.text}</Link>.
-            </p>
+            <div>
+              <p className="hero__lede">{HOME_BIO.statement}</p>
+              <p className="hero__first">
+                {first.lead} <Link href={first.href}>{first.text}</Link>.
+              </p>
+            </div>
           </div>
-          <Print id={HERO[theme]} stills={HERO_STILLS} className="hero__print" controls lens />
         </section>
 
         <section className="band" aria-labelledby="now">

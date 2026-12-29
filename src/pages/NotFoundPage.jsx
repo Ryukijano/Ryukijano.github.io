@@ -1,4 +1,3 @@
-import Atmosphere from '../components/Atmosphere';
 import Drawing from '../components/Drawing';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
@@ -15,7 +14,6 @@ const WAVES = drawing('study-wave');
 export default function NotFoundPage() {
   return (
     <div className="print">
-      <Atmosphere variant="quiet" />
       <SiteNav />
       <main id="main" tabIndex={-1} className="route print__body print__body--narrow">
         <p className="print__kicker">404</p>

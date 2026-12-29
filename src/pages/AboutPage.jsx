@@ -21,7 +21,7 @@ export default function AboutPage() {
     <div className="home">
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
-        <PageHead title="About" print="shore" tall>
+        <PageHead title="About" print="shore">
           <div>
             {ABOUT.opening.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

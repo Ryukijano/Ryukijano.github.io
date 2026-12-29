@@ -39,13 +39,13 @@ and it is not about itself.
 ### How the site looks
 
 A print hung on washi paper. The paper is the ground, the ink is one colour, the
-seal is the only accent, and the *kento* registration marks live in the paper
-margin, off the art, the way they do on a real block print. Interior pages are
-sheets from the same press, with the same marks in their own margins.
+seal is the only accent, and a framed figure has its *kento* registration
+mark in the paper margin, off the art, the way a real block print does. The sheet
+itself is plain.
 
 The light stock stays washi. The dark stock answers the owner's request for a
 night setting: indigo-black paper, warm ink, and the same single vermilion seal.
-Neither uses a blurred shadow, and the grain stays *under* the text.
+Neither uses a shadow. Light is the one soft thing here: see *The lamp*.
 
 Pictures here can be made in front of the reader. Every moving print can be seen
 as a print, as pixels and as a wireframe, and every method figure is a program
@@ -69,7 +69,7 @@ AI & Robotics, Quantum Computing) and may belong to more than one.
 | `--color-seal` | `#a8301b` | the artist's vermilion — the only accent |
 | `--color-seal-bright` | `#c8452c` | the seal chip only |
 | `--color-void` | `#000000` | the ground of an optic, on both stocks; no text goes on it |
-| `--color-bloom-deep`, `-sky`, `-ember` | `#3949ab`, `#7fa3e6`, `#d9694f` | the three glows behind the page, and nothing else |
+| `--color-glow`, `--color-glow-far` | `#5252f2`, `#fa5c42` | the light behind a picked project; never text |
 
 Measured contrast, and the floors the tests hold:
 
@@ -116,7 +116,7 @@ plate, a share card or a film it also signs the sheet, as an artist's seal does.
 
 A 1.25 modular scale on a 17px body, `--step--1` (0.85rem) through `--step-5`
 (3.24rem). The tests assert the ratio holds at 1.25 ± 0.02, so a one-off size
-cannot quietly enter the scale. `--step-6` to `--step-10` continue it for one use,
+cannot quietly enter the scale. `--step-6` to `--step-8` continue it for one use,
 the name and page titles.
 
 **Below its opening a page has four sizes**: a heading (`--step-4`), a title
@@ -138,25 +138,24 @@ while the type is on 17px — `html` sets no `font-size`; the 17px comes from
 - `--measure: 40rem` — the sheet.
 - `--measure-wide: 58rem` — the work catalogue.
 - `--measure-read: 34rem` — the column of running text.
-- `--page-measure` — the current sheet's trim size, which the kento marks and
-  the atmosphere's clip follow.
-- `--nav-measure: 82rem` — the bar, on every page. It used to follow
-  `--page-measure`, which moved the links sideways on each route change once
-  the pages stopped sharing a width.
+- `--nav-measure: 82rem` — the bar, on every page. It does not follow
+  the page's own width, or the links would move sideways between routes.
 
 ## The checklist
 
 On 26 December 2026 the owner asked for the pages to follow Google's
 [gemini-frontend-design](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)
 skill. What it changed: the labels above headings went, and the boxes round them;
-three text sizes went; the opening holds one sentence and one link; the name grew
-to fill its half of the screen; the home page's numbers no longer outrank its
+three text sizes went; the opening holds one sentence and one link; the name grew; the home page's numbers no longer outrank its
 headings; and copy that talked about the site's own pictures was cut.
 
 What it did not change, because the owner had already chosen it: the washi and
-vermilion palette, the serif with a sans, Mono inside drawings and code, and an
-opening with the print to one side. The hero prints are 563 px wide portraits, and
-would be a blur across a whole screen.
+vermilion palette, the serif with a sans, and Mono inside drawings and code.
+
+On 29 December the owner asked for the pictures on top, right across the page,
+and not at the side. The two on Home are 563 px wide, so a large screen shows them
+enlarged about two and a half times and a little soft. Larger originals would
+sharpen them. `focus` in `src/data/prints.js` says which part is kept.
 
 ## Space
 
@@ -171,12 +170,12 @@ the cat. They are the furniture of the pages, not a gallery. No caption ties one
 a piece of research, and **a print is never evidence**: figures and results live
 in the project record and carry a scope line; prints carry only alt text.
 
-**Where they hang.** The home page opens on one large print beside the name,
+**Where they hang.** Pages open on a print that runs right across the top,
+with the name on the paper below it. Home has
 the coastal cove on washi and the moonlit pine on indigo. Three more stand in the
 water further down (see *The optics*). The essay ends on the figure at a beige
-computer in a meadow. Work holds one print
-beside each year and turns it as the reader scrolls. Research, Playground, Writing
-and Tools open on one each, and About on a whole one, uncropped. A case study ends
+computer in a meadow. On Work each year opens on
+its own. Research, Playground, Writing, Tools and About open on one each. A case study ends
 with a strip leading to the next project, and the cat sleeps on the footer's ledge.
 
 **How they move.** Each plays the animation supplied for it, because the owner
@@ -368,8 +367,7 @@ and — usefully — a list of which images in `media/` are *not* real evidence.
 The owner chose two stocks after seeing the print on washi: light washi and
 dark indigo-black. Dark is a separately inked surface, not `filter: invert()`
 or a cyan-on-black dashboard. The print and figure images retain their own
-colours. The same engraving sits outside the reading column on both stocks;
-it is decorative and is not downloaded from the reference images.
+colours.
 
 The initial stock follows the operating-system preference. A labelled switch
 in the nav stores an explicit choice in local storage and carries it between
@@ -383,74 +381,35 @@ Dark stock: background `#101b2b`, raised sheet `#1a2938`, deep ground
 Text clears 12:1 against the raised sheet; secondary text clears 8:1.
 The raised sheet and the ink are tokens, never a CSS inversion of the image.
 
-## The bloom
+## The lamp
 
-Added on 28 December 2026, at the owner's request, after Google's Neural
-Expressive style. Three round glows, far out of focus, drift behind every page:
-two blues from the top right and an ember from the bottom right. They are fixed to
-the window and outlive the page, so a link does not start them again.
+The paper is plain. On 29 December 2026 the owner turned down round glows, drawn
+fibres and a tear in the sheet, one after another, so there is no fibre, grain,
+engraving or registration tick on a page. What moves is light, and a page has one
+source of it.
 
-- They are radial gradients that only ever change their transform. There is no
-  `filter`, no canvas and no script but the Pause switch.
-- On the light stock they are tints of ink, and on the dark one they are light, so
-  each has its own strengths, and the dark blues are brighter.
-- The strengths are as high as reading allows. `tests/browser/bloom.spec.js` puts
-  every glow at the start, middle and end of its way, in all 27 combinations, and
-  the worst pixel must still give muted ink and the seal 4.5:1, and ink 7:1.
-- Pause and reduced motion hold them still.
-
-## Interior atmosphere
-
-Interior pages carry four layers inside `.atmo`, in this order: wash →
-fibre → engraving/motif → grain. `.atmo` stays z-index 0 under
-`.print__body` (z-index 1): grain is fibre in the sheet, ink prints on top.
-
-Fibre is a kozo tile (`kozo-fibre.svg`) in two sizes (640px and 448px, the
-second offset 233px/151px) so the repeat never lines up down a long page.
-Absolute, like the grain, because it is the paper and scrolls with it.
-Printed in the stock's own ink (`background: var(--color-ink)` with the SVG
-as a mask) at 0.07 on light, 0.065 on dark. No new token, no blur, glow or
-shadow.
-
-The fibre is clipped out of the sheet — `clip-path: polygon(evenodd, …)` on
-`--page-measure`, the edge the kento marks declare — so it lives only in the
-margins. Without the clip, a fibre core under a glyph moved the worst-pixel
-contrast of muted ink from 5.02 to 4.55:1 on light and from 7.45 to 6.55:1 on
-dark. That is still above AA, but it is a change, and the brief says contrast
-must not change. With the clip, the page measures identical to the unfibred
-site: light 10.15 / 5.02, dark 11.23 / 7.45 (ink / muted, worst background
-pixel in the 640×840 column at 1440×900, text hidden). The clip follows
-`--page-measure`, so Work (58rem) clips wider. Below the measure there is no
-margin, so phones get no fibre; fibre is also `display: none` below 900px,
-with the motif.
-
-Motifs share one box (`min(29vw, 25rem)`, fixed, right, top 5rem, height
-`100dvh − 5rem`), one ink (`var(--color-ink)`) and one opacity (0.075 light,
-0.12 dark) — except the lattice, which sits at 0.10 on dark. Its hatched Z
-faces carry more ink per pixel than the line motifs, and matched their weight
-slightly lower. The wave is the default, and marks graphics and systems;
-`motif="film"` is a cut strip of five frames with the
-endoscope's circular field stop in each, for AI and robotics; `motif="lattice"` is
-a distance-5 rotated surface code — data qubits on the vertices, Z plaquettes
-hatched, X open, weight-2 boundary half-discs with the checkerboard continued
-outward — for quantum computing. A case study hangs its subject's motif. Same technique as the wave throughout:
-white-on-transparent SVG as a mask over ink, square caps and joins, no new
-colour tokens. Hidden below 900px, where there is no margin to hang them in.
-
-The engraving is clipped out of the sheet by the fibre's polygon, so it never
-sits under the reading column or the subject labels. Before the clip, the
-engraving on Work (58rem) at 1440px overlapped the sheet by 144px and painted
-3,877 sheet pixels; the lane labels sat inside that overlap. Now it paints none
-of the sheet at 1440px or 1100px. The box is fixed to the viewport, so the clip
-is measured from its right edge rather than as a percentage of its own width.
-On a viewport narrower than the sheet it is clipped entirely, because there is
-no margin for it. At 920px that leaves 15 pixels on the box's left edge, each
-one 8-bit level off the hidden value: the box starts on a fractional pixel, so
-its anti-aliased edge shows through the clip. That is the expected outcome, not
-a visible engraving. Opacity and ink are
-unchanged. Contrast cannot drop: the engraving is dark ink under dark text, so
-removing it from under the text only lightens the ground, and the floors in
-`tests/tokens.test.js` still hold on the accessibility pages.
+- **Below a picture**, the picture's own colours spill onto the paper, each under
+  the part they come from. They are the hues found there, cleared of grey and
+  picked by eye (`SPILL` in `src/lib/lamp.js`), because an average of the pixels is
+  mud. To take it away from a picture, drop `lit` from its `<Print>`.
+- **On a page without one**, light comes through the top edge: blue, violet, rose
+  and sand, going round in twenty seconds. The site bar is clear while the page
+  stands at its top, and paper once text goes under it. While it is clear the
+  current page is marked by its line and not in red, which cannot be read on
+  every colour of the light.
+- `src/lib/lamp.js` draws both with WebGL2 on a clear canvas that scrolls away
+  with the page. It is fetched after the page is up. Without WebGL2 or script the
+  page is plain paper.
+- Arriving at a page is the event. The light reaches further and moves faster,
+  then settles in about two seconds. It leans towards a mouse that comes near.
+- No text ever moves, blurs or fades with it.
+- `tests/browser/lamp.spec.js` reads every line of text over the light on eleven
+  pages, on a desktop and a phone, in light and dark, through a whole turn of the
+  colours, settled and flaring. The worst pixel must give 4.5:1, or 3:1 for large
+  type. What stands close under a picture is in full ink for that reason.
+- Pause and reduced motion hold one quiet frame.
+- The first pick on Home has a soft light behind it, and so has any other the
+  reader points at. That is CSS, in `--color-glow` and `--color-glow-far`.
 
 ## Page transitions
 

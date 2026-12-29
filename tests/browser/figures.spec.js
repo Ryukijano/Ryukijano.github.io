@@ -132,7 +132,7 @@ test.describe('the gallery', () => {
     for (const img of await page.locator('.gallery img').all()) {
       await expect(img).toHaveAttribute('src', /-poster\.(webp|avif)$|\.webp$|\/drawings\/[\w-]+-(light|dark)\.svg$/);
     }
-    await expect(page.locator('canvas, .gallery video, .gallery picture source, .plate__play')).toHaveCount(0);
+    await expect(page.locator('canvas:not(.lamp), .gallery video, .gallery picture source, .plate__play')).toHaveCount(0);
     const gif = await page.evaluate(() => document.documentElement.innerHTML.includes('.gif'));
     expect(gif).toBe(false);
     // Each card shows one picture, the one for the stock in use, with its words.

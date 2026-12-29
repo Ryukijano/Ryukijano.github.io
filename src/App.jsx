@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Bloom from './components/Bloom';
+import Lamp from './components/Lamp';
 import { findProject } from './data/portfolio';
 import { resolveRoute } from './lib/navigation';
 import { FETCHED } from './lib/pages';
@@ -8,6 +8,9 @@ import { PathContext, usePath } from './lib/usePath';
 import CaseStudyPage from './pages/CaseStudyPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
+
+/** These open on a picture, which is their light. */
+const PICTURED = new Set(['home', 'work', 'research', 'writing', 'playground', 'about', 'tools']);
 
 function Page({ route }) {
   const Fetched = FETCHED[route.kind];
@@ -61,7 +64,7 @@ function Routed() {
 
   return (
     <>
-      <Bloom />
+      {PICTURED.has(route.kind) ? null : <Lamp path={path} />}
       <Page key={path} route={route} />
     </>
   );

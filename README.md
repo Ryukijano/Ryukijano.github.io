@@ -11,7 +11,7 @@ Live at **[ryukijano.github.io](https://ryukijano.github.io)**.
 A portfolio of research and engineering work, with the write-ups, papers and
 articles behind it. Every project is labelled as what it is, from a peer-reviewed
 paper to a course exercise. The visual system is based on a Japanese woodblock
-print, with *kento* registration marks in the paper margin.
+print, on plain paper with light falling on it.
 
 Work is filed under three subjects, and a project may belong to more than one:
 Graphics & Systems, AI & Robotics, and Quantum Computing.

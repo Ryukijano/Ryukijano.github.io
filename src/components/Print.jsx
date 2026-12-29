@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PRINTS, maskSrc, printSrc } from '../data/prints';
 import { cropShare } from '../lib/ink';
 import { audition, setMotion, useMotion } from '../lib/motion';
+import Lamp from './Lamp';
 
 const VIEWS = ['Print', 'Pixels', 'Wireframe'];
 
@@ -10,9 +11,10 @@ const VIEWS = ['Print', 'Pixels', 'Wireframe'];
  * before the script and without it; the canvas is laid over it once drawn.
  *
  * `stills` lets a print carry one still per stock and leave the choice to CSS,
- * because the server cannot know which stock the reader is on.
+ * because the server cannot know which stock the reader is on. `lit` lets its
+ * colours fall on the paper below it.
  */
-export default function Print({ id, alt = '', stills, controls = false, lens = false, className = '' }) {
+export default function Print({ id, alt = '', stills, controls = false, lens = false, lit = false, className = '' }) {
   const host = useRef(null);
   const ink = useRef(null);
   const live = useRef({ id, playing: false, lead: false });
@@ -113,28 +115,31 @@ export default function Print({ id, alt = '', stills, controls = false, lens = f
   const layers = stills ?? [{ id, alt }];
   return (
     <div className={`ink ${className}`}>
-      <div
-        ref={host}
-        className="ink__sheet"
-        onPointerMove={lens ? point : undefined}
-        onPointerDown={lens ? point : undefined}
-        onPointerLeave={lens ? () => ink.current?.leave() : undefined}
-        onPointerCancel={lens ? () => ink.current?.leave() : undefined}
-      >
-        {layers.map((layer) => (
-          <img
-            key={layer.stock ?? 'still'}
-            className={layer.stock ? `ink__still ink__still--${layer.stock}` : 'ink__still'}
-            src={printSrc(layer.id)}
-            data-motion-src={maskSrc(layer.id)}
-            alt={layer.alt}
-            width={PRINTS[layer.id].w}
-            height={PRINTS[layer.id].h}
-            style={{ objectPosition: `50% ${cropShare(PRINTS[layer.id].focus) * 100}%` }}
-            loading="lazy"
-            decoding="async"
-          />
-        ))}
+      <div className="ink__frame">
+        <div
+          ref={host}
+          className="ink__sheet"
+          onPointerMove={lens ? point : undefined}
+          onPointerDown={lens ? point : undefined}
+          onPointerLeave={lens ? () => ink.current?.leave() : undefined}
+          onPointerCancel={lens ? () => ink.current?.leave() : undefined}
+        >
+          {layers.map((layer) => (
+            <img
+              key={layer.stock ?? 'still'}
+              className={layer.stock ? `ink__still ink__still--${layer.stock}` : 'ink__still'}
+              src={printSrc(layer.id)}
+              data-motion-src={maskSrc(layer.id)}
+              alt={layer.alt}
+              width={PRINTS[layer.id].w}
+              height={PRINTS[layer.id].h}
+              style={{ objectPosition: `50% ${cropShare(PRINTS[layer.id].focus) * 100}%` }}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+        {lit ? <Lamp print={id} /> : null}
       </div>
       {controls ? (
         <div className="ink__controls">

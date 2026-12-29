@@ -51,9 +51,7 @@ years or measured values stand in a column.
 
 Space is six tokens on a 1.6 ratio, `--space-1` 0.25rem to `--space-6` 3.2rem.
 Measures: `--measure` 40rem is the sheet, `--measure-wide` 58rem the
-catalogue, `--measure-read` 34rem the column of running text. Each page sets
-`--page-measure`; the nav reads it so the bar, the text column and the kento
-marks land on one edge.
+catalogue, `--measure-read` 34rem the column of running text.
 
 Everything is square. The only radius in the stylesheet is 3px on `.seal`.
 
@@ -72,8 +70,7 @@ Label anything a reader might over-trust — `Self-reported dates`,
 `--color-ink-muted`. This restraint is the personality; do not hedge it away
 and do not dress it up.
 
-No emoji, no icons, no icon font, no sprite. The kento registration corners
-and the seal are the only marks.
+No emoji, no icons, no icon font, no sprite. The seal is the only mark.
 
 ## The route shapes
 
@@ -102,17 +99,15 @@ rules for each. Their CSS is in the paper-ink route shapes block in
 
 1. Read `DESIGN.md`, then the relevant entry in `references/route-shapes.md`.
 2. Put content in `src/data/` or `src/content/`, never in the component.
-3. Set `--page-measure` on the sheet so the nav and the kento marks agree.
-4. Use the existing classes. A new class needs a reason that is not "this page
+3. Use the existing classes. A new class needs a reason that is not "this page
    is different".
-5. Every project, note and figure states its own scope.
-6. Run `npm run build`, then `npm test`. On a fresh checkout the link-health
+4. Every project, note and figure states its own scope.
+5. Run `npm run build`, then `npm test`. On a fresh checkout the link-health
    test needs the build output and throws if you test first. The token test
    catches what the screen will not.
 
 ## What not to do
 
-Glow, bloom, blur, smooth gradients, wet reflections, chrome or bevelled type,
-elevation, shadows, a fourth keyblock, an icon, an emoji, a hero image above a
-title, a vanity metric, an inverted image masquerading as dark mode, or a
+Any glow or gradient but the lamp's (`DESIGN.md`), blur, wet reflections, chrome or bevelled type,
+elevation, shadows, a fourth keyblock, an icon, an emoji, a vanity metric, an inverted image masquerading as dark mode, or a
 colour picked by eye rather than taken from a token.

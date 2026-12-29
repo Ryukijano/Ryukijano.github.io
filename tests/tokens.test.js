@@ -77,7 +77,7 @@ describe('type scale', () => {
   // labels are sentences now, and nothing on a page is smaller than 13px.
   const scaled = ['--step--1', '--step-0', '--step-1', '--step-2',
                   '--step-3', '--step-4', '--step-5', '--step-6',
-                  '--step-7', '--step-8', '--step-9', '--step-10'];
+                  '--step-7', '--step-8'];
 
   it('is a clean 1.25 from --step--1 upward', () => {
     // +/- 0.02, because the tokens are rounded to sensible rem values rather
@@ -145,12 +145,10 @@ describe('non-negotiables', () => {
     expect(alpha).toBe(0.18);
   });
 
-  it('keeps the atmosphere under the text layer', () => {
-    // Grain is fibre in the paper; ink prints on top of the fibre.
-    const atmo = css.match(/\.atmo\s*\{([^}]*)\}/)[1];
-    const body = css.match(/\.print__body\s*\{([^}]*)\}/)[1];
-    const z = (block) => Number(block.match(/z-index:\s*(-?\d+)/)?.[1] ?? 0);
-    expect(z(atmo)).toBeLessThan(z(body));
+  it('keeps the light under the text', () => {
+    const z = (name) => Number(css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))[1].match(/z-index:\s*(-?\d+)/)?.[1] ?? 0);
+    expect(z('lamp')).toBeLessThan(0);
+    expect(z('print__body')).toBeGreaterThan(z('lamp'));
   });
 
   it('spends the accent only on the scope convention and on interaction', () => {
@@ -175,78 +173,9 @@ describe('non-negotiables', () => {
   });
 });
 
-describe('interior atmosphere', () => {
-  it('lays wash, fibre, motif and grain in that order, under the text', async () => {
-    // Siblings without z-index paint in DOM order, so the component's order
-    // IS the z-order. Fibre sits under the motif and the grain; .atmo stays
-    // under .print__body (asserted above), so all four stay under the ink.
-    const { readFileSync } = await import('node:fs');
-    const jsx = readFileSync(new URL('../src/components/Atmosphere.jsx', import.meta.url), 'utf8');
-    const order = ['atmo__wash', 'atmo__fibre', 'atmo__engraving', 'atmo__grain'].map((c) =>
-      jsx.indexOf(c),
-    );
-    // The wash is conditional (variant !== 'film') but still first when drawn.
-    const drawn = order.filter((i) => i !== -1);
-    expect(drawn.length).toBeGreaterThanOrEqual(3); // fibre, engraving, grain always
-    expect([...drawn].sort((a, b) => a - b)).toEqual(drawn);
-    expect(jsx).toMatch(/aria-hidden="true"/); // decorative, never in the tree
-  });
-
-  it('keeps the fibre clipped out of the sheet, so contrast cannot regress', () => {
-    // A fibre core under a glyph moved muted ink from 5.02 to 4.55:1 at the
-    // worst pixel. The evenodd clip on --page-measure is what holds the
-    // guarantee; Work (58rem) clips wider through the same variable.
-    const fibre = css.match(/\.atmo__fibre\s*\{([^}]*)\}/s)?.[1];
-    expect(fibre, '.atmo__fibre is missing').toBeTruthy();
-    expect(fibre).toMatch(/clip-path:\s*polygon\(\s*evenodd/);
-    expect(fibre).toMatch(/var\(--sheet-l\)/);
-    expect(fibre).toMatch(/var\(--sheet-r\)/);
-    expect(fibre).toMatch(/--sheet-l:\s*calc\(50% - var\(--page-measure\) \/ 2\)/);
-    expect(fibre).toMatch(/--sheet-r:\s*calc\(50% \+ var\(--page-measure\) \/ 2\)/);
-  });
-
-  it('clips the engraving out of the sheet with the same polygon as the fibre', () => {
-    // The engraving is fixed to the viewport, so its polygon is measured from
-    // its own right edge; a percentage of its box would clip it to the wrong place.
-    const engraving = css.match(/^\.atmo__engraving\s*\{([^}]*)\}/m)?.[1];
-    expect(engraving, '.atmo__engraving has no base rule').toBeTruthy();
-    expect(engraving).toMatch(/clip-path:\s*polygon\(\s*evenodd/);
-    expect(engraving).toMatch(/--sheet-l:\s*calc\(100% - 50vw - var\(--page-measure\) \/ 2\)/);
-    expect(engraving).toMatch(/--sheet-r:\s*calc\(100% - 50vw \+ var\(--page-measure\) \/ 2\)/);
-  });
-
-  it('prints fibre and motifs in the stock ink only, with no new colour', () => {
-    const fibre = css.match(/\.atmo__fibre\s*\{([^}]*)\}/s)[1];
-    expect(fibre).toMatch(/background:\s*var\(--color-ink\)/);
-    expect(fibre).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(fibre).not.toMatch(/--color-(?!ink\b)/);
-    for (const motif of ['film', 'lattice']) {
-      const rule = css.match(
-        new RegExp(`\\.atmo\\[data-motif='${motif}'\\][^{]*\\{([^}]*)\\}`, 's'),
-      )?.[1];
-      expect(rule, `the ${motif} motif rule is missing`).toBeTruthy();
-      // Mask swap only: the box, ink and opacity stay on .atmo__engraving.
-      expect(rule).toMatch(/mask-image:/);
-      expect(rule).not.toMatch(/background|opacity|width|height/i);
-    }
-  });
-
-  it('gives the lattice slightly less weight on the dark stock', () => {
-    // Hatched Z faces carry more ink per pixel than the line motifs.
-    const dark = css.match(
-      /html\[data-theme='dark'\] \.atmo\[data-motif='lattice'\][^{]*\{([^}]*)\}/s,
-    )?.[1];
-    expect(dark, 'the lattice dark-stock rule is missing').toBeTruthy();
-    const opacity = Number(dark.match(/opacity:\s*([\d.]+)/)?.[1]);
-    expect(opacity).toBeLessThan(0.12);
-    expect(opacity).toBeGreaterThan(0.07);
-  });
-
-  it('hides fibre and motif below 900px, where there is no margin', () => {
-    const query = css.match(/@media \(max-width: 899px\)\s*\{([\s\S]*?)\n\}/)?.[1];
-    expect(query, 'the 899px hide rule moved').toBeTruthy();
-    expect(query).toMatch(/\.atmo__engraving/);
-    expect(query).toMatch(/\.atmo__fibre/);
-    expect(query).toMatch(/display:\s*none/);
+describe('the paper', () => {
+  it('is plain: no fibre, grain or engraving is drawn on it', () => {
+    expect(css).not.toMatch(/fibre|feTurbulence|engraving\.svg|__grain/);
+    expect(css).not.toMatch(/\.atmo/);
   });
 });

@@ -1,5 +1,4 @@
 import { findNote } from '../data/notes';
-import Atmosphere from '../components/Atmosphere';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Portrait from '../components/Portrait';
@@ -30,7 +29,6 @@ export default function NotePage({ id }) {
 
   return (
     <div className="print">
-      <Atmosphere variant="quiet" />
       <SiteNav />
 
       <article id="main" tabIndex={-1} className="route print__body note">

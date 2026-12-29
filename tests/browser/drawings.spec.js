@@ -55,7 +55,7 @@ test.describe('without JavaScript', () => {
         await loaded(still);
         await expect(each.locator('.ink__still--dark')).toBeHidden();
       }
-      await expect(page.locator('canvas')).toHaveCount(0);
+      await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
       await expect(page.locator('.run').filter({ visible: true })).toHaveCount(0);
       await expect(page.locator('.ledge button')).toBeHidden();
     });
@@ -86,7 +86,7 @@ test.describe('before it is asked for anything', () => {
       await page.goto(route);
       await settle(page);
       await page.waitForTimeout(500);
-      await expect(page.locator('canvas')).toHaveCount(0);
+      await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
     });
   }
 
@@ -398,7 +398,7 @@ test.describe('the 404', () => {
     await expect(drawing(page, 'study-wave').locator('.ink__still--light')).toBeVisible();
     await expect(page.locator('.run')).toHaveCount(0);
     await page.waitForTimeout(300);
-    await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Play the pictures' }).click();
     await drawing(page, 'study-wave').scrollIntoViewIfNeeded();

@@ -1,4 +1,3 @@
-import Atmosphere from '../components/Atmosphere';
 import Optic from '../components/Optic';
 import PinnedFigure from '../components/PinnedFigure';
 import Print from '../components/Print';
@@ -10,9 +9,6 @@ import { stripFor } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
 import NotFoundPage from './NotFoundPage';
-
-// One margin motif per subject, in the same box, ink and opacity.
-const MOTIF = { ai: 'film', quantum: 'lattice' };
 
 function labelFromHref(href) {
   try {
@@ -96,7 +92,6 @@ export default function CaseStudyPage({ project }) {
 
   return (
     <div className="print">
-      <Atmosphere variant="quiet" motif={MOTIF[project.subject]} />
       <SiteNav />
 
       <article id="main" tabIndex={-1} className="route print__body print__body--narrow">

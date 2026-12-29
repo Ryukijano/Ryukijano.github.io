@@ -51,21 +51,22 @@ for (const [name, path] of PAGES) {
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(TAGS)
-      // Contrast is audited separately: the atmosphere layer overlaps every
-      // text node, and axe cannot resolve a background it sees through.
+      // Contrast is audited separately: the light lies behind the text,
+      // and axe cannot resolve a background it sees through.
       .disableRules(['color-contrast'])
       .analyze();
 
     expect(violations, `\n${report(violations)}`).toEqual([]);
   });
 
-  test(`${name} passes contrast with the atmosphere lifted`, async ({ page }) => {
+  test(`${name} passes contrast with the light off`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await settle(page);
     // Without this axe returns `incomplete` -- not a pass, not a failure --
-    // for essentially all body text, because .atmo composites over it.
-    await page.addStyleTag({ content: '.atmo, .bloom { display: none !important }' });
+    // for essentially all body text, because of the light. lamp.spec.js and
+    // bloom.spec.js measure text on it.
+    await page.addStyleTag({ content: '.lamp, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -80,7 +81,7 @@ for (const [name, path] of PAGES) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await settle(page);
-    await page.addStyleTag({ content: '.atmo, .bloom { display: none !important }' });
+    await page.addStyleTag({ content: '.lamp, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])

@@ -12,11 +12,12 @@
  *   flow    direction the masked water, cloud or paint travels, in widths
  *   twinkle cells across the picture that breathe independently
  *   loop    false where there is no animation to play
- *   focus   vertical centre kept when the picture is cropped to a strip
+ *   focus   which part is kept when the picture is cropped to run across a page,
+ *           from 0.3 for its top to 0.7 for its foot
  */
 export const PRINTS = {
-  cove: { w: 563, h: 1000, focus: 0.62 },
-  pine: { w: 563, h: 1000, focus: 0.66 },
+  cove: { w: 563, h: 1000, focus: 0.63 },
+  pine: { w: 563, h: 1000, focus: 0.55 },
   shrine: { w: 427, h: 640, focus: 0.6 },
   cloud: { w: 736, h: 736, focus: 0.42 },
   isoline: { w: 563, h: 1000, twinkle: 60, focus: 0.62 },
@@ -34,7 +35,7 @@ export const PRINTS = {
   frames: { w: 736, h: 736, focus: 0.45 },
   paint: { w: 667, h: 1000, flow: [0, 0.022], focus: 0.42 },
   garden: { w: 667, h: 1000, flow: [0.02, 0.004], focus: 0.72 },
-  shore: { w: 631, h: 831, flow: [0.01, 0.026], twinkle: 60, focus: 0.3, loop: false },
+  shore: { w: 631, h: 831, flow: [0.01, 0.026], twinkle: 60, focus: 0.36, loop: false },
   moon: { w: 720, h: 1280, focus: 0.44, loop: false },
   agate: { w: 640, h: 1141, flow: [0.004, 0.012], twinkle: 40, focus: 0.4, loop: false },
   reeds: { w: 736, h: 980, flow: [0.03, 0.01], focus: 0.4, loop: false },
@@ -42,12 +43,12 @@ export const PRINTS = {
   meadow: { w: 960, h: 1201, focus: 0.7, loop: false },
   hall: { w: 736, h: 1104, flow: [0.02, 0], twinkle: 9, focus: 0.5, loop: false },
   harbour: { w: 736, h: 981, flow: [0.03, 0.014], focus: 0.45, loop: false },
-  tower: { w: 740, h: 1315, flow: [0.02, 0], focus: 0.36, loop: false },
+  tower: { w: 880, h: 1564, flow: [0.02, 0], focus: 0.33, loop: false },
   tiles: { w: 736, h: 874, twinkle: 46, focus: 0.5, loop: false },
   canal: { w: 736, h: 920, flow: [0.004, 0.034], focus: 0.4, loop: false },
   crossing: { w: 736, h: 610, flow: [0.03, 0.006], twinkle: 60, focus: 0.5, loop: false },
   offline: { w: 690, h: 1380, focus: 0.6, loop: false },
-  river: { w: 960, h: 1274, flow: [0.006, 0.02], twinkle: 26, focus: 0.42, loop: false },
+  river: { w: 1200, h: 1593, flow: [0.006, 0.02], twinkle: 26, focus: 0.5, loop: false },
   street: { w: 736, h: 1040, flow: [0.04, 0], twinkle: 30, focus: 0.5, loop: false },
 };
 
@@ -62,7 +63,7 @@ export const HERO_ALT = {
   dark: 'A print of an armoured figure resting under a pine by the sea at night, below a red moon.',
 };
 
-/** One print per year on the work page, handed over as the year scrolls in. */
+/** Each year on the work page opens on its own print. */
 export const YEAR_PRINTS = {
   2026: 'tower',
   2025: 'moon',
