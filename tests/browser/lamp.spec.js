@@ -64,7 +64,7 @@ const readings = (page) => page.evaluate(() => {
   return worst;
 });
 
-const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/dalton-mills-vr-reconstruction', '/figures', '/studio'];
+const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/figures', '/studio'];
 for (const colorScheme of ['light', 'dark']) {
   for (const route of LIT) {
     test(`all text on ${route} can be read on it, ${colorScheme}`, async ({ page }) => {

@@ -30,8 +30,8 @@ const escaped = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;'
 
 describe('the register', () => {
   it('has an entry for every program, and no other', () => {
-    // One over a multiple of 2, 3, 5 and 6: the wall's last row is one drawing and an invitation.
-    expect(hung.length % 30).toBe(1);
+    // The wall has four columns, or two on a phone, and no row is left short.
+    expect(hung.length % 4).toBe(0);
     expect(Object.keys(DRAWINGS).sort()).toEqual(programs.sort());
   });
 

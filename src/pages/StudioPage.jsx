@@ -160,7 +160,7 @@ export default function StudioPage({ id = FIRST }) {
         <header className="studio__head">
           <h1 className="head__title">Kinetic Studio</h1>
           <p>
-            Thirty-one drawings of the ideas in my projects. Stop one, turn it, and take a frame or a film away with you.
+            Thirty-two drawings of the ideas in my projects. Stop one, turn it, and take a frame or a film away with you.
           </p>
         </header>
         <Bench key={id} id={id} />

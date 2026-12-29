@@ -77,7 +77,7 @@ export default function PlaygroundPage() {
             </li>
             <li>
               <Link href="/studio">Kinetic Studio</Link>
-              <span>Thirty-one moving drawings from my projects</span>
+              <span>Thirty-two moving drawings from my projects</span>
             </li>
             <li>
               <Link href="/figures">Pinned figures</Link>

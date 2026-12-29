@@ -39,6 +39,7 @@ const ROUTES = [
   '/persona/ryoushi',
   '/work/aims-surgical-phase-detection',
   '/work/cuda-blackwell-labs',
+  '/work/branchrt',
   '/work/city-of-london-quantum-hackathon',
   '/notes/beige-pc',
 ];

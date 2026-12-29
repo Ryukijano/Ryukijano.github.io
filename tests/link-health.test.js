@@ -463,7 +463,7 @@ describe('the selected work on the home page', () => {
       'aims-surgical-phase-detection': ['89.5%', '89.5%'],
       'causal-jepa-reproduction': ['49.3%', '49.3%'],
       warpphysics: ['1 mm', 'about a millimetre'],
-      'cuda-blackwell-labs': ['980 GB/s', '980'],
+      branchrt: ['2.3×', '2.3 times faster'],
     };
     expect(SELECTED.map(({ slug }) => slug)).toEqual(Object.keys(stated));
     for (const { slug, number } of SELECTED) {

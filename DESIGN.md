@@ -328,7 +328,7 @@ picture that leaves the site takes its evidence with it.
 **The wall** is all of them as postcards, on the studio page. It used to hang at
 home as well, where it was larger than the work it illustrated. They
 hold still until pointed at, and then follow the pointer from first moment to
-last. Its columns are 6, 5, 3 and 2.
+last. Its columns are 4, and 2 on a phone, so that thirty-two leave no row short.
 
 The Tools page used to print one drawing's program for the reader to rewrite. It
 went on 28 December 2026, with every other line about how the site is made.

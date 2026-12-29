@@ -28,8 +28,8 @@ export const DIRECTIONS = [
     question: 'What does a computation cost on real hardware, and where does a learned one go wrong?',
     detail:
       'This is the side of the work closest to games: simulated cloth, reconstructed buildings, and kernels measured down to the instruction. The interest is practical. Large models, simulators and robots are all limited by memory, bandwidth and precision before they are limited by ideas.',
-    now: ['warpphysics', 'cuda-blackwell-labs', 'agentic-structure-from-motion'],
-    earlier: ['dalton-mills-vr-reconstruction'],
+    now: ['warpphysics', 'branchrt', 'agentic-structure-from-motion'],
+    earlier: ['cuda-blackwell-labs', 'dalton-mills-vr-reconstruction'],
   },
 ];
 

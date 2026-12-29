@@ -81,6 +81,7 @@ export const YEAR_PRINTS = {
 export const PROJECT_PRINTS = {
   xraybot: 'frames',
   warpphysics: 'ridges',
+  branchrt: 'canopy',
   'cuda-blackwell-labs': 'rail',
   'causal-jepa-reproduction': 'cloud',
   'agentic-structure-from-motion': 'crossing',
@@ -98,5 +99,5 @@ export const PROJECT_PRINTS = {
   'quantum-continuous-thought-machines': 'hall',
   'yquantum-2025-yale': 'savanna',
   'bradford-quantum-hackathon-2025': 'canal',
-  'quantum-buddies': 'canopy',
+  'quantum-buddies': 'palms',
 };

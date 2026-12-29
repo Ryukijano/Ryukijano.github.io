@@ -32,7 +32,7 @@ export const HOME_BIO = {
   role: 'I am a research technician at the University of Leeds. These are the subjects I keep coming back to.',
   person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: ', and I still play.' },
   common:
-    'These run from a robot policy down to a single GPU instruction. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
+    'These run from a robot policy down to the memory of a GPU. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
 };
 
 /** The end of the home page and of About, before the ways to reach me. */

@@ -122,13 +122,28 @@ export const DATA = {
         tags: ["Qwen3.5-2B", "GRPO", "LoFTR", "MASt3R", "LightGlue", "COLMAP"]
       },
       {
+        title: "BranchRT",
+        kind: 'research',
+        desc: "A world model imagines many futures from one past. This lets them share the memory of it, and moves that memory with CUDA kernels raced against PyTorch’s own compiler.",
+        link: "https://github.com/Ryukijano/branchrt",
+        year: 2026,
+        featured: true,
+        featuredOrder: 5,
+        role: 'My own project, built with coding agents.',
+        found: 'Fixing the Python made a step 2.3 times faster before I wrote a kernel. Against PyTorch’s compiler, the kernels had two small wins, a draw and a loss.',
+        note: "Early research code. The kernels are checked and timed on their own, on three GPUs. The Rust runtime that shares the memory is tested without a GPU, and no real robot model has run on the two together yet.",
+        links: [
+          { href: "https://github.com/Ryukijano/branchrt", label: "Code" },
+        ],
+        figure: drawing('branches'),
+        tags: ["CUDA", "Rust", "PyTorch", "KV cache", "World models"]
+      },
+      {
         title: "CUDA Blackwell Labs",
         kind: 'research',
         desc: "Twenty-two small labs on one DGX Spark, each built around a question and a number, from the memory system down to one FP4 instruction in raw PTX.",
         link: "https://github.com/Ryukijano/cuda-blackwell-labs",
         year: 2026,
-        featured: true,
-        featuredOrder: 5,
         role: 'I wrote the labs and took every measurement. The largest matrix-multiply figures run on NVIDIA’s own libraries.',
         found: 'A copy runs at about 980 GB/s while the data fits in the L2 cache, and about 200 GB/s once it does not.',
         note: "Every number is my own microbenchmark, on one DGX Spark with CUDA 13, and most are single runs. The large matrix-multiply figures come from NVIDIA’s cuBLAS and cuBLASLt; my own naive tensor-core kernel reached about 14 TFLOP/s.",
@@ -655,6 +670,7 @@ const ALSO_IN = {
   'dalton-mills-vr-reconstruction': ['ai'],
   warpphysics: ['ai'],
   xraybot: ['graphics'],
+  branchrt: ['ai'],
   'aws-ai-ml-scholar': ['ai'],
   'physics-informed-neural-networks': ['ai'],
   'b3tt3r-3d-reconstruction': ['ai'],

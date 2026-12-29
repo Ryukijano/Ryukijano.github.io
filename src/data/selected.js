@@ -36,12 +36,11 @@ export const SELECTED = [
     text: 'A learned physics step is easy to make accurate and hard to keep stable. I used the original solver as a referee to find out where the error comes from.',
   },
   {
-    slug: 'cuda-blackwell-labs',
-    figure: 2,
-    title: 'Twenty-two CUDA labs on one desktop',
-    number: '980 GB/s',
-    scope: 'copied inside the L2 cache, reads and writes counted together; about 200 GB/s once the data outgrows it',
-    text: 'What can a DGX Spark really do? Each lab asks one question and answers it with a number, from the memory system down to a single FP4 instruction in raw PTX.',
+    slug: 'branchrt',
+    title: 'One past, many imagined futures',
+    number: '2.3×',
+    scope: 'faster on a synthetic rollout, from fixing the Python before writing a kernel; not yet run with a real robot model',
+    text: 'A robot that plans by imagining needs hundreds of futures, and they all begin with the same memory. BranchRT lets them share it, and races its CUDA kernels against PyTorch’s own compiler. The compiler won one.',
   },
 ];
 

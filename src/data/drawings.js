@@ -32,6 +32,13 @@ export const DRAWINGS = {
     caption: 'A corner seen in two photographs lies where the two lines of sight cross. Find enough corners and the building can be pulled back out of the paper.',
     scope: 'An illustration, not output from B3tt3r.',
   },
+  branches: {
+    name: 'One past, many futures',
+    turns: 1,
+    alt: 'A thick cane of bamboo in solid ink, in six segments, bends in from the lower left. Eight thin shoots fan out from its tip, each in three lengths with a small leaf at the joints and a cube at the end. One, in red, ends beside a dashed square; the others have faded. Beside them: 30 blocks, not 64; 8 once one is kept.',
+    caption: 'The cane is what the model remembers, a block to a segment, and each shoot is a future it imagines. They all grow from one past, and a block is copied only when somebody writes to it.',
+    scope: 'An illustration of the method. The blocks are counted as the drawing goes; the futures are invented, not a robot’s plans.',
+  },
   'cache-cliff': {
     name: 'The cache cliff',
     alt: 'A sea cliff in solid ink, with a small traveller at the brink. Over 4 and 8 megabytes the land stands at 978 and 1,219. By 10 it has dropped sheer to less than half that, and by 4 gigabytes it lies at 202, well under a red waterline marked 273 GB/s.',

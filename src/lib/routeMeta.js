@@ -90,7 +90,7 @@ export function routeMeta(pathname) {
         return {
           title: `Kinetic Studio · ${SITE_NAME}`,
           description:
-            'Thirty-one moving drawings of the ideas in Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away.',
+            'Thirty-two moving drawings of the ideas in Gyanateet Dutta’s projects. Stop one, turn it, and take a frame or a film away.',
           canonical: '/studio',
         };
       }

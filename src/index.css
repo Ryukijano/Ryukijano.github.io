@@ -1272,25 +1272,12 @@ figcaption a {
 
 /* The wall: every drawing the size of a postcard, on the bare paper. */
 
-/* In six columns, in five, in three or in two, thirty-one leave one drawing on
-   the last row, and an invitation has the rest of it. */
+/* Thirty-two fill four columns, and two on a phone, with no row left short. */
 .wall {
   margin-top: var(--space-6);
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5) var(--space-4);
-}
-
-@media (max-width: 1100px) {
-  .wall {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 800px) {
-  .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 520px) {
