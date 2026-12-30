@@ -1,0 +1,95 @@
+import Optic from '../components/Optic';
+import PageHead from '../components/PageHead';
+import SiteFooter from '../components/SiteFooter';
+import SiteNav from '../components/SiteNav';
+import { SurfaceCode } from '../components/SurfaceCode';
+import { Burgers, Tour } from '../components/Toys';
+import Link from '../lib/Link';
+
+export default function PlaygroundPage() {
+  return (
+    <div className="home">
+      <SiteNav />
+      <main id="main" tabIndex={-1} className="route">
+        <PageHead title="Playground" print="harbour">
+          <p className="head__lede">
+            A pool to disturb, and three ideas from my projects to play with and break.
+          </p>
+        </PageHead>
+
+        <section className="band" aria-labelledby="water">
+          <h2 id="water">Touch the water</h2>
+          <p className="band__lede">
+            Three prints stand at the far end of a dark pool. Drag across the water, or press to drop a stone. Leave it
+            alone and others take their place.
+          </p>
+          <Optic id="water" />
+        </section>
+
+        <section className="band" aria-labelledby="surface">
+          <h2 id="surface">Fool the decoder</h2>
+          <p className="band__lede">
+            Flip a qubit and its neighbouring checks light up. The decoder sees only the lights and picks the shortest
+            explanation. Distance five means any two flips are always repaired, so try three side by side in one row.
+          </p>
+          <SurfaceCode />
+          <p className="caption">
+            Bit flips only, with every check read correctly. Real devices are noisier, and there is more about them in my{' '}
+            <Link href="/work/quantum-error-correction">error-correction experiments</Link>.
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="burgers">
+          <h2 id="burgers">Break a wave</h2>
+          <p className="band__lede">
+            Tall parts of this wave move faster than short ones, so it leans over until it becomes a cliff. Viscosity
+            decides how sheer. Tap the water to push it.
+          </p>
+          <Burgers />
+          <p className="caption">
+            This is Burgers’ equation, the first test problem in the{' '}
+            <Link href="/work/physics-informed-neural-networks">physics-informed network notebooks</Link> I learnt from.
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="tour">
+          <h2 id="tour">Untangle a route</h2>
+          <p className="band__lede">
+            Visit every city once and come home. Reversing one stretch at a time removes each crossing, and it usually
+            stops close to the best route without ever proving it.
+          </p>
+          <Tour />
+          <p className="caption">
+            My 2022 preprint tried <Link href="/work/hopfield-networks-and-tsp">Hopfield networks</Link> on the same
+            problem. This is a simpler method.
+          </p>
+        </section>
+
+        <section className="band" aria-labelledby="more">
+          <h2 id="more">Also here</h2>
+          <ul role="list" className="texts texts--wide">
+            <li>
+              <Link href="/work/cuda-blackwell-labs" className="texts__title">
+                A corridor of memory
+              </Link>
+              <p>How fast a GPU copies data, as light that falls off a cliff.</p>
+            </li>
+            <li>
+              <Link href="/work/dalton-mills-vr-reconstruction" className="texts__title">
+                A mill from ten photographs
+              </Link>
+              <p>Take the photographs one at a time and watch it come into focus.</p>
+            </li>
+            <li>
+              <Link href="/tools" className="texts__title">
+                Tools
+              </Link>
+              <p>My own software, and the two tools I use to make things move.</p>
+            </li>
+          </ul>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

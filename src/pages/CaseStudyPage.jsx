@@ -1,10 +1,14 @@
-import Atmosphere from '../components/Atmosphere';
-import PinnedFigure from '../components/PinnedFigure';
+import Optic from '../components/Optic';
+import Figure from '../components/Figure';
+import Print from '../components/Print';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
-import { projectLane, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { KINDS, allProjects, projectSubject, projectYear, projectFigures, relatedProjects } from '../data/portfolio';
+import { OPTIC_FOR } from '../data/optics';
+import { PROJECT_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
+import { unbroken } from '../lib/unbroken';
 import NotFoundPage from './NotFoundPage';
 
 function labelFromHref(href) {
@@ -45,30 +49,12 @@ function collectLinks(project) {
   return links;
 }
 
-/** Pull a trailing "Scope: …" sentence out so it is shown once, labelled. */
-function splitScope(text) {
-  const match = text.match(/\s*Scope:\s*([\s\S]+)$/);
-  if (!match) return { body: text.trim(), scope: null };
-  return { body: text.slice(0, match.index).trim(), scope: match[1].trim() };
-}
-
-function paragraphs(text) {
-  const sentences = text.split(/(?<=[a-z0-9)\]”"][.!?])\s+(?=[A-Z“"(])/).filter(Boolean);
-  if (sentences.length <= 4) return [text];
-  const cut = Math.ceil(sentences.length / 2);
-  return [sentences.slice(0, cut).join(' '), sentences.slice(cut).join(' ')];
-}
-
-function Figure({ figure, index }) {
-  return <PinnedFigure figure={figure} index={index} />;
-}
-
 /**
- * A long-form case study: the compiled Markdown in chunks, with the project's
+ * What the project's page says: the compiled Markdown in chunks, with the project's
  * figures placed where the text calls for them (<!-- figure N -->). Figures
- * the text never places follow it, as on a short case study.
+ * the text never places follow it. Figure 0 is the project's optic.
  */
-function Article({ article, plates }) {
+function Article({ article, plates, optic }) {
   const placed = new Set(article.figures);
   return (
     <>
@@ -79,11 +65,12 @@ function Article({ article, plates }) {
           <div key={i}>
             <div className="print__body-copy article" dangerouslySetInnerHTML={{ __html: html }} />
             {figure ? <Figure figure={figure} index={n} /> : null}
+            {n === 0 && optic ? <Optic id={optic} /> : null}
           </div>
         );
       })}
       {plates.map((figure, index) =>
-        placed.has(index + 1) ? null : <Figure key={figure.src} figure={figure} index={index + 1} />,
+        placed.has(index + 1) ? null : <Figure key={index} figure={figure} index={index + 1} />,
       )}
     </>
   );
@@ -95,66 +82,46 @@ export default function CaseStudyPage({ project }) {
   if (!project) return <NotFoundPage />;
 
   const year = projectYear(project);
-  const lane = projectLane(project);
+  const subject = projectSubject(project);
   const tags = Array.isArray(project.tags) ? project.tags.filter(Boolean) : [];
   const links = collectLinks(project);
-  const { body, scope } = splitScope(project.fullDesc || project.desc || '');
-  const aside = project.note || scope;
+  const print = PROJECT_PRINTS[project.slug];
   const related = relatedProjects(project);
   const plates = projectFigures(project);
+  const all = allProjects();
+  const index = all.findIndex((item) => item.slug === project.slug);
+  const next = all[(index + 1) % all.length];
 
   return (
     <div className="print">
-      <Atmosphere variant="quiet" />
       <SiteNav />
+      {print ? <Print id={print} className="opening" lens lit="foot" /> : null}
 
       <article id="main" tabIndex={-1} className="route print__body print__body--narrow">
         <p className="print__crumb">
           <Link href="/work">Work</Link>
         </p>
 
-        {year != null || lane ? (
-          <p className="cartouche">
-            {year != null ? <span>{year}</span> : null}
-            {lane ? <span>{lane}</span> : null}
-            {article ? <span>{article.minutes} min read</span> : null}
-          </p>
-        ) : null}
-
         <h1 className="print__title">{project.title}</h1>
+        <p className="byline">
+          {[KINDS[project.kind], year].filter(Boolean).join(', ')},{' '}
+          <Link href={`/work?subject=${project.subject}`}>{subject}</Link>
+          {article && !article.short ? `, ${article.minutes}\u00a0min\u00a0read` : null}
+        </p>
 
-        {project.role ? <p className="print__role print__role--italic">{project.role}</p> : null}
-
-        {article ? <Article article={article} plates={plates} /> : null}
-
-        {/* No article: the short account. While an article is loading on a
-            client-side navigation (undefined), nothing, so the page does not
-            show one text and then swap it for another. */}
-        {article === null && body ? (
-          <div className="print__body-copy">
-            {paragraphs(body).map((para, index) => (
-              <p key={index}>{para}</p>
-            ))}
-          </div>
-        ) : null}
-
-        {article === null
-          ? plates.map((figure, index) => <Figure key={figure.src} figure={figure} index={index + 1} />)
-          : null}
-
-        {aside ? (
-          <aside className="scope">
-            <span className="scope__label">Scope</span>
-            <p>{aside}</p>
-          </aside>
-        ) : null}
-
-        {tags.length > 0 || links.length > 0 ? (
-          <dl className="print__meta">
-            {tags.length > 0 ? (
+        {/* What came of it, whose work it was and where to check, before the long read. */}
+        {project.found || project.role || links.length > 0 ? (
+          <dl className="print__meta print__meta--first">
+            {project.found ? (
               <div>
-                <dt>Stack</dt>
-                <dd>{tags.join(', ')}</dd>
+                <dt>Result</dt>
+                <dd>{unbroken(project.found)}</dd>
+              </div>
+            ) : null}
+            {project.role ? (
+              <div>
+                <dt>My part</dt>
+                <dd>{unbroken(project.role)}</dd>
               </div>
             ) : null}
             {links.length > 0 ? (
@@ -175,9 +142,32 @@ export default function CaseStudyPage({ project }) {
           </dl>
         ) : null}
 
+        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} /> : null}
+
+        {/* Nothing while the text is on its way, so that the page never shows
+            one text and then swaps it for another. If it will not come, the
+            line from the catalogue stands in. */}
+        {article === null ? <Article article={{ chunks: [project.desc], figures: [] }} plates={plates} /> : null}
+
+        {project.note ? (
+          <aside className="scope">
+            <span className="scope__label">Scope</span>
+            <p>{project.note}</p>
+          </aside>
+        ) : null}
+
+        {tags.length > 0 ? (
+          <dl className="print__meta">
+            <div>
+              <dt>Built with</dt>
+              <dd>{tags.join(', ')}</dd>
+            </div>
+          </dl>
+        ) : null}
+
         {related.length > 0 ? (
           <section className="print__section">
-            <h2 className="print__also">Also</h2>
+            <h2>Related work</h2>
             <ul role="list" className="work-also">
               {related.map((item) => {
                 const itemYear = projectYear(item);
@@ -192,6 +182,12 @@ export default function CaseStudyPage({ project }) {
           </section>
         ) : null}
       </article>
+      <nav className="next" aria-label="Next project">
+        <Link href={`/work/${next.slug}`}>
+          <span>Next project</span>
+          <strong>{next.title}</strong>
+        </Link>
+      </nav>
       <SiteFooter />
     </div>
   );

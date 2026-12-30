@@ -9,8 +9,8 @@ export const PUBLICATIONS = [
     arxiv: null,
     doi: '10.1109/isbi61048.2026.11515812',
     pdfUrl: null,
-    codeUrl: 'https://github.com/Ryukijano/DINOEndo',
-    note: 'The paper reports 89.5% accuracy on the patient test set and 90.0% on the porcine test set.',
+    codeUrl: null,
+    note: '89.5% accuracy on the patient dataset and 90.0% on the porcine one, for one procedure.',
     bibtex: `@inproceedings{dutta2026selfsupervised,
   title={Self-Supervised Vision Transformer for Surgical Phase Recognition in Endoscopic Submucosal Dissection},
   author={Dutta, Gyanateet and Hammad, Aya and Archer, Thomas and Dou, Qi and Mohammed, Noor and Ali, Sharib},
@@ -29,7 +29,7 @@ export const PUBLICATIONS = [
     doi: null,
     pdfUrl: 'https://arxiv.org/abs/2401.08588',
     codeUrl: 'https://github.com/Ryukijano/ESRGAN_AND_YOLOV7',
-    note: 'Submitted November 2023. Unreviewed preprint.',
+    note: 'Preprint, not peer reviewed. Submitted in November 2023.',
     bibtex: `@article{rout2024pothole,
   title={Improved Pothole Detection Using YOLOv7 and ESRGAN},
   author={Rout, Nirmal Kumar and Dutta, Gyanateet and Sinha, Varun and Dey, Arghadeep and Mukherjee, Subhrangshu and Gupta, Gopal},
@@ -50,7 +50,7 @@ export const PUBLICATIONS = [
     doi: null,
     pdfUrl: 'https://arxiv.org/abs/2202.13746',
     codeUrl: null,
-    note: 'Unreviewed preprint.',
+    note: 'Preprint, not peer reviewed.',
     bibtex: `@article{dutta2022tsp,
   title={Solving The Travelling Salesmen Problem using HNN and HNN-SA algorithms},
   author={Dutta, Gyanateet},
@@ -63,102 +63,16 @@ export const PUBLICATIONS = [
   },
 ];
 
-export const RESEARCH_TIMELINE = [
-  {
-    year: 2026,
-    title: 'H-cGQE for the GIC advanced-materials track',
-    org: 'Ryoushi / Quantum Buddies',
-    desc: 'Conditional circuit generation for molecular quantum simulation.',
-  },
-  {
-    year: 2026,
-    title: 'Self-supervised ViT for surgical phase recognition',
-    org: 'IEEE ISBI',
-    desc: 'Peer-reviewed conference paper on endoscopic submucosal dissection.',
-  },
-  {
-    year: 2025,
-    title: 'Research technician',
-    org: 'University of Leeds',
-    desc: 'University of Leeds.',
-  },
-  {
-    year: 2025,
-    title: 'AIMS research intern (Mar–Nov)',
-    org: 'AI in Medicine and Surgery',
-    desc: 'Research intern, AI in Medicine and Surgery (AIMS).',
-  },
-  {
-    year: 2025,
-    title: 'Bradford Quantum Hackathon (teammate-reported prizes) and YQuantum 2025, Quantum Rings virtual track',
-    org: null,
-    desc: 'Hackathon notes with Quantum Buddies. YQuantum was a virtual-track win, not the Yale Grand Prize.',
-  },
-  {
-    year: 2024,
-    title: 'Dalton Mills reconstruction',
-    org: 'Science Museum Group / HELIX XR',
-    desc: 'Heritage reconstruction with the Science Museum Group and HELIX XR.',
-  },
-  {
-    year: 2024,
-    title: 'MSc Advanced Computer Science (Artificial Intelligence)',
-    org: 'University of Leeds',
-    desc: 'Self-reported dates 2023–2024.',
-  },
-  {
-    year: 2024,
-    title: 'Improved Pothole Detection Using YOLOv7 and ESRGAN',
-    org: 'arXiv:2401.08588',
-    desc: 'Unreviewed preprint; submitted November 2023.',
-  },
-  {
-    year: 2022,
-    title: 'Solving The Travelling Salesmen Problem using HNN and HNN-SA algorithms',
-    org: 'arXiv:2202.13746',
-    desc: 'Unreviewed preprint.',
-  },
+/** What came out when. Jobs and degrees are in the CV, and stay there. */
+export const MILESTONES = [
+  { year: 2026, title: 'Xraybot, open-source software for inspecting robot policies', slug: 'xraybot' },
+  { year: 2026, title: 'Reproduction of Causal-JEPA, for an ICML 2026 reproducibility challenge', slug: 'causal-jepa-reproduction' },
+  { year: 2026, title: 'First-author paper on surgical phase recognition, IEEE ISBI', slug: 'aims-surgical-phase-detection' },
+  { year: 2026, title: 'H-cGQE, for the Global Industry Challenge, with Quantum Buddies', slug: 'h-cgqe-conditional-gqe' },
+  { year: 2025, title: 'First place in the healthcare track, Bradford Quantum Hackathon', slug: 'bradford-quantum-hackathon-2025' },
+  { year: 2025, title: 'Finalist, Lord Mayor’s Quantum Hackathon, City of London', slug: 'city-of-london-quantum-hackathon' },
+  { year: 2025, title: 'First prize among virtual participants, Quantum Rings challenge, YQuantum', slug: 'yquantum-2025-yale' },
+  { year: 2024, title: 'Dalton Mills in VR, with HELIX and the Congruence Engine', slug: 'dalton-mills-vr-reconstruction' },
+  { year: 2024, title: 'Preprint on pothole detection', slug: 'pothole-detection-arxiv' },
+  { year: 2022, title: 'First preprint, on Hopfield networks', slug: 'hopfield-networks-and-tsp' },
 ];
-
-export const EDUCATION = [
-  {
-    years: '2023–2024',
-    title: 'MSc Advanced Computer Science (Artificial Intelligence)',
-    org: 'University of Leeds',
-    note: 'Completed. Self-reported dates.',
-  },
-];
-
-export const RESEARCH_INTERESTS = [
-  'Sparse-label surgical phase detection',
-  'Surgical video prediction',
-  'Image-based 3D reconstruction',
-  'Hybrid quantum–classical algorithms',
-];
-
-export const ACADEMIC_PROFILES = {
-  orcid: 'https://orcid.org/0009-0008-0480-9241',
-  dblp: null,
-  googleScholar: 'https://scholar.google.com/citations?user=fEb6N9sAAAAJ',
-  x: 'https://x.com/gyanateet',
-  linkedin: 'https://www.linkedin.com/in/gyanateet-dutta-386215192/',
-  github: 'https://github.com/Ryukijano',
-  huggingface: 'https://huggingface.co/Ryukijano',
-  wandb: 'https://wandb.ai/ryukijano',
-  ieee: 'https://doi.org/10.1109/isbi61048.2026.11515812',
-};
-
-export const ACADEMIC_BIO = {
-  name: 'Gyanateet Dutta',
-  role: 'Research technician · University of Leeds',
-  statement:
-    'I’m interested in what models learn from surgical video when only some frames are labelled, and whether that helps with phase recognition or predicting what comes next. In quantum computing, I want to know whether learned models can design circuits worth running for molecular simulation.',
-};
-
-export const HOME_BIO = {
-  name: 'Gyanateet “Yana” Dutta',
-  statement:
-    'That’s me at the beige PC. Games and graphics got me into computers, and I never got out. I keep coming back to video: whether a model can recognise the phase of an operation, or guess what comes next. The hands-on side stays: CUDA, simulation and quantum circuits.',
-  // The words in the statement that open the long version.
-  story: { text: 'That’s me at the beige PC', href: '/notes/beige-pc' },
-};

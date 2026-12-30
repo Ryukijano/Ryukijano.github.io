@@ -1,0 +1,1 @@
+A Hopfield network always rolls downhill, towards a state of lower energy. Write the length of a route into that energy and, with luck, rolling downhill means a shorter route. I wrote this preprint as an undergraduate in 2022, trying a plain Hopfield network and then one with simulated annealing, which lets it climb back out of a bad route.

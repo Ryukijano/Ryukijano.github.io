@@ -1,0 +1,1 @@
+Nothing in a single photograph says what the back of the object looks like. Multi-view diffusion settles that first: one prompt or photograph in, the same object from four sides out. This is my copy of the demo from Hugging Face's Machine Learning for 3D course. It is offline for now, because it pins a version of PyTorch that Hugging Face's shared GPUs no longer support.

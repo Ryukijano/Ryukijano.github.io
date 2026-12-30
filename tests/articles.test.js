@@ -1,3 +1,4 @@
+import { OPTIC_FOR } from '../src/data/optics.js';
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -8,6 +9,7 @@ import { allProjects, projectFigures } from '../src/data/portfolio.js';
 
 const DIST = resolve(import.meta.dirname, '..', 'dist');
 const files = readdirSync(CONTENT).filter((f) => f.endsWith('.md'));
+const shortFiles = readdirSync(join(CONTENT, 'short')).filter((f) => f.endsWith('.md'));
 const noteFiles = readdirSync(NOTES_DIR).filter((f) => f.endsWith('.md'));
 const bySlug = Object.fromEntries(allProjects().map((p) => [p.slug, p]));
 
@@ -24,11 +26,25 @@ describe('long-form case studies', () => {
     expect(project, slug).toBeTruthy();
     const article = compileArticle(readFileSync(join(CONTENT, file), 'utf8'));
     const plates = projectFigures(project);
-    for (const n of article.figures) {
+    for (const n of article.figures.filter(Boolean)) {
       expect(n, `${slug}: figure ${n}`).toBeGreaterThanOrEqual(1);
       expect(n, `${slug}: figure ${n}`).toBeLessThanOrEqual(plates.length);
     }
     expect(new Set(article.figures).size, `${slug}: a figure placed twice`).toBe(article.figures.length);
+    // Figure 0 is an optic. It is placed where there is one, and only there.
+    expect(article.figures.includes(0), `${slug}: optic`).toBe(slug in OPTIC_FOR);
+  });
+
+  it('every project has its words: a write-up, or a short text of its own, and never both', () => {
+    expect([...files, ...shortFiles].map((f) => f.slice(0, -3)).sort()).toEqual(Object.keys(bySlug).sort());
+  });
+
+  it.each(shortFiles)('%s is on its page without a script, and is sent to a reader who navigates', (file) => {
+    const slug = file.slice(0, -3);
+    const article = compileArticle(readFileSync(join(CONTENT, 'short', file), 'utf8'));
+    expect(article.words).toBeGreaterThan(30);
+    expect(readFileSync(join(DIST, 'work', `${slug}.html`), 'utf8')).toContain(article.chunks[0]);
+    expect(JSON.parse(readFileSync(join(DIST, 'content', `${slug}.json`), 'utf8')).chunks).toEqual(article.chunks);
   });
 
   it.each(files)('%s is a write-up, not a blurb', (file) => {
@@ -38,6 +54,14 @@ describe('long-form case studies', () => {
     expect((html.match(/<h2>/g) || []).length).toBeGreaterThanOrEqual(3);
     // No drafting leftovers.
     expect(html).not.toMatch(/TODO|TK|lorem/i);
+  });
+
+  it('sets quotes, units and raised figures, and leaves code alone', () => {
+    const [html] = compileArticle("It's \"fine\" at 4 MB and 2⁻¹², says `don't \"4 MB\"`. H₂'s (p = 0.4).").chunks;
+    expect(compileArticle('44 mm, then 1.07 × 10⁻⁶ hartree').chunks[0]).toContain('44\u00a0mm, then 1.07\u00a0×\u00a010<sup>−6</sup>\u00a0hartree');
+    expect(html).toContain('It’s “fine” at 4\u00a0MB and 2<sup>−12</sup>');
+    expect(html).toContain('don&#39;t &quot;4 MB&quot;');
+    expect(html).toContain('H<sub>2</sub>’s (p\u00a0=\u00a00.4)');
   });
 
   it.each(ARTICLES)('%s is prerendered into its page, with a JSON copy for navigation', (slug) => {
@@ -54,17 +78,15 @@ describe('notes', () => {
     expect([...NOTE_ARTICLES].sort()).toEqual(noteFiles.map((f) => f.slice(0, -3)).sort());
   });
 
-  it('every note on disk has its title, date and scope line, and nothing else does', () => {
+  it('every note on disk has its title and date, and nothing else does', () => {
     // A note without data has no route; data without a note is a page with
     // no text.
     expect(NOTES.map((n) => n.slug).sort()).toEqual([...NOTE_ARTICLES].sort());
     for (const note of NOTES) {
-      for (const field of ['title', 'standfirst', 'kicker', 'date', 'scope']) {
+      for (const field of ['title', 'standfirst', 'date']) {
         expect(note[field], `${note.slug}: ${field}`).toBeTruthy();
       }
-      expect(Number.isInteger(note.number), `${note.slug}: number`).toBe(true);
     }
-    expect(new Set(NOTES.map((n) => n.number)).size, 'two notes share a number').toBe(NOTES.length);
   });
 
   it('no note slug is also a project slug', () => {
@@ -84,7 +106,6 @@ describe('notes', () => {
     expect(page).toContain(`id="note-${slug}"`);
     expect(page).toContain(`href="/content/notes/${slug}.json"`);
     expect(page).toMatch(/class="note__body article"[\s\S]*?<p>/);
-    expect(page).toMatch(/class="pi-label">Scope · /);
     expect(existsSync(join(DIST, 'content', 'notes', `${slug}.json`))).toBe(true);
   });
 });

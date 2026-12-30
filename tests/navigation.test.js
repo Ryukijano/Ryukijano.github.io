@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { normalizePath, resolveRoute } from '../src/lib/navigation.js';
+import { routeMeta } from '../src/lib/routeMeta.js';
 import { allProjects } from '../src/data/portfolio.js';
 import { NOTES } from '../src/data/notes.js';
 
@@ -18,6 +19,7 @@ describe('normalizePath', () => {
     expect(normalizePath('/index.html')).toBe('/');
     expect(normalizePath('/work/index.html')).toBe('/work');
     expect(normalizePath('/figures.html')).toBe('/figures');
+    expect(normalizePath('/studio.html')).toBe('/studio');
     expect(normalizePath('/404.html')).toBe('/404');
   });
 
@@ -44,8 +46,29 @@ describe('resolveRoute', () => {
     }
   });
 
+  it('sends the two pages that have gone to the work, and nothing deeper', () => {
+    for (const gone of ['/figures', '/figures.html', '/studio', '/studio/', '/studio.html']) {
+      expect(resolveRoute(gone), gone).toEqual({ kind: 'work' });
+      expect(routeMeta(gone).canonical, gone).toBe('/work');
+    }
+    // No drawing ever had an address on the live site, so there is none to keep.
+    expect(resolveRoute('/studio/quantum-walk')).toEqual({ kind: 'unknown' });
+  });
+
+  it('opens the old profile pages as the work page, filtered', () => {
+    expect(resolveRoute('/persona/ryukijano')).toEqual({ kind: 'work', subject: 'graphics' });
+    expect(resolveRoute('/persona/yana')).toEqual({ kind: 'work', subject: 'ai' });
+    expect(resolveRoute('/persona/gyanateet')).toEqual({ kind: 'work', subject: 'ai' });
+    expect(resolveRoute('/persona/ryoushi')).toEqual({ kind: 'work', subject: 'quantum' });
+    expect(resolveRoute('/persona/nobody')).toEqual({ kind: 'unknown' });
+    expect(resolveRoute('/academic')).toEqual({ kind: 'research' });
+  });
+
   it('still 404s a slug that never existed', () => {
     const route = resolveRoute('/work/not-a-project.html');
     expect(route.slug).toBe('not-a-project');
+    for (const lost of ['/work/not-a-project', '/notes/not-a-note', '/nowhere']) {
+      expect(routeMeta(lost), lost).toMatchObject({ title: 'Not found · Gyanateet Dutta', canonical: null, noindex: true });
+    }
   });
 });

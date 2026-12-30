@@ -1,0 +1,1 @@
+Everyone who learns quantum computing ends up with a folder like this one. Mine is in Qiskit, and covers the textbook algorithms, variational methods and a little quantum machine learning. I still go back to it when I want to see a circuit rather than think about one.

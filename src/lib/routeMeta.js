@@ -1,6 +1,6 @@
+import { ACADEMIC_BIO, TAGLINE } from '../data/bio';
 import { NOTES, findNote } from '../data/notes';
-import { DATA, PERSONA_BY_SLUG, allProjects, projectLane, projectYear } from '../data/portfolio';
-import { ACADEMIC_BIO } from '../data/publications';
+import { DATA, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, projectSubject, projectYear } from '../data/portfolio';
 import { resolveRoute } from './navigation';
 
 export const SITE_NAME = 'Gyanateet Dutta';
@@ -8,9 +8,6 @@ export const ORIGIN = 'https://ryukijano.github.io';
 export const OG_IMAGE = '/assets/images/og-plate.jpg';
 export const OG_IMAGE_ALT =
   'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.';
-
-const HOME_DESCRIPTION =
-  'Games and graphics got Gyanateet Dutta into computers. He keeps coming back to surgical video, CUDA, simulation, and quantum circuits.';
 
 /** Trim to a length social cards and search results will actually show. */
 function clamp(text, max = 200) {
@@ -30,43 +27,61 @@ export function routeMeta(pathname) {
   const route = resolveRoute(pathname);
 
   switch (route.kind) {
-    case 'work':
+    case 'work': {
+      const subject = SUBJECTS.find(({ id }) => id === route.subject);
       return {
-        title: `Work · ${SITE_NAME}`,
-        description:
-          'Selected projects by Gyanateet Dutta in graphics and systems, surgical computer vision, and quantum algorithms.',
+        title: `${subject ? subject.label : 'Work'} · ${SITE_NAME}`,
+        description: subject
+          ? clamp(DATA[subject.id].desc)
+          : 'Papers, software, reproductions and hackathon entries by Gyanateet Dutta, in AI and robotics, graphics and systems, and quantum computing.',
+        // The filtered pages are old addresses, so they defer to the whole list.
         canonical: '/work',
       };
+    }
 
-    case 'academic':
+    case 'research':
       return {
-        title: `Academic · ${SITE_NAME}`,
+        title: `Research · ${SITE_NAME}`,
         description: clamp(ACADEMIC_BIO.statement),
-        canonical: '/academic',
+        canonical: '/research',
+      };
+
+    case 'playground':
+      return {
+        title: `Playground · ${SITE_NAME}`,
+        description:
+          'Three things to poke at in the browser: a quantum error-correcting code, a wave breaking into a shock, and a travelling-salesman route.',
+        canonical: '/playground',
+      };
+
+    case 'writing':
+      return {
+        title: `Writing · ${SITE_NAME}`,
+        description: 'Articles and project write-ups by Gyanateet Dutta on robot learning, world models, GPU computing and quantum circuits.',
+        canonical: '/writing',
+      };
+
+    case 'about':
+      return {
+        title: `About · ${SITE_NAME}`,
+        description: 'About Gyanateet Dutta: a researcher and engineer who came to computing through games, what comes next, and where else to find the work.',
+        canonical: '/about',
       };
 
     case 'tools':
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'Tools an agent on this site can clone and run, including fframes, Dmitriy Kovalenko’s Rust video framework.',
+          'Open-source software by Gyanateet Dutta, and other people’s video tools worth knowing.',
         canonical: '/tools',
-      };
-
-    case 'figures':
-      return {
-        title: `Pinned figures · ${SITE_NAME}`,
-        description:
-          'Six case-study figures pinned to the sheet with their captions and scopes, plus three redrawn studies.',
-        canonical: '/figures',
       };
 
     case 'case-study': {
       const project = allProjects().find((p) => p.slug === route.slug);
       if (!project) return notFoundMeta(pathname);
       const year = projectYear(project);
-      const lane = projectLane(project);
-      const prefix = [year, lane].filter(Boolean).join(' · ');
+      const subject = projectSubject(project);
+      const prefix = [year, subject].filter(Boolean).join(' · ');
       return {
         title: `${project.title} · ${SITE_NAME}`,
         description: clamp(prefix ? `${prefix}. ${project.desc}` : project.desc),
@@ -84,25 +99,8 @@ export function routeMeta(pathname) {
       };
     }
 
-    case 'persona': {
-      const data = DATA[route.persona];
-      if (!data) return notFoundMeta(pathname);
-      // Both /persona/yana and /persona/gyanateet resolve to the same person.
-      // LANES uses 'yana', so that is the canonical URL and the alias points
-      // at it rather than competing with it for indexing.
-      const canonicalSlug =
-        Object.entries(PERSONA_BY_SLUG).find(
-          ([slug, id]) => id === route.persona && slug === 'yana',
-        )?.[0] ?? route.slug;
-      return {
-        title: `${data.title} · ${SITE_NAME}`,
-        description: clamp(`${data.subtitle}. ${data.desc}`),
-        canonical: `/persona/${canonicalSlug}`,
-      };
-    }
-
     case 'home':
-      return { title: SITE_NAME, description: HOME_DESCRIPTION, canonical: '/' };
+      return { title: SITE_NAME, description: TAGLINE, canonical: '/' };
 
     default:
       return notFoundMeta(pathname);
@@ -112,7 +110,7 @@ export function routeMeta(pathname) {
 function notFoundMeta() {
   return {
     title: `Not found · ${SITE_NAME}`,
-    description: HOME_DESCRIPTION,
+    description: TAGLINE,
     canonical: null,
     noindex: true,
   };
@@ -126,10 +124,16 @@ export function allRoutes() {
   return [
     '/',
     '/work',
+    '/research',
+    '/playground',
+    '/writing',
+    '/about',
     '/tools',
-    '/figures',
+    // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
-    ...Object.keys(PERSONA_BY_SLUG).map((slug) => `/persona/${slug}`),
+    '/figures',
+    '/studio',
+    ...Object.keys(SUBJECT_BY_OLD_SLUG).map((slug) => `/persona/${slug}`),
     ...allProjects().map((project) => `/work/${project.slug}`),
     ...NOTES.map((note) => `/notes/${note.slug}`),
   ];

@@ -1,9 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { ARTICLES, NOTE_ARTICLES } from '../content/index.js';
 
 /**
- * Long-form text: case studies (src/content/<slug>.md) and notes
- * (src/content/notes/<slug>.md), compiled by scripts/articles.mjs. The prose
+ * The text of the pages: case studies (src/content/<slug>.md, or short/<slug>.md
+ * for a paragraph or two) and notes (src/content/notes/<slug>.md), compiled by scripts/articles.mjs. The prose
  * never enters the JS bundle:
  *
  * - at build time the prerender passes every compiled text through this
@@ -16,10 +15,10 @@ import { ARTICLES, NOTE_ARTICLES } from '../content/index.js';
  */
 export const ArticleContext = createContext(null);
 
-/** Which slugs have text, and where the prerender puts it. scripts/prerender.mjs reads this too. */
+/** Where the prerender puts each text. scripts/prerender.mjs reads this too. */
 export const LONG_FORM = {
-  work: { slugs: ARTICLES, id: (slug) => `article-${slug}`, json: (slug) => `/content/${slug}.json` },
-  notes: { slugs: NOTE_ARTICLES, id: (slug) => `note-${slug}`, json: (slug) => `/content/notes/${slug}.json` },
+  work: { id: (slug) => `article-${slug}`, json: (slug) => `/content/${slug}.json` },
+  notes: { id: (slug) => `note-${slug}`, json: (slug) => `/content/notes/${slug}.json` },
 };
 
 const cache = new Map();
@@ -37,11 +36,11 @@ function fromPage(id, url) {
   }
 }
 
-/** The compiled text: an object, null (none), or undefined (loading). */
+/** The compiled text: an object, null (no such page, or it would not come), or undefined (loading). */
 function useLongForm(kind, slug) {
-  const { slugs, id, json } = LONG_FORM[kind];
+  const { id, json } = LONG_FORM[kind];
   const built = useContext(ArticleContext)?.[kind];
-  const has = Boolean(slug) && slugs.includes(slug);
+  const has = Boolean(slug);
   const url = has ? json(slug) : null;
   const [article, setArticle] = useState(() =>
     has ? (built?.[slug] ?? cache.get(url) ?? fromPage(id(slug), url)) : null,

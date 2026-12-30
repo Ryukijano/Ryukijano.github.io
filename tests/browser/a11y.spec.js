@@ -1,10 +1,9 @@
 /**
  * axe-core on each distinct page type.
  *
- * Types, not all 28 routes: the 21 case studies are one component rendering
- * one data shape, so auditing them all costs three times the runtime for no
- * extra signal. Both viewport projects run, because above and below 899px the
- * home page exposes genuinely different link sets.
+ * Types, not every route: the case studies are one component rendering one data
+ * shape, so auditing them all costs five times the runtime for no extra signal. Both viewport projects run, because the
+ * layout changes at 899px.
  *
  * WCAG 2.1 A + AA only. Not `best-practice`, whose `region` and
  * `landmark-one-main` opinions argue with a hand-built print layout and
@@ -12,16 +11,21 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { settle } from './live.js';
 
 const PAGES = [
   ['home', '/'],
   ['work catalogue', '/work'],
   ['case study', '/work/aims-surgical-phase-detection'],
-  ['gallery', '/figures'],
+  ['case study with a live figure', '/work/city-of-london-quantum-hackathon'],
+  ['case study with recordings', '/work/pothole-detection-arxiv'],
+  ['tools', '/tools'],
   ['note', '/notes/beige-pc'],
-  ['academic', '/academic'],
-  ['persona (film)', '/persona/yana'],
-  ['persona (lattice)', '/persona/ryoushi'],
+  ['research', '/research'],
+  ['playground', '/playground'],
+  ['writing', '/writing'],
+  ['about', '/about'],
+  ['old profile address', '/persona/ryoushi'],
   ['not found', '/nope'],
 ];
 
@@ -40,25 +44,26 @@ for (const [name, path] of PAGES) {
   test(`${name} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(TAGS)
-      // Contrast is audited separately: the atmosphere layer overlaps every
-      // text node, and axe cannot resolve a background it sees through.
+      // Contrast is audited separately: the light lies behind the text,
+      // and axe cannot resolve a background it sees through.
       .disableRules(['color-contrast'])
       .analyze();
 
     expect(violations, `\n${report(violations)}`).toEqual([]);
   });
 
-  test(`${name} passes contrast with the atmosphere lifted`, async ({ page }) => {
+  test(`${name} passes contrast with the light off`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
     // Without this axe returns `incomplete` -- not a pass, not a failure --
-    // for essentially all body text, because .atmo composites over it.
-    await page.addStyleTag({ content: '.atmo, .folio__sheet-grain { display: none !important }' });
+    // for essentially all body text, because of the light. lamp.spec.js and
+    // bloom.spec.js measure text on it.
+    await page.addStyleTag({ content: '.lamp, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -72,8 +77,8 @@ for (const [name, path] of PAGES) {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: '.atmo, .folio__sheet-grain { display: none !important }' });
+    await settle(page);
+    await page.addStyleTag({ content: '.lamp, .bloom { display: none !important }' });
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
@@ -98,7 +103,7 @@ test('lists keep their list semantics', async ({ page }) => {
   // Tailwind's preflight sets `list-style: none` on every ul, which drops the
   // `list` role in Safari/VoiceOver -- so a reader cannot tell where the
   // publication list starts or how long it is. role="list" restores it.
-  for (const path of ['/work', '/academic', '/persona/ryoushi']) {
+  for (const path of ['/', '/work', '/research', '/writing', '/playground', '/tools']) {
     await page.goto(path);
     const uls = await page.locator('ul').count();
     const roled = await page.locator('ul[role="list"]').count();

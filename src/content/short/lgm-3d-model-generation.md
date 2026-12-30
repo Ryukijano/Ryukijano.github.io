@@ -1,0 +1,1 @@
+One photograph goes in and a cloud of 3D Gaussians comes out, which you can then orbit. LGM, the Large Multi-View Gaussian Model, gets there by imagining the object from several sides first. I hosted a copy of the whole pipeline, from Hugging Face's Machine Learning for 3D course. The demo page is no longer public, but the pipeline is still on the Hub.

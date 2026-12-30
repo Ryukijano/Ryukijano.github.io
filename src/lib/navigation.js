@@ -1,4 +1,9 @@
-import { PERSONA_BY_SLUG } from '../data/portfolio';
+import { SUBJECT_BY_OLD_SLUG } from '../data/portfolio';
+
+const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools'];
+
+/** Pages that have gone, and where each address leads now. */
+const MOVED = { '/academic': 'research', '/figures': 'work', '/studio': 'work' };
 
 export function normalizePath(pathname) {
   if (!pathname) return '/';
@@ -16,10 +21,8 @@ export function normalizePath(pathname) {
 export function resolveRoute(pathname) {
   const path = normalizePath(pathname);
   if (path === '/') return { kind: 'home' };
-  if (path === '/academic') return { kind: 'academic' };
-  if (path === '/work') return { kind: 'work' };
-  if (path === '/tools') return { kind: 'tools' };
-  if (path === '/figures') return { kind: 'figures' };
+  if (Object.hasOwn(MOVED, path)) return { kind: MOVED[path] };
+  if (PAGES.includes(path.slice(1))) return { kind: path.slice(1) };
   if (path.startsWith('/work/')) {
     const slug = path.split('/')[2] || '';
     return { kind: 'case-study', slug };
@@ -30,14 +33,19 @@ export function resolveRoute(pathname) {
   }
   if (path.startsWith('/persona/')) {
     const slug = path.split('/')[2] || '';
-    return { kind: 'persona', slug, persona: PERSONA_BY_SLUG[slug] ?? null };
+    const subject = SUBJECT_BY_OLD_SLUG[slug];
+    // The three profile pages are now the work page with a filter on.
+    return subject ? { kind: 'work', subject } : { kind: 'unknown' };
   }
   return { kind: 'unknown' };
 }
 
 export function navigate(to) {
-  const next = normalizePath(to);
-  if (normalizePath(window.location.pathname) === next) return;
+  const [pathname, search] = to.split('?');
+  const next = normalizePath(pathname) + (search ? `?${search}` : '');
+  if (normalizePath(window.location.pathname) + window.location.search === next) return;
+  // Leave a mark on the page being left, so Back returns to the same place.
+  window.history.replaceState({ y: window.scrollY }, '');
   window.history.pushState({}, '', next);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }

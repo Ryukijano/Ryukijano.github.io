@@ -73,12 +73,11 @@ describe('palette', () => {
 });
 
 describe('type scale', () => {
-  // --step--2 is deliberately OFF the scale: 1.25 below --step--1 would be
-  // 0.68rem (10.88px), and this step carries tracked uppercase mono labels
-  // (.cartouche, .scope__label, .catalog__lane, .folio__chip) where that is
-  // too small to read. It is held at 0.72rem as a legibility floor.
+  // --step--1 is the floor. A step below it once carried tracked capitals;
+  // labels are sentences now, and nothing on a page is smaller than 13px.
   const scaled = ['--step--1', '--step-0', '--step-1', '--step-2',
-                  '--step-3', '--step-4', '--step-5'];
+                  '--step-3', '--step-4', '--step-5', '--step-6',
+                  '--step-7', '--step-8'];
 
   it('is a clean 1.25 from --step--1 upward', () => {
     // +/- 0.02, because the tokens are rounded to sensible rem values rather
@@ -91,11 +90,18 @@ describe('type scale', () => {
     }
   });
 
-  it('holds --step--2 above the scale as a legibility floor', () => {
-    const smallest = parseFloat(customProperty('step--2'));
-    const next = parseFloat(customProperty('step--1'));
-    expect(smallest).toBeGreaterThan(next / 1.25); // above where 1.25 would put it
-    expect(smallest * 16).toBeGreaterThanOrEqual(11); // and readable at 11px+
+  it('has nothing under 13px, and sets no label in capitals', () => {
+    expect(parseFloat(customProperty('step--1')) * 16).toBeGreaterThanOrEqual(13);
+    expect(css).not.toContain('--step--2');
+    expect(css).not.toMatch(/text-transform:\s*uppercase/);
+    const sizes = [...css.matchAll(/font-size:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(13);
+  });
+
+  it('keeps the body of a page to a heading, a title, a text and a small size', () => {
+    // Display sizes are for the opening of a page: its name, or the owner's.
+    const display = [...css.matchAll(/([^{}]+)\{[^{}]*font-size:[^;]*--step-([5-9]|10)\)/g)].map((m) => m[1].trim().split(/\s+/).at(-1));
+    expect([...new Set(display)].sort()).toEqual(['.head__title', '.hero__name']);
   });
 
   it('reads text at 17px, so the scale is anchored where the body is', () => {
@@ -104,81 +110,16 @@ describe('type scale', () => {
 });
 
 describe('measures', () => {
-  it('the reading column is narrower than the sheet', () => {
-    // The lede used to be capped at 62ch inside a 40rem sheet the body copy
-    // filled, so the introduction was narrower than what it introduced.
+  it('the column of a project is narrower than a paragraph on a full-width page, and that is narrower than the page', () => {
     const read = parseFloat(customProperty('measure-read'));
-    const sheet = parseFloat(customProperty('measure'));
-    const wide = parseFloat(customProperty('measure-wide'));
-    expect(read).toBeLessThan(sheet);
-    expect(sheet).toBeLessThan(wide);
+    const longest = parseFloat(customProperty('measure'));
+    const page = parseFloat(customProperty('nav-measure'));
+    expect(read).toBeLessThan(longest);
+    expect(longest).toBeLessThan(page);
   });
 
-  it('the nav reads the page measure rather than a fixed width', () => {
-    // Otherwise the bar's edge drifts away from the kento mark that declares
-    // where the sheet ends -- it was 256px out.
-    expect(css).toMatch(/\.site-nav__bar\s*\{[^}]*max-width:\s*var\(--page-measure\)/);
-  });
-});
-
-/*
- * `sizes` is a description of the layout, so every number in it is a claim
- * about the stylesheet. A claim that drifts does not throw -- it just makes
- * the browser pick a tier for a layout that does not exist, over-fetching or,
- * worse, under-fetching and shipping a soft plate. These four assertions are
- * the only thing keeping the two files honest.
- */
-describe('the sizes attribute describes the stylesheet', () => {
-  it('reserves the same height for everything that is not the plate', async () => {
-    const { PLATE_HEIGHT_BUDGET_REM } = await import('../src/data/plate.js');
-    const inCss = Number(css.match(/calc\(\(100dvh - (\d+(?:\.\d+)?)rem\)/)[1]);
-    expect(inCss).toBe(PLATE_HEIGHT_BUDGET_REM);
-  });
-
-  it('switches from hung to stacked at the same two breakpoints', async () => {
-    const { PLATE_MIN_WIDTH_PX, PLATE_MIN_HEIGHT_PX } = await import('../src/data/plate.js');
-    // The stacked query is a max-*, `sizes` a min-*, so they meet at n and n-1.
-    const query = css.match(
-      /@media \(max-width: (\d+)px\), \(max-height: (\d+)px\) \{/,
-    );
-    expect(query, 'the stacked breakpoint query moved or changed shape').toBeTruthy();
-    expect(Number(query[1])).toBe(PLATE_MIN_WIDTH_PX - 1);
-    expect(Number(query[2])).toBe(PLATE_MIN_HEIGHT_PX - 1);
-  });
-
-  it('derives its multiplier from the plate ratio the sheet is drawn at', async () => {
-    // A recrop changes .folio__sheet's aspect-ratio. If `sizes` kept a literal
-    // 1.8162 the height branch would quietly describe the old crop.
-    const { PLATE_ASPECT, PLATE } = await import('../src/data/plate.js');
-    const inCss = css.match(/\.folio__sheet\s*\{[^}]*aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/);
-    expect(inCss, 'the sheet lost its aspect-ratio').toBeTruthy();
-    expect([Number(inCss[1]), Number(inCss[2])]).toEqual(PLATE_ASPECT);
-
-    const ratio = PLATE_ASPECT[0] / PLATE_ASPECT[1];
-    const claimed = Number(
-      PLATE.sources[0].sizes.match(/100vh - \d+rem\) \* (\d+\.\d+)/)[1],
-    );
-    expect(claimed).toBeCloseTo(ratio, 3);
-    // And the src fallback is a crop of the same plate, within rounding.
-    expect(PLATE.width / PLATE.height).toBeCloseTo(ratio, 2);
-  });
-
-  it('is parseable by the narrowest source-size parser', async () => {
-    // One bad source-size invalidates the whole attribute and the browser
-    // falls back to 100vw. A media condition may not contain a comma, `or` is
-    // Safari 16.4+, and a top-level min() is not a <source-size-value>.
-    const { PLATE } = await import('../src/data/plate.js');
-    for (const { sizes } of PLATE.sources) {
-      const branches = sizes.split(/,\s*/);
-      expect(branches.length).toBeGreaterThan(1);
-      for (const branch of branches) {
-        expect(branch, `\`or\` is not universally parseable: ${branch}`).not.toMatch(/\bor\b/);
-        expect(branch, `min() is not a source-size value: ${branch}`).not.toMatch(/^\s*min\(/);
-      }
-      // The last branch is the default, so it carries no media condition.
-      expect(branches.at(-1)).not.toMatch(/[()]\s*calc/);
-      expect(branches.at(-1).trim()).toMatch(/^calc\(/);
-    }
+  it('the nav keeps one width, so its links do not jump between routes', () => {
+    expect(css).toMatch(/\.site-nav__bar\s*\{[^}]*max-width:\s*var\(--nav-measure\)/);
   });
 });
 
@@ -202,12 +143,10 @@ describe('non-negotiables', () => {
     expect(alpha).toBe(0.18);
   });
 
-  it('keeps the atmosphere under the text layer', () => {
-    // Grain is fibre in the paper; ink prints on top of the fibre.
-    const atmo = css.match(/\.atmo\s*\{([^}]*)\}/)[1];
-    const body = css.match(/\.print__body\s*\{([^}]*)\}/)[1];
-    const z = (block) => Number(block.match(/z-index:\s*(-?\d+)/)?.[1] ?? 0);
-    expect(z(atmo)).toBeLessThan(z(body));
+  it('keeps the light under the text', () => {
+    const z = (name) => Number(css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))[1].match(/z-index:\s*(-?\d+)/)?.[1] ?? 0);
+    expect(z('lamp')).toBeLessThan(0);
+    expect(z('print__body')).toBeGreaterThan(z('lamp'));
   });
 
   it('spends the accent only on the scope convention and on interaction', () => {
@@ -222,7 +161,7 @@ describe('non-negotiables', () => {
       ),
     );
 
-    const CONVENTION = /^\.(scope__label|folio__mark)$/;
+    const CONVENTION = /^\.scope__label$/;
     const INTERACTION = /(:focus-visible|:hover|\.is-active|\.is-on|::selection)/;
 
     const stray = [...selectors].filter(
@@ -232,78 +171,9 @@ describe('non-negotiables', () => {
   });
 });
 
-describe('interior atmosphere', () => {
-  it('lays wash, fibre, motif and grain in that order, under the text', async () => {
-    // Siblings without z-index paint in DOM order, so the component's order
-    // IS the z-order. Fibre sits under the motif and the grain; .atmo stays
-    // under .print__body (asserted above), so all four stay under the ink.
-    const { readFileSync } = await import('node:fs');
-    const jsx = readFileSync(new URL('../src/components/Atmosphere.jsx', import.meta.url), 'utf8');
-    const order = ['atmo__wash', 'atmo__fibre', 'atmo__engraving', 'atmo__grain'].map((c) =>
-      jsx.indexOf(c),
-    );
-    // The wash is conditional (variant !== 'film') but still first when drawn.
-    const drawn = order.filter((i) => i !== -1);
-    expect(drawn.length).toBeGreaterThanOrEqual(3); // fibre, engraving, grain always
-    expect([...drawn].sort((a, b) => a - b)).toEqual(drawn);
-    expect(jsx).toMatch(/aria-hidden="true"/); // decorative, never in the tree
-  });
-
-  it('keeps the fibre clipped out of the sheet, so contrast cannot regress', () => {
-    // A fibre core under a glyph moved muted ink from 5.02 to 4.55:1 at the
-    // worst pixel. The evenodd clip on --page-measure is what holds the
-    // guarantee; Work (58rem) clips wider through the same variable.
-    const fibre = css.match(/\.atmo__fibre\s*\{([^}]*)\}/s)?.[1];
-    expect(fibre, '.atmo__fibre is missing').toBeTruthy();
-    expect(fibre).toMatch(/clip-path:\s*polygon\(\s*evenodd/);
-    expect(fibre).toMatch(/var\(--sheet-l\)/);
-    expect(fibre).toMatch(/var\(--sheet-r\)/);
-    expect(fibre).toMatch(/--sheet-l:\s*calc\(50% - var\(--page-measure\) \/ 2\)/);
-    expect(fibre).toMatch(/--sheet-r:\s*calc\(50% \+ var\(--page-measure\) \/ 2\)/);
-  });
-
-  it('clips the engraving out of the sheet with the same polygon as the fibre', () => {
-    // The engraving is fixed to the viewport, so its polygon is measured from
-    // its own right edge; a percentage of its box would clip it to the wrong place.
-    const engraving = css.match(/^\.atmo__engraving\s*\{([^}]*)\}/m)?.[1];
-    expect(engraving, '.atmo__engraving has no base rule').toBeTruthy();
-    expect(engraving).toMatch(/clip-path:\s*polygon\(\s*evenodd/);
-    expect(engraving).toMatch(/--sheet-l:\s*calc\(100% - 50vw - var\(--page-measure\) \/ 2\)/);
-    expect(engraving).toMatch(/--sheet-r:\s*calc\(100% - 50vw \+ var\(--page-measure\) \/ 2\)/);
-  });
-
-  it('prints fibre and motifs in the stock ink only, with no new colour', () => {
-    const fibre = css.match(/\.atmo__fibre\s*\{([^}]*)\}/s)[1];
-    expect(fibre).toMatch(/background:\s*var\(--color-ink\)/);
-    expect(fibre).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(fibre).not.toMatch(/--color-(?!ink\b)/);
-    for (const motif of ['film', 'lattice']) {
-      const rule = css.match(
-        new RegExp(`\\.atmo\\[data-motif='${motif}'\\][^{]*\\{([^}]*)\\}`, 's'),
-      )?.[1];
-      expect(rule, `the ${motif} motif rule is missing`).toBeTruthy();
-      // Mask swap only: the box, ink and opacity stay on .atmo__engraving.
-      expect(rule).toMatch(/mask-image:/);
-      expect(rule).not.toMatch(/background|opacity|width|height/i);
-    }
-  });
-
-  it('gives the lattice slightly less weight on the dark stock', () => {
-    // Hatched Z faces carry more ink per pixel than the line motifs.
-    const dark = css.match(
-      /html\[data-theme='dark'\] \.atmo\[data-motif='lattice'\][^{]*\{([^}]*)\}/s,
-    )?.[1];
-    expect(dark, 'the lattice dark-stock rule is missing').toBeTruthy();
-    const opacity = Number(dark.match(/opacity:\s*([\d.]+)/)?.[1]);
-    expect(opacity).toBeLessThan(0.12);
-    expect(opacity).toBeGreaterThan(0.07);
-  });
-
-  it('hides fibre and motif below 900px, where there is no margin', () => {
-    const query = css.match(/@media \(max-width: 899px\)\s*\{([\s\S]*?)\n\}/)?.[1];
-    expect(query, 'the 899px hide rule moved').toBeTruthy();
-    expect(query).toMatch(/\.atmo__engraving/);
-    expect(query).toMatch(/\.atmo__fibre/);
-    expect(query).toMatch(/display:\s*none/);
+describe('the paper', () => {
+  it('is plain: no fibre, grain or engraving is drawn on it', () => {
+    expect(css).not.toMatch(/fibre|feTurbulence|engraving\.svg|__grain/);
+    expect(css).not.toMatch(/\.atmo/);
   });
 });

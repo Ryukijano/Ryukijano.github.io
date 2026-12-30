@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Tailwind gives the reset and the theme. It is told not to read the source for
+   utilities, because it finds them in prose: every "table" and "shadow" in a
+   comment became a rule. The one in use is named here. */
+@import "tailwindcss" source(none);
+@source inline("whitespace-nowrap");
 
 /*
  * Self-hosted, same origin. Google Fonts cost two sequential round trips
@@ -70,12 +74,24 @@
   line-gap-override: 0%;
 }
 
+/* The same for the interface sans. Without it the phone nav wraps to a third
+   line until IBM Plex Sans arrives, and pushes the whole page down. The width is
+   the ratio of the two over the 8,000 characters the site sets in it. */
+@font-face {
+  font-family: 'Plex Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica Neue'), local('Roboto');
+  size-adjust: 100.46%;
+  ascent-override: 102.03%;
+  descent-override: 27.38%;
+  line-gap-override: 0%;
+}
+
 /*
  * Palette is specified by the print, not a default: washi paper, the wave's
  * Prussian/indigo ink, and the artist's vermilion seal. One accent only.
  */
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Plex Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4", "Source Serif Fallback", Palatino, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --color-washi: #f4f2ed;
@@ -86,11 +102,12 @@
   --color-rule: rgba(26, 35, 126, 0.18);
   --color-seal: #a8301b;
   --color-seal-bright: #c8452c;
+  /* The ground of an optic, on both stocks. Only light goes on it. */
+  --color-void: #000000;
 }
 
 /* 1.25 modular scale on a 17px body. */
 :root {
-  --step--2: 0.72rem;
   --step--1: 0.85rem;
   --step-0: 1.0625rem;
   --step-1: 1.33rem;
@@ -98,9 +115,12 @@
   --step-3: 2.07rem;
   --step-4: 2.6rem;
   --step-5: 3.24rem;
+  --step-6: 4.05rem;
+  --step-7: 5.06rem;
+  --step-8: 6.33rem;
   --measure: 40rem;
-  --measure-wide: 58rem;
-  /* The sheet is --measure; the column of running text is narrower. */
+  /* A project and a note are one column of running text, and everything in it
+     ends on the same edge. */
   --measure-read: 34rem;
   --hairline: 1px solid var(--color-rule);
 
@@ -112,9 +132,8 @@
   --space-5: 2.05rem;
   --space-6: 3.2rem;
 
-  /* The trim size of the current sheet. Each page sets this; the nav reads it
-     so the bar, the text column and the kento marks agree on one edge. */
-  --page-measure: var(--measure);
+  --nav-measure: 82rem;
+  --edge: max(1.5rem, calc((100vw - var(--nav-measure)) / 2 + 1.5rem));
 }
 
 html[data-theme='dark'] {
@@ -240,127 +259,52 @@ html[data-theme='dark'] {
   to { opacity: 1; }
 }
 
-/* --------------------------------------------------------- atmosphere */
+/* --------------------------------------------------------- lamp */
 
-.atmo {
+/* The light through the top of a page, or off the foot of its picture.
+   src/lib/lamp.js draws it. It belongs to the page and not the window, so it is
+   left behind on the way down. */
+.lamp {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 24rem;
   pointer-events: none;
-  /* Under the text layer (.print__body is z-index 1). Grain is fibre in the
-     sheet; ink is printed on top of the fibre, not under it. */
-  z-index: 0;
+  opacity: 0;
+  transition: opacity 1600ms ease-out;
 }
 
-/* The wash is light falling on the room, so it belongs to the viewport --
-   fixed, not absolute, or a 3000px page turns a page-edge vignette into an
-   arbitrary gradient down the scroll. */
-.atmo__wash {
-  position: fixed;
-  inset: -1px;
-  background:
-    radial-gradient(80% 40% at 50% -10%, color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 62%),
-    radial-gradient(150% 110% at 50% 118%, transparent 60%, color-mix(in srgb, var(--color-ink) 4%, transparent) 100%);
+.lamp--foot {
+  top: 100%;
+  height: 28rem;
 }
 
-.atmo__grain {
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  opacity: 0.055;
-  mix-blend-mode: soft-light;
+/* The last of it lies on the picture itself. */
+.lamp--over {
+  top: auto;
+  bottom: 0;
+  z-index: 1;
+  height: 2.5rem;
 }
 
-/* Kozo fibre: long bast strands formed into the sheet. Absolute, like the
-   grain, because it is the paper and scrolls with it; printed in the stock's
-   own ink at low alpha so the dark stock needs no second file. Two tile sizes
-   so the repeat never lines up across a long page.
-   Clipped out of the sheet's measure -- the edge the kento marks declare --
-   because a fibre core under a glyph drops muted ink from 5.02 to 4.55:1 at
-   the worst pixel. Below the measure there is no margin, so no fibre. */
-.atmo__fibre {
-  --sheet-l: calc(50% - var(--page-measure) / 2);
-  --sheet-r: calc(50% + var(--page-measure) / 2);
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(
-    evenodd,
-    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
-    var(--sheet-l) 0, var(--sheet-l) 100%, var(--sheet-r) 100%, var(--sheet-r) 0, var(--sheet-l) 0
-  );
-  background: var(--color-ink);
-  -webkit-mask:
-    url('/assets/kozo-fibre.svg') 0 0 / 640px 640px,
-    url('/assets/kozo-fibre.svg') 233px 151px / 448px 448px;
-  mask:
-    url('/assets/kozo-fibre.svg') 0 0 / 640px 640px,
-    url('/assets/kozo-fibre.svg') 233px 151px / 448px 448px;
-  opacity: 0.07;
+.lamp--round {
+  --out: max(-4.5rem, -1 * var(--edge));
+  top: -4.5rem;
+  left: var(--out);
+  width: calc(100% - 2 * var(--out));
+  height: calc(100% + 9rem);
 }
 
-html[data-theme='dark'] .atmo__fibre {
-  opacity: 0.065;
+.lamp[data-lit] {
+  opacity: 1;
 }
 
-.atmo__engraving,
-.folio::before {
-  position: fixed;
-  top: 5rem;
-  right: 0;
-  width: min(70vw, 52rem);
-  height: calc(100dvh - 5rem);
-  background: var(--color-ink);
-  -webkit-mask: url('/assets/wave-engraving.svg') center / contain no-repeat;
-  mask: url('/assets/wave-engraving.svg') center / contain no-repeat;
-  opacity: 0.075;
-  pointer-events: none;
-}
-
-/* Clipped out of the sheet with the fibre's polygon. The box is fixed to the
-   viewport, so the sheet's edges are measured from its right edge: 50vw is the
-   centre line, and --page-measure / 2 is half the sheet either side of it.
-   The folio wave (.folio::before) shares the box but has no sheet, so it is
-   not clipped. */
-.atmo__engraving {
-  --sheet-l: calc(100% - 50vw - var(--page-measure) / 2);
-  --sheet-r: calc(100% - 50vw + var(--page-measure) / 2);
-  width: min(29vw, 25rem);
-  clip-path: polygon(
-    evenodd,
-    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
-    var(--sheet-l) 0, var(--sheet-l) 100%, var(--sheet-r) 100%, var(--sheet-r) 0, var(--sheet-l) 0
-  );
-}
-
-/* One margin motif per lane, same box, same ink, same opacity. Ryukijano
-   keeps the wave; vision is a cut film strip, quantum a surface-code patch. */
-.atmo[data-motif='film'] .atmo__engraving {
-  -webkit-mask-image: url('/assets/film-strip.svg');
-  mask-image: url('/assets/film-strip.svg');
-}
-
-.atmo[data-motif='lattice'] .atmo__engraving {
-  -webkit-mask-image: url('/assets/surface-code.svg');
-  mask-image: url('/assets/surface-code.svg');
-}
-
-@media (max-width: 899px) {
-  .atmo__engraving,
-  .atmo__fibre {
+@media print {
+  .lamp {
     display: none;
   }
-}
-
-html[data-theme='dark'] .atmo__engraving,
-html[data-theme='dark'] .folio::before {
-  opacity: 0.12;
-}
-
-/* The lattice carries hatched faces, so more ink per pixel than the line
-   motifs; it sits slightly lower on the dark stock to match their weight. */
-html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
-  opacity: 0.1;
 }
 
 /* --------------------------------------------------------- site nav */
@@ -371,54 +315,55 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   z-index: 50;
   background: var(--color-washi);
   border-bottom: var(--hairline);
+  transition: background-color 200ms, border-color 200ms;
 }
 
-/* Home only: a washi veil so the plate reads through the bar. No blur. */
-.site-nav--veil {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: color-mix(in srgb, var(--color-washi) 72%, transparent);
-  isolation: isolate;
+html[data-top] .site-nav {
+  background: transparent;
+  border-color: transparent;
 }
 
-/* The block's width includes its paper margin, so inset the bar by the same
-   gutter: the last nav link then ends on the plate's edge, not 8px inside it. */
-.site-nav--veil .site-nav__bar {
-  padding-inline: var(--folio-gutter);
+/* The red cannot be read on every colour of the light. The line under it stays. */
+html[data-top] .site-nav a.is-active,
+html[data-top] .site-nav :is(a, button):hover {
+  color: var(--color-ink);
 }
 
 .site-nav__bar {
   margin: 0 auto;
   display: flex;
   height: 3rem;
-  /* Not a fixed 72rem: the bar's edge must land on the text column's edge,
-     where .print__body::after draws the kagi mark. */
-  max-width: var(--page-measure);
+  /* One width on every page, so the links do not jump between routes. */
+  max-width: var(--nav-measure);
   align-items: baseline;
   justify-content: space-between;
-  padding: 0.9rem 1.5rem 0;
+  padding: 0.25rem 1.5rem 0;
 }
 
 /* On the type scale, and baseline-aligned with the nav links rather than
    sitting 1.4px away from them in a different family. */
 .site-nav__wordmark {
   font-family: var(--font-serif);
-  font-size: var(--step-0);
+  font-size: var(--step-1);
   font-weight: 600;
   text-decoration: none;
+}
+
+.site-nav__wordmark .seal {
+  margin-left: 0.55rem;
 }
 
 .site-nav__links {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 1.35rem;
   font-family: var(--font-sans);
   font-size: var(--step--1);
 }
 
 .site-nav__links a {
+  padding: 0.25rem 0.3rem;
+  margin-inline: -0.3rem;
   text-decoration-line: underline;
   text-decoration-color: transparent;
 }
@@ -434,7 +379,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 
 .site-nav__theme {
   margin-left: 0.15rem;
-  padding: 0.1rem 0.25rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.4rem;
   background: transparent;
   border: var(--hairline);
   font-family: var(--font-sans);
@@ -447,581 +393,55 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   color: var(--color-seal);
 }
 
-@media (max-width: 420px) {
-  .site-nav:not(.site-nav--veil) .site-nav__bar {
-    height: auto;
-    min-height: 4.8rem;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0.15rem;
-    padding: 0.4rem 1.5rem 0.45rem;
+/* On a phone it is two rows, too much of a small window to hold on to. */
+@media (max-width: 720px) {
+  .site-nav {
+    position: static;
   }
 
-  .site-nav:not(.site-nav--veil) .site-nav__links {
-    gap: 0.35rem;
-    flex-wrap: wrap;
-  }
-
-  /* The veiled home bar stays one line, so with five links the separators
-     go and the gap closes rather than pushing the bar sideways. */
-  .site-nav--veil .site-nav__links {
-    gap: 0.35rem;
-  }
-
-  .site-nav--veil .site-nav__links span[aria-hidden='true'] {
-    display: none;
-  }
-}
-
-/* --------------------------------------------------------- folio (home) */
-
-/*
- * Ukiyo-e registration. The plate sits on an untrimmed paper block; kagi
- * and hikitsuke live in that margin, not on the art. Bio is one slip under
- * the object. Left / centre / right of the plate read as a pipeline:
- * Real world → Encoding → Digital. Block width is min(viewport,
- * height-budget × 3923/2160 + gutters) so the sheet fills without
- * cropping a lane.
- */
-.folio {
-  position: relative;
-  min-height: 100dvh;
-  --folio-gutter: 1rem;
-  /* 2.7rem, not 2.55rem: the chip's stage line + handle line measure 41.7px
-     and the old value gave 40.8px -- one pixel short of showing both. */
-  --folio-gutter-bottom: 2.7rem;
-  /* Capped so the print always keeps paper margin instead of going full-bleed
-     in a narrow window. */
-  /*
-   * 33rem is the measured height of everything that is not the plate: the
-   * stage's top padding, the slip (name, degree, handles, names line, bio,
-   * caption) and the block's own gutters. It was 29rem before the slip gained
-   * the names line and a fuller bio, which moved the whole constant up.
-   *
-   * The constraint is circular -- plate width derives from the height budget,
-   * the slip's width equals the plate's, and the slip's HEIGHT depends on its
-   * width because the bio rewraps -- and below a ~530px plate it diverges
-   * rather than settling. CSS cannot solve it: sizing the plate from a grid
-   * row needs the row height, which needs the slip height, which needs the
-   * plate width. So the constant stays, and the stacked breakpoint at 799px
-   * fences off the band where it stops holding. 33rem is then exact at every
-   * height from 800 up, which tests/browser/layout.spec.js asserts either side
-   * of the boundary -- adding a line to the slip fails loudly rather than
-   * quietly scrolling.
-   */
-  --folio-plate: min(
-    100% - 3rem,
-    76rem,
-    calc((100dvh - 33rem) * 3923 / 2160 + 2 * var(--folio-gutter))
-  );
-  --page-measure: var(--folio-plate);
-}
-
-.folio::before {
-  content: '';
-  z-index: 0;
-}
-
-.folio__stage {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  min-height: 100dvh;
-  padding-top: 3rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.folio__print {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* Optically centred: flex-end bottom-justified the print and left the empty
-     paper directly under the nav, which is where the eye lands. */
-  justify-content: safe center;
-}
-
-.folio__block {
-  position: relative;
-  box-sizing: border-box;
-  width: var(--folio-plate);
-  padding: var(--folio-gutter) var(--folio-gutter) var(--folio-gutter-bottom);
-  color: inherit;
-}
-
-.folio__sheet {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3923 / 2160;
-  background: var(--color-washi-deep);
-  box-shadow: 0 0 0 1px var(--color-rule);
-}
-
-/* The film belongs to the print, not to the page: grain over the plate,
-   never over the serif in the title slip below it. */
-.folio__sheet-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  opacity: 0.055;
-  mix-blend-mode: soft-light;
-}
-
-.folio__sheet img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  max-width: none;
-}
-
-.folio__kento {
-  position: absolute;
-  pointer-events: none;
-  z-index: 2;
-  box-sizing: content-box;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-.folio__kento--hikitsuke {
-  left: calc(var(--folio-gutter) + 0.4rem);
-  bottom: calc(var(--folio-gutter-bottom) - 4px);
-  width: 1.2rem;
-  height: 1px;
-}
-
-.folio__kento--kagi {
-  right: calc(var(--folio-gutter) - 12px);
-  bottom: calc(var(--folio-gutter-bottom) - 12px);
-  width: 10px;
-  height: 10px;
-  background: transparent;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-}
-
-.folio__thirds {
-  position: absolute;
-  top: var(--folio-gutter);
-  left: var(--folio-gutter);
-  right: var(--folio-gutter);
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-.folio__lane {
-  position: relative;
-  display: block;
-  text-decoration: none;
-  color: inherit;
-  min-height: 0;
-  min-width: 0;
-}
-
-.folio__lane.is-on::after,
-.folio__lane:hover::after,
-.folio__lane:focus-visible::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 var(--folio-gutter-bottom) 0;
-  box-shadow:
-    inset 0 0 0 2px var(--color-washi),
-    inset 0 0 0 4px var(--color-ink);
-  pointer-events: none;
-}
-
-.folio__lane:focus-visible {
-  outline: none;
-}
-
-/* A seal rule in the bottom gutter -- paper we control, so the state is
-   legible regardless of what the plate is doing behind the ring. */
-.folio__lane:focus-visible::before {
-  content: '';
-  position: absolute;
-  left: 0.15rem;
-  right: 0.15rem;
-  bottom: 0;
-  height: 2px;
-  background: var(--color-seal);
-  z-index: 3;
-}
-
-.folio__chip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--folio-gutter-bottom);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.12rem;
-  padding: 0.32rem 0.15rem 0;
-  overflow: visible;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1.2;
-  /* Quiet at rest: three labelled fields on first paint reads as a form. */
-  opacity: 0;
-  transition: opacity 150ms ease, color 150ms ease;
-}
-
-.folio__chip::before {
-  content: '';
-  width: 1px;
-  height: 0.32rem;
-  background: currentColor;
-}
-
-.folio__chip-who {
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--color-ink-muted);
-}
-
-.folio__lane:hover .folio__chip,
-.folio__lane.is-on .folio__chip,
-.folio__lane:focus-visible .folio__chip {
-  opacity: 1;
-  color: var(--color-seal);
-}
-
-/* Hairline pipeline arrows in the gutter between thirds. */
-.folio__arrow {
-  position: absolute;
-  left: -0.8rem;
-  top: 1.05rem;
-  width: 1.6rem;
-  height: 1px;
-  background: currentColor;
-  color: var(--color-ink-muted);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms ease, color 150ms ease;
-}
-
-.folio__arrow::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  border-top: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.folio__lane:hover .folio__arrow,
-.folio__lane.is-on .folio__arrow,
-.folio__lane:focus-visible .folio__arrow,
-.folio__lane:hover + .folio__lane .folio__arrow,
-.folio__lane.is-on + .folio__lane .folio__arrow,
-.folio__lane:focus-visible + .folio__lane .folio__arrow {
-  color: var(--color-seal);
-  opacity: 0.85;
-}
-
-/* Daisen title slip under the plate. */
-.folio__slip {
-  position: relative;
-  width: var(--folio-plate);
-  box-sizing: border-box;
-  margin: 0.25rem 0 1.5rem;
-  /* Inset by the plate's gutter, so the name registers on the sheet's edge. */
-  padding: 0.95rem var(--folio-gutter) 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
-}
-
-.folio__slip-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
-.folio__name {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--step-3);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.folio__portrait {
-  align-self: center;
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  object-fit: cover;
-  border: var(--hairline);
-}
-
-.folio__degree {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.02em;
-  line-height: 1.35;
-  color: var(--color-ink-muted);
-}
-
-.folio__handles {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  color: var(--color-ink-muted);
-}
-
-.folio__handles a {
-  text-decoration: none;
-}
-
-.folio__handles-rule {
-  margin: 0 0.45em;
-  opacity: 0.45;
-}
-
-.folio__handles a:hover,
-.folio__handles a.is-on,
-.folio__handles a:focus-visible {
-  color: var(--color-seal);
-}
-
-.folio__names {
-  margin: 0.1rem 0 0;
-  max-width: var(--measure-read);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.02em;
-  line-height: 1.45;
-  color: var(--color-ink-muted);
-}
-
-.folio__bio {
-  margin: 0.15rem 0 0;
-  max-width: var(--measure-read);
-  font-size: var(--step-0);
-  line-height: 1.5;
-}
-
-/* Preflight makes links inherit text-decoration; a link in running text
-   has to keep its underline or it is the same ink as the words around it. */
-.folio__bio a {
-  text-decoration-line: underline;
-}
-
-.folio__caption {
-  margin: 0.25rem 0 0;
-  max-width: 72ch;
-  padding-top: 0.4rem;
-  border-top: 1px dashed var(--color-rule);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.02em;
-  line-height: 1.55;
-  color: var(--color-ink-muted);
-}
-
-.folio__mark {
-  color: var(--color-seal);
-}
-
-/* Hung: the ticks live in the overlay's gutter, so the key is not drawn. */
-.folio__key {
-  display: none;
-}
-
-/*
- * Stacked below either breakpoint. The height half matters as much as the
- * width half: the plate is sized from leftover HEIGHT, so a wide, short window
- * used to keep the hung layout and collapse the print to a sliver. 800px is
- * measured, not chosen -- see PLATE_MIN_HEIGHT_PX in src/data/plate.js for why
- * the constraint diverges below it. tests/tokens.test.js holds these two
- * numbers to the `sizes` attribute, which has to describe the same layout.
- */
-@media (max-width: 899px), (max-height: 799px) {
-  .folio__stage {
-    padding-top: 3.5rem;
-  }
-
-  .folio__print {
-    flex: none;
-    padding: 0 1rem;
-  }
-
-  /*
-   * Stacked, the print is still sized from height first: full bleed on a
-   * phone, but in a wide, short window (a laptop with a dock, a docked
-   * devtools pane) full bleed would be a 1376px plate that puts the name a
-   * whole screen down. 17rem is the nav, the key, the block's margins and the
-   * first lines of the slip; 20rem is the floor at which the sheet is still a
-   * print and not a sliver. The slip shares the width, as a daisen slip does.
-   */
-  .folio {
-    --folio-stacked: clamp(
-      20rem,
-      calc((100dvh - 17rem) * 3923 / 2160 + 2 * var(--folio-gutter)),
-      100%
-    );
-    --page-measure: var(--folio-stacked);
-  }
-
-  /* The veil gets the print's 1rem side padding, so the 100% inside
-     --folio-stacked resolves against the same width in the bar as in the
-     block, and the links still end on the plate's edge. */
-  .site-nav--veil {
-    padding-inline: 1rem;
-  }
-
-  /* The bottom margin now holds only the kento marks; the key sits above it
-     in flow, so the block grows with the key rather than clipping it. */
-  .folio__block {
-    width: var(--folio-stacked);
-    padding-bottom: 1.4rem;
-    margin-bottom: 1.25rem;
-  }
-
-  /* The overlay goes; the plate is too narrow to aim at. The marks stay --
-     they are what says this is a print and not a picture. */
-  .folio__thirds {
-    display: none;
-  }
-
-  .folio__kento--hikitsuke {
-    bottom: 0.6rem;
-  }
-
-  .folio__kento--kagi {
-    bottom: 0.25rem;
-  }
-
-  /* Print, then key, then slip -- the figure before its caption, as on the
-     hung layout. The slip used to come first, which put "the plate reads left
-     to right" above a plate the reader had not reached. */
-  .folio__slip {
-    width: var(--folio-stacked);
-    margin: 0 0 2.5rem;
-    padding: 1.1rem var(--folio-gutter) 1.15rem;
-  }
-
-  /*
-   * The plate key. Same tick, stage word and handle as .folio__chip, same
-   * hairline arrows, but laid out under the sheet as a legend: three lanes
-   * with the arrows in their own columns so the sequence reads even when a
-   * stage word has to wrap. Each lane is the tap target -- there is no
-   * separate list to duplicate it.
-   */
-  .folio__key {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: start;
-    margin-top: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: var(--step--2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    line-height: 1.2;
-  }
-
-  .folio__key-lane {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.12rem;
-    min-height: 44px;
-    padding: 0.2rem 0.15rem 0.3rem;
-    text-align: center;
-    text-decoration: none;
-    text-wrap: balance;
-  }
-
-  .folio__key-lane::before {
-    content: '';
-    width: 1px;
-    height: 0.32rem;
-    background: currentColor;
-  }
-
-  .folio__key-who {
-    letter-spacing: 0.02em;
-    text-transform: none;
-    color: var(--color-ink-muted);
-  }
-
-  .folio__key-lane:hover,
-  .folio__key-lane:focus-visible {
-    color: var(--color-seal);
-  }
-
-  /* Sits on the stage word's centre line: lane padding + tick + gap + half a
-     line of --step--2 at 1.2 line-height. */
-  .folio__key-arrow {
+  .site-nav__bar {
     position: relative;
-    width: 1.4rem;
-    height: 1px;
-    margin-top: 1.05rem;
-    background: currentColor;
-    color: var(--color-ink-muted);
-    opacity: 0.55;
+    height: auto;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.5rem 1.25rem 0.55rem;
   }
 
-  .folio__key-arrow::after {
-    content: '';
+  .site-nav__links {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.2rem;
+  }
+
+  /* Beside the name, so the links keep a row to themselves on the smallest phone. */
+  .site-nav__theme {
     position: absolute;
-    right: -1px;
-    top: 50%;
-    width: 4px;
-    height: 4px;
-    border-top: 1px solid currentColor;
-    border-right: 1px solid currentColor;
-    transform: translateY(-50%) rotate(45deg);
+    top: 0.8rem;
+    right: 1.25rem;
+    margin: 0;
   }
+}
 
-  .folio__key-lane:hover + .folio__key-arrow,
-  .folio__key-lane:focus-visible + .folio__key-arrow,
-  .folio__key-arrow:has(+ .folio__key-lane:hover),
-  .folio__key-arrow:has(+ .folio__key-lane:focus-visible) {
-    color: var(--color-seal);
-    opacity: 0.85;
+@media (max-width: 420px) {
+  .site-nav__links {
+    justify-content: space-between;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .site-nav__links {
+    column-gap: 0.35rem;
+    font-size: 0.8125rem;
   }
 }
 
 /* --------------------------------------------------------- print pages */
 
-.print {
+.print,
+.home {
   position: relative;
   min-height: 100dvh;
-}
-
-/* The catalogue's trim size. Set on the sheet's parent, not on .print__body,
-   because the nav and the footer are siblings of the body and read it too. */
-.print--wide {
-  --page-measure: var(--measure-wide);
 }
 
 .print__body {
@@ -1031,43 +451,12 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   padding: 3rem 1.5rem 6rem;
 }
 
-.print__body--narrow {
-  max-width: var(--measure);
+.print__body--narrow,
+.note {
+  max-width: calc(var(--measure-read) + 3rem);
 }
 
-.print__body--wide {
-  max-width: var(--measure-wide);
-}
-
-/* Kento ticks in the page margin. content-box so the rules survive the reset. */
-.print__body::before {
-  content: '';
-  position: absolute;
-  top: 1.25rem;
-  left: 0.35rem;
-  width: 11px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.4;
-}
-
-.print__body::after {
-  content: '';
-  position: absolute;
-  right: 0.35rem;
-  bottom: 1.5rem;
-  width: 10px;
-  height: 10px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  opacity: 0.4;
-  box-sizing: content-box;
-}
-
-/* One h1 per sheet, one size. A person's name on /academic and a project title
-   on /work/<slug> never share a page, so there is no hierarchy to draw between
-   them; the two class names mark what the heading is, not how big it is. */
-.print__name,
+/* One h1 per sheet, one size. */
 .print__title {
   font-family: var(--font-serif);
   font-size: var(--step-4);
@@ -1077,43 +466,18 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .print__kicker,
-.print__crumb {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
-}
-
+/* In full ink, because the light reaches it. */
 .print__crumb {
   margin-bottom: 2rem;
   font-family: var(--font-sans);
-  letter-spacing: 0;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
 }
 
 .print__role {
   margin-top: 0.7rem;
   font-family: var(--font-sans);
   font-size: var(--step--1);
-  color: var(--color-ink-muted);
-}
-
-.print__role--italic {
-  font-style: italic;
-}
-
-.print__lede {
-  margin-top: var(--space-4);
-  max-width: var(--measure-read);
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-
-.print__lede--muted {
-  max-width: 48ch;
-  font-family: var(--font-sans);
-  font-size: var(--step-0);
-  line-height: 1.55;
   color: var(--color-ink-muted);
 }
 
@@ -1129,76 +493,21 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   color: var(--color-ink-muted);
 }
 
-/* The same edge the nav bar lands on, at the foot of the sheet. */
-.print__footer {
-  position: relative;
-  z-index: 1;
-  max-width: var(--page-measure);
-  margin: 0 auto;
-  padding: 0 1.5rem 2.5rem;
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-}
-
-.print__footer nav {
-  padding-top: 0.9rem;
-  border-top: var(--hairline);
-}
-
-.print__footer-rule {
-  /* 0.2em plus the following word space matches the 0.45em on the left. */
-  margin: 0 0.2em 0 0.45em;
-  opacity: 0.45;
-}
-
 .print__section {
   margin-top: var(--space-6);
 }
 
 .print__section > h2 {
   font-family: var(--font-serif);
-  font-size: var(--step-1);
+  font-size: var(--step-2);
   font-weight: 600;
   letter-spacing: -0.01em;
   padding-bottom: var(--space-2);
   border-bottom: var(--hairline);
 }
 
-/* Same idiom as .catalog__year, so a minor list reads as minor. */
-.print__also {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.04em;
-  color: var(--color-ink-muted);
-}
-
-.print__also::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-rule);
-}
-
-.print__section > p,
-.print__stack {
+.print__section > p {
   margin-top: 1rem;
-}
-
-.print__stack {
-  display: grid;
-  gap: 1.4rem;
-}
-
-.print__note {
-  margin-top: 0.35rem;
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  line-height: 1.5;
-  color: var(--color-ink-muted);
 }
 
 .print__pubs {
@@ -1229,10 +538,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   display: inline-flex;
   align-items: baseline;
   gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
 }
 
 .print__pub details summary::-webkit-details-marker {
@@ -1254,7 +561,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   overflow-x: auto;
   white-space: pre-wrap;
   font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   line-height: 1.5;
   color: var(--color-ink);
   background: var(--color-washi-lift);
@@ -1279,11 +586,12 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr);
   gap: 1.25rem;
+  align-items: baseline;
   line-height: 1.45;
 }
 
 .print__timeline li > span:first-child {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
@@ -1313,7 +621,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 .article h3 {
   margin: var(--space-5) 0 0;
   font-family: var(--font-serif);
-  font-size: var(--step-1);
+  font-size: var(--step-0);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -1357,7 +665,14 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   overflow-wrap: anywhere;
 }
 
-.article a {
+/* A link in a line of plain text has only its underline to say so. */
+.article a,
+.print__meta a,
+.print__crumb a,
+.print__foot a,
+.print__pubs a,
+.work-also a,
+figcaption a {
   text-decoration-line: underline;
 }
 
@@ -1365,7 +680,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   margin: var(--space-5) 0;
   padding-left: var(--space-4);
   border-left: 2px solid var(--color-rule);
-  font-size: var(--step-1);
+  font-size: var(--step-0);
   line-height: 1.4;
 }
 
@@ -1395,11 +710,9 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .article th {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-ink-muted);
   text-align: left;
 }
@@ -1419,6 +732,12 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   font-size: var(--step--1);
 }
 
+/* The same table at the head of a project: what came of it, whose it was, where to check. */
+.print__meta--first {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
 .print__meta > div {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
@@ -1431,29 +750,12 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   color: var(--color-ink-muted);
 }
 
-/* Year + lane cartouche above a case-study title. */
-.cartouche {
-  display: inline-flex;
-  align-items: center;
-  border: var(--hairline);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+/* What a page is and when it is from, in a plain line under its title. */
+.byline {
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   color: var(--color-ink-muted);
-}
-
-.cartouche > span {
-  padding: 0.35rem 0.7rem;
-}
-
-.cartouche > span + span {
-  border-left: var(--hairline);
-}
-
-.cartouche + .print__title {
-  margin-top: 1.1rem;
 }
 
 /* Evaluation scope, once, labelled. */
@@ -1462,6 +764,7 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 1rem;
+  align-items: baseline;
   padding: 0.9rem 0;
   border-top: var(--hairline);
   font-family: var(--font-sans);
@@ -1476,55 +779,54 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .scope__label {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   color: var(--color-seal);
-  padding-top: 0.15rem;
 }
 
-/* --------------------------------------------------------- case-study plate */
+/* --------------------------------------------------------- figures */
 
-/*
- * A figure treated as a hung print, the same way the home page's plate is: an
- * untrimmed block whose padding is the paper margin, one kento mark in that
- * margin, and a caption slip beneath. Sits after the first paragraph, never
- * above the title -- the title is still the page.
- */
+/* A figure is a picture in the text and its caption under it. There is no card
+   round it: a drawing is made on the page's own paper, and a recording has a
+   hairline to end on. */
 .plate {
-  position: relative;
-  box-sizing: border-box;
-  margin: var(--space-5) 0 0;
-  padding: var(--space-3) var(--space-3) 0;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+/* A drawing is sharp at any size, and a large recording has the pixels, so
+   where there is a margin they take some of it. */
+@media (min-width: 1100px) {
+  .print__body--narrow :is(.plate--wide, .optic) {
+    margin-inline: -7.5rem;
+  }
 }
 
 .plate__sheet {
   position: relative;
-  width: 100%;
-  background: var(--color-washi-deep);
   box-shadow: 0 0 0 1px var(--color-rule);
   overflow: hidden;
 }
 
-.plate__sheet img,
-.plate__sheet video {
+.plate__sheet img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Pixel art and low-resolution captures: keep them crisp rather than
-     letting the browser smear them at 2x. */
-  image-rendering: crisp-edges;
+}
+
+/* A white ground is a lamp on the dark stock, so there it takes the cream of the type. */
+html[data-theme='dark'] .plate__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
 .plate__slip {
-  display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  gap: 0 var(--space-3);
-  padding: var(--space-3) 0;
+  margin-top: var(--space-3);
+  max-width: var(--measure);
   font-family: var(--font-sans);
   font-size: var(--step--1);
   line-height: 1.5;
@@ -1532,99 +834,29 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .plate__slug {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  margin-right: 0.35em;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.15rem;
 }
 
-/* The figure's own scope note, in the same voice as .scope but quieter -- it
-   qualifies one image, not the whole project. */
-.plate__scope {
-  color: var(--color-ink-muted);
-}
-
-.plate__kento {
-  position: absolute;
-  right: calc(var(--space-3) - 12px);
-  bottom: calc(var(--space-3) - 4px);
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  box-sizing: content-box;
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-/* Under reduced motion the loop's <picture> has already swapped to the
-   poster; the play chip sits over that still so the reader can still ask
-   for the loop. Once it is playing the [hidden] attribute keeps it gone
-   even inside the media query, where the base rule would not apply. */
+/* Under reduced motion the loop's <picture> has already swapped to its still,
+   and this asks for the loop, or for the still again. */
 .plate__play {
   display: none;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 0.55rem 1.1rem;
-  background: var(--color-washi-lift);
-  border: var(--hairline);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-  cursor: pointer;
-}
-
-.plate__play:hover {
-  color: var(--color-seal);
-}
-
-.plate__play[hidden] {
-  display: none;
+  margin-top: var(--space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* A muted video is motion. A looping GIF is too, but its <picture> swaps
-     to the poster by itself, so only the video needs hiding here. */
-  .plate__sheet--loop video {
-    display: none;
-  }
-
   .plate__sheet--loop {
-    background-image: var(--plate-poster, none);
-    background-size: cover;
-    background-position: center;
+    background: var(--plate-poster, none) center / cover;
   }
 
   .plate__play {
-    display: inline-flex;
+    display: block;
   }
 }
 
 /* --------------------------------------------------------- work catalog */
-
-.catalog__year {
-  margin-top: var(--space-6);
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
-}
-
-.catalog__year::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-rule);
-}
 
 .catalog__rows {
   margin-top: 0.3rem;
@@ -1663,10 +895,8 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .catalog__lane {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
   color: var(--color-ink-muted);
   white-space: nowrap;
 }
@@ -1697,59 +927,14 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
 }
 
 .work-also span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
-/* ======================================================== paper-ink route shapes */
-/*
- * paper-ink — the five new route shapes.
- *
- * Written against the SHIPPED tokens in src/index.css (--color-*, --step-*,
- * --space-*, --measure-*). No screens, no keyblocks, no dark stock: every rule
- * below works on the system as it stands today. Where the proposed layer would
- * change something, a comment says so.
- *
- * Nothing here introduces a token; if a value below is not a var(), that is a
- * bug — report it rather than tuning it.
- */
-
-/* ---------------------------------------------------------- shared idioms */
-
-.pi-label {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.pi-figure {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ------------------------------------------------------------ note sheet */
-
-.note { max-width: var(--measure); }
-
-.note__kicker {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-.note__kicker .tick {
-  width: 1px;
-  height: 9px;
-  background: currentColor;
-  align-self: center;
-}
+/* --------------------------------------------------------- the long note */
 
 .note__standfirst {
-  font-size: var(--step-1);
+  font-size: var(--step-0);
   line-height: 1.4;
   max-width: var(--measure-read);
   margin-top: var(--space-3);
@@ -1766,270 +951,184 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
   border-top: var(--hairline);
 }
 
-/* The scope line closes the sheet. */
-.note > .pi-label:last-child {
-  max-width: var(--measure-read);
-  margin-top: var(--space-6);
-}
 
-.note__pull {
-  margin: var(--space-5) 0;
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--color-rule);
-  max-width: var(--measure-read);
-  font-size: var(--step-1);
-  line-height: 1.4;
-}
-
-/* --------------------------------------------------------- index entries */
-
-.entry {
-  display: block;
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.entry__top {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  font-size: var(--step--1);
-}
-
-.entry__top em {
-  margin-left: auto;
-  font-style: normal;
-  white-space: nowrap;
-}
-
-.entry__sub {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-  margin-top: 3px;
-  max-width: var(--measure-read);
-}
-
-.entry:hover .entry__top,
-.entry:focus-visible .entry__top {
-  color: var(--color-seal);
-  transform: translateX(2px);
-}
-
-/* ------------------------------------------------------------- workbench */
-
-.tool {
-  display: grid;
-  grid-template-columns: 13rem 1fr;
-  gap: 0 var(--space-4);
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline);
-  align-items: baseline;
-}
-
-.tool__name {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.04em;
-  color: var(--color-ink);
-}
-
-.tool__what { font-size: var(--step--1); }
-
-.tool__needs { grid-column: 2; margin-top: 4px; }
-.tool__needs b { font-weight: 400; color: var(--color-ink); }
-
-@media (max-width: 599px) {
-  .tool { grid-template-columns: 1fr; gap: var(--space-2) 0; }
-  .tool__needs { grid-column: 1; }
-}
-
-/* ------------------------------------------------------------ collection */
-
-.coll {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: var(--hairline);
-}
-
-.coll__tick {
-  width: 2px;
-  flex: none;
-  align-self: stretch;
-  background: var(--color-rule);
-}
-
-.coll__body { flex: 1; font-size: var(--step--1); }
-
-.coll__sub {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  color: var(--color-ink-muted);
-  margin-top: 3px;
-}
-
-.coll__lane { white-space: nowrap; }
-
-/* ---------------------------------------------------------------- ledger */
-
-.ledger {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--step--1);
-}
-
-.ledger th {
-  text-align: left;
-  font-weight: 400;
-  padding: 0 var(--space-3) var(--space-2) 0;
-  border-bottom: var(--hairline);
-  vertical-align: bottom;
-}
-
-.ledger td {
-  padding: var(--space-3) var(--space-3) var(--space-3) 0;
-  border-bottom: var(--hairline);
-  vertical-align: top;
-  color: var(--color-ink);
-}
-
-.ledger td.yr {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
-  white-space: nowrap;
-  width: 3.5rem;
-}
-
-.ledger td.rests {
-  font-family: var(--font-sans);
-  color: var(--color-ink-muted);
-}
-
-/* ======================================================== end paper-ink */
-
-/* --------------------------------------------------------- pinned figures */
+/* --------------------------------------------------------- live drawings */
 
 /*
- * A figure pinned to the sheet rather than hung in it. The block, sheet,
- * caption slip and scope line are unchanged; the card gains a tilt, one
- * fastener on its top edge, and a hard offset edge. The tilt alternates
- * (±1-2deg), and so does the fastener: tape on odd figures, a square pin on
- * even ones. Captions stay in normal flow below the sheet and are never
- * under a fastener or another card. At 640px and below the tilt is off --
- * a phone column has no room for it -- but the fastener stays, smaller.
+ * A figure that draws itself: two stills, one for each stock, and a canvas over
+ * them once it moves. Under it a ruled margin to drag along, with a tick where
+ * each step begins, and the step in words.
  */
-.plate--pinned {
-  --pin-tilt: -1.4deg;
-  transform: rotate(var(--pin-tilt));
-  box-shadow: 6px 6px 0 var(--color-rule);
+.drawing {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
 }
 
-.plate--flip {
-  --pin-tilt: 1.2deg;
-}
-
-.plate__tape,
-.plate__pin {
+.drawing__still,
+.drawing__live {
   position: absolute;
-  top: -0.7rem;
-  z-index: 2;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.plate__tape {
-  left: 50%;
-  width: 5.5rem;
-  height: 1.1rem;
-  transform: translateX(-50%);
-  background: var(--color-washi-deep);
-  border: var(--hairline);
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem var(--space-4);
 }
 
-.plate__pin {
-  left: calc(62% - 5px);
+.run__rule {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 1.75rem;
+}
+
+/* The marker is 10px wide, so its middle runs from 5px in to 5px short. */
+.run__rule i {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(5px + var(--at) * (100% - 10px));
+  width: 1px;
+  height: 7px;
+  background: var(--color-ink-muted);
+}
+
+.run input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.run input:active {
+  cursor: grabbing;
+}
+
+.run__rule input {
+  position: absolute;
+  inset: 0;
+}
+
+.run input::-webkit-slider-runnable-track {
+  height: 10px;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 0 50% / calc(5px + var(--at) * (100% - 10px)) 2px no-repeat,
+    linear-gradient(var(--color-rule) 0 0) 0 50% / 100% 1px no-repeat;
+}
+
+.run input::-moz-range-track {
+  height: 10px;
+  background:
+    linear-gradient(var(--color-ink) 0 0) 0 50% / calc(5px + var(--at) * (100% - 10px)) 2px no-repeat,
+    linear-gradient(var(--color-rule) 0 0) 0 50% / 100% 1px no-repeat;
+}
+
+.run input::-webkit-slider-thumb {
+  appearance: none;
   width: 10px;
   height: 10px;
   background: var(--color-ink);
 }
 
-/* The redrawn studies print in the stock's own ink, both papers. The
-   picked-out line is muted ink: the seal has exactly two homes, and a
-   drawing is not one of them. */
-.study-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.run input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ink);
 }
 
-.study-art .ink {
-  stroke: var(--color-ink);
+.run input:hover::-webkit-slider-thumb {
+  background: var(--color-seal);
 }
 
-.study-art .muted-stroke {
-  stroke: var(--color-ink-muted);
+.run input:hover::-moz-range-thumb {
+  background: var(--color-seal);
 }
 
-.study-art .ink-fill {
-  fill: var(--color-ink);
-}
-
-.study-art .muted-fill {
-  fill: var(--color-ink-muted);
-}
-
-/* --------------------------------------------------------- gallery */
-
-.gallery {
+/* The first layer holds the place of the longest step there may be, unseen, so
+   the page keeps still while they change. `tests/kinetic.test.js` holds the
+   steps to it. */
+.run__say {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6) var(--space-4);
-  margin-top: var(--space-6);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
 }
 
-.gallery .plate {
-  margin-top: 0;
-  min-width: 0;
+.run__say > *,
+.run__say::before {
+  grid-area: 1 / 1;
 }
 
-/* Staggered: even cards sit lower and tuck under their neighbour's edge.
-   The tuck is shallow enough that only card edges meet -- the caption
-   slip starts a full padding inside the card, clear of the overlap. */
-.gallery .plate:nth-child(even) {
-  margin-top: var(--space-5);
-  margin-left: calc(var(--space-4) * -0.75);
+.run__say::before {
+  visibility: hidden;
+  content: 'Every step fits in the room this sentence takes, and no step may ever be as long as it is itself.';
+}
+
+.run__do {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+/* The word is small and what answers to a thumb is not. */
+.run__do button {
+  padding: 0.75rem 1rem;
+  margin: -0.75rem -1rem;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.run__do button:hover {
+  color: var(--color-seal);
+}
+
+.run__knob {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(6rem, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  height: 2.75rem;
+  line-height: 1.3;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.run__knob input {
+  max-width: 14rem;
+}
+
+/* The number may go from one figure to three without pushing the rule along. */
+.run__knob b {
+  display: inline-block;
+  min-width: 3ch;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
-  .plate--pinned {
-    transform: none;
-    box-shadow: 3px 3px 0 var(--color-rule);
+  .run {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .plate__tape {
-    top: -0.55rem;
-    width: 4rem;
-    height: 0.9rem;
-  }
-
-  .plate__pin {
-    left: calc(62% - 4px);
-    width: 8px;
-    height: 8px;
-  }
-
-  .gallery {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery .plate:nth-child(even) {
-    margin-top: 0;
-    margin-left: 0;
+/* Without a script there is nothing to run, and the still stands alone. */
+@media (scripting: none) {
+  .run,
+  .plate__play {
+    display: none;
   }
 }
 
@@ -2051,5 +1150,1036 @@ html[data-theme='dark'] .atmo[data-motif='lattice'] .atmo__engraving {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* ======================================================== the moving prints */
+
+.ink {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ink__frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ink__sheet {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--color-washi-deep);
+}
+
+.ink__still,
+.ink__reel,
+.ink__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.ink__reel {
+  z-index: 1;
+}
+
+.ink__canvas {
+  opacity: 0;
+}
+
+.ink__canvas.is-drawn {
+  opacity: 1;
+}
+
+html[data-theme='dark'] .ink__still--light,
+html:not([data-theme='dark']) .ink__still--dark {
+  display: none;
+}
+
+.ink__controls,
+.ink__controls > div,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.ink__controls {
+  justify-content: space-between;
+  padding: 0.35rem var(--edge);
+}
+
+.ink__controls button,
+.filters button,
+.ledge button {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--color-ink-muted);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
+}
+
+.ink__controls button:hover,
+.filters button:hover {
+  color: var(--color-seal);
+}
+
+.ink__controls button[aria-pressed='true'],
+.filters button[aria-pressed='true'] {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+/* ======================================================== full-width pages */
+
+/* The picture runs across the page, and who this is and what they do stand under
+   it on the first screen. The buttons that change the picture come last. */
+.hero {
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+.hero__print {
+  height: clamp(15rem, 100svh - 22rem, 52vw);
+}
+
+.hero .ink__controls {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.hero__text,
+.head__text {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem 3.5rem;
+  align-items: start;
+  padding: 1.75rem var(--edge) 1.5rem;
+}
+
+.hero__name {
+  font-size: clamp(var(--step-5), 6.2vw, var(--step-8));
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.hero__lede {
+  max-width: 34ch;
+  font-size: clamp(var(--step-1), 1.75vw, var(--step-2));
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.hero__first {
+  margin-top: var(--space-3);
+  max-width: 56ch;
+}
+
+.hero__first + .hero__first {
+  margin-top: 0.6rem;
+}
+
+.hero__first a,
+.band p a,
+.head a {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+}
+
+.band {
+  padding: clamp(3.5rem, 8vw, 7rem) var(--edge);
+}
+
+.band + .band {
+  padding-top: 0;
+}
+
+.band h2 {
+  font-size: clamp(var(--step-3), 3.2vw, var(--step-4));
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.band__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+}
+
+.band__head > a {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  text-decoration-line: underline;
+}
+
+.band__lede {
+  margin-top: var(--space-4);
+  max-width: var(--measure);
+}
+
+.caption {
+  margin-top: var(--space-3);
+  max-width: var(--measure);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+/* Selected work: one large, then the rest two to a row, each with a figure. */
+
+.picks {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) 3.5rem;
+}
+
+/* Two side by side share their rows, so figures of different heights still
+   leave the titles and the numbers level. */
+.pick {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding-bottom: 3rem;
+}
+
+.pick__figure {
+  position: relative;
+  align-self: end;
+}
+
+.pick__text .catalog__lane {
+  display: block;
+  margin: 0.15rem 0 var(--space-2);
+}
+
+/* The title is the link, and its target covers the whole of it. */
+.pick__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* A capture keeps the white ground it was made on. */
+.pick__figure > picture {
+  display: contents;
+}
+
+.pick__figure > picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fffdf7;
+  background-clip: padding-box;
+  border: var(--hairline);
+}
+
+/* A wide recording stands on more of its own ground, so it is as tall as its neighbour. */
+.pick__figure > picture > img.is-letterboxed {
+  aspect-ratio: 8 / 5;
+  height: auto;
+}
+
+.pick__title {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.pick__title a {
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.pick:hover .pick__title a {
+  text-decoration-color: currentColor;
+}
+
+.pick__text p {
+  margin-top: var(--space-2);
+  max-width: 52ch;
+}
+
+.pick__text .pick__part,
+.pick__links {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.pick__part span {
+  color: var(--color-ink-muted);
+}
+
+/* The whole entry is one link, and these lie on top of it. */
+.pick__links a {
+  position: relative;
+  z-index: 1;
+  margin-right: 1.25rem;
+  text-decoration-line: underline;
+}
+
+.pick__result {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  max-width: 34rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+.pick__result strong {
+  font-family: var(--font-serif);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.pick:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .pick:first-child {
+    grid-row: auto;
+    grid-template: 'figure text' auto 'figure result' 1fr / minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem 3.5rem;
+  }
+
+  .pick:first-child .pick__figure {
+    grid-area: figure;
+    align-self: start;
+  }
+
+  .pick:first-child .pick__result {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 999px) {
+  .pick__result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 720px) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The story, with the photograph and the plate. */
+
+.story {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 2rem 3.5rem;
+  align-items: start;
+}
+
+.story__plate img {
+  width: 100%;
+  height: auto;
+}
+
+/* As large as the file allows. */
+.story__photo {
+  max-width: 25rem;
+  margin-bottom: var(--space-4);
+}
+
+.story__photo img {
+  width: 100%;
+  height: auto;
+}
+
+.story__text p + p {
+  margin-top: var(--space-3);
+}
+
+/* Inside pages: a print across the page, the title on the paper below it. */
+
+.opening {
+  height: min(clamp(15rem, 48svh, 36rem), var(--lowest, 100vh));
+}
+
+.head__text {
+  padding-top: 3rem;
+}
+
+.head__text p + p {
+  margin-top: 1em;
+}
+
+.head__title {
+  font-size: clamp(var(--step-5), 6.4vw, var(--step-7));
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.head__lede {
+  max-width: 36rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sheet {
+  padding-top: 2.5rem;
+}
+
+/* What it is on the left, and what there is to say about it on the right, down
+   the whole page. */
+.sheet .print__section {
+  border-top: var(--hairline);
+}
+
+/* A picture has just drawn that line. */
+.sheet .across + .print__section {
+  border-top: 0;
+}
+
+.sheet .print__section > h2 {
+  padding-block: var(--space-4) 0;
+  border: 0;
+}
+
+.sheet .texts li:last-child {
+  border-bottom: 0;
+}
+
+.sheet .print__pub,
+.sheet .texts p {
+  max-width: var(--measure);
+}
+
+@media (min-width: 900px) {
+  .sheet .print__section:not(:first-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 0 2.5rem;
+  }
+
+  .sheet .print__section > :is(.print__pubs, .print__timeline) {
+    margin-top: var(--space-4);
+  }
+
+  .sheet .print__pub:first-child {
+    margin-top: 0;
+  }
+}
+
+.texts {
+  margin-top: var(--space-5);
+  border-top: var(--hairline);
+}
+
+.texts li {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 9.5rem;
+  gap: 0.5rem 2.5rem;
+  align-items: baseline;
+  padding: 1.6rem 0;
+  border-bottom: var(--hairline);
+}
+
+.texts li > :last-child {
+  text-align: right;
+}
+
+.texts .catalog__lane {
+  white-space: normal;
+}
+
+/* The heading above already draws the first line. */
+.print__section .texts {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Two columns: what it is, and what there is to say about it. */
+.texts--wide li {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+}
+
+.texts--wide li > :last-child {
+  text-align: left;
+}
+
+.texts__title,
+.catalog__title {
+  text-wrap: balance;
+}
+
+.texts__title {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-decoration: underline transparent;
+}
+
+a.texts__title:hover {
+  text-decoration-color: currentColor;
+}
+
+.facts,
+.elsewhere {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 2rem 3rem;
+}
+
+.facts > div {
+  min-width: 0;
+}
+
+.facts h2 {
+  font-size: var(--step-2);
+  margin-bottom: var(--space-3);
+}
+
+.facts p + p {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--hairline);
+}
+
+.elsewhere {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--hairline);
+}
+
+.elsewhere dt {
+  font-weight: 600;
+}
+
+.elsewhere dd a {
+  display: block;
+  padding: 0.2rem 0;
+  text-decoration-line: underline;
+}
+
+/* Work: a picture for the page, and one across it for each year after the first. */
+
+.work__list {
+  padding: 0 var(--edge) 6rem;
+}
+
+.across .lamp--foot,
+.optic .lamp--foot {
+  height: 18rem;
+}
+
+.across {
+  height: clamp(9rem, 20vw, 19rem);
+  margin: var(--space-6) calc(-1 * var(--edge)) 0;
+}
+
+.filters {
+  margin-top: var(--space-5);
+}
+
+/* In full ink, because the picture's light reaches them. */
+.filters button {
+  color: var(--color-ink);
+}
+
+.filters span {
+  font-variant-numeric: tabular-nums;
+}
+
+.work__year {
+  margin-top: var(--space-6);
+  font-size: var(--step-4);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.work .catalog__title {
+  font-size: var(--step-0);
+}
+
+@media (min-width: 900px) {
+  .work .catalog__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 9.5rem;
+    align-items: baseline;
+  }
+
+  .work .catalog__desc {
+    grid-area: 1 / 2;
+  }
+
+  .work .catalog__lane {
+    grid-area: 1 / 3;
+    text-align: right;
+  }
+}
+
+/* The way on from a case study. */
+
+.next {
+  position: relative;
+  border-top: var(--hairline);
+}
+
+.next a {
+  display: block;
+  padding: 2rem var(--edge);
+  text-decoration: none;
+}
+
+.next span {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  color: var(--color-ink-muted);
+}
+
+.next strong {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.next a:hover strong {
+  text-decoration: underline 1px;
+  text-underline-offset: 6px;
+}
+
+/* An optic: a black area with a live picture in it. Its words and its rule stay
+   on the paper. */
+.optic {
+  margin-top: var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.optic__frame {
+  position: relative;
+}
+
+.optic__void {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-void);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.optic__void > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.optic__void canvas:not(.is-drawn) {
+  visibility: hidden;
+}
+
+.optic .toy__bar {
+  margin-top: var(--space-3);
+}
+
+/* Room for the longest thing any of them says, so that the page keeps still. */
+.optic .toy__result {
+  flex: 1 1 18rem;
+  min-height: 3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.optic--strip {
+  margin: 0;
+}
+
+.optic--strip .optic__void {
+  aspect-ratio: 2;
+}
+
+.optic--strip .caption {
+  margin-top: 0;
+  max-width: none;
+  padding: 1.75rem var(--edge) 0;
+  color: var(--color-ink);
+}
+
+.note .ink {
+  margin-top: var(--space-6);
+  height: clamp(20rem, 100vw, 46rem);
+}
+
+@media (max-width: 640px) {
+  .optic .optic__void {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* The footer is the cat's own picture carried to the edges: a cobalt wall, a
+   black ledge. Its colours are sampled from the file, and it is the same on both
+   stocks. */
+
+.ledge {
+  --cat: clamp(9.5rem, 17vw, 14rem);
+  --wall: #104078;
+  --shelf: #020204;
+  /* Held to the bottom of the window when the page is shorter than it. */
+  position: sticky;
+  top: 100dvh;
+  z-index: 1;
+  overflow: hidden;
+  background: linear-gradient(var(--wall) calc(var(--cat) * 0.8), var(--shelf) 0);
+  color: #f4f2ed;
+}
+
+/* The ledge sits at 236 of the picture's 360 rows, and the picture is twice as
+   tall as it is wide. */
+.ledge__cat {
+  position: absolute;
+  right: max(1.5rem, 9vw);
+  top: calc(var(--cat) * (0.8 - 2 * 236 / 360));
+  width: var(--cat);
+  aspect-ratio: 1 / 2;
+}
+
+.ledge__cat img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ledge__text {
+  position: relative;
+  padding: calc(var(--cat) * 0.8 + 2rem) 1.5rem 2.25rem var(--edge);
+  max-width: calc(100% - var(--cat) - 9vw);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.ledge nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+}
+
+.ledge nav a {
+  /* X is one letter wide, and still has to be something a finger can hit. */
+  margin-inline: -0.5rem;
+  padding: 0.25rem 0.5rem;
+  text-decoration-line: underline;
+}
+
+.ledge button {
+  margin-top: 0.9rem;
+  color: #b9c0d0;
+}
+
+.ledge button:hover {
+  color: #f4f2ed;
+}
+
+.ledge :focus-visible {
+  outline-color: #f4f2ed;
+}
+
+/* ======================================================== playground */
+
+.toy {
+  margin-top: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, min(34rem, 55%)) minmax(0, 1fr);
+  gap: 2rem 3.5rem;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+.toy--wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.toy__board {
+  width: 100%;
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+}
+
+
+.check {
+  fill: var(--color-washi-deep);
+  transition: fill 150ms ease;
+}
+
+/* The two papers of the dark stock are nearly one colour. */
+html[data-theme='dark'] .check:not(.is-on) {
+  fill: color-mix(in srgb, var(--color-ink) 10%, var(--color-washi-lift));
+}
+
+.check.is-on {
+  fill: var(--color-seal);
+}
+
+.key-check.is-on {
+  background: var(--color-seal);
+}
+
+.toy__board .wire {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+
+.qubit {
+  cursor: pointer;
+}
+
+.qubit:focus-visible {
+  outline: none;
+}
+
+.qubit__hit {
+  fill: transparent;
+}
+
+.qubit__ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.qubit__dot {
+  fill: var(--color-washi-lift);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+.qubit:hover .qubit__dot,
+.qubit.is-flipped .qubit__dot {
+  fill: var(--color-ink);
+}
+
+.qubit__x {
+  stroke: var(--color-washi-lift);
+  stroke-width: 2.5;
+}
+
+.qubit.is-fixed .qubit__ring {
+  stroke: var(--color-ink);
+}
+
+.qubit:focus-visible .qubit__hit {
+  stroke: var(--color-seal);
+  stroke-width: 3;
+}
+
+.toy__verdict {
+  min-height: 6.4em;
+  font-family: var(--font-serif);
+  font-size: var(--step-0);
+  line-height: 1.35;
+}
+
+.toy__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.toy__key i {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.1rem;
+  border-radius: 50%;
+}
+
+.key-error {
+  background: var(--color-ink);
+}
+
+.toy__key .key-check {
+  border-radius: 0;
+}
+
+.key-fix {
+  border: 2px solid var(--color-ink);
+}
+
+.toy__range {
+  display: block;
+  max-width: 24rem;
+}
+
+.toy__range input {
+  display: block;
+  width: 100%;
+  height: 2.2rem;
+  accent-color: var(--color-ink);
+}
+
+.toy__panel .toy__range {
+  margin-bottom: var(--space-3);
+}
+
+.toy__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.toy__result {
+  min-height: 3em;
+  margin-top: var(--space-3);
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  background: var(--color-washi-lift);
+  border: 1px solid var(--color-ink);
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--color-ink);
+  color: var(--color-washi);
+}
+
+.toy__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(17rem, 38vw, 32rem);
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.toy__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 3rem;
+}
+
+.toy__bar .toy__range {
+  flex: 1 1 14rem;
+}
+
+.toy__bar .toy__result {
+  margin: 0;
+  min-height: 0;
+}
+
+/* Beside the board every verdict fits on two lines. */
+@media (min-width: 1200px) {
+  .toy__verdict {
+    min-height: 2.7em;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero__print {
+    height: clamp(15rem, 100svh - 26.5rem, 130vw);
+  }
+
+  .hero__text,
+  .head__text {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+
+  .hero__name {
+    font-size: clamp(var(--step-5), 11vw, var(--step-8));
+  }
+
+  .opening {
+    height: min(clamp(13rem, 40svh, 24rem), var(--lowest, 100vh));
+  }
+
+  .head__text {
+    padding-top: 1.75rem;
+  }
+
+  .work__list {
+    padding-bottom: 4rem;
+  }
+
+  .story,
+  .toy,
+  .texts li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .texts li > :last-child {
+    text-align: left;
+  }
+
+  .toy__verdict {
+    min-height: 7.5em;
+  }
+}
+
+@media (max-width: 640px) {
+  .ledge nav {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.6rem 2rem;
+  }
+}
+
+/* No script, no controls that do nothing. The stills and the text remain. */
+@media (scripting: none) {
+  .ink__controls,
+  .ledge button,
+  .site-nav__theme {
+    visibility: hidden;
   }
 }

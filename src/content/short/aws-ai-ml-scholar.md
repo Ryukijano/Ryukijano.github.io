@@ -1,0 +1,1 @@
+DeepRacer gives you a simulated car, a track and an empty reward function. What the car learns is decided almost entirely by what you write in that function. I spent July 2022 to June 2023 on the AWS AI & ML Scholarship writing those functions for PPO agents, and finished in the top 15% of its league.

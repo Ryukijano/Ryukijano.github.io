@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { navigate, normalizePath } from './navigation';
+import { navigate, normalizePath, resolveRoute } from './navigation';
+import { fetchPage } from './pages';
 
 /**
  * Set by the prerender step so every route renders as itself.
@@ -24,7 +25,14 @@ export function usePath() {
       navigate('/');
     }
 
-    const onChange = () => setPath(normalizePath(window.location.pathname));
+    const here = () => normalizePath(window.location.pathname);
+    const onChange = async () => {
+      const next = here();
+      // A page that will not come is asked for whole, as a link would have.
+      await fetchPage(resolveRoute(next).kind).catch(() => window.location.reload());
+      // The reader may have gone somewhere else in the meantime.
+      if (here() === next) setPath(next);
+    };
     window.addEventListener('popstate', onChange);
     return () => window.removeEventListener('popstate', onChange);
   }, []);
