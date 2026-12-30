@@ -9,8 +9,10 @@ on:
   # never surface on a PR.
   workflow_call:
 
+# By workflow as well: a push to main starts this one and deploy.yml, which calls
+# it, and in one group the later of the two cancels the other, deploy included.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
