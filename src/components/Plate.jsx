@@ -13,9 +13,10 @@ let seen = false;
  * The Kanagawa plate. The first time it is seen it is made, block by block, and
  * then its sea rolls. After that it only rolls, and Play makes it again.
  * The picture is an ordinary <img>. The making ends on it, pixel for pixel, and
- * the film of the sea starts on it, so one runs into the other.
+ * the film of the sea starts on it, so one runs into the other. With `whole` it is
+ * never made unasked, for a place where nobody stays long enough to see it done.
  */
-export default function Plate() {
+export default function Plate({ whole = false }) {
   const box = useRef(null);
   const still = useRef(null);
   const rail = useRef(null);
@@ -123,7 +124,7 @@ export default function Plate() {
   useEffect(() => audition(box.current, setLead), []);
   // Its first showing. The paper is laid a screen ahead, where nobody is looking.
   useEffect(() => {
-    if (seen || !motion) return undefined;
+    if (seen || whole || !motion) return undefined;
     const ahead = new IntersectionObserver(
       async ([{ isIntersecting }]) => {
         if (!isIntersecting) return;
@@ -136,9 +137,9 @@ export default function Plate() {
     );
     ahead.observe(box.current);
     return () => ahead.disconnect();
-  }, [motion]);
+  }, [motion, whole]);
   useEffect(() => {
-    if (seen || !lead || !motion) return undefined;
+    if (seen || whole || !lead || !motion) return undefined;
     let gone = false;
     setMade(false);
     // They may have taken hold of it meanwhile.
@@ -146,7 +147,7 @@ export default function Plate() {
     return () => {
       gone = true;
     };
-  }, [lead, motion]);
+  }, [lead, motion, whole]);
   // Left half made, it is whole and rolling again by the time they come back.
   useEffect(() => {
     if (lead || !motion || now.current.t >= build.seconds) return;

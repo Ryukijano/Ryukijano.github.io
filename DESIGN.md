@@ -506,8 +506,12 @@ that project. It is a link with `role="switch"`, so it works without a script.
   holds 4.5:1 on a white picture; `tests/browser/feed.spec.js` measures that, and that no card
   is taller than its place from 320×568 to a laptop. A recording stands whole on black
   and the words keep clear of it.
-- On a small phone the running commentary under a drawing is dropped before anything the
-  card says. On a phone on its side the picture is on the left and the words beside it.
+- In a window 760 pixels high or less, which is most laptops, the running commentary
+  under a drawing is dropped before anything the card says, and a live picture loses height
+  and never width. On a phone on its side the picture is on the left and the words beside
+  it. Zoomed in on four times, the card is words, and scrolls by itself.
+- **It arrives finished.** People look before they read, so a drawing stands whole for four
+  seconds before it is wiped and drawn again, and the Great Wave is not made unasked.
 - Someone's rare disease has no card. It has no place between Doom and a sunset.
 
 ## Page transitions

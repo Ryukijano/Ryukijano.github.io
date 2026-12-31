@@ -19,7 +19,7 @@ const work = (slug, card) => ({ id: slug, to: `/work/${slug}`, ...card });
 const rest = (print) => ({ id: print, print });
 
 export const FEED = [
-  { id: 'start', print: 'tower', to: '/about', title: 'Gyanateet Dutta', line: 'I build machine learning systems, GPU code and quantum circuits, and then I find out whether they work.' },
+  { id: 'start', print: 'tower', to: '/about', title: 'Gyanateet Dutta', line: 'I build machine learning systems, GPU code and quantum circuits, and then I find out whether they work. Scroll down to see them.' },
   work('deep-rl-and-hugging-face', {
     clip: 0,
     title: 'Doom',

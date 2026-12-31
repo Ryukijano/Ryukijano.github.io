@@ -2470,6 +2470,7 @@ html[data-theme='dark'] .check:not(.is-on) {
 }
 
 .reel .optic__void {
+  width: 100%;
   aspect-ratio: 4 / 3;
   max-height: calc(100cqh - 12.5rem);
 }
@@ -2562,11 +2563,15 @@ html[data-theme='dark'] .check:not(.is-on) {
   .reel {
     width: 100vw;
   }
+
+  .reel--still .reel__bar button {
+    visibility: hidden;
+  }
 }
 
-/* On a small phone the running commentary goes first, then the picture shrinks. What
-   the card says, and what it may claim, stay. */
-@media (max-height: 620px) {
+/* On a laptop or a small phone the running commentary goes first, then the picture
+   shrinks. What the card says, and what it may claim, stay. */
+@media (max-height: 760px) {
   .reel .run__say,
   .reel .optic :is(.toy__result, .toy__buttons) {
     display: none;
@@ -2632,6 +2637,26 @@ html[data-theme='dark'] .check:not(.is-on) {
     margin-top: 0.35rem;
     font-size: 0.8125rem;
     line-height: 1.35;
+  }
+}
+
+/* A window zoomed in on to several times its size has room for the words and no more,
+   and each card scrolls by itself. */
+@media (max-height: 340px) and (max-width: 559px) {
+  .reel {
+    overflow-y: auto;
+  }
+
+  .reel:is(.reel--over, .reel--whole) {
+    background: rgb(var(--night));
+  }
+
+  .reel > :is(.reel__show, .reel__sheet) {
+    display: none;
+  }
+
+  .reel--over .reel__words {
+    --fade: 0rem;
   }
 }
 

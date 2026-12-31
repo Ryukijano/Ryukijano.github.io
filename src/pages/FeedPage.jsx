@@ -24,7 +24,14 @@ import { wheel } from '../lib/wheel';
 
 /** With nothing flipped yet, so that three in a row is all it takes. */
 const Board = () => <SurfaceCode start={[]} />;
-const SHOWS = { portrait: Portrait, plate: Plate, surface: Board, burgers: Burgers, tour: Tour };
+const Wave = () => <Plate whole />;
+const SHOWS = { portrait: Portrait, plate: Wave, surface: Board, burgers: Burgers, tour: Tour };
+
+/** These wait for the reader, so on a phone there is nothing on them to pause. */
+const STILL = ['portrait', 'surface', 'tour'];
+
+/** A finished drawing stands this long, in milliseconds, before it is wiped and drawn again. Most people read first. */
+const HOLD = 4000;
 
 /** Another time round is laid down when this few cards are left. */
 const AHEAD = 12;
@@ -93,7 +100,7 @@ function look(card, near, first) {
   if (card.print) return [<Reel key="look" id={card.print} alt={RESTS[card.id]} near={near} />];
   if (card.drawing) {
     const figure = drawing(card.drawing);
-    return [<Drawing key="look" figure={figure} controls />, figure.scope];
+    return [<Drawing key="look" figure={figure} controls hold={HOLD} />, figure.scope];
   }
   if (card.clip !== undefined) {
     const figure = projectFigures(findProject(card.id))[card.clip];
@@ -134,7 +141,7 @@ function End({ round, far }) {
 
 const Card = memo(function Card({ card, at, of, all, round, near, far }) {
   const moving = useMotion();
-  const { id, print, clip, title, line, to, end, drawing: scene } = card;
+  const { id, print, clip, title, line, to, end, show, drawing: scene } = card;
   const [picture, scope] = look(card, near, !round);
   // Something recorded, and a picture whose sides are never cut, stand whole on black.
   const whole = clip !== undefined || PRINTS[print]?.whole;
@@ -147,7 +154,14 @@ const Card = memo(function Card({ card, at, of, all, round, near, far }) {
   }, [near, scene]);
 
   return (
-    <article className={`reel${over ? ' reel--over' : whole ? ' reel--whole' : ''}`} data-card={id} aria-label={end ? ending(round).title : (title ?? 'A picture')} aria-posinset={at} aria-setsize={-1} tabIndex={-1}>
+    <article
+      className={['reel', over && 'reel--over', whole && 'reel--whole', STILL.includes(show) && 'reel--still'].filter(Boolean).join(' ')}
+      data-card={id}
+      aria-label={end ? ending(round).title : (title ?? RESTS[id])}
+      aria-posinset={at}
+      aria-setsize={-1}
+      tabIndex={-1}
+    >
       <p className="reel__bar">
         <span>{`${of} / ${all}`}</span>
         <button type="button" onClick={() => setMotion(!moving)}>
@@ -252,6 +266,12 @@ export default function FeedPage() {
 
   const go = (step) => {
     const box = scroller.current;
+    // Zoomed in on so far that the words don't fit, a card is read to its end first.
+    const card = box.children[place.current];
+    if (getComputedStyle(card).overflowY === 'auto' && (step > 0 ? card.scrollTop + card.clientHeight < card.scrollHeight - 1 : card.scrollTop > 0)) {
+      card.scrollBy({ top: step * 0.8 * card.clientHeight });
+      return card;
+    }
     const to = Math.min(last, Math.max(0, (aim.current ?? place.current) + step));
     aim.current = to === place.current ? null : to;
     box.scrollTo({ top: to * box.clientHeight, behavior: moving ? 'smooth' : 'auto' });
@@ -264,6 +284,13 @@ export default function FeedPage() {
   });
   useEffect(() => {
     const onKey = (event) => {
+      if (event.key === 'Tab' && !event.shiftKey) {
+        // Out of the header it would come to the first card, however far the reader has got.
+        const steps = scroller.current.previousElementSibling;
+        const before = steps.offsetHeight ? steps.lastElementChild : scroller.current.parentElement;
+        if (event.target === before || (!steps.offsetHeight && event.target.matches('.site-nav__theme'))) scroller.current.children[place.current].focus({ preventScroll: true });
+        return;
+      }
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, select, textarea')) return;
       const step = { ArrowDown: 1, PageDown: 1, j: 1, ' ': event.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, k: -1 }[event.key];
       if (!step || (event.key === ' ' && event.target.closest('a, button, [role="switch"]'))) return;

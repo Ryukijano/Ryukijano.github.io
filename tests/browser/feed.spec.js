@@ -148,6 +148,17 @@ test.describe('going from card to card', () => {
     await expect(page.getByRole('button', { name: 'Next' })).toBeFocused();
   });
 
+  test('Tab goes from the header to the card in view, and not back to the first', async ({ page }, info) => {
+    await page.goto('/doomscroll?at=branchrt');
+    await awake(page);
+    const k = await at(page);
+    if (desktop(info)) await page.getByRole('button', { name: 'Next' }).focus();
+    else await page.locator('.site-nav__theme').focus();
+    await page.keyboard.press('Tab');
+    await expect(card(page, 'branchrt').locator('.reel__bar button')).toBeFocused();
+    expect(await at(page)).toBe(k);
+  });
+
   test('the buttons do it too', async ({ page }, info) => {
     test.skip(!desktop(info), 'the thumb does it on a phone');
     await page.goto('/doomscroll');
@@ -209,12 +220,16 @@ const cut = (page) => page.evaluate(() => {
     const show = reel.querySelector('.reel__show');
     const over = words ? words.getBoundingClientRect().bottom - box.bottom : 0;
     const fits = show && words ? show.scrollHeight - show.clientHeight : 0;
-    return { id: reel.dataset.card, over: Math.round(over), fits };
+    // A drawing's timeline stands clear of it, and a live picture is as wide as its place.
+    const [drawing, rule, optic] = ['.drawing', '.run__rule', '.optic__void'].map((part) => reel.querySelector(part)?.getBoundingClientRect());
+    const lap = drawing && rule ? Math.round(drawing.bottom - rule.top) : 0;
+    const narrow = optic ? Math.round(show.clientWidth - optic.width) : 0;
+    return { id: reel.dataset.card, over: Math.round(over), fits, lap, narrow };
   });
-  return inside.filter(({ over, fits }) => over > 1 || fits > 1);
+  return inside.filter(({ over, fits, lap, narrow }) => over > 1 || fits > 1 || lap > 1 || narrow > 1);
 });
 
-for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [1280, 620], [1440, 900]]) {
+for (const [w, h] of [[320, 568], [375, 667], [390, 664], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [1280, 620], [1280, 720], [1366, 650], [1440, 900]]) {
   test(`no card is taller than its place at ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/doomscroll');
@@ -229,6 +244,22 @@ for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390], [667, 331]
     }
   });
 }
+
+test('zoomed in on four times, a card is read to its end and then the next one comes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto('/doomscroll?at=gemma-le-vla-policy');
+  await awake(page);
+  const end = () => card(page, 'gemma-le-vla-policy').evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+  expect(await end()).toBeGreaterThan(1);
+  const start = await at(page);
+  for (let k = 0; k < 9 && (await end()) > 1; k += 1) {
+    await page.keyboard.press('ArrowDown');
+    expect(await at(page)).toBe(start);
+  }
+  expect(await end()).toBeLessThanOrEqual(1);
+  await page.keyboard.press('ArrowDown');
+  await arrives(page, start + 1);
+});
 
 test('words on a picture can be read on a white one', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
