@@ -2273,6 +2273,8 @@ html[data-theme='dark'] .check:not(.is-on) {
   position: relative;
   height: 100dvh;
   overflow: hidden;
+  /* Nothing may scroll it, a script or a search in the page included. */
+  overflow: clip;
 }
 
 .feed .site-nav {
@@ -2486,8 +2488,22 @@ html[data-theme='dark'] .check:not(.is-on) {
   min-height: 5.4em;
 }
 
+/* Square where there is room. What stands under it may take one line or three. */
+.reel .toy--wide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 100cqh;
+  margin: 0;
+}
+
+.reel .toy--wide .toy__bar {
+  flex: none;
+}
+
 .reel .toy__canvas {
-  height: min(100cqw, 100cqh - 10.5rem);
+  height: 100cqw;
+  min-height: 0;
   border-inline: 0;
 }
 
@@ -2623,6 +2639,10 @@ html[data-theme='dark'] .check:not(.is-on) {
     padding-block: 0 0.5rem;
   }
 
+  .reel .toy--wide .toy__bar {
+    padding-bottom: 0.75rem;
+  }
+
   .reel__title {
     font-size: var(--step-0);
   }
@@ -2641,12 +2661,14 @@ html[data-theme='dark'] .check:not(.is-on) {
 }
 
 /* A window zoomed in on to several times its size has room for the words and no more,
-   and each card scrolls by itself. */
-@media (max-height: 340px) and (max-width: 559px) {
+   and each card scrolls by itself. So it does on the smallest phones on their side. */
+@media (max-height: 340px) and (max-width: 640px) {
   .reel {
     overflow-y: auto;
   }
+}
 
+@media (max-height: 340px) and (max-width: 559px) {
   .reel:is(.reel--over, .reel--whole) {
     background: rgb(var(--night));
   }

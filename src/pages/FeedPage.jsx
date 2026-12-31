@@ -272,7 +272,8 @@ export default function FeedPage() {
       card.scrollBy({ top: step * 0.8 * card.clientHeight });
       return card;
     }
-    const to = Math.min(last, Math.max(0, (aim.current ?? place.current) + step));
+    // Counted on the page: another time round may have been laid down since this was made.
+    const to = Math.min(box.children.length - 1, Math.max(0, (aim.current ?? place.current) + step));
     aim.current = to === place.current ? null : to;
     box.scrollTo({ top: to * box.clientHeight, behavior: moving ? 'smooth' : 'auto' });
     return box.children[to];
