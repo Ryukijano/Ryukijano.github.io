@@ -45,7 +45,7 @@ describe('the cards', () => {
     expect(new Set(prints).size).toBe(prints.length);
   });
 
-  it('open on the same words as the home page', () => expect(FEED[0].line).toBe(HOME_BIO.statement));
+  it('open on the same words as the home page, and say which way to go', () => expect(FEED[0].line).toBe(`${HOME_BIO.statement} Scroll down to see them.`));
 
   it('leave three or more with words between any two without', () => {
     const at = FEED.flatMap(({ title, end }, k) => (title || end ? [] : [k]));
