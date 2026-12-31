@@ -9,7 +9,7 @@ export const NOTES = [
     date: 'December 2026',
     title: 'From playing games to building systems',
     standfirst:
-      'How an interest in video games turned into one in graphics cards, then in learning machines, and then in making things that can act. Not in a straight line, and not all for the same reason.',
+      'How I went from video games to graphics cards, machine learning and robots, and came to quantum computing by a different route.',
     photo: true,
     print: 'meadow',
   },

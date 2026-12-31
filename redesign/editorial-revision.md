@@ -57,6 +57,23 @@ what was built and what was learnt, and then what it does not show. No picture,
 paper, ink, print or frame as a metaphor. No invented memory, no explanation of
 why two interests belong together. One wry sentence a page is plenty.
 
+Rewritten on that basis on 31 December 2026, every page. Contractions are normal.
+The rules the rewrite worked to:
+
+- Say what the thing is first. A visitor should know by the end of the first
+  sentence or two, without the title.
+- Put people in the sentences: "I trained", "we ran". Networks don't forget,
+  numbers don't invite, kernels don't lean.
+- Say a caveat once, where it matters. The Result box, the text and the Scope box
+  should not all make the same one.
+- Name the thing in every Result line, because it is read first and out of context.
+- Headings say what the section holds. No riddles.
+- Cut the neat last line that restates the paragraph, the mirrored pair ("not X
+  but Y"), the list of three that is there for its rhythm, the colon that holds
+  back a surprise, the question answered in the next sentence, and any sentence
+  about the writing itself.
+- Leave the numbers, the credits and the strength of each claim alone.
+
 ## 5. What each page is for
 
 | Page | Job |

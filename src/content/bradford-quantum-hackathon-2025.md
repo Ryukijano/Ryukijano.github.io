@@ -1,39 +1,39 @@
-A promoter is the stretch of DNA where a gene gets switched on. Finding one in a long run of letters is a kind of reading, and reading is the one thing quantum machine learning has a proper theory for. So for the Bradford Quantum Hackathon in November 2025, Quantum Buddies asked whether tools built for language could be pointed at a genome instead.
+A promoter is the stretch of DNA where a gene gets switched on. At the Bradford Quantum Hackathon in November 2025 our team, Quantum Buddies, tried to find promoters with quantum tools built for language, because spotting one in a long run of letters is a bit like reading.
 
-The answer we came away with was not the one we went looking for. The classifier barely learnt anything. Finding out why it did not is the part of the work I would defend.
+The pipeline ran from end to end, but the classifier barely learnt anything.
 
 <!-- figure 1 -->
 
-## Sentences made of DNA
+## Turning DNA into sentences
 
-Cut a sequence into overlapping six-letter pieces and it starts to look like a sentence: `ATCGAT`, `TCGATC`, `CGATCG`, four thousand odd possible words. That is the standard trick in genomics, and it is also what lets a language model touch the problem at all.
+If you cut a sequence into overlapping six-letter pieces, it starts to look like a sentence: `ATCGAT`, `TCGATC`, `CGATCG`, with about four thousand possible words. This is a standard trick in genomics, and it lets you use a language model on DNA.
 
 We tried two ways of reading those sentences.
 
-The first went through [lambeq](https://docs.quantinuum.com/lambeq/), Quantinuum's library for compositional language. It parses a sentence into a diagram of how its words combine, then turns the diagram into a quantum circuit, so that grammar becomes structure in the circuit rather than another weight in a matrix. Each six-letter word came out as a 64-dimensional embedding. Those were clustered into 512 groups with k-means, and the cluster a word fell into became its token.
+The first went through [lambeq](https://docs.quantinuum.com/lambeq/), Quantinuum's library for compositional language. It parses a sentence into a diagram of how its words combine, then turns the diagram into a quantum circuit, so the grammar becomes part of the circuit's structure. Each six-letter word came out as a 64-dimensional embedding. We clustered those into 512 groups with k-means, and used the cluster number of each word as its token.
 
-The tokens then went into [Quixer](https://arxiv.org/abs/2406.04305), a quantum Transformer by Khatri, Matos, Coopmans and Clark. Quixer does not approximate attention; it builds a superposition of all the tokens in its window with a linear combination of unitaries, and applies a trainable polynomial to that superposition through the quantum singular value transformation. We ran it as a classical simulation on six qubits, which is how the authors released it.
+The tokens then went into [Quixer](https://arxiv.org/abs/2406.04305), a quantum Transformer by Khatri, Matos, Coopmans and Clark. Where an ordinary Transformer uses attention, Quixer builds a superposition of all the tokens in its window with a linear combination of unitaries, then applies a trainable polynomial to it through the quantum singular value transformation. We ran it as a classical simulation on six qubits, which is how the authors released it.
 
-The second way dropped lambeq and fed the six-letter tokens to Quixer directly, as the Quixer authors feed it English. I wrote that pipeline after the hackathon weekend, with the model split into a package anybody can import, and a classical Transformer of the same shape beside it to compare against.
+The second way skipped lambeq and fed the six-letter tokens straight to Quixer, the way its authors feed it English. I wrote that pipeline after the hackathon weekend. I split the model into a package anybody can import, and added a classical Transformer of the same shape to compare against.
 
-## The number
+## The result
 
-The recorded run is 394,498 parameters, fifty epochs, and 52.2% accuracy on the test split, where guessing gives 50%. Training accuracy reached 99.99% in the same run. That gap is the whole story: the model had memorised its training set and learnt nothing that transferred.
+The recorded run trained a model with 394,498 parameters for fifty epochs. It reached 52.2% accuracy on the test split, where guessing gives 50%, and 99.99% on its training data. So it had memorised the training set and learnt nothing that carried over.
 
-## Why it could not have worked
+## Why it failed
 
-Two faults, and only one of them is the model's.
+There were two problems, one in the data and one in the model.
 
-The first is the data. Our sequences were not real genome; they were generated at random, with a known promoter motif such as `TATAAA` or `TTGACA` dropped into the positive ones at a random position. The GRCh38 reference was used to decide which records counted as promoter-like, by keyword, not to supply the letters. Random DNA has none of the structure real DNA has, so the only signal in the set was the injected motif.
+Our sequences weren't real genome. They were generated at random, and the positive ones had a known promoter motif, such as `TATAAA` or `TTGACA`, dropped in at a random position. All we took from the GRCh38 reference was which records counted as promoter-like, chosen by keyword. None of its letters are in our sequences. Random DNA has none of the structure real DNA has, so the only signal in the set was the injected motif.
 
-The second is that the model could not see it. A 512-base window is about 507 six-letter words, and the simulation read the first 32 of them. We counted: the motif fell inside those first 32 words in 11% of the positive examples. Meanwhile 57% of the negatives contained one of the four motifs by chance, because in a random sequence a six-letter string turns up often. Nearly nine in ten positives were, as far as the model could see, identical to a negative, and more than half the negatives were mislabelled by our own definition.
+The model usually couldn't see that motif. A 512-base sequence is about 507 six-letter words, and the simulation only read the first 32 of them. We counted: the motif fell inside those 32 words in 11% of the positive examples. Meanwhile 57% of the negatives contained one of the four motifs by chance, because strings that short turn up often in a random sequence. So in nearly nine out of ten positives the model had nothing in view to tell them from a negative, and by our own definition more than half the negatives were mislabelled.
 
-A logistic regression over the counts of all 507 words reached 61.5% on the same test set, and the three features it leant on hardest were `TTGACA`, `TATAAA` and `GGGCGG`: the motifs we had injected. So the task was learnable, the labels were noisy, and the quantum model was reading the wrong end of the sequence.
+A logistic regression over the counts of all 507 words reached 61.5% on the same test set. The three features it relied on most were `TTGACA`, `TATAAA` and `GGGCGG`, all motifs we had injected. The labels were noisy, but there was something to learn, and the quantum model was looking at too little of the sequence to learn it.
 
-## What it was worth
+## First place, and what I'd check next time
 
-The entry took first place in the healthcare track, as our team records it; the hackathon's own pages do not list track winners. That was for the pipeline, which did run end to end, from sequence to circuit to prediction, and not for the classifier, which did not work.
+The entry took first place in the healthcare track, as our team records it. The hackathon's own pages don't list track winners. The prize was for the pipeline, which went all the way from sequence to circuit to prediction.
 
-What I took from it is a rule I now apply earlier. Before asking whether a quantum model beats a classical one, check that the signal is inside the window the quantum model can afford to read. Simulating a quantum Transformer is expensive, so that window is short, and a short window is a strong assumption about where the information lives. On language it is a fair one. On a genome it was not, and no amount of circuit design would have rescued it.
+Now, before I ask whether a quantum model beats a classical one, I check that the signal is inside the window the quantum model can afford to read. Simulating a quantum Transformer is expensive, so that window is short. For language, betting on a short window is fair enough. For these sequences it wasn't, and changing the circuit wouldn't have fixed it.
 
-The repository still holds both pipelines, the diagnosis and the baseline that beat the quantum model, which seems to me the more useful thing to publish.
+The repository has both pipelines, the diagnosis and the logistic regression that beat the quantum model.

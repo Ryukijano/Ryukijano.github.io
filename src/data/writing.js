@@ -5,7 +5,7 @@ export const PUBLISHED = [
     href: 'https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics',
     where: 'My Hugging Face blog',
     date: 'November 2026',
-    text: 'Follows one command, pick up the mug, through every layer of a robot: torque, planning, learned policies, language models, and how the machine can tell whether it worked.',
+    text: 'What happens in every layer of a robot when you tell it to “pick up the mug”: torque, planning, learned policies, language models, and how the machine can tell whether it worked.',
   },
   {
     title: 'From Diffusion Policies to World-Action Models',
@@ -19,6 +19,6 @@ export const PUBLISHED = [
     href: 'https://huggingface.co/blog/Ryukijano/causal-jepa-icml2026-agent-repro',
     where: 'My Hugging Face blog',
     date: 'August 2026',
-    text: 'Five claims from an ICML 2026 paper, checked in public, four of them by running them again. The theory held, and the headline gains did not appear on my setup.',
+    text: 'I checked five claims from this ICML 2026 world-model paper in public, and ran four of them again. One of the four held up on my setup.',
   },
 ];

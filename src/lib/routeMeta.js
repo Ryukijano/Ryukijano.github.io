@@ -50,7 +50,7 @@ export function routeMeta(pathname) {
       return {
         title: `Playground · ${SITE_NAME}`,
         description:
-          'Three things to poke at in the browser: a quantum error-correcting code, a wave breaking into a shock, and a travelling-salesman route.',
+          'Things to play with in the browser: a decoder for quantum errors, a wave that steepens into a cliff, and a travelling-salesman route to untangle.',
         canonical: '/playground',
       };
 
@@ -64,7 +64,7 @@ export function routeMeta(pathname) {
     case 'about':
       return {
         title: `About · ${SITE_NAME}`,
-        description: 'About Gyanateet Dutta: a researcher and engineer who came to computing through games, what comes next, and where else to find the work.',
+        description: 'Gyanateet Dutta is a researcher and engineer who came to computing through games. Current work, background and ways to get in touch.',
         canonical: '/about',
       };
 
@@ -72,7 +72,7 @@ export function routeMeta(pathname) {
       return {
         title: `Tools · ${SITE_NAME}`,
         description:
-          'Open-source software by Gyanateet Dutta, and other people’s video tools worth knowing.',
+          'Open-source software by Gyanateet Dutta, and two tools by other people for making video from code.',
         canonical: '/tools',
       };
 

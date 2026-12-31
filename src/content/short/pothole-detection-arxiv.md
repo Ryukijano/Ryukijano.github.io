@@ -1,1 +1,1 @@
-A cheap dashcam blurs exactly what you want it to see. This preprint upscales each frame with ESRGAN before YOLOv7 looks for potholes, and measures what the extra detail buys. On the PNW dashcam set, YOLOv7-tiny with ESRGAN reached 0.947 precision and 0.826 recall (Table 3).
+Potholes are hard to pick out in the blurry video from a cheap dashcam. In this preprint we upscale each frame with ESRGAN before YOLOv7 looks for potholes. On the PNW dashcam set, YOLOv7-tiny with ESRGAN reached 0.947 precision and 0.826 recall (Table 3).

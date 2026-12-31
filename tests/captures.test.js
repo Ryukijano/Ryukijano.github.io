@@ -135,8 +135,8 @@ describe('a drawing beside a chart', () => {
 
   it('comes second, after the sentence that earns it', () => {
     for (const [slug, scene, sentence] of [
-      ['cuda-blackwell-labs', 'cache-cliff', 'The 128 GB is not HBM'],
-      ['quantumforge', 'crossover', 'That crossover sums it up'],
+      ['cuda-blackwell-labs', 'cache-cliff', 'The 128 GB is LPDDR5X, not HBM'],
+      ['quantumforge', 'crossover', 'On small circuits most of the time goes on overhead'],
     ]) {
       const [chart, drawing, ...rest] = figures(slug);
       expect(rest, slug).toEqual([]);
@@ -153,7 +153,7 @@ describe('a drawing beside a chart', () => {
     expect(scope('cuda-blackwell-labs', 2)).toMatch(/^My own microbenchmarks on one DGX Spark, mostly single runs/);
     expect(scope('cuda-blackwell-labs', 2)).toMatch(/The coast between readings is a guess/);
     expect(scope('quantumforge', 2)).toMatch(/One run on a local CPU/);
-    expect(scope('b3tt3r-3d-reconstruction', 1)).toMatch(/^An illustration, not output from B3tt3r/);
-    expect(scope('quantum-buddies', 1)).toMatch(/not a result/i);
+    expect(scope('b3tt3r-3d-reconstruction', 1)).toBe('An illustration.');
+    expect(scope('quantum-buddies', 1)).toMatch(/^A banner/);
   });
 });

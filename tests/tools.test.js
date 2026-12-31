@@ -24,7 +24,6 @@ describe('other people’s software', () => {
     expect(remotion.href).toBe('https://www.remotion.dev');
     expect(remotion.what).toMatch(/React/);
     expect(remotion.needs).toEqual(['Node', 'a headless Chrome']);
-    expect(remotion.scope).toMatch(/not mine/);
     // It is not free for everybody, and a reader may be about to use it at work.
     expect(remotion.scope).toMatch(/licence/);
     expect(fframes.href).toBe('https://github.com/dmtrKovalenko/fframes');
@@ -33,7 +32,6 @@ describe('other people’s software', () => {
     expect(fframes.what).toMatch(/GPU/);
     expect(fframes.needs).toEqual(['Rust', 'ffmpeg', 'Skia’s GPU renderer']);
     expect(fframes.scope).toContain('Dmitriy Kovalenko');
-    expect(fframes.scope).toMatch(/not mine/);
     for (const { name } of TOOLS) {
       const named = new RegExp(name, 'i');
       expect(allProjects().filter((project) => named.test(`${project.title} ${project.desc}`)), name).toEqual([]);
@@ -42,6 +40,7 @@ describe('other people’s software', () => {
 
   it('ships both rows on /tools and nothing under /work', () => {
     const html = page();
+    expect(html).toContain('Other people’s software');
     for (const { name, href, what, scope } of TOOLS) {
       expect(html, name).toMatch(new RegExp(`<a href="${href}" target="_blank" rel="noopener noreferrer"[^>]*>${name}</a>`));
       expect(html, name).toContain(what);

@@ -17,7 +17,7 @@ export default function ToolsPage() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="Tools" print="agate">
-          <p className="head__lede">Software of mine that somebody else can run, and the two tools by other people that turn code into video.</p>
+          <p className="head__lede">Software I’ve written that you can run yourself, and two tools by other people for making video from code.</p>
         </PageHead>
 
         <section className="band" aria-labelledby="mine">

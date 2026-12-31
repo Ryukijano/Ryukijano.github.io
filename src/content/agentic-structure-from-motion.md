@@ -1,8 +1,10 @@
-Structure-from-motion rebuilds a scene in 3D from ordinary photographs. It finds the same points in pairs of images and works out where the cameras must have been standing. On easy pairs a modern matcher does this almost perfectly. On hard ones it can fall apart: two photos that barely overlap, a big change of viewpoint, a façade whose windows all look the same, or two different buildings that happen to look alike.
+I trained a small multimodal model to match hard pairs of photographs. It decides how to handle each pair: which tool to call, on which part of the picture, and when to give up on a match that looks wrong.
 
-The usual answer is a better matcher. This project tries something else: a small multimodal model that decides *how* to handle each pair. Which tool should it call, on which part of the picture, and when should it give up on a match that looks wrong? The idea is Gabriele Berton's, posted publicly on LinkedIn on 3 July 2026 as number 11 of his research ideas. The implementation is mine.
+So far the agent loses to LoFTR, a good matcher run on its own with no agent at all.
 
-So far the agent loses. On 50 hard validation pairs it succeeds on 62%. LoFTR run directly, with no agent at all, succeeds on 88%.
+Matching matters because of structure-from-motion, which rebuilds a scene in 3D from ordinary photographs. It finds the same points in pairs of images and works out where the cameras must have been standing. On easy pairs a modern matcher does this almost perfectly. On hard ones it can fall apart: two photos that barely overlap, a big change of viewpoint, a façade whose windows all look the same, or two different buildings that happen to look alike. The usual answer is a better matcher. This project tries something else, which is to have a model learn to use the matchers we already have.
+
+The idea is Gabriele Berton's, posted publicly on LinkedIn on 3 July 2026 as number 11 of his research ideas. The implementation is mine.
 
 ## What the agent can do
 
@@ -15,7 +17,7 @@ The agent talks to a small tool server over HTTP. It can:
 - **run SfM** with COLMAP; and
 - **inspect** the result.
 
-Each attempt is capped at 10 tool calls and 15 turns, so it cannot grind its way to an answer.
+Each attempt is capped at 10 tool calls and 15 turns, so it can't grind its way to an answer.
 
 ## How it is rewarded
 
@@ -31,15 +33,15 @@ The policy is `Qwen/Qwen3.5-2B` with a LoRA adapter (rank 32, α 64). It warms u
 - one trains the adapter under FSDP;
 - one runs the matchers the agent calls.
 
-The training set is 1,535 hard pairs from MegaDepth, and all of them come from two places: 402 from St Peter's Basilica and 1,133 from the Brandenburg Gate. The agent has seen a great deal of both and nothing of anywhere else. Those are also the two scenes that make up [MegaDepth-1500](https://arxiv.org/abs/2305.15404), the test set most matching papers report, so an agent trained on them cannot be tested there.
+The training set is 1,535 hard pairs from MegaDepth, and all of them come from two places: 402 from St Peter's Basilica and 1,133 from the Brandenburg Gate. Those are also the two scenes that make up [MegaDepth-1500](https://arxiv.org/abs/2305.15404), the test set most matching papers report, so an agent trained on them can't be tested there.
 
 The run reached its two-day limit at about step 200, before it had converged.
 
-## Before training: tools left in the box
+## Before training: prompting wasn't enough
 
-Before training anything, I checked whether a capable model could simply be prompted to use the tools well. On a small synthetic set of hard pairs it could not. The zero-shot agent averaged 8.9 inliers, against 12.4 for calling a matcher directly.
+Before training anything, I checked whether a capable model could simply be prompted to use the tools well. On a small synthetic set of hard pairs it couldn't. The zero-shot agent averaged 8.9 inliers, against 12.4 for calling a matcher directly.
 
-A second check, on 12 real MegaDepth pairs, showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. It had been given tools and was not using them. So I went to reinforcement learning rather than to a longer prompt.
+A second check, on 12 real MegaDepth pairs, showed why. The untrained model asked for full-frame crops every time, so its matches were identical to direct matching. I moved on to reinforcement learning instead of writing a longer prompt.
 
 ## After training: still behind
 
@@ -47,7 +49,7 @@ The reward did rise. Over the first 30 logged steps the mean went from 0.374 to 
 
 <!-- figure 1 -->
 
-A rising reward turned out to be a poor guide. The training reward includes a bonus of 0.5 for a valid first call, so an agent can score better by filling in the form correctly. On geometry alone, over the same 50 hard validation pairs, it comes last of three:
+I couldn't read much into that rise. The training reward includes a bonus of 0.5 for a valid first call, so an agent can score better just by formatting the call correctly. On geometry alone, over the same 50 hard validation pairs, it comes last of three:
 
 | Method | Success | Geometric reward |
 |---|---|---|
@@ -55,14 +57,14 @@ A rising reward turned out to be a poor guide. The training reward includes a bo
 | LoFTR, run directly | 88% | 0.965 |
 | Oracle crop, then match | 90% | 1.111 |
 
-The last row is the one I keep looking at. Even when an oracle chooses the crop, success only moves from 88% to 90%, which is one pair in fifty. Better cropping was never going to win much here, so a fair test needs pairs that plain matching cannot already solve.
+Look at the last row. Even when an oracle chooses the crop, success only moves from 88% to 90%, which is one pair in fifty. Better cropping was never going to win much here, so I need pairs that plain matching can't already solve.
 
-## What would count as a result
+## A fair test
 
-I have also run the agent on whole scenes, where it builds a reconstruction from a set of images. I am not quoting that number. Two of the ten scenes had been used in training, the other eight had shaped my design decisions, and the baselines did not get the same budget.
+I have also run the agent on whole scenes, where it builds a reconstruction from a set of images. I'm not quoting that number. Two of the ten scenes had been used in training, the other eight had shaped my design decisions, and the baselines didn't get the same budget.
 
-A result would be scenes the agent has never seen, the same budget for every method, and plain LoFTR as the thing to beat. I have not run that yet.
+A fair test would use scenes the agent has never seen, give every method the same budget, and have plain LoFTR as the thing to beat. I haven't run one yet.
 
-One measurement does point somewhere useful. On 30 ScanNet scenes, VGGT's own pose head was a much stronger source of camera poses than LoFTR with RANSAC: a pose AUC at 20° of 0.772 against 0.353. That is provisional, because VGGT was trained partly on ScanNet and I cannot rule out that it has seen some of these scenes. If it holds up, it belongs in the agent's toolbox.
+One other measurement looks useful. On 30 ScanNet scenes, VGGT's own pose head was a much stronger source of camera poses than LoFTR with RANSAC: a pose AUC at 20° of 0.772 against 0.353. That's provisional, because VGGT was trained partly on ScanNet and I can't rule out that it has seen some of these scenes. If it holds up, it belongs among the agent's tools.
 
 The adapters and all of these numbers are on the [model card](https://huggingface.co/Ryukijano/agentic-sfm-qwen35-2b).

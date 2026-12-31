@@ -6,15 +6,15 @@ export const TOOLS = [
   {
     name: 'Remotion',
     href: 'https://www.remotion.dev',
-    what: 'Makes video from React components: each frame is a page, photographed.',
+    what: 'Makes video from React components, by taking a browser screenshot of every frame.',
     needs: ['Node', 'a headless Chrome'],
-    scope: 'Remotion’s own work, not mine. It is free for individuals and small companies, and larger ones need a licence.',
+    scope: 'It’s free for individuals and small companies, and larger ones need a licence.',
   },
   {
     name: 'fframes',
     href: 'https://github.com/dmtrKovalenko/fframes',
-    what: 'Makes video from Rust code: every frame is an SVG scene, rendered on the GPU.',
+    what: 'Makes video from Rust code, with every frame an SVG scene rendered on the GPU.',
     needs: ['Rust', 'ffmpeg', 'Skia’s GPU renderer'],
-    scope: 'Dmitriy Kovalenko’s library, not mine.',
+    scope: 'Dmitriy Kovalenko wrote it.',
   },
 ];
