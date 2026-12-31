@@ -74,6 +74,9 @@ The rules the rewrite worked to:
   about the writing itself.
 - Leave the numbers, the credits and the strength of each claim alone.
 
+The Playground is the exception. It keeps its earlier, more playful words ("A pool
+to disturb"), which its author prefers.
+
 ## 5. What each page is for
 
 | Page | Job |

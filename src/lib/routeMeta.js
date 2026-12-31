@@ -50,7 +50,7 @@ export function routeMeta(pathname) {
       return {
         title: `Playground · ${SITE_NAME}`,
         description:
-          'Things to play with in the browser: a decoder for quantum errors, a wave that steepens into a cliff, and a travelling-salesman route to untangle.',
+          'Three things to poke at in the browser: a quantum error-correcting code, a wave breaking into a shock, and a travelling-salesman route.',
         canonical: '/playground',
       };
 
