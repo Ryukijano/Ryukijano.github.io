@@ -6,6 +6,7 @@
  */
 const LATE = {
   about: () => import('../pages/AboutPage'),
+  doomscroll: () => import('../pages/FeedPage'),
   note: () => import('../pages/NotePage'),
   playground: () => import('../pages/PlaygroundPage'),
   research: () => import('../pages/ResearchPage'),

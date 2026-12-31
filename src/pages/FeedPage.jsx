@@ -1,0 +1,326 @@
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchScene } from '../kinetic';
+import Drawing from '../components/Drawing';
+import Lamp from '../components/Lamp';
+import Optic from '../components/Optic';
+import Plate from '../components/Plate';
+import Portrait from '../components/Portrait';
+import SiteNav from '../components/SiteNav';
+import { SurfaceCode } from '../components/SurfaceCode';
+import { Burgers, Tour } from '../components/Toys';
+import { ACADEMIC_PROFILES } from '../data/bio';
+import { drawing } from '../data/drawings';
+import { OPTICS, opticSrc } from '../data/optics';
+import { findProject, projectFigures } from '../data/portfolio';
+import { PRINTS, maskSrc, printSrc, smallSrc } from '../data/prints';
+import { ENDS, RESTS } from '../data/rests';
+import Link from '../lib/Link';
+import { cropShare } from '../lib/ink';
+import { lap } from '../lib/lap';
+import { audition, setMotion, useMotion } from '../lib/motion';
+import { normalizePath } from '../lib/navigation';
+import { reel, roll } from '../lib/reel';
+import { wheel } from '../lib/wheel';
+
+/** With nothing flipped yet, so that three in a row is all it takes. */
+const Board = () => <SurfaceCode start={[]} />;
+const SHOWS = { portrait: Portrait, plate: Plate, surface: Board, burgers: Burgers, tour: Tour };
+
+/** Another time round is laid down when this few cards are left. */
+const AHEAD = 12;
+
+/** A print over the whole card. Its film is fetched a card ahead, so that it moves as it arrives. */
+function Reel({ id, alt, near }) {
+  const host = useRef(null);
+  const [refused, setRefused] = useState(false);
+  const moving = useMotion() && near;
+  const { w, h, focus, whole } = PRINTS[id];
+  const objectPosition = `50% ${whole ? 50 : cropShare(focus) * 100}%`;
+
+  useEffect(() => {
+    if (!moving) return undefined;
+    const film = reel(id);
+    film.className = 'ink__reel';
+    film.style.objectPosition = objectPosition;
+    host.current.append(film);
+    const leave = audition(host.current, (seen) => (seen ? roll(film, () => film.isConnected && setRefused(true)) : film.pause()));
+    return () => {
+      leave();
+      film.remove();
+      // Lets go of what it had fetched. A phone allows a page only so many films.
+      film.replaceChildren();
+      film.load();
+    };
+  }, [id, moving, objectPosition]);
+
+  return (
+    <div ref={host} className="reel__sheet">
+      <img
+        className="ink__still"
+        src={printSrc(id)}
+        data-motion-src={maskSrc(id)}
+        alt={alt ?? PRINTS[id].alt ?? ''}
+        width={w}
+        height={h}
+        style={{ objectPosition }}
+        loading={near ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      {refused && moving ? <img className="ink__reel" src={smallSrc(id)} alt="" style={{ objectPosition }} /> : null}
+    </div>
+  );
+}
+
+function Clip({ figure: { src, poster, alt, width, height }, near }) {
+  const playing = useMotion() && near;
+  return (
+    <div className="reel__sheet">
+      <img
+        className="ink__still"
+        src={playing ? src : poster}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={near ? 'eager' : 'lazy'}
+        style={width < 300 ? { imageRendering: 'pixelated' } : undefined}
+      />
+    </div>
+  );
+}
+
+/** What a card shows, and the line that says what it may claim. */
+function look(card, near, first) {
+  if (card.print) return [<Reel key="look" id={card.print} alt={RESTS[card.id]} near={near} />];
+  if (card.drawing) {
+    const figure = drawing(card.drawing);
+    return [<Drawing key="look" figure={figure} controls />, figure.scope];
+  }
+  if (card.clip !== undefined) {
+    const figure = projectFigures(findProject(card.id))[card.clip];
+    return [<Clip key="look" figure={figure} near={near} />, figure.scope];
+  }
+  if (card.optic) {
+    const { alt, scope } = OPTICS[card.optic];
+    // Only the ones at hand hold a graphics context.
+    return [near ? <Optic key="look" id={card.optic} /> : <img key="look" src={opticSrc(card.optic)} alt={alt} width={1600} height={900} loading="lazy" />, scope];
+  }
+  const Show = SHOWS[card.show];
+  return [near || first ? <Show key="look" /> : null];
+}
+
+/** How far that is, in whole metres. A pixel is smaller on a phone. */
+const metres = (pixels) => Math.max(1, Math.round((pixels / (matchMedia('(pointer: coarse)').matches ? 155 : 96)) * 0.0254));
+
+const ending = (round) => ENDS[Math.min(round, ENDS.length - 1)];
+
+function End({ round, far }) {
+  const { title, line, reach } = ending(round);
+  return (
+    <>
+      <h2 className="reel__title">{title}</h2>
+      <p>
+        {far ? `From the top, that’s about ${far} metres. ` : ''}
+        {line}
+        {reach ? (
+          <>
+            {' '}
+            <a href={`mailto:${ACADEMIC_PROFILES.email}`}>write to me</a>.
+          </>
+        ) : null}
+      </p>
+    </>
+  );
+}
+
+const Card = memo(function Card({ card, at, of, all, round, near, far }) {
+  const moving = useMotion();
+  const { id, print, clip, title, line, to, end, drawing: scene } = card;
+  const [picture, scope] = look(card, near, !round);
+  // Something recorded, and a picture whose sides are never cut, stand whole on black.
+  const whole = clip !== undefined || PRINTS[print]?.whole;
+  const over = print && !whole;
+  const out = to?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : null;
+
+  // A drawing's program, so that its steps are there when it is.
+  useEffect(() => {
+    if (near && scene) Promise.all([fetchScene(scene), import('../kinetic/player')]).catch(() => {});
+  }, [near, scene]);
+
+  return (
+    <article className={`reel${over ? ' reel--over' : whole ? ' reel--whole' : ''}`} data-card={id} aria-label={end ? ending(round).title : (title ?? 'A picture')} aria-posinset={at} aria-setsize={-1} tabIndex={-1}>
+      <p className="reel__bar">
+        <span>{`${of} / ${all}`}</span>
+        <button type="button" onClick={() => setMotion(!moving)}>
+          {moving ? 'Pause' : 'Play'}
+        </button>
+      </p>
+      {over ? picture : <div className="reel__show">{picture}</div>}
+      {end || title ? (
+        <div className="reel__words">
+          {end ? (
+            <End round={round} far={far} />
+          ) : (
+            <>
+              <h2 className="reel__title">
+                {to ? (
+                  <Link href={to} {...out}>
+                    {title}
+                  </Link>
+                ) : (
+                  title
+                )}
+              </h2>
+              <p>{line}</p>
+              {scope ? <p className="reel__scope">{scope}</p> : null}
+            </>
+          )}
+        </div>
+      ) : null}
+    </article>
+  );
+});
+
+const Arrow = ({ down = false }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d={down ? 'M3 5.5l5 5 5-5' : 'M3 10.5l5-5 5 5'} />
+  </svg>
+);
+
+export default function FeedPage() {
+  const scroller = useRef(null);
+  /** The card in view, and the one asked for by key or button while the page is on its way there. */
+  const place = useRef(0);
+  const aim = useRef(null);
+  const moving = useMotion();
+  const [rounds, setRounds] = useState(1);
+  const [now, setNow] = useState(0);
+  const [tall, setTall] = useState(0);
+
+  const cards = useMemo(() => Array.from({ length: rounds }, (_, round) => lap(round).map((card, k, all) => ({ card, round, of: k + 1, all: all.length }))).flat(), [rounds]);
+  const last = cards.length - 1;
+
+  // Opens on the card the address names, which is also where Back returns to, unless
+  // the reader has gone on without waiting for this script.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('at');
+    const at = lap(0).findIndex(({ id }) => id === asked);
+    const box = scroller.current;
+    if (box.scrollTop) box.dispatchEvent(new Event('scroll'));
+    else if (at > 0) box.scrollTop = at * box.clientHeight;
+    const sizes = new ResizeObserver(() => setTall(box.clientHeight));
+    sizes.observe(box);
+    return () => sizes.disconnect();
+  }, []);
+
+  const here = cards[now].card;
+  const settled = useRef(false);
+  useEffect(() => {
+    // The address is still the one the reader came by.
+    if (!settled.current) {
+      settled.current = true;
+      return;
+    }
+    // A link has been followed and its page is on the way: the address is that page's now.
+    if (normalizePath(window.location.pathname) !== '/doomscroll') return;
+    try {
+      window.history.replaceState(window.history.state, '', now ? `/doomscroll?at=${here.id}` : '/doomscroll');
+    } catch {
+      // Safari allows a hundred of these in half a minute, and some people are fast.
+    }
+  }, [now, here.id]);
+
+  // A slider on a card that has gone by would go on taking the keys.
+  useEffect(() => {
+    const [held, box] = [document.activeElement, scroller.current];
+    if ((aim.current ?? now) !== now || held === box || !box.contains(held) || box.children[now].contains(held)) return;
+    box.children[now].focus({ preventScroll: true });
+  }, [now]);
+
+  const rest = useRef(0);
+  const onScroll = () => {
+    const { scrollTop, clientHeight } = scroller.current;
+    if (!clientHeight) return;
+    const at = Math.min(last, Math.round(scrollTop / clientHeight));
+    setNow((place.current = at));
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => {
+      aim.current = null;
+      // Only at rest: more cards laid down on the way would send the page back to where it set off.
+      if (at > last - AHEAD) setRounds((n) => n + 1);
+    }, 250);
+  };
+
+  const go = (step) => {
+    const box = scroller.current;
+    const to = Math.min(last, Math.max(0, (aim.current ?? place.current) + step));
+    aim.current = to === place.current ? null : to;
+    box.scrollTo({ top: to * box.clientHeight, behavior: moving ? 'smooth' : 'auto' });
+    return box.children[to];
+  };
+
+  const latest = useRef(go);
+  useEffect(() => {
+    latest.current = go;
+  });
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, select, textarea')) return;
+      const step = { ArrowDown: 1, PageDown: 1, j: 1, ' ': event.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, k: -1 }[event.key];
+      if (!step || (event.key === ' ' && event.target.closest('a, button, [role="switch"]'))) return;
+      event.preventDefault();
+      // The reader's place moves with the page, for Tab and for a screen reader.
+      latest.current(step)?.focus({ preventScroll: true });
+    };
+    const onWheel = wheel((step) => latest.current(step));
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, []);
+
+  return (
+    <div className="feed">
+      <SiteNav />
+      <main id="main" tabIndex={-1} className="route feed__stage">
+        <h1 className="feed__name">Doomscroll</h1>
+        <div className="feed__frame">
+          <Lamp kind="room" print={here.print} />
+        </div>
+        {/* Before the cards, which have no end to come after. */}
+        <div className="feed__steps">
+          <button
+            type="button"
+            aria-label="Previous"
+            disabled={!now}
+            onClick={() => {
+              const card = go(-1);
+              // It goes from under the reader's finger on the first card.
+              if (place.current < 2) card.focus({ preventScroll: true });
+            }}
+          >
+            <Arrow />
+          </button>
+          <button type="button" aria-label="Next" onClick={() => go(1)}>
+            <Arrow down />
+          </button>
+        </div>
+        <div ref={scroller} className="feed__scroll" role="feed" aria-label="Doomscroll" onScroll={onScroll} onTouchStart={() => (aim.current = null)}>
+          {cards.map(({ card, round, of, all }, k) => (
+            <Card
+              key={`${round}-${card.id}`}
+              card={card}
+              at={k + 1}
+              of={of}
+              all={all}
+              round={round}
+              near={Math.abs(k - now) < 2}
+              far={card.end && tall ? metres((k + 1) * tall) : 0}
+            />
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}

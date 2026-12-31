@@ -50,10 +50,9 @@ export function Burgers() {
         onClick={(event) => sketch.current?.push(event)}
       />
       <div className="toy__bar">
-        <label className="toy__range" htmlFor="nu">
+        <label className="toy__range">
           <span>Viscosity, {(nu / 1000).toFixed(3)}</span>
           <input
-            id="nu"
             type="range"
             min="2"
             max="80"

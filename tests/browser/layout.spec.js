@@ -45,7 +45,7 @@ const ROUTES = [
 
 for (const { w, h, note } of VIEWPORTS) {
   test.describe(`${w}x${h} (${note})`, () => {
-    for (const route of ROUTES) {
+    for (const route of [...ROUTES, '/doomscroll']) {
       test(`${route} does not scroll horizontally`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
         await page.goto(route);

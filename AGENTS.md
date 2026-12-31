@@ -43,7 +43,7 @@ src/
   content/       long-form case studies; short/ for the other projects, notes/ for essays
   kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
-  pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, …
+  pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, Feed, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, Figure, SurfaceCode, …
   index.css      the whole design system, one file
 scripts/
@@ -68,6 +68,9 @@ paragraph or two, or a long-form case study, never both. The slug is made from
 the title. An article published elsewhere is an entry in `src/data/writing.js`, a
 line of work an entry in `src/data/directions.js`, and the home page's picks are
 `src/data/selected.js`; an odd number of picks fills the grid.
+
+A project also gets a card in the feed, `src/data/feed.js`: one thing to look at, a
+title that says what is interesting about it, and at most three short sentences.
 
 ## Writing a long-form case study
 

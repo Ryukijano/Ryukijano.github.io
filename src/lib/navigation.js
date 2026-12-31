@@ -1,6 +1,6 @@
 import { SUBJECT_BY_OLD_SLUG } from '../data/portfolio';
 
-const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools'];
+const PAGES = ['work', 'research', 'playground', 'writing', 'about', 'tools', 'doomscroll'];
 
 /** Pages that have gone, and where each address leads now. */
 const MOVED = { '/academic': 'research', '/figures': 'work', '/studio': 'work' };

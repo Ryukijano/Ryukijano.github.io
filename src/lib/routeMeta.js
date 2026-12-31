@@ -68,6 +68,13 @@ export function routeMeta(pathname) {
         canonical: '/about',
       };
 
+    case 'doomscroll':
+      return {
+        title: `Doomscroll · ${SITE_NAME}`,
+        description: 'Gyanateet Dutta’s projects, articles and a few pictures, one full screen at a time. When it runs out, it starts again in a different order.',
+        canonical: '/doomscroll',
+      };
+
     case 'tools':
       return {
         title: `Tools · ${SITE_NAME}`,
@@ -129,6 +136,7 @@ export function allRoutes() {
     '/writing',
     '/about',
     '/tools',
+    '/doomscroll',
     // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
     '/figures',

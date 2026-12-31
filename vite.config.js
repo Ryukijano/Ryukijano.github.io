@@ -8,7 +8,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), printStills()],
   base: '/', // For GitHub Pages user site (username.github.io)
   // Browsers have had modulepreload since 2023, and an older one only waits a little longer.
-  build: { modulePreload: { polyfill: false } },
+  build: {
+    modulePreload: { polyfill: false },
+    // The feed's words are fetched beside its script, and each keeps to the budget for one.
+    rollupOptions: { output: { manualChunks: (id) => (id.endsWith('/src/data/feed.js') ? 'feed' : undefined) } },
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,
