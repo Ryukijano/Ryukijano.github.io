@@ -1,3 +1,3 @@
-MASt3R forgets. It reads a pair of photographs, works out where each point of the scene lies, and then starts the next pair afresh. Spann3R gets further along a sequence because it keeps a memory of what it has already placed. B3tt3r was my attempt to give the first model the second one's memory.
+B3tt3r is my unfinished attempt to give MASt3R a memory. MASt3R takes two photographs and works out where every point in the scene is, then starts from scratch with the next pair. Spann3R gets further along a sequence because it remembers what it has already placed, so I tried to bring that memory across.
 
-The repository holds the memory module and copies of both projects. I have not trained it, so there is nothing yet to say about whether the idea helps.
+The repository has the memory module and copies of both projects. I haven't trained it, so I can't tell you whether the idea helps.

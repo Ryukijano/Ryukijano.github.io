@@ -13,21 +13,21 @@ const memory = (log) => (log < 10 ? `${2 ** log} MB` : `${2 ** (log - 10)} GB`);
 export const OPTICS = {
   cloth: {
     alt: 'A patterned cloth hangs in a wind, on black. Along its folds and hem the pattern has split into orange, blue and moss, where three copies of it no longer lie together.',
-    caption: 'Two of the three copies land a little off in every step, and carry on from where they landed.',
-    scope: 'A cloth solver, not one of my networks.',
+    caption: 'Two of the three copies land slightly off at every step, and each carries on from where it landed.',
+    scope: 'This is a cloth solver, with no neural network in it.',
     rule: { label: 'Error in each step', min: 0, max: 2, step: 0.1, start: 1, say: (v) => `${v.toFixed(1)} mm` },
     reads: 'Step 32: the other two are 29 mm off, on average',
   },
   corridor: {
     alt: 'A corridor of square gates of light, standing in black water. The first two blaze warm white. Behind them it drops at once to a dim blue, with one thin red gate among them.',
-    caption: 'Each gate is more data than the last, and as bright as a DGX Spark is fast at copying it. Past 8 MB the light falls off. The red gate marks the 273 GB/s the memory is rated for.',
+    caption: 'Each gate stands for more data than the last, and the brighter it is, the faster a DGX Spark copied that much. Past 8 MB the speed drops. The red gate marks the 273 GB/s the memory is rated for.',
     scope: 'My own readings on one DGX Spark. The thin gates lie between readings.',
     rule: { label: 'Data to copy', min: 2, max: 12, step: 1, start: 3, say: memory },
     reads: '8 MB: 1,219 GB/s, the fastest reading',
   },
   mill: {
     alt: 'A mill at night, made of points of light. Its long front is crisp, with some windows lit. At both ends the points are drawn out into streaks, and the roof and far gable are a soft blue haze.',
-    caption: 'One photograph of a point leaves a streak, because its distance is unknown. Two or more close it to a dot. What none of them saw stays a blue haze.',
+    caption: 'A point seen in one photograph is a streak, because its distance is unknown. Seen in two or more, it closes to a dot. Anything no photograph shows stays a blue haze.',
     scope: 'An illustration, not a survey of Dalton Mills.',
     rule: { label: 'Photographs', min: 0, max: 10, step: 1, start: 6, say: String },
     reads: '6 photographs, and 39% of the points are fixed to within 5 cm',

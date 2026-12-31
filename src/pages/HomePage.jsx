@@ -7,7 +7,6 @@ import Published from '../components/Published';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import Story from '../components/Story';
-import { ABOUT } from '../data/about';
 import { ACADEMIC_PROFILES, HOME_BIO, HOME_STORY } from '../data/bio';
 import { DIRECTIONS } from '../data/directions';
 import { KINDS, findProject, projectFigures, projectYear } from '../data/portfolio';
@@ -111,7 +110,7 @@ export default function HomePage() {
         <section className="band" aria-labelledby="now">
           <div className="band__head">
             <h2 id="now">What I work on</h2>
-            <Link href="/research">The questions behind it</Link>
+            <Link href="/research">More about my research</Link>
           </div>
           <ul role="list" className="texts texts--wide">
             {DIRECTIONS.map((direction) => (
@@ -158,7 +157,7 @@ export default function HomePage() {
             <Link href="/about">About me</Link>
           </div>
           <Story>
-            {[...HOME_STORY, ...ABOUT.outside].map((paragraph) => (
+            {HOME_STORY.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
             <p>
@@ -173,8 +172,8 @@ export default function HomePage() {
             <Link href="/playground">More experiments</Link>
           </div>
           <p className="band__lede">
-            A model that predicts the next moment has to start from its own last answer. Here are three copies of one
-            cloth. Where they agree it is white, and where they have drifted apart it splits into colour.
+            Here are three copies of one cloth. It’s white where they agree, and splits into colour where they’ve drifted
+            apart.
           </p>
           <Optic id="cloth" />
           <p className="caption">

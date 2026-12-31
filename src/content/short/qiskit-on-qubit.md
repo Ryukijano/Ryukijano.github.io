@@ -1,1 +1,1 @@
-Everyone who learns quantum computing ends up with a folder like this one. Mine is in Qiskit, and covers the textbook algorithms, variational methods and a little quantum machine learning. I still go back to it when I want to see a circuit rather than think about one.
+These are my notebooks from learning quantum computing in Qiskit. They cover the textbook algorithms, variational methods and a little quantum machine learning. Most people who learn the subject end up with a folder like this one, and I still open mine when I want to see a circuit drawn out.

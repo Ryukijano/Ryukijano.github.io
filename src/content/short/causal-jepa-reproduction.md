@@ -1,3 +1,9 @@
-Causal-JEPA trains a world model by hiding whole objects instead of patches of the image (Nam, Le Lidec, Maes, LeCun and Balestriero, 2026). I took five of its claims into Hugging Face's open challenge to reproduce ICML 2026 papers, and logged every run in public. The theory held on synthetic data: take away the neighbours that matter and the error rises by hundreds of times. The gains did not hold.
+Causal-JEPA trains a world model by hiding whole objects instead of patches of the image (Nam, Le Lidec, Maes, LeCun and Balestriero, 2026). I took five of its claims into Hugging Face's open challenge to reproduce ICML 2026 papers, re-ran four of them and logged every run in public. The fifth, a comparison with other baselines, I only checked on paper.
 
-Hiding objects lowered counterfactual accuracy on CLEVRER from about 70% to 44%, where the paper reports a rise of 21 points. With the authors' own Push-T checkpoint, planning worked 49.3% of the time against their 88.7%. It also took about twice as long as the patch-based baseline, where the paper has it eight times faster. The fifth claim, a comparison with other baselines, I checked only on paper.
+The paper's theorem held on synthetic data. It says that the best prediction of an object depends only on the objects that influence it, so a model that ignores those can't predict it as well. When I took them away, the error went up by hundreds of times.
+
+The gains in accuracy and planning didn't show up:
+
+- On CLEVRER, hiding objects lowered counterfactual accuracy from about 70% to 44%. The paper reports a rise of 21 points.
+- On Push-T, planning with the authors' own checkpoint worked 49.3% of the time. The paper has 88.7%.
+- That planning took about twice as long as the patch-based baseline. The paper has it eight times faster.

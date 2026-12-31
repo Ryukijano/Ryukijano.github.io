@@ -12,13 +12,13 @@ export const ACADEMIC_PROFILES = {
 
 /** One line for search results and shared links. */
 export const TAGLINE =
-  'Gyanateet Dutta builds and studies intelligent systems: world models, robotics, surgical AI, quantum computing, graphics and GPU computing.';
+  'Gyanateet Dutta works on world models, robot policies, surgical video, GPU computing and quantum computing.';
 
 /** The opening of the Research page. */
 export const ACADEMIC_BIO = {
   role: 'Research technician, University of Leeds',
   statement:
-    'I study how models learn the structure of the physical world: what they can predict about it, whether those predictions lead to good decisions, and what it costs to compute them.',
+    'I work on models that predict the physical world. I want to know how far their predictions hold, whether a robot can act on them, and what they cost to compute.',
 };
 
 /**
@@ -26,20 +26,21 @@ export const ACADEMIC_BIO = {
  * the selected work, which begins with whatever is newest.
  */
 export const HOME_BIO = {
-  statement: 'I build and study intelligent systems, from the GPU code they run on to the actions they choose.',
-  person: { lead: 'It began with', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: '.' },
+  statement: 'I build machine learning systems, GPU code and quantum circuits, and then I find out whether they work.',
+  person: { lead: 'I got into most of it by', text: 'playing games and messing about with game engines and simulations', href: '/notes/beige-pc', end: '.' },
   common:
-    'These run from a robot policy down to the memory of a GPU. What I like, in all of them, is to build a thing, measure it, and say where the measurement stops.',
+    'Every number here comes with its small print, and the links go to the code, the paper or the logbook.',
 };
 
 /** The end of the home page and of About, before the ways to reach me. */
 export const INVITATION =
-  'If you are working on any of this and would like to compare notes, or build something together, write to me';
+  'If you’re working on something similar, or want to build something together, write to me';
 
 /** The short story on the home page. The long one is the note it links to. */
 export const HOME_STORY = [
-  'I grew up playing games and messing about with game engines and simulations. Over the years the interest moved to what they are made of: graphics, hardware, simulated physics, artificial intelligence.',
-  'I taught myself a good deal of it from courses, notebooks and hackathons. Research at Leeds came next: a burnt mill to rebuild, an operation to follow.',
+  'I grew up on games, and over the years I got more interested in what was inside them: the graphics, the physics, the hardware and the AI.',
+  'I taught myself a lot of it from courses, notebooks and hackathons. Then came research at Leeds, where I’ve helped rebuild a burnt-out mill in VR and trained models to follow surgery on video.',
+  'I also make music, and I follow graphics cards more closely than is strictly necessary.',
 ];
 
 /** Everywhere else, grouped by what the reader will find there. */
