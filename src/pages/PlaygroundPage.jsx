@@ -116,6 +116,12 @@ export default function PlaygroundPage() {
           <h2 id="more">Also here</h2>
           <ul role="list" className="texts texts--wide">
             <li>
+              <Link href="/music" className="texts__title">
+                From one sunset to the next
+              </Link>
+              <p>One long track, with pictures and not a word. Tap to start, then scroll.</p>
+            </li>
+            <li>
               <Link href="/work/cuda-blackwell-labs" className="texts__title">
                 A corridor of memory
               </Link>

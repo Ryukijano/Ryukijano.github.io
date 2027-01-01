@@ -84,6 +84,16 @@ test('it waits while the page is out of sight', async ({ page }) => {
   await expect.poll(() => heard(page)).toBe('music');
 });
 
+test('it has ended for whoever comes back to a page the browser kept', async ({ page }) => {
+  await listen(page);
+  await page.goto('/doomscroll');
+  await music(page).click();
+  await expect.poll(() => heard(page)).toBe('music');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await expect(music(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => heard(page)).toBe('closed');
+});
+
 test('it gives way to a film’s own sound, and comes back after it', async ({ page }) => {
   await listen(page, [FILM]);
   await page.goto('/doomscroll');

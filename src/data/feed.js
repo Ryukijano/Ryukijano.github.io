@@ -179,7 +179,7 @@ export const FEED = [
     title: 'A 1980s idea for a travelling salesman',
     line: 'My first preprint, in 2022, asked whether a Hopfield network could find him short routes.',
   }),
-  rest('dusk'),
+  other('long-track'),
   work('nqcc-uk-quantum-hackathon', {
     drawing: 'samples-to-levels',
     title: 'How strongly hydrogen sticks to nickel',

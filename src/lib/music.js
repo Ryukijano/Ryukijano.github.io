@@ -31,10 +31,14 @@ export function hush(why, down) {
 }
 
 const onHide = () => hush('away', document.hidden);
+/** The browser may keep the page for the way back, and then it would come back playing. */
+const onLeave = () => setMusic(false);
 
 export function setMusic(wanted) {
   quiet.delete('away');
-  document[wanted ? 'addEventListener' : 'removeEventListener']('visibilitychange', onHide);
+  const listen = wanted ? 'addEventListener' : 'removeEventListener';
+  document[listen]('visibilitychange', onHide);
+  window[listen]('pagehide', onLeave);
   // An iPhone with its ringer off would play nothing, and it was asked to.
   if (navigator.audioSession) navigator.audioSession.type = wanted ? 'playback' : 'auto';
   if (!wanted) {

@@ -7,7 +7,6 @@ export const RESTS = {
   moon: 'A stitched picture of a full yellow moon behind blossom, above a dark tiled roof.',
   board: 'A silver figure of Christ from a crucifix, lying upside down on a crowded green circuit board.',
   rail: 'A railway yard from above, its lines of rolling stock breaking up into bars of colour.',
-  dusk: 'The end of a sunset over a calm sea, the sky pink above and orange along the water.',
   ridges: 'White lines on indigo, folded into ridges like the contours of a mountain range.',
   shrine: 'A tall red festival float with a small tree on its mast, above a crowd in a city street, all built out of coloured rectangles.',
   paint: 'Thick strokes of blue, green and pink paint over a circuit board, with small figures in bright coats walking across it.',

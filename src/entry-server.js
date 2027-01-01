@@ -3,13 +3,15 @@ import { renderToString } from 'react-dom/server';
 import App from './App.jsx';
 import { ArticleContext, LONG_FORM } from './lib/article.js';
 import { HERO, printSrc } from './data/prints.js';
+import { OWN_PAGES } from './lib/navigation.js';
 import { fetchEveryPage } from './lib/pages.js';
 import {
   allRoutes,
   routeMeta,
   ORIGIN,
   OG_IMAGE,
-  OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT,
+  OG_IMAGE_ALT,
+  OG_OWN,
   SITE_NAME,
 } from './lib/routeMeta.js';
 
@@ -30,4 +32,4 @@ export function render(path, { articles = {}, notes = {} } = {}) {
   };
 }
 
-export { fetchEveryPage, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT, SITE_NAME };
+export { fetchEveryPage, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_OWN, OWN_PAGES, SITE_NAME };
