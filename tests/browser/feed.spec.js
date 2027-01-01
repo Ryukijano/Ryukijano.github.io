@@ -332,3 +332,39 @@ test('starts without a word in the console', async ({ page }) => {
   await expect(page.locator('.hero__name')).toBeVisible();
   expect(problems.filter((p) => !/favicon/i.test(p))).toEqual([]);
 });
+
+test.describe('by thumb', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('a swipe that starts on a slider leaves it as it was, and a tap or a drag across moves it', async ({ page }) => {
+    const k = FEED.findIndex(({ id }) => id === 'wave');
+    await page.goto('/doomscroll?at=wave');
+    await awake(page);
+    await arrives(page, k);
+    const touch = await page.context().newCDPSession(page);
+    const slider = card(page, 'wave').getByRole('slider');
+    const label = card(page, 'wave').locator('.toy__range');
+    /** From a share of the slider's length, so many pixels across and up. */
+    const finger = async (from, across, up) => {
+      const box = await slider.boundingBox();
+      const spot = (share) => [{ x: box.x + box.width * from + across * share, y: box.y + box.height / 2 - up * share }];
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: spot(0) });
+      for (let n = 1; n <= 8 && (across || up); n += 1) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: spot(n / 8) });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await expect(label).toContainText('0.005');
+
+    await finger(0.8, 8, 500);
+    await arrives(page, k + 1);
+    await expect(slider).toHaveValue('5');
+    await expect(label).toContainText('0.005');
+
+    await page.goto('/doomscroll?at=wave');
+    await awake(page);
+    await arrives(page, k);
+    await finger(0.8, 0, 0);
+    await expect(label).toContainText(/0\.06\d/);
+    await finger(0.8, -150, 10);
+    await expect(label).toContainText(/0\.0[23]\d/);
+  });
+});
