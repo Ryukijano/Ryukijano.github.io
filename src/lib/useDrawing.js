@@ -18,8 +18,11 @@ export const beatAt = ({ beats }, t) => beats.reduce((found, { at }, k) => (at <
  * It plays while it can be seen well, unless the reader wants stillness or has
  * stopped it. Stopping or starting one drawing is about that drawing; the switch
  * in the footer is about all of them, and takes back whatever was said before it.
+ *
+ * It starts from its still, which is the finished picture. `hold` is how many
+ * milliseconds that stands before it is wiped and drawn again.
  */
-export function useDrawing(id) {
+export function useDrawing(id, hold = 0) {
   const box = useRef(null);
   const rail = useRef(null);
   const player = useRef(null);
@@ -80,9 +83,14 @@ export function useDrawing(id) {
   useEffect(() => audition(box.current, setLead), []);
 
   useEffect(() => {
+    if (playing && hold) {
+      const wait = setTimeout(() => player.current?.play(), hold);
+      return () => clearTimeout(wait);
+    }
     if (playing) player.current?.play();
     else player.current?.stop();
-  }, [playing, scene]);
+    return undefined;
+  }, [playing, scene, hold]);
 
   return {
     box,

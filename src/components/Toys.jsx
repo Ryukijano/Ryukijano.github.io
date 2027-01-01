@@ -1,45 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useMotion } from '../lib/motion';
+import { useSketch } from '../lib/useSketch';
 
-/** Shared by the two canvas toys: size, ink colour, one frame loop. */
-function useSketch(make, running) {
-  const canvas = useRef(null);
-  const sketch = useRef(null);
-  const active = useRef(running);
-
-  useEffect(() => {
-    active.current = running;
-    sketch.current?.run(running);
-  }, [running]);
-
-  useEffect(() => {
-    let gone = false;
-    let observer;
-    import('../lib/sims').then((sims) => {
-      if (gone) return;
-      const made = sims[make](canvas.current);
-      sketch.current = made;
-      made.run(active.current);
-      observer = new IntersectionObserver(([entry]) => made.run(active.current && entry.isIntersecting));
-      observer.observe(canvas.current);
-    });
-    return () => {
-      gone = true;
-      observer?.disconnect();
-      sketch.current?.destroy();
-      sketch.current = null;
-    };
-  }, [make]);
-
-  return [canvas, sketch];
-}
+const burgers = () => import('../lib/sims').then((sims) => sims.burgers);
+const tour = () => import('../lib/sims').then((sims) => sims.tour);
 
 export function Burgers() {
   const motion = useMotion();
   const [choice, setChoice] = useState(null);
   const running = choice ?? motion;
   const [nu, setNu] = useState(5);
-  const [canvas, sketch] = useSketch('burgers', running);
+  const [canvas, sketch] = useSketch(burgers, running);
   return (
     <div className="toy toy--wide">
       <canvas
@@ -50,10 +21,9 @@ export function Burgers() {
         onClick={(event) => sketch.current?.push(event)}
       />
       <div className="toy__bar">
-        <label className="toy__range" htmlFor="nu">
+        <label className="toy__range">
           <span>Viscosity, {(nu / 1000).toFixed(3)}</span>
           <input
-            id="nu"
             type="range"
             min="2"
             max="80"
@@ -77,7 +47,7 @@ export function Burgers() {
 export function Tour() {
   const [text, setText] = useState('');
   const motion = useMotion();
-  const [canvas, sketch] = useSketch('tour', true);
+  const [canvas, sketch] = useSketch(tour, motion);
   return (
     <div className="toy toy--wide">
       <canvas

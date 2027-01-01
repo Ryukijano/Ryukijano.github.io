@@ -22,8 +22,8 @@ const Stills = ({ id, alt }) =>
  * build from the same program, so the figure is there before the script and
  * without it; a canvas takes over from them when it moves.
  */
-export default function Drawing({ figure: { scene: id, name, alt, turns }, controls = false }) {
-  const { box, controls: handles } = useDrawing(id);
+export default function Drawing({ figure: { scene: id, name, alt, turns }, controls = false, hold }) {
+  const { box, controls: handles } = useDrawing(id, hold);
   return (
     <>
       <div ref={box} className="drawing" data-drawing={id}>

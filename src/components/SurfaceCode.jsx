@@ -7,8 +7,8 @@ const SIDE = PAD * 2 + STEP * (D - 1);
 const at = (n) => PAD + n * STEP;
 
 /** Click a qubit to flip it; the decoder sees only the checks that light. */
-export function SurfaceCode() {
-  const [errors, set] = useState(() => new Set([6, 11, 18]));
+export function SurfaceCode({ start = [6, 11, 18] }) {
+  const [errors, set] = useState(() => new Set(start));
   const [touched, setTouched] = useState(false);
   const setErrors = (next) => {
     setTouched(true);
@@ -19,9 +19,9 @@ export function SurfaceCode() {
   const step = (event) => {
     const [dr, dc] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key] ?? [];
     if (dr === undefined) return;
-    event.preventDefault();
     const [r, c] = [Math.floor(here / D) + dr, (here % D) + dc];
     if (Math.min(r, c) < 0 || Math.max(r, c) >= D) return;
+    event.preventDefault();
     setHere(r * D + c);
     event.currentTarget.parentNode.querySelector(`[data-qubit="${r * D + c}"]`).focus();
   };
@@ -31,10 +31,10 @@ export function SurfaceCode() {
   const fix = useMemo(() => decode(lit), [lit]);
   const fooled = isLogicalError(errors, fix);
 
-  const verdict = !touched
-    ? 'Three qubits are flipped, and the decoder has found a repair that works. Flip some more to beat it.'
-    : !errors.size
+  const verdict = !errors.size
     ? 'No errors. Flip a qubit to start.'
+    : !touched
+    ? 'Three qubits are flipped, and the decoder has found a repair that works. Flip some more to beat it.'
     : fooled
       ? lit.length
         ? 'Fooled. The correction would quiet every check, but it completes a chain from side to side and flips the stored bit.'
@@ -115,9 +115,9 @@ export function SurfaceCode() {
           <li><i className="key-check is-on" />lit check</li>
           <li><i className="key-fix" />the decoder’s correction</li>
         </ul>
-        <label className="toy__range" htmlFor="noise">
+        <label className="toy__range">
           <span>Noise, {rate}% per qubit</span>
-          <input id="noise" type="range" min="1" max="30" value={rate} onChange={(e) => setRate(Number(e.target.value))} />
+          <input type="range" min="1" max="30" value={rate} onChange={(e) => setRate(Number(e.target.value))} />
         </label>
         <div className="toy__buttons">
           <button type="button" className="btn" onClick={() => setErrors(disturb(rate / 100))}>Add noise</button>

@@ -88,6 +88,7 @@ to disturb"), which its author prefers.
 | About | the person, and life outside the projects |
 | Playground | experiments |
 | Tools | software to use: mine first, then other people's |
+| Doomscroll | all of it, one card at a time, for someone who won't read a list |
 
 Home runs: identity; what I work on; selected work; how I got here; recent
 writing; something to play with; where to find me.

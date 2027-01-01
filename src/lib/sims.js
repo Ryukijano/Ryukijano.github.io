@@ -1,27 +1,5 @@
-/** The two canvas toys on /playground. Loaded only there. */
-
-function stage(canvas, draw) {
-  const ctx = canvas.getContext('2d');
-  const size = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
-  };
-  const resize = new ResizeObserver(size);
-  resize.observe(canvas);
-  const stock = new MutationObserver(() => draw());
-  stock.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return {
-    ctx,
-    ink: () => getComputedStyle(canvas).color,
-    destroy() {
-      resize.disconnect();
-      stock.disconnect();
-    },
-  };
-}
+/** Two of the canvas toys on /playground. Loaded only there and in the feed. */
+import { stage } from './stage';
 
 /** u_t + (u^2/2)_x = nu u_xx on a ring: Godunov flux, explicit diffusion. */
 export function burgers(canvas) {
@@ -136,6 +114,12 @@ export function burgers(canvas) {
 export function tour(canvas) {
   let cities = [];
   let timer = 0;
+  /** Ends an untangling at once, while there is one. */
+  let hurry = null;
+  const stop = () => {
+    clearTimeout(timer);
+    hurry = null;
+  };
   // Cities are stored as shares of the sheet, so distance needs its shape.
   let tall = 0.5;
   const measure = () => {
@@ -193,9 +177,11 @@ export function tour(canvas) {
   view = stage(canvas, draw);
 
   return {
-    run() {},
+    run(_on, mayMove) {
+      if (!mayMove) hurry?.();
+    },
     add(event) {
-      clearTimeout(timer);
+      stop();
       const box = canvas.getBoundingClientRect();
       if (cities.length >= 80) return 'Eighty cities is the limit here.';
       cities.push([(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]);
@@ -203,17 +189,18 @@ export function tour(canvas) {
       return `${cities.length} cities.`;
     },
     shuffle() {
-      clearTimeout(timer);
+      stop();
       deal();
       draw();
       return `${cities.length} cities in no particular order.`;
     },
     solve(report, atOnce) {
-      clearTimeout(timer);
+      stop();
       measure();
       const before = length();
       let swaps = 0;
       const finish = () => {
+        stop();
         draw();
         report(
           swaps
@@ -229,10 +216,12 @@ export function tour(canvas) {
         timer = setTimeout(step, 130);
         return undefined;
       };
-      if (atOnce) {
+      hurry = () => {
         while (improve()) swaps += 1;
         finish();
-      } else step();
+      };
+      if (atOnce) hurry();
+      else step();
     },
     destroy() {
       clearTimeout(timer);

@@ -9,6 +9,7 @@
  * Budgets are on gzip, not raw, because gzip is what crosses the wire.
  */
 import { gzipSync } from 'node:zlib';
+import { SHEET } from '../src/data/memory.js';
 import { SHOWN } from '../src/optics/water.js';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -124,6 +125,8 @@ for (const f of read) {
 
 // The pool fetches its prints by name.
 for (const [print] of SHOWN.flat()) referenced.add(`assets/prints/${print}.webp`);
+// And the memory fetches the one sheet that holds all of its own.
+referenced.add(SHEET.slice(1));
 
 const orphans = files
   .map((f) => relative(DIST, f))

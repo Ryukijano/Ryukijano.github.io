@@ -43,7 +43,7 @@ src/
   content/       long-form case studies; short/ for the other projects, notes/ for essays
   kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
-  pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, …
+  pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, Feed, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, Figure, SurfaceCode, …
   index.css      the whole design system, one file
 scripts/
@@ -55,6 +55,7 @@ scripts/
   make-loops.py      rebuilds the supplied animations at the size of the prints
   make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
   make-wave.py       makes the film of the Kanagawa plate rolling
+  make-memory.mjs    lays the prints the memory in the playground holds on one sheet
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
@@ -68,6 +69,11 @@ paragraph or two, or a long-form case study, never both. The slug is made from
 the title. An article published elsewhere is an entry in `src/data/writing.js`, a
 line of work an entry in `src/data/directions.js`, and the home page's picks are
 `src/data/selected.js`; an odd number of picks fills the grid.
+
+A project also gets a card in the feed, `src/data/feed.js`: one thing to look at, a
+title that says what is interesting about it, and at most three short sentences.
+Anything that is no project here, such as a model on another site, gets its card in
+`src/data/others.js` and its place in `feed.js`.
 
 ## Writing a long-form case study
 
@@ -121,7 +127,8 @@ Remotion agent skills live in `.agents/skills/`.
 ## House rules for agents
 
 - Content goes in `src/data/` or `src/content/`, never inline in a component.
-- The decorative prints are never evidence. No caption ties one to research.
+- The decorative prints are never evidence. No caption ties one to research. The memory
+  in the playground holds them as data, and that is all it says of them.
 - A drawing that shows a quantity computes it. One that does not says it is a
   schematic, and invents nothing that looks like a result.
 - Use one name, Gyanateet Dutta. File work by subject, not by handle.

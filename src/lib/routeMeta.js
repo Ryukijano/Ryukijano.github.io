@@ -50,7 +50,7 @@ export function routeMeta(pathname) {
       return {
         title: `Playground · ${SITE_NAME}`,
         description:
-          'Three things to poke at in the browser: a quantum error-correcting code, a wave breaking into a shock, and a travelling-salesman route.',
+          'Things to poke at: a memory you paint, a quantum error-correcting code, a car that learns, a breaking wave, a number to factor and a travelling-salesman route.',
         canonical: '/playground',
       };
 
@@ -66,6 +66,13 @@ export function routeMeta(pathname) {
         title: `About · ${SITE_NAME}`,
         description: 'Gyanateet Dutta is a researcher and engineer who came to computing through games. Current work, background and ways to get in touch.',
         canonical: '/about',
+      };
+
+    case 'doomscroll':
+      return {
+        title: `Doomscroll · ${SITE_NAME}`,
+        description: 'Gyanateet Dutta’s projects, articles and a few pictures, one full screen at a time. When it runs out, it starts again in a different order.',
+        canonical: '/doomscroll',
       };
 
     case 'tools':
@@ -129,6 +136,7 @@ export function allRoutes() {
     '/writing',
     '/about',
     '/tools',
+    '/doomscroll',
     // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
     '/figures',

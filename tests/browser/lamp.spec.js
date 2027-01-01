@@ -26,7 +26,7 @@ const readings = (page) => page.evaluate(() => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
       const { textContent, parentElement: holder } = walk.currentNode;
-      if (!textContent.trim() || holder.closest('.seal, .skip, .ink__sheet, script, noscript')) continue;
+      if (!textContent.trim() || holder.closest('.seal, .skip, .ink__sheet, .feed__scroll, script, noscript')) continue;
       if (light.top > 0 && holder.closest('.site-nav')) continue;
       const range = document.createRange();
       range.selectNodeContents(walk.currentNode);
@@ -64,7 +64,7 @@ const readings = (page) => page.evaluate(() => {
   return worst;
 });
 
-const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/work/aims-surgical-phase-detection'];
+const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/work/aims-surgical-phase-detection', '/doomscroll'];
 for (const colorScheme of ['light', 'dark']) {
   for (const route of LIT) {
     test(`all text on ${route} can be read on it, ${colorScheme}`, async ({ page }) => {
@@ -82,6 +82,19 @@ for (const colorScheme of ['light', 'dark']) {
     });
   }
 }
+
+test('the name can be read on the feed’s light at every shape of small window', async ({ page }) => {
+  for (const [width, height] of [[390, 664], [412, 732], [500, 700], [640, 800], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/doomscroll?at=xraybot');
+    await lit(page);
+    await page.evaluate(() => document.fonts.ready);
+    const worst = await readings(page);
+    for (const [words, ratio] of Object.entries(worst)) expect(ratio, `${words} at ${width}x${height}`).toBeGreaterThanOrEqual(4.5);
+    // Unplaced, the bar would lie under the light and not on it.
+    await expect(page.locator('.site-nav')).not.toHaveCSS('position', 'static');
+  }
+});
 
 test('it goes on from page to page, and Pause holds it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
