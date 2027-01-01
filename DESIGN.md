@@ -449,7 +449,7 @@ where the colour had gone. So they are two things now, and are tuned apart:
   not equally loud and leaves soon turn to neon. Turning the colour up can never cost a
   reader a line.
 
-One light at a time, in one of three places:
+One light at a time, in one of four places:
 
 - **Below a picture that runs across the page** (`foot`): the openings, the year
   pictures on Work, the water on Home. A little of it lies on the picture's foot.
@@ -460,17 +460,60 @@ One light at a time, in one of three places:
 - **Behind one framed picture** (`round`): the first of the selected work on Home, and
   nothing else. A lamp stands behind its upper edge, so the lower one is nearly dark.
   Seven glowing frames made a shop window.
+- **Out from both sides of the feed's card** (`room`), over the whole page, in the colours
+  of the picture on it. When the card changes, one picture's colours run into the next
+  one's in about a second. A phone has no room at the sides, so there it is not drawn.
 
 - `src/lib/lamp.js` draws every light with one WebGL2 context and copies each to its
   own canvas, because a browser allows only so many contexts and the prints need
   theirs. Each scrolls with the page, and runs only while it is seen. Without WebGL2 or
   script the page is plain paper.
 - No text ever moves, blurs or fades with it.
-- `tests/browser/lamp.spec.js` reads every line of text over every light on thirteen
+- `tests/browser/lamp.spec.js` reads every line of text over every light on fourteen
   pages, on a desktop and a phone, in light and dark, at twenty moments of its
   drift. The worst pixel must give 4.5:1, or 3:1 for large
   type. What stands close under a picture is in full ink for that reason.
 - Pause and reduced motion hold one quiet frame.
+
+## The feed
+
+`/doomscroll` is the whole site as one long feed. A switch in the header turns it on from
+any page and off again, back to the page it was turned on from. From a project it opens on
+that project. It is a link with `role="switch"`, so it works without a script.
+
+- **One card, one thing to look at.** A moving print over the whole card, or a drawing,
+  a live optic or a recording on paper or black, with a title and at most three sentences.
+  The words are in `src/data/feed.js`; everything else a card needs it borrows from the
+  project it stands for, the line of scope under a figure included. A card that stands for
+  no project here is in `src/data/others.js`, with a picture and scope of its own if it needs them.
+- **A picture without words every few cards.** It is a feed of someone's work, and work
+  needs somewhere to rest. They have no title and lead nowhere, so nothing is claimed by one.
+- **It stays the site.** Nine to sixteen where there is room, square corners, no icons
+  beyond two arrows, no counts of likes, nothing that keeps a score. The page's light
+  takes the colours of the card.
+- **It says when you have seen everything.** The last card gives the distance from
+  the top and suggests going outside. Whoever carries on gets the same cards in another order, and
+  is told so. A feed that hides its end is the part of the idea not worth copying.
+- **One gesture, one card.** The cards snap, and a flick never skips one. A mouse wheel
+  is stepped by `src/lib/wheel.js`, because a notch is less than half a card and the
+  browser would snap back; it tells a new push from the tail of the last one. Arrow keys,
+  Page keys, Space, J and K do the same and take the focus along. A slider keeps the arrow
+  keys while its card is in view and gives them up when it has gone by.
+- **The address follows the card** (`?at=<slug>`), without adding to the history, so Back
+  from a project returns to its card and a card can be sent to someone.
+- **More cards are laid down only at rest**, a dozen from the end. While it scrolls, the
+  browser would snap back to the card it set off from.
+- Words over a picture stand on a band of night graded up from the foot of the card, which
+  holds 4.5:1 on a white picture; `tests/browser/feed.spec.js` measures that, and that no card
+  is taller than its place from 320×568 to a laptop. A recording stands whole on black
+  and the words keep clear of it.
+- In a window 760 pixels high or less, which is most laptops, the running commentary
+  under a drawing is dropped before anything the card says, and a live picture loses height
+  and never width. On a phone on its side the picture is on the left and the words beside
+  it. Zoomed in on four times, the card is words, and scrolls by itself.
+- **It arrives finished.** People look before they read, so a drawing stands whole for four
+  seconds before it is wiped and drawn again, and the Great Wave is not made unasked.
+- Someone's rare disease has no card. It has no place between Doom and a sunset.
 
 ## Page transitions
 
@@ -501,7 +544,9 @@ Each page carries one `h1`. `.print__title` (a project, on `/work/<slug>`) is
 At 899px and below the text under a picture goes to one column and the picture gives up
 height to it, so a picture and the name are both on the first screen, down to 320×568. At 720px the nav stops following the
 reader down the page, because two rows are too much of a small window to hold. There it also takes two lines: the
-name with the switch beside it, then the links. IBM Plex Sans has a metric-matched fallback for the
+name with the two switches beside it, then the links; the seal gives up its place below 420px.
+On the feed the links go as well, because the card has the screen, and the switch leads
+back to them. IBM Plex Sans has a metric-matched fallback for the
 same reason the serif does: the wider system sans wrapped those links to another
 line until the font arrived, and pushed the page down.
 

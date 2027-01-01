@@ -1,13 +1,14 @@
 // @vitest-environment node
 /**
  * The figures that were recorded rather than drawn: photographs, charts and
- * loops. Every loop loops and starts moving at once, only what a project shows
- * is shipped, and the pictures the drawings replaced stay retired.
+ * loops. Every loop loops and starts moving at once, only what a project or a
+ * card of the feed shows is shipped, and the pictures the drawings replaced stay retired.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
+import { OTHERS } from '../src/data/others.js';
 import { allProjects, findProject, projectFigures } from '../src/data/portfolio.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -20,7 +21,8 @@ const walk = (dir) =>
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 
-const captures = allProjects().flatMap(projectFigures).filter(({ kind }) => kind === 'image');
+const clips = OTHERS.flatMap(({ clip }) => clip ?? []);
+const captures = [...allProjects().flatMap(projectFigures).filter(({ kind }) => kind === 'image'), ...clips];
 
 function parseGif(buf) {
   const sig = buf.subarray(0, 6).toString('ascii');
@@ -100,12 +102,12 @@ describe('recorded loops', () => {
       expect(delay[0], figure.src).toBeLessThanOrEqual(CAP_CS * 10);
       expect(figure.poster, figure.src).toBeTruthy();
     }
-    expect(moving.sort()).toEqual(['/assets/media/esd-comparison.webp', '/assets/media/warpphysics-rollout.webp']);
+    expect(moving.sort()).toEqual(['/assets/media/esd-comparison.webp', '/assets/media/warpphysics-rollout.webp', ...clips.map(({ src }) => src)].sort());
   });
 });
 
 describe('what is shipped', () => {
-  it('is what the projects show, and nothing else', () => {
+  it('is what the projects and the feed show, and nothing else', () => {
     const shown = captures.flatMap(({ src, poster, phone }) => [src, poster, phone?.src]).filter(Boolean);
     expect(readdirSync(MEDIA).map((name) => `/assets/media/${name}`).sort()).toEqual([...new Set(shown)].sort());
   });

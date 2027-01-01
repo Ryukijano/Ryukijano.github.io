@@ -8,6 +8,7 @@
  *   foot   off the lower edge of a picture that runs across the page
  *   top    from the top edge of a page without a picture
  *   round  behind a framed picture
+ *   room   out from both sides of the feed's one card, over the whole page
  *
  * Every light on a page is drawn on one graphics context and copied out, because
  * a browser allows only so many, and the pictures need theirs. The canvases are
@@ -19,6 +20,8 @@ import { program } from '../optics/stage';
 const MOST = 2200;
 /** Milliseconds between two drawings of it. It moves too slowly to need more. */
 const PACE = 50;
+/** The share of the way to the next picture's hues that it goes at each drawing: there in about a second. */
+const FLOW = 0.12;
 /** How far the light reaches over the foot of a picture: the height of .lamp--over. */
 const LIP = 40;
 
@@ -100,7 +103,7 @@ void main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec
 /** `d` is the distance from the edge, less than nothing over the picture, and `u` the way along it, 0 to 1. */
 const LIGHT = `#version 300 es
 precision highp float;
-uniform vec2 size,round;uniform float ratio,t,dark,lip;uniform vec3 stops[5],paper;out vec4 o;
+uniform vec2 size,round;uniform float ratio,t,dark,lip,room;uniform vec3 stops[5],paper;out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -111,22 +114,25 @@ void main(){
  bool framed=round.x>0.,bare=lip+round.x<=0.;
  float u=p.x/size.x,d=p.y-lip;
  if(framed){vec2 e=abs(p-.5*size)-.5*size+round;d=length(max(e,0.))+min(max(e.x,e.y),0.);}
+ // A card as wide as the window leaves nothing at its sides to light.
+ if(room>0.&&!framed)discard;
  float off=max(d,0.),over=max(-d,0.);
  // The colours keep their order, lean to and fro, and reach further into the paper in one place and then another.
  float hand=.6*noise(vec2(p.x/260.+t*.05,p.y/210.-t*.07))+.4*noise(p/vec2(120.,95.)+vec2(-t*.05,4.));
  float swell=.5+.5*sin(u*3.4+t*.4)*cos(u*1.9-t*.27);
  vec3 c=hue(u+.09*sin(t*.31+u*5.)+.16*(hand-.5));
- float reach=(framed?26.:mix(90.,205.,swell)*min(1.,size.y/420.))*mix(.75,1.25,hand);
+ float reach=(room>0.?mix(120.,260.,swell):framed?26.:mix(90.,205.,swell)*min(1.,size.y/420.))*mix(.75,1.25,hand);
  // Colour on light paper is thin, so there it holds longer before it thins.
  float grade=exp(-off/reach),wash=mix(1.-exp(-2.8*grade),.62*grade,dark)*mix(.86,1.1,hand);
- if(framed){
+ if(room>0.)wash*=smoothstep(0.,.6*round.x,min(p.x,size.x-p.x));
+ else if(framed){
   // A lamp behind its upper edge, so the lower one is nearly dark.
   vec2 b=min(p,size-p);wash*=mix(.1,1.,exp(-pow(length((p/size-vec2(.4,.06))*vec2(.7,.55))/.36,2.)))*smoothstep(0.,.7*round.x,min(b.x,b.y));
  }else wash*=1.-smoothstep((size.y-lip)*.6,size.y-lip,off);
  vec3 k=c;
  // Words stand on it, so it may change the paper's colour as much as it likes and its lightness only so far.
- float bright=lightness(paper),room=abs(bright-mix(${DIMMEST},${BRIGHTEST},dark));
- for(int i=0;i<4;i++)wash*=min(1.,room/max(abs(lightness(mix(paper,k,wash))-bright),.0001));
+ float bright=lightness(paper),slack=abs(bright-mix(${DIMMEST},${BRIGHTEST},dark));
+ for(int i=0;i<4;i++)wash*=min(1.,slack/max(abs(lightness(mix(paper,k,wash))-bright),.0001));
  // The edge itself is calm: a hair of lamplight, and a little warmth close under it.
  vec3 lamp=vec3(.89,.64,.38);
  float breath=.5+.5*sin(t*.21),glow=.7+.3*breath*sin(u*3.1416);
@@ -162,14 +168,21 @@ export function light(canvas, { kind, over = null }) {
 
   /** `t` starts where the first still stands. */
   const now = { t: 6, dark: 0, paper: [1, 1, 1], print: null };
+  /** The hues it has, and the ones it is on its way to. One picture's light runs into the next one's. */
+  let hues = null;
+  let next = null;
   let raf = 0;
   let last = 0;
   let seen = false;
   let moving = false;
 
+  /** A card as wide as the window leaves no room at its sides to light. */
+  const shut = () => kind === 'room' && !canvas.offsetLeft;
+
   function draw() {
+    if (shut()) return;
     const { clientWidth: w, clientHeight } = canvas;
-    const made = w && lathe();
+    const made = w && hues && lathe();
     if (!made) return;
     const { gl, at, canvas: table } = made;
     const h = clientHeight + lip;
@@ -184,8 +197,9 @@ export function light(canvas, { kind, over = null }) {
     gl.uniform1f(at.dark, now.dark);
     gl.uniform1f(at.lip, lip);
     gl.uniform3f(at.paper, ...now.paper);
-    gl.uniform2f(at.round, ...(kind === 'round' ? [-canvas.offsetLeft, -canvas.offsetTop] : [0, 0]));
-    gl.uniform3fv(at.stops, stops(now.print, now.dark));
+    gl.uniform2f(at.round, ...(kind[0] === 'r' ? [-canvas.offsetLeft, -canvas.offsetTop] : [0, 0]));
+    gl.uniform1f(at.room, kind === 'room' ? 1 : 0);
+    gl.uniform3fv(at.stops, hues);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     const copy = (sheet, from, deep) => {
       const to = sheet.canvas;
@@ -201,6 +215,7 @@ export function light(canvas, { kind, over = null }) {
     raf = requestAnimationFrame(tick);
     if (time - last < PACE) return;
     now.t += Math.min(time - last, 2 * PACE) / 1000;
+    hues = hues.map((hue, i) => hue + (next[i] - hue) * FLOW);
     last = time;
     draw();
   }
@@ -209,7 +224,7 @@ export function light(canvas, { kind, over = null }) {
   function turn() {
     cancelAnimationFrame(raf);
     raf = 0;
-    if (seen && moving) {
+    if (seen && moving && !shut()) {
       last = performance.now();
       raf = requestAnimationFrame(tick);
     } else {
@@ -217,7 +232,7 @@ export function light(canvas, { kind, over = null }) {
     }
   }
 
-  const sizes = new ResizeObserver(() => raf || draw());
+  const sizes = new ResizeObserver(() => (kind === 'room' ? turn() : raf || draw()));
   const sight = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
     turn();
@@ -226,11 +241,14 @@ export function light(canvas, { kind, over = null }) {
   sight.observe(canvas);
 
   return {
-    look(next) {
-      now.dark = next.dark ? 1 : 0;
+    look(wants) {
+      const same = hues && wants.moving && now.dark === Number(wants.dark);
+      now.dark = Number(wants.dark);
       now.paper = levels(getComputedStyle(document.documentElement).getPropertyValue('--color-washi').trim().slice(1));
-      now.print = next.print ?? null;
-      moving = next.moving;
+      now.print = wants.print ?? null;
+      next = stops(now.print, now.dark);
+      if (!same) hues = next;
+      moving = wants.moving;
       turn();
     },
     moment: () => ({ ...now }),

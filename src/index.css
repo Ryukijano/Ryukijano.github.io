@@ -297,6 +297,16 @@ html[data-theme='dark'] {
   height: calc(100% + 9rem);
 }
 
+/* From both sides of the feed's card to the ends of the window. */
+.lamp--room {
+  --out: calc((100% - 100vw) / 2);
+  top: calc(-1 * (var(--bar) + var(--gap)));
+  left: var(--out);
+  width: 100vw;
+  /* As far below the card as above it. The page cuts off what it does not show. */
+  height: calc(100dvh + var(--bar));
+}
+
 .lamp[data-lit] {
   opacity: 1;
 }
@@ -318,14 +328,16 @@ html[data-theme='dark'] {
   transition: background-color 200ms, border-color 200ms;
 }
 
-html[data-top] .site-nav {
+html[data-top] .site-nav,
+.feed .site-nav {
   background: transparent;
   border-color: transparent;
 }
 
 /* The red cannot be read on every colour of the light. The line under it stays. */
 html[data-top] .site-nav a.is-active,
-html[data-top] .site-nav :is(a, button):hover {
+html[data-top] .site-nav :is(a, button):hover,
+.feed .site-nav :is(a, button):hover {
   color: var(--color-ink);
 }
 
@@ -377,8 +389,48 @@ html[data-top] .site-nav :is(a, button):hover {
   color: var(--color-seal);
 }
 
+/* Beside the links on a wide page, beside the name on a phone. */
+.site-nav__links {
+  margin-left: auto;
+}
+
+.site-nav__tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+}
+
+/* A switch, square like everything else: the site one way, or as one long feed. */
+.site-nav__doom {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  text-decoration: none;
+}
+
+.site-nav__doom::after {
+  content: '';
+  width: 1.75rem;
+  height: 1rem;
+  border: 1px solid var(--color-ink);
+  background: linear-gradient(var(--color-ink) 0 0) 2px 50% / 0.625rem 0.625rem no-repeat;
+  transition: background 200ms ease;
+}
+
+.site-nav__doom.is-on::after {
+  background-position: calc(100% - 2px) 50%;
+  background-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+.site-nav__doom:hover {
+  color: var(--color-seal);
+}
+
 .site-nav__theme {
-  margin-left: 0.15rem;
   min-height: 1.5rem;
   padding: 0.1rem 0.4rem;
   background: transparent;
@@ -414,11 +466,19 @@ html[data-top] .site-nav :is(a, button):hover {
   }
 
   /* Beside the name, so the links keep a row to themselves on the smallest phone. */
-  .site-nav__theme {
+  .site-nav__tools {
     position: absolute;
     top: 0.8rem;
     right: 1.25rem;
+    gap: 0.75rem;
     margin: 0;
+  }
+}
+
+/* The seal gives its place to the switch, and then the name some of its size. */
+@media (max-width: 420px) {
+  .site-nav__wordmark .seal {
+    display: none;
   }
 }
 
@@ -430,9 +490,34 @@ html[data-top] .site-nav :is(a, button):hover {
 }
 
 @media (max-width: 350px) {
+  .site-nav__wordmark {
+    font-size: var(--step-0);
+    line-height: calc(1.6 * var(--step-1));
+  }
+
   .site-nav__links {
     column-gap: 0.35rem;
     font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .site-nav__tools,
+  .site-nav__theme {
+    font-size: 0.8125rem;
+  }
+
+  .site-nav__tools {
+    right: 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .site-nav__doom {
+    gap: 0.35rem;
+  }
+
+  .site-nav__theme {
+    padding-inline: 0.3rem;
   }
 }
 
@@ -1139,8 +1224,10 @@ html[data-theme='dark'] .plate__sheet::after {
     animation: none;
   }
 
+  /* None, not a short one: with any length at all, everything on a page that is still
+     loading is drawn once at its old size. */
   * {
-    transition-duration: 1ms !important;
+    transition: none !important;
   }
 }
 
@@ -2175,11 +2262,462 @@ html[data-theme='dark'] .check:not(.is-on) {
   }
 }
 
+/* ======================================================== the feed */
+
+/* One card at a time in a frame as tall as the window, nine to sixteen where there
+   is room at its sides and the whole screen where there is not. The page stands
+   still and the cards go by inside it. */
+
+.feed {
+  --bar: 3rem;
+  --gap: 1.25rem;
+  --tall: calc(100dvh - var(--bar) - 2 * var(--gap));
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  /* Nothing may scroll it, a script or a search in the page included. */
+  overflow: clip;
+}
+
+.feed .site-nav {
+  position: relative;
+  height: var(--bar);
+}
+
+.feed__stage {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  height: var(--tall);
+  margin-top: var(--gap);
+}
+
+.feed__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.feed__frame,
+.reel {
+  width: min(100vw, max(23rem, 9 / 16 * var(--tall)));
+}
+
+.feed__frame {
+  position: relative;
+  height: var(--tall);
+}
+
+.feed__scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.reel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  scroll-snap-align: start;
+  /* A flick is one card, however hard. */
+  scroll-snap-stop: always;
+  background: var(--color-washi);
+}
+
+.reel:focus {
+  outline: none;
+}
+
+.reel :focus-visible {
+  outline-offset: -2px;
+}
+
+.reel__bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.reel__bar button {
+  height: 100%;
+  margin-right: -0.75rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.reel__words {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 1.25rem;
+}
+
+.reel__title {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.reel__title a,
+.reel__words p a {
+  text-decoration-line: underline;
+}
+
+/* The title is the link, and the words under it lead there too. */
+.reel__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.reel__title + p {
+  margin-top: 0.6rem;
+  line-height: 1.4;
+}
+
+.reel__words .reel__scope {
+  margin-top: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+/* A picture over the whole card. The words stand on a band of night graded up from
+   its foot, which keeps them at 4.5:1 or better on any picture, a white one too. */
+.reel--over {
+  --night: 16 27 43;
+  color: #f4f2ed;
+}
+
+.reel__sheet,
+.reel__sheet > * {
+  position: absolute;
+  inset: 0;
+}
+
+.reel__sheet {
+  background: rgb(var(--night));
+}
+
+/* Something recorded, or a picture whose sides are never cut, stands whole on black
+   and the words keep clear of it. */
+.reel--whole {
+  --night: 0 0 0;
+  background: #000;
+  color: #f4f2ed;
+}
+
+.reel--whole .reel__sheet > * {
+  object-fit: contain;
+}
+
+.reel--over .reel__bar {
+  height: 7rem;
+  padding-bottom: 4.25rem;
+  background: linear-gradient(rgb(var(--night) / 0.76), rgb(var(--night) / 0.66) 2rem, rgb(var(--night) / 0.25) 4.4rem, rgb(var(--night) / 0));
+}
+
+.reel--over .reel__words {
+  --fade: 7rem;
+  padding-top: var(--fade);
+  background: linear-gradient(rgb(var(--night) / 0), rgb(var(--night) / 0.68) calc(var(--fade) - 0.5rem), rgb(var(--night) / 0.9));
+}
+
+.reel:is(.reel--over, .reel--whole) :focus-visible {
+  outline-color: #f4f2ed;
+}
+
+/* The picture, then what it is doing, then what it is. Pictures are measured against
+   the room the words leave. */
+.reel__show {
+  position: relative;
+  container-type: size;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 0;
+}
+
+.reel .run,
+.reel .toy__bar,
+.reel .toy__panel {
+  padding: 0 1.25rem;
+}
+
+.reel .toy {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.reel .drawing {
+  width: min(100%, (100cqh - 10rem) * 1.6);
+  margin-inline: auto;
+}
+
+.reel .optic__void {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: calc(100cqh - 12.5rem);
+}
+
+.reel .toy__board,
+.reel .story__photo {
+  width: min(100%, 100cqh - 9rem);
+  max-width: none;
+  margin: auto;
+}
+
+.reel .toy__verdict {
+  min-height: 5.4em;
+}
+
+/* Square where there is room. What stands under it may take one line or three. */
+.reel .toy--wide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 100cqh;
+  margin: 0;
+}
+
+.reel .toy--wide .toy__bar {
+  flex: none;
+}
+
+.reel .toy__canvas {
+  height: 100cqw;
+  min-height: 0;
+  border-inline: 0;
+}
+
+.reel .story__photo {
+  width: min(80%, 100cqh - 2.5rem);
+}
+
+.reel .run__say {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+
+.reel .run__do,
+.reel .story__plate .caption,
+.reel .story__photo figcaption,
+.reel .optic > .caption,
+.reel .optic .btn:last-child,
+.reel .toy__range + .toy__buttons .btn:not(:nth-child(2)),
+.reel :is(.toy__key, .toy__panel .toy__range, .toy__panel .toy__buttons, .toy__panel .toy__result) {
+  display: none;
+}
+
+.feed__steps {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(50% + max(23rem, 9 / 16 * var(--tall)) / 2 + 1.25rem);
+  display: grid;
+  gap: 0.6rem;
+  translate: 0 -50%;
+}
+
+.feed__steps button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+  cursor: pointer;
+}
+
+.feed__steps button:hover {
+  color: var(--color-seal);
+}
+
+.feed__steps button:disabled {
+  visibility: hidden;
+}
+
+.feed__steps svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* A thumb does it on a phone, and the card has the whole screen. */
+@media (max-width: 720px) {
+  .feed {
+    --gap: 0rem;
+  }
+
+  .feed .site-nav__links,
+  .feed__steps {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .feed__frame,
+  .reel {
+    width: 100vw;
+  }
+
+  .reel--still .reel__bar button {
+    visibility: hidden;
+  }
+}
+
+/* On a laptop or a small phone the running commentary goes first, then the picture
+   shrinks. What the card says, and what it may claim, stay. */
+@media (max-height: 760px) {
+  .reel .run__say,
+  .reel .optic :is(.toy__result, .toy__buttons) {
+    display: none;
+  }
+
+  .reel .drawing {
+    width: min(100%, (100cqh - 6rem) * 1.6);
+  }
+
+  .reel .optic__void {
+    max-height: calc(100cqh - 6.5rem);
+  }
+
+  .reel__words {
+    padding-block: 0.75rem 1rem;
+  }
+}
+
+/* A phone on its side: the picture on the left, the words beside it. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .feed {
+    --gap: 0.5rem;
+  }
+
+  .feed__frame,
+  .reel {
+    width: min(100vw - 10rem, 42rem);
+  }
+
+  .feed__steps {
+    left: calc(50% + min(100vw - 10rem, 42rem) / 2 + 0.9rem);
+  }
+
+  .reel:not(.reel--over) {
+    display: grid;
+    grid-template: 2.5rem minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .reel:not(.reel--over) .reel__bar {
+    grid-column: 1 / -1;
+    height: 2.5rem;
+  }
+
+  .reel--over .reel__words {
+    --fade: 4rem;
+  }
+
+  .reel:not(.reel--over) .reel__words {
+    padding-block: 0 0.5rem;
+  }
+
+  .reel .toy--wide .toy__bar {
+    padding-bottom: 0.75rem;
+  }
+
+  .reel__title {
+    font-size: var(--step-0);
+  }
+
+  .reel__title + p {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+
+  .reel__words .reel__scope {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+}
+
+/* A window zoomed in on to several times its size has room for the words and no more,
+   and each card scrolls by itself. So it does on the smallest phones on their side. */
+@media (max-height: 340px) and (max-width: 640px) {
+  .reel {
+    overflow-y: auto;
+  }
+}
+
+@media (max-height: 340px) and (max-width: 559px) {
+  .reel:is(.reel--over, .reel--whole) {
+    background: rgb(var(--night));
+  }
+
+  .reel > :is(.reel__show, .reel__sheet) {
+    display: none;
+  }
+
+  .reel--over .reel__words {
+    --fade: 0rem;
+  }
+}
+
 /* No script, no controls that do nothing. The stills and the text remain. */
 @media (scripting: none) {
   .ink__controls,
   .ledge button,
+  .reel__bar button,
+  .feed__steps,
   .site-nav__theme {
     visibility: hidden;
+  }
+}
+
+/* The same square, drawn at three rates. Three of them fit whatever height there is. */
+.rates p {
+  padding: min(1.1rem, 3cqh) 1.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  border-top: var(--hairline);
+}
+
+.rates i {
+  display: block;
+  width: min(3.5rem, 15cqh);
+  aspect-ratio: 1;
+  margin-bottom: min(0.6rem, 2cqh);
+  background: var(--color-ink);
+  animation: cross 1.5s linear infinite alternate;
+}
+
+.rates.is-still i {
+  animation-play-state: paused;
+}
+
+@keyframes cross {
+  to {
+    transform: translateX(calc(100cqw - 2.5rem - min(3.5rem, 15cqh)));
   }
 }
