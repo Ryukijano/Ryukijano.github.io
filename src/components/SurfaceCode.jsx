@@ -19,9 +19,9 @@ export function SurfaceCode({ start = [6, 11, 18] }) {
   const step = (event) => {
     const [dr, dc] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key] ?? [];
     if (dr === undefined) return;
-    event.preventDefault();
     const [r, c] = [Math.floor(here / D) + dr, (here % D) + dc];
     if (Math.min(r, c) < 0 || Math.max(r, c) >= D) return;
+    event.preventDefault();
     setHere(r * D + c);
     event.currentTarget.parentNode.querySelector(`[data-qubit="${r * D + c}"]`).focus();
   };

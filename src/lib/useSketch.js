@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * A canvas and the program that draws on it, fetched when the canvas is there. `load`
@@ -41,4 +41,11 @@ export function useSketch(load, running, report, wanted) {
   }, [load, report, wanted]);
 
   return [canvas, sketch];
+}
+
+/** For a line that is there before the reader is. It is read aloud as it changes only once they have come to the toy. */
+export function useLive() {
+  const [role, setRole] = useState();
+  const wake = () => setRole('status');
+  return [role, { onFocus: wake, onPointerDown: wake }];
 }

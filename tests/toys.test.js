@@ -103,6 +103,10 @@ describe('the driver', () => {
     expect(says).toMatch(/^\d\.\d laps\. That’s a driver\.$/);
   });
 
+  it('leaves the line once it’s paid to get round as well, however well parking paid', () => {
+    for (const seed of [15, 22, 29, 36]) expect(learn({ mid: 1, lap: 1 }, seed).laps).toBeGreaterThan(2);
+  });
+
   it('goes round in circles for speed on the road, since nobody paid it to get anywhere', () => {
     expect(learn({ road: 1, fast: 1 }).says).toMatch(/tight circles and went nowhere/);
   });

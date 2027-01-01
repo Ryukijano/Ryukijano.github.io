@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 const band = (page, id) => page.locator(`section[aria-labelledby="${id}"]`);
-const verdict = (page, id) => band(page, id).getByRole('status');
+const verdict = (page, id) => band(page, id).locator('.toy__verdict, .toy__result');
 
 test.describe('the memory', () => {
   test('stands finished for a reader who asked for stillness, and takes another wipe', async ({ page }) => {
@@ -65,6 +65,29 @@ test('the memory keeps the first colour while a second is fetched, and can be wi
   await pick('Green').press('Enter');
   expect((await pixel(sheet.locator('canvas'), 0.5, 0.2)).slice(0, 3)).toEqual([0x23, 0x48, 0xc8]);
   await expect(verdict(page, 'memory')).toHaveText(/^It settled on/, { timeout: 15_000 });
+});
+
+test('a wipe made while the memory is still on its own starts on a clean sheet, and says nothing of it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/memory.webp', () => {});
+  await page.goto('/playground');
+  const sheet = page.locator('.toy__sheet');
+  await sheet.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(verdict(page, 'memory')).toHaveText('Remembering.');
+  await band(page, 'memory').getByRole('button', { name: 'Red', exact: true }).click();
+  await expect(verdict(page, 'memory')).toHaveText('Remembering.');
+  const box = await sheet.boundingBox();
+  await page.mouse.move(box.x + 0.2 * box.width, box.y + 0.5 * box.height);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 0.8 * box.width, box.y + 0.5 * box.height, { steps: 6 });
+  await expect(verdict(page, 'memory')).toHaveText('');
+  const inks = await sheet.locator('canvas').evaluate((el) => {
+    const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height);
+    const found = new Set();
+    for (let k = 0; k < data.length; k += 4) if (data[k + 3]) found.add(data.slice(k, k + 3).join());
+    return [...found];
+  });
+  expect(inks).toHaveLength(1);
 });
 
 test('the cloth and the track change ink with the page, where motion is off too', async ({ page }) => {

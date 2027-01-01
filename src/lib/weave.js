@@ -37,7 +37,7 @@ const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** What can be read off a cloth so many threads wide. */
 export function reading(w) {
   if (w === REPEAT) {
-    return `Straight. It repeats every ${REPEAT}. Multiply half that many twos, divide by ${N}, and ${MIDDLE} is left. Its neighbours are the factors: ${FACTORS[0]}\u00a0×\u00a0${FACTORS[1]}\u00a0=\u00a0${N}.`;
+    return `Straight. It repeats every ${REPEAT}. Half way along, ${MIDDLE} is left, and its neighbours are the factors: ${FACTORS[0]}\u00a0×\u00a0${FACTORS[1]}\u00a0=\u00a0${N}.`;
   }
   const down = Math.round(REPEAT / w);
   const aside = REPEAT - down * w;

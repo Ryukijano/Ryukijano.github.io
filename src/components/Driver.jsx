@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { setMotion, useMotion } from '../lib/motion';
-import { useSketch } from '../lib/useSketch';
+import { useLive, useSketch } from '../lib/useSketch';
 
 const driver = () => import('../lib/driver').then((lib) => lib.driver);
 const FIRST = { mid: 1, road: 0, fast: 0, lap: 0 };
@@ -15,6 +15,7 @@ export default function Driver() {
     if (verdict) setText(verdict);
     setRound(lesson);
   }, []);
+  const [role, live] = useLive();
   const wanted = useRef(FIRST);
   const [canvas, sketch] = useSketch(driver, motion, report, wanted);
   const turn = (what) => {
@@ -24,7 +25,7 @@ export default function Driver() {
     sketch.current?.pay(next);
   };
   return (
-    <div className="toy toy--track">
+    <div className="toy toy--track" {...live}>
       <canvas ref={canvas} className="toy__track" role="img" aria-label="A race track from above, with the line the car drove." />
       <div className="toy__panel">
         <div className="toy__asks" role="group" aria-label="Pay it to">
@@ -35,7 +36,7 @@ export default function Driver() {
           ))}
         </div>
         {/* Only how it ends is read out, and not each of the eighteen rounds. */}
-        <p className="toy__verdict" role="status" aria-busy={round > 0}>
+        <p className="toy__verdict" role={role} aria-busy={round > 0}>
           {round ? `Learning, round ${round} of 18` : text}
         </p>
         <div className="toy__buttons">

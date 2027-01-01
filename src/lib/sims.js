@@ -114,6 +114,12 @@ export function burgers(canvas) {
 export function tour(canvas) {
   let cities = [];
   let timer = 0;
+  /** Ends an untangling at once, while there is one. */
+  let hurry = null;
+  const stop = () => {
+    clearTimeout(timer);
+    hurry = null;
+  };
   // Cities are stored as shares of the sheet, so distance needs its shape.
   let tall = 0.5;
   const measure = () => {
@@ -171,9 +177,11 @@ export function tour(canvas) {
   view = stage(canvas, draw);
 
   return {
-    run() {},
+    run(_on, mayMove) {
+      if (!mayMove) hurry?.();
+    },
     add(event) {
-      clearTimeout(timer);
+      stop();
       const box = canvas.getBoundingClientRect();
       if (cities.length >= 80) return 'Eighty cities is the limit here.';
       cities.push([(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]);
@@ -181,17 +189,18 @@ export function tour(canvas) {
       return `${cities.length} cities.`;
     },
     shuffle() {
-      clearTimeout(timer);
+      stop();
       deal();
       draw();
       return `${cities.length} cities in no particular order.`;
     },
     solve(report, atOnce) {
-      clearTimeout(timer);
+      stop();
       measure();
       const before = length();
       let swaps = 0;
       const finish = () => {
+        stop();
         draw();
         report(
           swaps
@@ -207,10 +216,12 @@ export function tour(canvas) {
         timer = setTimeout(step, 130);
         return undefined;
       };
-      if (atOnce) {
+      hurry = () => {
         while (improve()) swaps += 1;
         finish();
-      } else step();
+      };
+      if (atOnce) hurry();
+      else step();
     },
     destroy() {
       clearTimeout(timer);

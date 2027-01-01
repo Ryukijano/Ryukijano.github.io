@@ -36,7 +36,7 @@ describe('the cards', () => {
   it('lead somewhere that exists', () => {
     for (const { id, to } of FEED) {
       if (!to || to.startsWith('https://')) continue;
-      expect(resolveRoute(to).kind, id).not.toBe('unknown');
+      expect(resolveRoute(to.split('#')[0]).kind, id).not.toBe('unknown');
       if (to.startsWith('/work/')) expect(findProject(to.slice(6)), id).toBeTruthy();
     }
   });

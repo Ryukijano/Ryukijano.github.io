@@ -46,14 +46,19 @@ test.describe('the switch in the header', () => {
     await expect(card(page, 'branchrt')).toBeInViewport({ ratio: 0.95 });
   });
 
-  for (const width of [320, 360, 390]) {
-    test(`stands clear of the name at ${width}`, async ({ page }) => {
+  for (const width of [320, 360, 390, 721, 744, 768, 820, 821, 900]) {
+    test(`leaves the name one line to itself at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 });
       await page.goto('/doomscroll');
       await page.evaluate(() => document.fonts.ready);
       const [name, doom, theme] = await Promise.all(['wordmark', 'doom', 'theme'].map((part) => page.locator(`.site-nav__${part}`).boundingBox()));
       expect(doom.x - (name.x + name.width)).toBeGreaterThanOrEqual(6);
       expect(theme.x + theme.width).toBeLessThanOrEqual(width);
+      expect(name.height).toBeLessThan(40);
+      if (width <= 720) return;
+      const links = await page.locator('.site-nav__links').boundingBox();
+      expect(links.x - (name.x + name.width)).toBeGreaterThanOrEqual(16);
+      expect(doom.x - (links.x + links.width)).toBeGreaterThanOrEqual(12);
     });
   }
 });
@@ -192,6 +197,31 @@ test.describe('going from card to card', () => {
   });
 });
 
+test('a toy’s title leads to that toy, and nothing is read aloud before the reader comes to one', async ({ page }) => {
+  await page.goto('/doomscroll');
+  await awake(page);
+  await expect(card(page, 'factor').locator('.toy__result')).toContainText('From one red to the next');
+  await expect(card(page, 'factor').locator('.toy__result')).not.toHaveAttribute('role', 'status');
+  await page.goto('/doomscroll?at=factor');
+  await card(page, 'factor').locator('input').press('ArrowRight');
+  await expect(card(page, 'factor').locator('.toy__result')).toHaveAttribute('role', 'status');
+  await card(page, 'factor').getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Factor 143' })).toBeInViewport();
+  await expect.poll(() => page.getByRole('heading', { name: 'Factor 143' }).evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(80);
+  await page.goBack();
+  await expect(card(page, 'factor')).toBeInViewport({ ratio: 0.95 });
+});
+
+test('Pause ends an untangling at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/playground');
+  const toy = page.getByRole('region', { name: 'Untangle a route' });
+  await toy.getByRole('button', { name: 'Untangle' }).click();
+  await expect(toy.getByRole('status')).toHaveText(/^Swap/);
+  await page.getByRole('region', { name: 'Pay a driver' }).getByRole('button', { name: 'Pause' }).click();
+  await expect(toy.getByRole('status')).toHaveText(/shorter\.$/, { timeout: 1000 });
+});
+
 test('at the end it says how far that was, and goes round again', async ({ page }) => {
   await page.goto('/doomscroll?at=end');
   await expect(card(page, 'end').getByRole('heading')).toHaveText('You’ve reached the bottom');
@@ -229,7 +259,7 @@ const cut = (page) => page.evaluate(() => {
   return inside.filter(({ over, fits, lap, narrow }) => over > 1 || fits > 1 || lap > 1 || narrow > 1);
 });
 
-for (const [w, h] of [[320, 568], [375, 667], [390, 664], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [1280, 620], [1280, 720], [1366, 650], [1440, 900]]) {
+for (const [w, h] of [[320, 568], [375, 667], [390, 664], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [960, 527], [1024, 500], [1280, 620], [1280, 720], [1366, 650], [1440, 900]]) {
   test(`no card is taller than its place at ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/doomscroll');

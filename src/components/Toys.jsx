@@ -47,7 +47,7 @@ export function Burgers() {
 export function Tour() {
   const [text, setText] = useState('');
   const motion = useMotion();
-  const [canvas, sketch] = useSketch(tour, true);
+  const [canvas, sketch] = useSketch(tour, motion);
   return (
     <div className="toy toy--wide">
       <canvas

@@ -303,7 +303,8 @@ the home page on 28 December 2026, when the cloth took its place.
 
 - **What a toy says is read off what it did.** No outcome is written in. The driver
   may take to circling on the spot or drive the wrong way round, and the line under
-  it says which. The words say *settled on*, since now and then the memory ends on a
+  it says which. The best cars of earlier rounds stay among the eight that are copied, so
+  the one shown at the end is one the training kept, and not a lucky first try. The words say *settled on*, since now and then the memory ends on a
   print that was not the nearest.
 - **The memory blends prints into one another for a moment**, which nothing else on the
   site does. The owner agreed to it on 31 December 2026. It holds small copies, on one
@@ -530,8 +531,8 @@ that project. It is a link with `role="switch"`, so it works without a script.
   and the words keep clear of it.
 - In a window 760 pixels high or less, which is most laptops, the running commentary
   under a drawing is dropped before anything the card says, and a live picture loses height
-  and never width. On a phone on its side the picture is on the left and the words beside
-  it. Zoomed in on four times, the card is words, and scrolls by itself.
+  and never width. On a phone on its side, and in any window under 600 pixels high, the picture
+  is on the left and the words beside it. Zoomed in on four times, the card is words, and scrolls by itself.
 - **It arrives finished.** People look before they read, so a drawing stands whole for four
   seconds before it is wiped and drawn again, and the Great Wave is not made unasked.
 - Someone's rare disease has no card. It has no place between Doom and a sunset.
@@ -565,7 +566,8 @@ Each page carries one `h1`. `.print__title` (a project, on `/work/<slug>`) is
 At 899px and below the text under a picture goes to one column and the picture gives up
 height to it, so a picture and the name are both on the first screen, down to 320×568. At 720px the nav stops following the
 reader down the page, because two rows are too much of a small window to hold. There it also takes two lines: the
-name with the two switches beside it, then the links; the seal gives up its place below 420px.
+name with the two switches beside it, then the links; the seal gives up its place below 420px,
+and again from 721 to 820px, where all of it shares one row on a tablet held upright.
 On the feed the links go as well, because the card has the screen, and the switch leads
 back to them. IBM Plex Sans has a metric-matched fallback for the
 same reason the serif does: the wider system sans wrapped those links to another

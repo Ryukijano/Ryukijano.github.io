@@ -56,8 +56,11 @@ function Routed() {
       firstRender.current = false;
       return;
     }
-    // Back returns to where the reader was; a link starts at the top.
-    window.scrollTo(0, window.history.state?.y ?? 0);
+    // Back returns to where the reader was; a link starts at the top, or at the part it names.
+    const { hash } = window.location;
+    const part = window.history.state?.y === undefined && hash && document.getElementById(hash.slice(1));
+    if (part) part.scrollIntoView();
+    else window.scrollTo(0, window.history.state?.y ?? 0);
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
 

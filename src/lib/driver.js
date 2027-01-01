@@ -1,8 +1,8 @@
 /**
  * A car that learns to drive for whatever it is paid for. Ten numbers turn what it can
- * sense into steering and throttle. Forty-eight cars set off, the eight best paid are the
- * pattern for the next forty-eight, and so on for eighteen rounds (the cross-entropy
- * method). Nothing about how it ends up driving is written in.
+ * sense into steering and throttle. Forty-eight cars set off, the eight best paid so far
+ * are the pattern for the next forty-eight, and so on for eighteen rounds (the
+ * cross-entropy method). Nothing about how it ends up driving is written in.
  */
 import { stage } from './stage';
 
@@ -87,6 +87,8 @@ const dice = (seed) => () => {
 export function school(pay, seed) {
   const next = dice(seed);
   const bell = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(TAU * next());
+  /** The best paid of every round. Without the earlier ones, a class that mostly parks forgets its one good driver. */
+  let top = [];
   let mean = Array(10).fill(0);
   let wide = Array(10).fill(1.5);
   const own = {
@@ -98,10 +100,10 @@ export function school(pay, seed) {
         const w = mean.map((m, i) => m + wide[i] * bell());
         return { w, ...drive(w, pay) };
       }).sort((a, b) => b.score - a.score);
-      const best = cars.slice(0, BEST);
-      mean = mean.map((_, i) => best.reduce((sum, { w }) => sum + w[i], 0) / BEST);
-      wide = wide.map((_, i) => Math.sqrt(best.reduce((sum, { w }) => sum + (w[i] - mean[i]) ** 2, 0) / BEST) + 0.05);
-      if (!own.best || cars[0].score > own.best.score) [own.best] = cars;
+      top = [...top, ...cars].sort((a, b) => b.score - a.score).slice(0, BEST);
+      mean = mean.map((_, i) => top.reduce((sum, { w }) => sum + w[i], 0) / BEST);
+      wide = wide.map((_, i) => Math.sqrt(top.reduce((sum, { w }) => sum + (w[i] - mean[i]) ** 2, 0) / BEST) + 0.05);
+      [own.best] = top;
       own.round += 1;
       return cars;
     },
@@ -173,22 +175,27 @@ export function driver(canvas, report, pay) {
     const across = (side) => [x0 - side * HALF * Math.sin(a0), y0 + side * HALF * Math.cos(a0)];
     line([across(1), across(-1)], 2 / k, 1);
     ctx.stroke();
+    const car = ([x, y, a], colour) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.fillStyle = colour;
+      ctx.fillRect(-0.085, -0.045, 0.17, 0.09);
+      ctx.fillStyle = view.colour('washi-lift');
+      ctx.fillRect(0.02, -0.03, 0.03, 0.06);
+      ctx.restore();
+    };
+    // Each car stands where its drive ended, so that one which has parked is there to be seen.
     cars.forEach(({ path }, n) => {
       line(path, 0.9 / k, n < BEST ? 0.5 : 0.13);
       ctx.stroke();
+      car(path.at(-1), view.ink());
     });
     if (run) {
       const at = Math.min(Math.floor(clock / DT), run.path.length - 1);
       line(run.path.slice(0, at + 1), 2.2 / k, 1);
       ctx.stroke();
-      const [x, y, a] = run.path[at];
-      ctx.translate(x, y);
-      ctx.rotate(a);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = view.colour('seal');
-      ctx.fillRect(-0.085, -0.045, 0.17, 0.09);
-      ctx.fillStyle = view.colour('washi-lift');
-      ctx.fillRect(0.02, -0.03, 0.03, 0.06);
+      car(run.path[at], view.colour('seal'));
     }
     ctx.restore();
   }

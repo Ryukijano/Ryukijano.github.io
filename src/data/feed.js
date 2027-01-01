@@ -118,7 +118,7 @@ export const FEED = [
   work('got-jepa-surgical-tool-tracking', {
     drawing: 'tool-tracks',
     title: 'Finding a tool that left the picture',
-    line: 'In keyhole surgery the instruments leave the frame and come back. My tracker has to know it’s the same one. There’s only code so far, and no score to show.',
+    line: 'In keyhole surgery an instrument can leave the frame and come back. My tracker has to know it’s the same one. There’s only code so far, and no score to show.',
   }),
   other('essay'),
   other('invaders'),

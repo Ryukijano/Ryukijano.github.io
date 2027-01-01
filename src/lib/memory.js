@@ -49,6 +49,8 @@ export function memory(canvas, report) {
   let pieces = null;
   let turn = 0;
   let untouched = true;
+  /** Whether the wipe on the sheet is the example, and not the reader's own. */
+  let ours = true;
   let settled = false;
   let bands = 0;
   let view = null;
@@ -100,6 +102,7 @@ export function memory(canvas, report) {
   const clear = () => {
     lift();
     sheet = bare();
+    ours = false;
     bands = 0;
     report({});
   };
@@ -154,6 +157,7 @@ export function memory(canvas, report) {
   const example = () => {
     for (const [ink, down, from = 0.1, to = 0.9] of WIPES[turn % WIPES.length]) wipe(sheet, [from, down], [to, down], rgb(INKS[ink]));
     turn += 1;
+    ours = true;
     draw();
   };
 
@@ -192,8 +196,11 @@ export function memory(canvas, report) {
     },
     /** A wipe begins at a place, goes on to each that it is given, and ends. A sheet with a picture on it is cleaned first. */
     start(at, colour) {
-      if (settled || untouched) clear();
-      else lift();
+      if (settled || ours) clear();
+      else {
+        lift();
+        report({});
+      }
       from = at;
       ink = rgb(colour);
       this.move(at);
@@ -211,14 +218,14 @@ export function memory(canvas, report) {
     },
     /** Another ink has been picked up, so there is more to come. */
     pick() {
-      if (untouched || settled || !sheet.some(Boolean)) return;
+      if (ours || settled || !sheet.some(Boolean)) return;
       lift();
       draw();
       listen();
     },
     /** A whole band of a colour, for a reader without a pointer. */
     band(colour) {
-      const down = BANDS[(settled || untouched ? 0 : bands) % BANDS.length];
+      const down = BANDS[(settled || ours ? 0 : bands) % BANDS.length];
       this.start([0.1, down], colour);
       this.move([0.9, down]);
       bands += 1;
