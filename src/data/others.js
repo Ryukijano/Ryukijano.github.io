@@ -51,6 +51,27 @@ export const OTHERS = [
     line: 'Visit every city once and come home. Add a few of your own, then press Untangle to see how much shorter the route gets.',
   },
   {
+    id: 'memory',
+    show: 'memory',
+    to: '/playground',
+    title: 'Paint a memory',
+    line: 'Wipe a colour or two across the sheet and wait. A small network that remembers 36 of these pictures settles on one of them.',
+  },
+  {
+    id: 'driver',
+    show: 'driver',
+    to: '/playground',
+    title: 'Pay a driver',
+    line: 'I paid this car to stay near the middle of the road, so it parked there. Tap to change what it’s paid for.',
+  },
+  {
+    id: 'factor',
+    show: 'factor',
+    to: '/playground',
+    title: 'Factor 143',
+    line: 'Drag the edge until the red hangs straight, and you have both factors. For a huge number you’d need a quantum computer.',
+  },
+  {
     id: 'water',
     optic: 'water',
     to: '/playground',
@@ -98,13 +119,6 @@ export const OTHERS = [
     to: 'https://medium.com/@gyanateet/debunking-the-24-fps-myth-an-analysis-of-human-visual-perception-and-frame-rate-standards-b2bc1cadfe01',
     title: 'Your eyes don’t stop at 24 frames a second',
     line: 'Film settled on 24 because it was practical. I wrote an article on why that was never a limit of the eye.',
-  },
-  {
-    id: 'brainrot',
-    print: 'glitch',
-    to: 'https://huggingface.co/spaces/Ryukijano/TRIBE-V2-DEMO',
-    title: 'Is it brainrot?',
-    line: 'My demo’s Brainrot Lab runs Meta’s model of how a brain responds to a clip, then gives a verdict. The scoring matches antfx’s Brainrot or Not, and it isn’t science. Running it needs a paid Hugging Face account.',
   },
   {
     id: 'reach',

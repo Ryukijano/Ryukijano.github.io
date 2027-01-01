@@ -1,7 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchScene } from '../kinetic';
 import Drawing from '../components/Drawing';
+import Driver from '../components/Driver';
+import Factor from '../components/Factor';
 import Lamp from '../components/Lamp';
+import Memory from '../components/Memory';
 import Optic from '../components/Optic';
 import Plate from '../components/Plate';
 import Portrait from '../components/Portrait';
@@ -26,10 +29,10 @@ import { wheel } from '../lib/wheel';
 /** With nothing flipped yet, so that three in a row is all it takes. */
 const Board = () => <SurfaceCode start={[]} />;
 const Wave = () => <Plate whole />;
-const SHOWS = { portrait: Portrait, plate: Wave, surface: Board, burgers: Burgers, tour: Tour, rates: Rates };
+const SHOWS = { portrait: Portrait, plate: Wave, surface: Board, burgers: Burgers, tour: Tour, rates: Rates, memory: Memory, driver: Driver, factor: Factor };
 
 /** These wait for the reader, so on a phone there is nothing on them to pause. */
-const STILL = ['portrait', 'surface', 'tour'];
+const STILL = ['portrait', 'surface', 'tour', 'factor'];
 
 /** A finished drawing stands this long, in milliseconds, before it is wiped and drawn again. Most people read first. */
 const HOLD = 4000;

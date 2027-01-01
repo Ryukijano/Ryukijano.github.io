@@ -76,7 +76,6 @@ export const FEED = [
     title: 'Teaching a car to race',
     line: 'The car is simulated, and it learns from the rewards I write for it. I finished in the top 15% of the 2022–23 AWS scholarship league.',
   }),
-  other('brainrot'),
   work('yquantum-2025-yale', {
     print: 'savanna',
     title: 'Factoring 15 took us 21 qubits',
@@ -101,6 +100,7 @@ export const FEED = [
     title: 'Robot control from parts anyone can download',
     line: 'SigLIP handles the camera, Gemma 3 reads the instruction and a diffusion transformer produces the motion. So far it has only run in simulation.',
   }),
+  other('memory'),
   other('music'),
   other('kanagawa'),
   other('lamps'),
@@ -145,6 +145,7 @@ export const FEED = [
     title: 'Robot surgery, a few frames ahead',
     line: 'For my MSc thesis I trained a model that watches part of a surgical exercise and predicts what comes next, at 22 frames a second.',
   }),
+  other('factor'),
   work('pcos-edge-agent', {
     print: 'signal',
     title: 'An assistant that tries your own devices first',
@@ -184,6 +185,7 @@ export const FEED = [
     title: 'How strongly hydrogen sticks to nickel',
     line: 'Rolls-Royce wanted to know. At the 2025 UK Quantum Hackathon we had three days, two quantum algorithms and a four-qubit model.',
   }),
+  other('driver'),
   work('quantum-continuous-thought-machines', {
     print: 'hall',
     title: 'A network that takes its time',

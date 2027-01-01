@@ -55,6 +55,7 @@ scripts/
   make-loops.py      rebuilds the supplied animations at the size of the prints
   make-plate.mjs     cuts the plan the Kanagawa plate builds itself from
   make-wave.py       makes the film of the Kanagawa plate rolling
+  make-memory.mjs    lays the prints the memory in the playground holds on one sheet
   check-budget.mjs   fails the build on bloat or unreferenced assets
 media/         source images kept out of the deploy
 ```
@@ -126,7 +127,8 @@ Remotion agent skills live in `.agents/skills/`.
 ## House rules for agents
 
 - Content goes in `src/data/` or `src/content/`, never inline in a component.
-- The decorative prints are never evidence. No caption ties one to research.
+- The decorative prints are never evidence. No caption ties one to research. The memory
+  in the playground holds them as data, and that is all it says of them.
 - A drawing that shows a quantity computes it. One that does not says it is a
   schematic, and invents nothing that looks like a result.
 - Use one name, Gyanateet Dutta. File work by subject, not by handle.

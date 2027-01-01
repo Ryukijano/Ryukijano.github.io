@@ -133,20 +133,21 @@ test.describe('the playground', () => {
 
   test('a chain of three along a row fools the decoder, by keyboard', async ({ page }) => {
     await page.goto('/playground');
-    await page.getByRole('button', { name: 'Clear' }).click();
+    const board = page.getByRole('region', { name: 'Fool the decoder' });
+    await board.getByRole('button', { name: 'Clear' }).click();
     for (const column of [1, 2, 3]) {
       await page.getByRole('switch', { name: new RegExp(`^Qubit row 3, column ${column}`) }).focus();
       await page.keyboard.press('Space');
     }
-    await expect(page.locator('.toy__verdict')).toContainText('Fooled');
+    await expect(board.locator('.toy__verdict')).toContainText('Fooled');
     // A whole row lights nothing, so there is no correction to blame.
     for (const column of [4, 5]) {
       await page.getByRole('switch', { name: new RegExp(`^Qubit row 3, column ${column}`) }).focus();
       await page.keyboard.press('Space');
     }
-    await expect(page.locator('.toy__verdict')).toContainText('no check is lit');
+    await expect(board.locator('.toy__verdict')).toContainText('no check is lit');
     await page.getByRole('button', { name: 'Run 2,000 trials' }).click();
-    await expect(page.locator('.toy__panel .toy__result')).toContainText('% of trials');
+    await expect(board.locator('.toy__result')).toContainText('% of trials');
   });
 
   test('the route gets shorter', async ({ page }) => {

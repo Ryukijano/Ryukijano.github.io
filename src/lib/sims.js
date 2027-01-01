@@ -1,27 +1,5 @@
-/** The two canvas toys on /playground. Loaded only there. */
-
-function stage(canvas, draw) {
-  const ctx = canvas.getContext('2d');
-  const size = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
-  };
-  const resize = new ResizeObserver(size);
-  resize.observe(canvas);
-  const stock = new MutationObserver(() => draw());
-  stock.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return {
-    ctx,
-    ink: () => getComputedStyle(canvas).color,
-    destroy() {
-      resize.disconnect();
-      stock.disconnect();
-    },
-  };
-}
+/** Two of the canvas toys on /playground. Loaded only there and in the feed. */
+import { stage } from './stage';
 
 /** u_t + (u^2/2)_x = nu u_xx on a ring: Godunov flux, explicit diffusion. */
 export function burgers(canvas) {

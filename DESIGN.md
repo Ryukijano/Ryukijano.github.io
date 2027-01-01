@@ -286,12 +286,33 @@ cloth. `scripts/make-optics.mjs` prints what each one measures at its still, and
 
 ## The toys
 
-Playground runs three ideas from the projects: a distance-5 surface code with an
-exact matching decoder, Burgers' equation, and a 2-opt tour. Each is computed in
-the page, says what it leaves out, and links to the project it comes from.
-`tests/surface.test.js` checks the claim the first one makes: every one- and
-two-qubit error is corrected, and a row of three is not. It left the home page
-on 28 December 2026, when the cloth took its place.
+Playground runs six ideas from the projects. Each is computed in the page, says what
+it leaves out, and links to the project it comes from. Each is a card in the feed too.
+
+| toy | what it is | what holds it to that |
+|---|---|---|
+| Paint a memory | a modern Hopfield network holding 36 prints | the energy falls at every step, and each opening wipe ends on one print |
+| Fool the decoder | a distance-5 surface code with an exact matching decoder | every one- and two-qubit error is corrected, and a row of three is not |
+| Pay a driver | a car trained by the cross-entropy method on the reward chosen | paid only to stay near the middle, it parks |
+| Break a wave | Burgers' equation | |
+| Factor 143 | the powers of 2, modulo 143, woven in rows | the repeat is 60, and the factors stand either side of what is left half way |
+| Untangle a route | a 2-opt tour | |
+
+`tests/toys.test.js` and `tests/surface.test.js` check those claims. The decoder left
+the home page on 28 December 2026, when the cloth took its place.
+
+- **What a toy says is read off what it did.** No outcome is written in. The driver
+  may take to circling on the spot or drive the wrong way round, and the line under
+  it says which. The words say *settled on*, since now and then the memory ends on a
+  print that was not the nearest.
+- **The memory blends prints into one another for a moment**, which nothing else on the
+  site does. The owner agreed to it on 31 December 2026. It holds small copies, on one
+  sheet cut by `scripts/make-memory.mjs`; once it has settled, the print itself takes over and
+  moves. The credited print is not among them. This is the one place where the prints
+  are data, and it still says nothing about what they mean.
+- **A thumb can always scroll past.** A canvas that is dragged takes hold of a finger only
+  once it goes sideways (`src/lib/useDrag.js`).
+- **Each stands finished where motion is off**, and answers at once when it is asked for more.
 
 ## The Kanagawa plate
 
