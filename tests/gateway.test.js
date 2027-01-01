@@ -2,8 +2,8 @@
 /** The machinery behind the doors: what is taken from each place, and the owner's desk. No test here asks the network. */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from '../scripts/gateway/desk.mjs';
-import { cut, demo, entry, films, look, measure, preprints } from '../scripts/gateway/find.mjs';
+import { call, clear, first, heed, knows, list, offer, page, recut, renew, ticks } from '../scripts/gateway/desk.mjs';
+import { cut, demo, entry, films, look, measure, parts, preprints } from '../scripts/gateway/find.mjs';
 import { CHANNELS, NAMES, barred, subject } from '../scripts/gateway/sources.mjs';
 import { FACTS, credit, length, named, people, plain } from '../scripts/gateway/words.mjs';
 import { sound } from '../src/lib/list.js';
@@ -104,11 +104,21 @@ describe('a clip', () => {
   const ints = (...all) => Buffer.concat(all.map((n) => { const b = Buffer.alloc(4); b.writeInt32BE(n); return b; }));
   const track = (w, h, codec, turned = false) =>
     box('trak', box('tkhd', ints(0, 0, 0, 1, 0, 9000, 0, 0, 0, 0), ints(...(turned ? [0, 65536, 0, -65536, 0, 0, 0, 0, 1073741824] : [65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824])), ints(w * 65536, h * 65536)), box('mdia', box('minf', box('stbl', box('stsd', ints(0, 1, 86), Buffer.from(codec))))));
+  /** One picture a second, each of so many bytes. */
+  const index = (...sizes) => box('trak', box('tkhd', ints(0, 0, 0, 1, 0, 9000, 0, 0, 0, 0, 65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824, 1280 * 65536, 720 * 65536)), box('mdia', box('mdhd', ints(0, 0, 0, 100, 0)), box('minf', box('stbl', box('stsd', ints(0, 1, 86), Buffer.from('avc1')), box('stts', ints(0, 1, sizes.length, 100)), box('stsz', ints(0, 0, sizes.length, ...sizes))))));
   const moov = (...tracks) => Buffer.concat([box('mvhd', ints(0, 0, 0, 600, 7500, 65536)), ...tracks]);
 
   it('is measured by its own index, past the sound, and the right way up', () => {
-    expect(measure(moov(track(0, 0, 'mp4a'), track(1280, 720, 'avc1')))).toEqual({ seconds: 12.5, w: 1280, h: 720, codec: 'avc1' });
+    expect(measure(moov(track(0, 0, 'mp4a'), track(1280, 720, 'avc1')))).toEqual({ seconds: 12.5, w: 1280, h: 720, codec: 'avc1', load: [] });
     expect(measure(moov(track(1280, 720, 'avc1', true)))).toMatchObject({ w: 720, h: 1280 });
+    expect(measure(moov(track(0, 0, 'mp4a'), index(900, 20, 700)))).toMatchObject({ w: 1280, h: 720, load: [900, 20, 700] });
+  });
+
+  it('whose index counts wrong is read no further than the index goes', () => {
+    const wrong = index(900, 20);
+    wrong.writeUInt32BE(4e9, wrong.indexOf('stsz') + 12);
+    wrong.writeUInt32BE(4e9, wrong.indexOf('stts') + 8);
+    expect(measure(moov(wrong)).load).toEqual([900, 20]);
   });
 
   const film = { seconds: 60, w: 1280, h: 720, codec: 'avc1', size: 15e6 };
@@ -117,6 +127,56 @@ describe('a clip', () => {
     const { start, span } = cut({ ...film, size });
     expect(size * (1 - start / film.seconds)).toBeLessThanOrEqual(10e6);
     expect(start + span).toBeLessThanOrEqual(film.seconds);
+  });
+  const seconds = (...parts) => parts.flatMap(([count, bytes]) => Array(count).fill(bytes));
+  const made = (...parts) => {
+    const load = seconds(...parts);
+    return { ...film, seconds: load.length, load, size: load.reduce((sum, bytes) => sum + bytes, 0) };
+  };
+  it('goes round where the most happens, and not over the writing at either end', () => {
+    expect(cut(made([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3]))).toMatchObject({ start: 29, span: 14 });
+    expect(cut(made([10, 5e3], [40, 2e5], [10, 5e3]))).toMatchObject({ start: 12, span: 20 });
+  });
+  it('takes what moves only from where there is little enough left to fetch', () => {
+    const big = made([30, 1e6], [5, 5e3], [6, 1e6], [19, 5e3]);
+    expect(cut(big)).toMatchObject({ start: 35, span: 6 });
+    expect(cut(made([40, 1e6], [20, 5e3]))).toMatchObject({ start: 31, span: 9 });
+    expect(cut(made([30, 1e6], [15, 5e3], [3, 4e6], [12, 5e3]))).toBeNull();
+  });
+  it('goes round where there is the most left of it, when it ends within a second', () =>
+    expect(cut({ ...made([10, 5e3], [4, 9e5], [23, 5e3], [3, 1e6], [1, 2e5]), seconds: 40.2 })).toMatchObject({ start: 10, span: 4 }));
+  it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
+  it('takes the one thing that happens in a film where little does', () => expect(cut(made([30, 5e3], [5, 15e5], [25, 5e3]))).toMatchObject({ start: 30, span: 5 }));
+  it('counts the sound under a quiet end as left to fetch', () => {
+    const film = made([12, 5e3], [20, 5e5], [28, 5e3]);
+    expect(cut({ ...film, size: film.size + 60 * 1e5 })).toMatchObject({ start: 21, span: 11 });
+  });
+
+  const held = (...sizes) => Buffer.concat([box('ftyp', ints(0)), box('moov', box('mvhd', ints(0, 0, 0, 600, 600 * sizes.length, 65536)), index(...sizes))]);
+  it('is asked for again by its index alone', async () => {
+    const whole = { good: held(...seconds([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3])), slides: held(...seconds([60, 9e3])) };
+    const ask = vi.fn(async (url, { headers }) => {
+      const film = whole[url];
+      const [from, to] = headers.range.match(/\d+/g).map(Number);
+      return { ok: true, status: 206, headers: new Headers({ 'content-range': `bytes ${from}-${to}/${url === 'good' ? 9730000 : 540000}` }), arrayBuffer: async () => Uint8Array.from(film.subarray(from, to + 1)).buffer };
+    });
+    vi.stubGlobal('fetch', ask);
+    expect(await parts([{ id: 'a', clip: 'good' }, { id: 'b', clip: 'slides' }, { id: 'c', film: 'x' }])).toEqual(new Map([['a', { wide: 1.7778, start: 29, span: 14 }], ['b', null]]));
+    expect(ask).toHaveBeenCalledTimes(6);
+  });
+  it('doesn’t wait for the others when a place is down', async () => {
+    vi.stubGlobal('setTimeout', (go) => go());
+    const finds = Array.from({ length: 20 }, (_, id) => ({ id, clip: `https://a/${id}.mp4` }));
+    // Nobody is answered before all have asked.
+    let open;
+    const asked = new Promise((done) => (open = done));
+    let count = 0;
+    vi.stubGlobal('fetch', async () => {
+      if (++count === finds.length) open();
+      await asked;
+      throw new Error('gone');
+    });
+    expect(await parts(finds)).toEqual(new Map());
   });
   it.each([['of a kind few browsers play', { codec: 'hvc1' }], ['too short', { seconds: 2 }], ['of slides, which hardly move', { size: 1e6 }], ['too large to fetch', { size: 400e6 }]])('is left out if it is %s', (_, wrong) =>
     expect(cut({ ...film, ...wrong })).toBeNull(),
@@ -138,6 +198,15 @@ describe('the desk', () => {
     expect(said.size).toBe(desk.finds.length);
     expect(said.get('new-one')).toBe(false);
     expect([...said.values()].filter(Boolean)).toHaveLength(built.finds.length);
+  });
+
+  it('cuts again what still waits, drops what has no good part any more, and leaves what was ticked in the meantime as it was seen', () => {
+    const old = { film: undefined, start: 40, span: 20 };
+    const { desk } = offer({ finds: [], off: {} }, ['a', 'b', 'c', 'd'].map((id) => some(id, old)), now);
+    const ticked = heed(desk, new Map([['d', true]]), now);
+    const part = { wide: 1.5, start: 9, span: 6 };
+    const { finds } = recut(ticked, new Map([['a', part], ['b', null], ['d', part]]));
+    expect(finds.map(({ id, start, span }) => [id, start, span])).toEqual([['a', 9, 6], ['c', 40, 20], ['d', 40, 20]]);
   });
 
   it('follows a tick, and takes it back', () => {
