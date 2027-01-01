@@ -574,7 +574,8 @@ So now and then a card is a film or a paper by somebody else.
   Pause stops them. They start by themselves on phones too, so none may have more than 10 MB
   left from where it starts. Who is asked for what is said on the About page, under Privacy.
 - **A film opens on what its still promised.** Many begin with a title, and some with black.
-  `start` in the list is the second it plays from.
+  `start` in the list is the second it plays from. Papers' films open and close on writing, so
+  the search takes the stretch where the most happens, by how many bytes each second needs.
 - **A player takes the wheel and the keys with it.** A page that moves without having heard a
   wheel was moved over the player, and the push is handed to the feed as if it had heard it; a
   click on the player gives the keys back to the card, except when it has the whole screen

@@ -20,6 +20,8 @@ const MOST = 8;
  */
 const ROUND = 20;
 const AHEAD = 10e6;
+/** And for no fewer. */
+const LEAST = 4;
 /** As many of one place's clips may fail before it counts as down. Each is waited for. */
 const LET = 2;
 
@@ -51,9 +53,22 @@ function* boxes(bytes, from = 0, to = bytes.length) {
   }
 }
 
-/** How long a film is, its shape and its kind, out of its own index. */
+/** How long a film is, its shape and its kind, and how many bytes of picture each second of it has, out of its own index. */
 export function measure(moov) {
   const film = {};
+  const at = (spot) => moov.readUInt32BE(spot);
+  const weigh = ({ beat, lasts, sizes, codec, w, h }) => {
+    const load = [];
+    let time = 0;
+    let k = 0;
+    for (const [count, each] of beat ? (lasts ?? []) : [])
+      for (let i = 0; i < count && k < (sizes?.length ?? 0) && time < 600 * beat; i++, k++, time += each) {
+        const second = Math.floor(time / beat);
+        while (load.length <= second) load.push(0);
+        load[second] += sizes[k];
+      }
+    return { w, h, codec, load };
+  };
   const walk = (from, to, track) => {
     for (const box of boxes(moov, from, to)) {
       const wide = moov[box.from] === 1;
@@ -64,10 +79,14 @@ export function measure(moov) {
         const turned = moov.readInt32BE(box.to - 40) !== 0;
         Object.assign(track, turned ? { w: h, h: w } : { w, h });
       } else if (box.name === 'stsd') track.codec = moov.toString('latin1', box.from + 12, box.from + 16);
+      else if (box.name === 'mdhd') track.beat = at(box.from + (wide ? 20 : 12));
+      // What counts itself is believed only as far as its box goes.
+      else if (box.name === 'stts') track.lasts = Array.from({ length: Math.min(at(box.from + 4), (box.to - box.from - 8) >> 3) }, (_, i) => [at(box.from + 8 + 8 * i), at(box.from + 12 + 8 * i)]);
+      else if (box.name === 'stsz') track.sizes = Array.from({ length: Math.min(at(box.from + 8), (box.to - box.from - 12) >> 2) }, (_, i) => at(box.from + 12 + 4 * i));
       else if (box.name === 'trak') {
         const inner = {};
         walk(box.from, box.to, inner);
-        if (inner.w && inner.h) Object.assign(film, inner);
+        if (inner.w && inner.h) Object.assign(film, weigh(inner));
       } else if (['mdia', 'minf', 'stbl'].includes(box.name)) walk(box.from, box.to, track);
     }
   };
@@ -109,16 +128,46 @@ function prober() {
     });
 }
 
-/** A clip every browser plays, that isn't a deck of slides, and how much of it goes round. Or nothing. */
-export function cut({ seconds, w, h, codec, size }) {
-  if (codec !== 'avc1' || !(seconds >= 4) || seconds > 240 || h > 1440 || w > 2560) return null;
+/**
+ * Where the most happens for the longest. A second of writing on a plain ground takes next to
+ * nothing to store, so titles, credits and slides show in the sizes alone.
+ */
+function liveliest({ seconds, size, load }, first) {
+  const full = load.with(-1, load.at(-1) / Math.max(0.1, Math.min(1, seconds - load.length + 1)));
+  const share = size / load.reduce((sum, bytes) => sum + bytes, 0);
+  const enough = full.toSorted((a, b) => a - b)[Math.floor(full.length * 0.9)] / 4;
+  let left = size;
+  let best = { span: 0 };
+  full.forEach((_, start) => {
+    const near = start >= first && left <= AHEAD;
+    left -= load[start] * share;
+    if (!near) return;
+    let span = 0;
+    let sum = 0;
+    while (span < ROUND && full[start + span] >= enough) sum += full[start + span++];
+    if (span > best.span || (span === best.span && sum > best.sum)) best = { start, span, sum };
+  });
+  return best;
+}
+
+/** A clip every browser plays, that isn't a deck of slides, and the part of it that goes round. Or nothing. */
+export function cut(film) {
+  const { seconds, w, h, codec, size, load } = film;
+  if (codec !== 'avc1' || !(seconds >= LEAST) || seconds > 240 || h > 1440 || w > 2560) return null;
   // Fewer bits than this to a pixel, and in most of them nothing moves but the next slide.
   if ((size * 8) / seconds / (w * h) < 0.8) return null;
-  const start = Math.max(seconds > 24 ? Math.round(seconds * 0.2) : 0, Math.ceil(seconds * (1 - AHEAD / size)));
-  const span = Math.min(ROUND, seconds - start);
-  if (span < 4) return null;
+  const first = seconds > 24 ? Math.round(seconds * 0.2) : 0;
+  // A short film goes round whole. And a few keep no sizes in their index: of those it is the
+  // first part that is near enough to the end.
+  const whole = seconds <= ROUND && size <= AHEAD;
+  const { start, span: most } = load?.some(Boolean) && !whole ? liveliest(film, first) : { start: Math.max(first, Math.ceil(seconds * (1 - AHEAD / size))), span: ROUND };
+  const span = Math.min(most, seconds - start);
+  if (!(span >= LEAST)) return null;
   return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
 }
+
+/** The part of a clip that would be chosen today, or nothing if it can't be had. */
+export const part = (clip) => probe(clip).then((film) => film && cut(film)).catch(() => null);
 
 /** What a film on YouTube looks like, from the three frames YouTube takes of each. */
 export async function still(film) {

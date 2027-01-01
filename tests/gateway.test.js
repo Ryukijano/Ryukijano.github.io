@@ -104,11 +104,21 @@ describe('a clip', () => {
   const ints = (...all) => Buffer.concat(all.map((n) => { const b = Buffer.alloc(4); b.writeInt32BE(n); return b; }));
   const track = (w, h, codec, turned = false) =>
     box('trak', box('tkhd', ints(0, 0, 0, 1, 0, 9000, 0, 0, 0, 0), ints(...(turned ? [0, 65536, 0, -65536, 0, 0, 0, 0, 1073741824] : [65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824])), ints(w * 65536, h * 65536)), box('mdia', box('minf', box('stbl', box('stsd', ints(0, 1, 86), Buffer.from(codec))))));
+  /** One picture a second, each of so many bytes. */
+  const index = (...sizes) => box('trak', box('tkhd', ints(0, 0, 0, 1, 0, 9000, 0, 0, 0, 0, 65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824, 1280 * 65536, 720 * 65536)), box('mdia', box('mdhd', ints(0, 0, 0, 100, 0)), box('minf', box('stbl', box('stsd', ints(0, 1, 86), Buffer.from('avc1')), box('stts', ints(0, 1, sizes.length, 100)), box('stsz', ints(0, 0, sizes.length, ...sizes))))));
   const moov = (...tracks) => Buffer.concat([box('mvhd', ints(0, 0, 0, 600, 7500, 65536)), ...tracks]);
 
   it('is measured by its own index, past the sound, and the right way up', () => {
-    expect(measure(moov(track(0, 0, 'mp4a'), track(1280, 720, 'avc1')))).toEqual({ seconds: 12.5, w: 1280, h: 720, codec: 'avc1' });
+    expect(measure(moov(track(0, 0, 'mp4a'), track(1280, 720, 'avc1')))).toEqual({ seconds: 12.5, w: 1280, h: 720, codec: 'avc1', load: [] });
     expect(measure(moov(track(1280, 720, 'avc1', true)))).toMatchObject({ w: 720, h: 1280 });
+    expect(measure(moov(track(0, 0, 'mp4a'), index(900, 20, 700)))).toMatchObject({ w: 1280, h: 720, load: [900, 20, 700] });
+  });
+
+  it('whose index counts wrong is read no further than the index goes', () => {
+    const wrong = index(900, 20);
+    wrong.writeUInt32BE(4e9, wrong.indexOf('stsz') + 12);
+    wrong.writeUInt32BE(4e9, wrong.indexOf('stts') + 8);
+    expect(measure(moov(wrong)).load).toEqual([900, 20]);
   });
 
   const film = { seconds: 60, w: 1280, h: 720, codec: 'avc1', size: 15e6 };
@@ -118,6 +128,22 @@ describe('a clip', () => {
     expect(size * (1 - start / film.seconds)).toBeLessThanOrEqual(10e6);
     expect(start + span).toBeLessThanOrEqual(film.seconds);
   });
+  const seconds = (...parts) => parts.flatMap(([count, bytes]) => Array(count).fill(bytes));
+  const made = (...parts) => {
+    const load = seconds(...parts);
+    return { ...film, seconds: load.length, load, size: load.reduce((sum, bytes) => sum + bytes, 0) };
+  };
+  it('goes round where the most happens, and not over the writing at either end', () => {
+    expect(cut(made([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3]))).toMatchObject({ start: 29, span: 14 });
+    expect(cut(made([10, 5e3], [40, 2e5], [10, 5e3]))).toMatchObject({ start: 12, span: 20 });
+  });
+  it('takes what moves only from where there is little enough left to fetch', () => {
+    const big = made([30, 1e6], [5, 5e3], [6, 1e6], [19, 5e3]);
+    expect(cut(big)).toMatchObject({ start: 35, span: 6 });
+    expect(cut(made([40, 1e6], [20, 5e3]))).toMatchObject({ start: 31, span: 9 });
+    expect(cut(made([30, 1e6], [15, 5e3], [3, 4e6], [12, 5e3]))).toBeNull();
+  });
+  it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
   it.each([['of a kind few browsers play', { codec: 'hvc1' }], ['too short', { seconds: 2 }], ['of slides, which hardly move', { size: 1e6 }], ['too large to fetch', { size: 400e6 }]])('is left out if it is %s', (_, wrong) =>
     expect(cut({ ...film, ...wrong })).toBeNull(),
   );

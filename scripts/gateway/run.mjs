@@ -10,7 +10,7 @@
  * itself is neither built nor deployed here, so nothing a run does can break it.
  */
 import { readFileSync } from 'node:fs';
-import { films, look } from './find.mjs';
+import { films, look, part } from './find.mjs';
 import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from './desk.mjs';
 
 const { GH_TOKEN, GITHUB_REPOSITORY: repo, GITHUB_REPOSITORY_OWNER: owner, YOUTUBE_API_KEY: key } = process.env;
@@ -112,6 +112,8 @@ if (mode === 'find' && key) {
   // If YouTube doesn't answer, nothing is known, and nothing is taken down.
   desk = await films(ids, key).then((all) => (all.size ? renew(desk, all) : desk), () => desk);
 }
+// What still waits shows the part that would be chosen today. What is up stays as the owner saw it.
+if (mode === 'find') for (const find of desk.finds) if (find.was === 'waiting' && find.clip) Object.assign(find, await part(find.clip));
 // Closed, the owner has had enough of looking, and what is up stays up.
 if (mode === 'find' && issue?.state !== 'closed') await find();
 else await write();
