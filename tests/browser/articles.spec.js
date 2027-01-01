@@ -44,7 +44,7 @@ test('a note loads directly and hydrates cleanly', async ({ page }) => {
 });
 
 test('the home story opens the note, and a link in the note stays in the app', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   const fetched = page.waitForResponse((r) => r.url().endsWith('/content/notes/beige-pc.json'));
   await page.getByRole('link', { name: 'Read the long version' }).click();
   expect((await fetched).ok()).toBe(true);

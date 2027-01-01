@@ -13,6 +13,9 @@ articles behind it. Every project is labelled as what it is, from a peer-reviewe
 paper to a course exercise. The visual system is based on a Japanese woodblock
 print, on plain paper with light falling on it.
 
+The front page is a table with seven things on it and a robot arm at each end.
+Choose one and the arms fetch it, and the page it stands for opens out of it.
+
 Work is filed under three subjects, and a project may belong to more than one:
 Graphics & Systems, AI & Robotics, and Quantum Computing.
 
@@ -42,11 +45,13 @@ src/
   lib/           navigation, pages, usePath, Link, routeMeta, motion, shaders
   pages/         Home, Work, CaseStudy, Research, Playground, Tools, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, SurfaceCode, …
+  front/         the front page, a WebGL2 drawing without libraries
   index.css      the whole design system, one file
 scripts/
   prerender.mjs      renders every route to a real HTML file
   print-stills.mjs   prints the still of every drawing, on both stocks
   print-cards.mjs    prints the picture each shared link carries
+  make-front-card.mjs  takes the one of the front page
   make-prints.mjs    cuts the moving prints and their motion masks
   make-optics.mjs    takes the stills of the WebGL pictures
   make-loops.py      rebuilds the supplied animations at the size of the prints

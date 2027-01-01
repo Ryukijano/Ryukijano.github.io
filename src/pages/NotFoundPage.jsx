@@ -19,7 +19,7 @@ export default function NotFoundPage() {
           This path isn’t on the site.
         </h1>
         <nav className="print__foot" aria-label="Other pages">
-          <Link href="/">Home</Link>
+          <Link href="/home">Home</Link>
           <span aria-hidden="true"> · </span>
           <Link href="/work">Work</Link>
           <span aria-hidden="true"> · </span>

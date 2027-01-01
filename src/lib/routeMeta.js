@@ -8,6 +8,9 @@ export const ORIGIN = 'https://ryukijano.github.io';
 export const OG_IMAGE = '/assets/images/og-plate.jpg';
 export const OG_IMAGE_ALT =
   'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.';
+/** The front page's own, from scripts/make-front-card.mjs. */
+export const OG_FRONT = '/assets/images/og-front.jpg';
+export const OG_FRONT_ALT = 'Gyanateet Dutta. Two robot arms pass a small computer from one to the other, above a table with six more things on it.';
 
 /** Trim to a length social cards and search results will actually show. */
 function clamp(text, max = 200) {
@@ -106,8 +109,11 @@ export function routeMeta(pathname) {
       };
     }
 
-    case 'home':
+    case 'front':
       return { title: SITE_NAME, description: TAGLINE, canonical: '/' };
+
+    case 'home':
+      return { title: `Home · ${SITE_NAME}`, description: TAGLINE, canonical: '/home' };
 
     default:
       return notFoundMeta(pathname);
@@ -130,6 +136,7 @@ function notFoundMeta() {
 export function allRoutes() {
   return [
     '/',
+    '/home',
     '/work',
     '/research',
     '/playground',

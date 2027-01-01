@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/seal.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f2ed" />
+    <script>
+      (() => {
+        // Links from the first version of the site.
+        const moved = { '#academic': '/research', '#builder': '/home' }[location.hash];
+        if (moved) location.replace(moved);
+        let saved;
+        try { saved = localStorage.getItem('site-theme'); } catch { saved = null; }
+        const theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101b2b' : '#f4f2ed';
+      })();
+    </script>
+<!--head-->
+    <title>Gyanateet Dutta</title>
+<!--/head-->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/source-serif-4-upright-var.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ibm-plex-sans-400.woff2">
+    <link rel="stylesheet" href="/src/front/page.css">
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main id="main" tabindex="-1">
+  <header>
+    <h1>Gyanateet Dutta</h1>
+    <p>I build machine learning systems, GPU code and quantum circuits<span class="rest">, and then I find out whether they work</span>.</p>
+  </header>
+  <nav aria-label="Pages">
+    <a href="/home" data-thing="home"><span>The main page</span></a>
+    <a href="/work" data-thing="work"><span>Work</span></a>
+    <a href="/research" data-thing="research"><span>Research</span></a>
+    <a href="/writing" data-thing="writing"><span>Writing</span></a>
+    <a href="/playground" data-thing="playground"><span>Playground</span></a>
+    <a href="/about" data-thing="about"><span>About</span></a>
+    <a href="/doomscroll" data-thing="doomscroll"><span>Doomscroll</span></a>
+  </nav>
+  <p class="hint">Choose one<span class="rest"> and the arms will fetch it</span>, or pick it up yourself.</p>
+</main>
+<script type="module" src="/src/front/main.js"></script>
+</body>
+</html>

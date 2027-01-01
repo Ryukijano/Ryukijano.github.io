@@ -59,7 +59,7 @@ test.describe('left to play', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('the cloth runs on the home page, and Pause holds it', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/home');
     const own = optic(page, 'cloth');
     await own.scrollIntoViewIfNeeded();
     await expect(own.locator('.optic__void canvas.is-drawn')).toBeVisible({ timeout: 20_000 });

@@ -22,6 +22,8 @@ const BUDGETS = {
   js: 100_000, // gzip, what every page loads. 99.8 kB today; React is ~60 kB of it.
   chunk: 5_000, // gzip, for each script fetched on demand: a page, a drawing, a shader.
   css: 10_500, // gzip. 10.1 kB today, 0.6 kB of it other people's work in the feed.
+  front: 32_000, // gzip, the front page's own script. Nothing else of the site's is on it.
+  frontCss: 3_000, // gzip, and its own sheet.
   still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
@@ -46,12 +48,17 @@ const gz = (f) => gzipSync(readFileSync(f), { level: 9 }).length;
 const kb = (n) => `${(n / 1000).toFixed(1)} kB`;
 
 // --- bundle budgets ---
-const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+const [front, home] = ['index.html', 'home.html'].map((page) => readFileSync(join(DIST, page), 'utf8'));
 const scripts = files.filter((f) => f.endsWith('.js'));
-const upFront = scripts.filter((f) => home.includes(relative(DIST, f)));
+const sheets = files.filter((f) => f.endsWith('.css'));
+const named = (page, list) => list.filter((f) => page.includes(relative(DIST, f)));
+const upFront = named(home, scripts);
+const onFront = named(front, scripts);
 for (const [name, bundles, budget] of [
   ['JS', upFront, BUDGETS.js],
-  ['CSS', files.filter((f) => f.endsWith('.css')), BUDGETS.css],
+  ['CSS', sheets.filter((f) => !named(front, sheets).includes(f)), BUDGETS.css],
+  ['front page JS', onFront, BUDGETS.front],
+  ['front page CSS', named(front, sheets), BUDGETS.frontCss],
 ]) {
   const total = bundles.reduce((sum, f) => sum + gz(f), 0);
   const label = `${name} ${kb(total)} gzip`;
@@ -62,7 +69,7 @@ for (const [name, bundles, budget] of [
 // A page fetches one or two of these at a time, so each has a budget and the
 // number of them has none.
 for (const [name, bundles, budget] of [
-  ['scripts on demand', scripts.filter((f) => !upFront.includes(f)), BUDGETS.chunk],
+  ['scripts on demand', scripts.filter((f) => !upFront.includes(f) && !onFront.includes(f)), BUDGETS.chunk],
   ['drawing stills', files.filter((f) => f.endsWith('.svg') && f.includes('/drawings/')), BUDGETS.still],
 ]) {
   const sizes = bundles.map((f) => [gz(f), relative(DIST, f)]).sort(([a], [b]) => b - a);

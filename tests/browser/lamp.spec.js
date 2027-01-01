@@ -64,7 +64,7 @@ const readings = (page) => page.evaluate(() => {
   return worst;
 });
 
-const LIT = ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/work/aims-surgical-phase-detection', '/doomscroll'];
+const LIT = ['/home', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/cuda-blackwell-labs', '/work/branchrt', '/work/dalton-mills-vr-reconstruction', '/work/aims-surgical-phase-detection', '/doomscroll'];
 for (const colorScheme of ['light', 'dark']) {
   for (const route of LIT) {
     test(`all text on ${route} can be read on it, ${colorScheme}`, async ({ page }) => {
@@ -137,7 +137,7 @@ test('the bar is clear at the top of a page without a picture, and paper over it
 });
 
 test('a picture’s light starts at its lower edge and goes right across', async ({ page }) => {
-  for (const route of ['/', '/work', '/about', '/work/xraybot']) {
+  for (const route of ['/home', '/work', '/about', '/work/xraybot']) {
     await page.goto(route);
     await lit(page);
     const picture = await page.locator('.ink__sheet').first().boundingBox();
@@ -149,7 +149,7 @@ test('a picture’s light starts at its lower edge and goes right across', async
   }
 });
 
-const EDGES = [['/', '.lamp--foot'], ['/work', '.across .lamp--foot'], ['/work/dalton-mills-vr-reconstruction', '.lamp--top']];
+const EDGES = [['/home', '.lamp--foot'], ['/work', '.across .lamp--foot'], ['/work/dalton-mills-vr-reconstruction', '.lamp--top']];
 const reach = async (page, [route, lamp]) => {
   await page.goto(route);
   await page.locator(lamp).first().scrollIntoViewIfNeeded();
@@ -247,7 +247,7 @@ for (const colorScheme of ['light', 'dark']) {
 }
 
 test('one light at a time: a picture across the page, a page without one, and the first of the selected work', async ({ page }) => {
-  for (const route of ['/', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/warpphysics', '/work/dalton-mills-vr-reconstruction', '/404.html']) {
+  for (const route of ['/home', '/work', '/research', '/writing', '/playground', '/about', '/tools', '/notes/beige-pc', '/work/xraybot', '/work/warpphysics', '/work/dalton-mills-vr-reconstruction', '/404.html']) {
     await page.goto(route);
     await lit(page);
     const { unlit, framed, top, opening } = await page.evaluate(() => {
@@ -260,7 +260,7 @@ test('one light at a time: a picture across the page, a page without one, and th
       };
     });
     expect(unlit, route).toBe(0);
-    expect(framed, route).toEqual(route === '/' ? ['/work/xraybot'] : []);
+    expect(framed, route).toEqual(route === '/home' ? ['/work/xraybot'] : []);
     expect(top, route).toBe(opening ? 0 : 1);
   }
 });
@@ -274,7 +274,7 @@ test('one graphics context draws them all, so the pictures keep theirs', async (
       return get.call(this, kind, ...rest);
     };
   });
-  await page.goto('/');
+  await page.goto('/home');
   await lit(page);
   expect(await page.locator('.lamp').count()).toBeGreaterThan(3);
   expect(await page.evaluate(() => window.contexts)).toBe(1);
