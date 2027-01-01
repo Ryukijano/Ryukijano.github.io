@@ -171,6 +171,9 @@ export function cut(film) {
   return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
 }
 
+/** Made for looking round in, and bent out of shape where it lies flat. A "360" that isn't twice as wide as it is high is the camera going once round. */
+export const around = (clip, { w, h }) => /360[^/]*$/.test(clip) && w === 2 * h;
+
 /**
  * The part of each clip that would be chosen today, or null if none would, by id. What can't
  * be had is left out. All at once, since a place that is down takes its time.
@@ -302,7 +305,7 @@ const READ = {
       if (!who || barred(title)) continue;
       for (const clip of [...new Set(text.match(/https:\/\/assets\.science\.nasa\.gov\/[^"\s?]+\.mp4/g))].slice(0, 6)) {
         const film = await ask(clip);
-        const piece = film && cut(film);
+        const piece = film && !around(clip, film) && cut(film);
         if (piece) return [{ id: post.slug, by: 'NASA’s Scientific Visualization Studio', title, facts: FACTS.nasa({ date: post.date, credit: who, title }), to: post.link, on: 'space', clip, ...piece }];
       }
     }

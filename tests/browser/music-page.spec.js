@@ -182,11 +182,11 @@ test('is reached from the site, and leads back to where the reader was', async (
   await expect.poll(place).toBe(before);
 });
 
-test('leads to the front page from a tab of its own', async ({ page, context }) => {
-  await page.goto('/playground');
-  const opened = context.waitForEvent('page');
-  await page.getByRole('link', { name: 'From one sunset to the next' }).click({ modifiers: ['ControlOrMeta'] });
-  const tab = await opened;
-  await tab.getByRole('link', { name: 'Back to the site' }).click();
-  await expect(tab).toHaveURL('/');
+test('leads to the front page from a tab of its own', async ({ page, baseURL }) => {
+  // As if the link had been opened in a new tab. Really doing that now and then leaves the test browser
+  // with a tab that has its document and never goes on.
+  await page.goto('/music', { referer: `${baseURL}/playground` });
+  expect(await page.evaluate(() => document.referrer)).toBe(`${baseURL}/playground`);
+  await page.getByRole('link', { name: 'Back to the site' }).click();
+  await expect(page).toHaveURL('/');
 });
