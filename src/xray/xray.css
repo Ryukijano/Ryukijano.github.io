@@ -135,9 +135,9 @@
     margin-inline: -1.5rem;
   }
 
-  /* Three lines on the narrowest. */
+  /* Three lines beside another column. */
   .xray__told + dd {
-    min-height: max(2.7em, min(4.05em, (24rem - 100vw) * 99));
+    min-height: 4.05em;
   }
 
   .xray__act,
