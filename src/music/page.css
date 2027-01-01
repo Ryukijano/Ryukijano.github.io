@@ -1,0 +1,41 @@
+/* The page at /music: pictures from edge to edge, and nothing written on them. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: #0b0a10; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* What the picture throws on the walls beside it. */
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
+
+#stage { position: fixed; inset: 0; overflow: hidden; opacity: 0.5; }
+#stage > * { position: absolute; top: 50%; left: 50%; object-fit: cover; will-change: transform, opacity; }
+
+/* The pictures don't scroll. This does, and it is empty. */
+#feed { position: fixed; inset: 0; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; cursor: pointer; touch-action: pan-y; }
+#feed::-webkit-scrollbar { display: none; }
+#feed > div { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+
+#music, #out { position: fixed; color: #fffdf7; filter: drop-shadow(0 0 5px rgb(0 0 0 / 0.55)); }
+#music { left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: flex-end; gap: 4px; padding: 14px 20px; height: 56px; background: none; border: 0; cursor: pointer; }
+#music i { width: 3px; height: 24px; background: currentcolor; transform: scaleY(0.12); transform-origin: bottom; }
+
+/* The way out is there while the music rests, and when the keys come to it. */
+#out { left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); display: grid; place-items: center; width: 48px; height: 48px; transition: opacity 0.6s; }
+#out svg { width: 24px; fill: none; stroke: currentcolor; stroke-width: 1.75; }
+#music[aria-pressed='true'] + #out:not(:focus-visible) { opacity: 0; pointer-events: none; }
+#music:focus-visible, #out:focus-visible { outline: 2px solid currentcolor; outline-offset: -4px; }
+
+/* At rest the bars breathe, which is all that says they can be touched. */
+@media (prefers-reduced-motion: no-preference) {
+  #music[aria-pressed='false'] i { animation: breathe 3.2s ease-in-out calc(var(--k) * 0.16s) infinite; }
+  #music i:nth-child(1) { --k: 0; }
+  #music i:nth-child(2) { --k: 1; }
+  #music i:nth-child(3) { --k: 2; }
+  #music i:nth-child(4) { --k: 3; }
+  #music i:nth-child(5) { --k: 4; }
+  #music i:nth-child(6) { --k: 5; }
+}
+@keyframes breathe { 0%, 60%, 100% { transform: scaleY(0.12); } 25% { transform: scaleY(0.75); } }
+
+noscript img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }

@@ -87,6 +87,13 @@ export const OTHERS = [
     line: 'There’s a track called Know Me on SoundCloud.',
   },
   {
+    id: 'long-track',
+    print: 'dusk',
+    to: '/music',
+    title: 'From one sunset to the next',
+    line: 'One long track, with pictures and not a word. Tap to start, then scroll.',
+  },
+  {
     id: 'motor-control',
     print: 'river',
     to: 'https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics',

@@ -660,6 +660,30 @@ Impala could agree on. A first cut had what each is known for playing at once, a
 - `src/music/player.js` says what a piece is. Each of its files may be 5 kB gzipped, and some
   twenty-four voices may sound at once, for the sake of a phone.
 
+## The music by itself
+
+The owner wanted a place for the music outside the feed too, as an experience with nothing
+written on it. It is `music.html`, with `src/music/page.js` and `page.css`, at `/music`, a
+page of its own without React. It plays the track of the feed, by the same rules.
+
+- **There is not a word on it.** No title, no label, no caption, no hint. What a screen reader
+  needs is there and out of sight, and the test for it reads the whole page.
+- **Six bars at the foot are all that lies on the pictures.** They breathe until the first tap,
+  and then show the sound. A tap anywhere starts it and another stops it. The arrow that leads
+  away is there only while the music rests, or when the keyboard comes to it.
+- **The pictures are a day.** Twenty-six of the moving prints, from a sunset through the night to
+  the next afternoon, and round again without an end. One melts into the next under the finger,
+  because what scrolls is empty and only says how much of each is seen.
+- **A picture that doesn't fill the window lights the walls.** They carry it on as mirrors would,
+  very softly, so that it has no edge. The more the scroll has opened the music, the brighter
+  they are. All of that is worked out on a canvas 26 pixels long: a blur in CSS did 16
+  frames a second where this does 60.
+- Only the film in view plays, and five at most are kept. Where motion is off, or data is
+  saved, the pictures stand still and the music plays.
+- The feed and the Playground lead to it. Its budget is its own, 9 kB of script.
+
+**Not checked:** a real phone, Safari and Firefox.
+
 ## Page transitions
 
 A 240ms opacity fade on the page body only — not the nav, which is fixed

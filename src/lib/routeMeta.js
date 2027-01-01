@@ -8,9 +8,11 @@ export const ORIGIN = 'https://ryukijano.github.io';
 export const OG_IMAGE = '/assets/images/og-plate.jpg';
 export const OG_IMAGE_ALT =
   'Kanagawa plate in three states, left to right: the painted wave, its RGB encoding, a neon wireframe.';
-/** The front page's own, from scripts/make-front-card.mjs. */
-export const OG_FRONT = '/assets/images/og-front.jpg';
-export const OG_FRONT_ALT = 'Gyanateet Dutta. Two robot arms pass a small computer from one to the other, above a table with six more things on it.';
+/** The pages that have one of their own, from scripts/make-front-card.mjs and make-music-card.mjs. */
+export const OG_OWN = {
+  '/': ['/assets/images/og-front.jpg', 'Gyanateet Dutta. Two robot arms pass a small computer from one to the other, above a table with six more things on it.'],
+  '/music': ['/assets/images/og-music.jpg', 'Eight pictures that melt into each other, from a sunset through a moonlit night to a tower on a green hill by day.'],
+};
 
 /** Trim to a length social cards and search results will actually show. */
 function clamp(text, max = 200) {
@@ -76,6 +78,13 @@ export function routeMeta(pathname) {
         title: `Doomscroll · ${SITE_NAME}`,
         description: 'Gyanateet Dutta’s projects, articles and a few pictures, one full screen at a time, and now and then a video or a paper by someone else. When it runs out, it starts again in a different order.',
         canonical: '/doomscroll',
+      };
+
+    case 'music':
+      return {
+        title: `Music · ${SITE_NAME}`,
+        description: 'One long track and moving pictures, from one sunset to the next. Tap to start, then scroll.',
+        canonical: '/music',
       };
 
     case 'tools':
@@ -144,6 +153,7 @@ export function allRoutes() {
     '/about',
     '/tools',
     '/doomscroll',
+    '/music',
     // Old addresses, kept as real files because Pages cannot redirect.
     '/academic',
     '/figures',

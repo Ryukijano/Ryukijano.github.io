@@ -25,7 +25,7 @@ import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
 import { MILESTONES } from '../src/data/publications.js';
 import { KINDS, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
-import { OG_FRONT, OG_IMAGE, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
+import { OG_IMAGE, OG_OWN, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist/');
@@ -149,12 +149,12 @@ describe('the picture a shared link carries', () => {
     }
   });
 
-  it('is its own for a project and for the front page, and the plate for the rest', () => {
+  it('is its own for a project and for a page outside the app, and the plate for the rest', () => {
     const own = new Map();
     for (const { file, html } of pages) {
       const card = cardOf(html).slice(ORIGIN.length);
       if (/^work\/(?!index)[\w-]+\.html$/.test(file)) own.set(file, card);
-      else expect(card, file).toBe(file === 'index.html' ? OG_FRONT : OG_IMAGE);
+      else expect(card, file).toBe({ 'index.html': OG_OWN['/'], 'music.html': OG_OWN['/music'] }[file]?.[0] ?? OG_IMAGE);
     }
     expect(own.size).toBe(allProjects().length);
     for (const [file, card] of own) expect(card, file).toMatch(/^\/assets\/cards\/[\w-]+\.jpg$/);
@@ -268,9 +268,9 @@ describe('the prerender manifest', () => {
     expect(withPrint).toEqual(['home.html']);
   });
 
-  it('preloads the display serif on every page', () => {
-    const withFont = pages.filter((p) => /rel="preload"[^>]*as="font"/.test(p.html));
-    expect(withFont.length).toBe(pages.length);
+  it('preloads the display serif on every page that has words', () => {
+    const without = pages.filter((p) => !/rel="preload"[^>]*as="font"/.test(p.html)).map((p) => p.file);
+    expect(without).toEqual(['music.html']);
   });
 
   it('requests no third-party origin at all', () => {

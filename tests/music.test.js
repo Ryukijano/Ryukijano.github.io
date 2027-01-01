@@ -1,6 +1,8 @@
 // @vitest-environment node
 /** How the music goes its own way and the scroll only opens it up, without a sound: a piece that writes down what it was asked for. */
 import { describe, expect, it } from 'vitest';
+import { PRINTS } from '../src/data/prints.js';
+import { FILMS } from '../src/music/films.js';
 import { conductor } from '../src/music/player.js';
 
 function band({ swing } = {}) {
@@ -50,5 +52,12 @@ describe('the music', () => {
       { step: 9, dir: -1, count: 1 },
     ]);
     expect(turns[1].time).toBeCloseTo(9 * 0.125 + 0.025);
+  });
+});
+
+describe('the pictures at /music', () => {
+  it('are prints of the site, one time each, in their own shape', () => {
+    expect(new Set(FILMS.map(([name]) => name)).size).toBe(FILMS.length);
+    for (const [name, shape] of FILMS) expect(Math.abs(PRINTS[name].w / PRINTS[name].h - shape), name).toBeLessThan(0.002);
   });
 });

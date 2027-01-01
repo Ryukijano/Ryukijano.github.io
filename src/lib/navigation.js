@@ -2,6 +2,9 @@ import { SUBJECT_BY_OLD_SLUG } from '../data/portfolio';
 
 const PAGES = ['home', 'work', 'research', 'playground', 'writing', 'about', 'tools', 'doomscroll'];
 
+/** Documents of their own, outside the app: front.html and music.html. */
+export const OWN_PAGES = ['/', '/music'];
+
 /** Pages that have gone, and where each address leads now. */
 const MOVED = { '/academic': 'research', '/figures': 'work', '/studio': 'work' };
 
@@ -20,8 +23,8 @@ export function normalizePath(pathname) {
 
 export function resolveRoute(pathname) {
   const path = normalizePath(pathname);
-  // A page of its own, outside the app: front.html.
   if (path === '/') return { kind: 'front' };
+  if (path === '/music') return { kind: 'music' };
   if (Object.hasOwn(MOVED, path)) return { kind: MOVED[path] };
   if (PAGES.includes(path.slice(1))) return { kind: path.slice(1) };
   if (path.startsWith('/work/')) {
@@ -45,7 +48,7 @@ export function navigate(to) {
   const [pathname, search] = to.split('?');
   const next = normalizePath(pathname) + (search ? `?${search}` : '');
   if (normalizePath(window.location.pathname) + window.location.search === next) return;
-  if (next === '/') {
+  if (OWN_PAGES.includes(next)) {
     window.location.assign(next);
     return;
   }

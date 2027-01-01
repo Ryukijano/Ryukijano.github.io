@@ -22,12 +22,13 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 const SSR = join(ROOT, 'dist-ssr', 'entry-server.js');
 
-const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT } =
+const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, OWN_PAGES, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_OWN } =
   await import(SSR);
 await fetchEveryPage();
 
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8');
 const front = readFileSync(join(DIST, 'front.html'), 'utf8');
+const music = readFileSync(join(DIST, 'music.html'), 'utf8');
 const articles = loadProjects();
 const notes = loadNotes();
 // Keyed by the route's first segment: /work/<slug> and /notes/<slug>.
@@ -61,7 +62,7 @@ const PRELOAD =
 function headFor(meta, found) {
   const url = meta.canonical ? `${ORIGIN}${meta.canonical === '/' ? '/' : meta.canonical}` : ORIGIN;
   const card = CARDS[meta.canonical];
-  const [image, alt] = card ? [cardSrc(card), card.alt] : meta.canonical === '/' ? [OG_FRONT, OG_FRONT_ALT] : [OG_IMAGE, OG_IMAGE_ALT];
+  const [image, alt] = card ? [cardSrc(card), card.alt] : (OG_OWN[meta.canonical] ?? [OG_IMAGE, OG_IMAGE_ALT]);
   const tags = [
     `<title>${esc(meta.title)}</title>`,
     `<meta name="description" content="${esc(meta.description)}">`,
@@ -92,7 +93,7 @@ function withHead(page, head) {
   const start = page.indexOf('<!--head-->');
   const end = page.indexOf('<!--/head-->');
   if (start === -1 || end === -1) {
-    throw new Error('index.html or front.html is missing its <!--head--> ... <!--/head--> markers');
+    throw new Error('index.html, front.html or music.html is missing its <!--head--> ... <!--/head--> markers');
   }
   return `${page.slice(0, start)}${head}\n    ${THROUGH}${page.slice(end + '<!--/head-->'.length)}`;
 }
@@ -120,10 +121,11 @@ function write(relPath, contents) {
 }
 
 const routes = allRoutes();
-// The front page is not one of the app's: it is written as it is, in front.html.
+// The front page and the music are not the app's: they are written as they are, in front.html and music.html.
 write('index.html', withHead(front, headFor(routeMeta('/'))));
 rmSync(join(DIST, 'front.html'));
-for (const path of routes.filter((route) => route !== '/')) {
+write('music.html', withHead(music, headFor(routeMeta('/music'))));
+for (const path of routes.filter((route) => !OWN_PAGES.includes(route))) {
   const rendered = render(path, { articles, notes });
   write(`${path.slice(1)}.html`, pageFor(path, rendered, { withPreload: path === '/home' }));
 }

@@ -75,6 +75,8 @@ export function play(ctx, piece, { seed, tell, volume = 0.8 }) {
   fade(volume);
   const often = setInterval(ahead, OFTEN);
   return {
+    /** All of it, for an ear. */
+    loud,
     hush,
     turn: (dir) => away || all.turn(dir, ctx.currentTime + 0.015),
     stop() {
