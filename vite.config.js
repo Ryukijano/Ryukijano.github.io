@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { printStills } from './scripts/print-stills.mjs'
 
-/** The feed is fetched in parts, its words and what listens to the hand beside its page, so that each keeps to the budget for one. */
-const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'hand', 'lib/passing.js': 'hand' };
+/** The feed is fetched in parts, its words, what listens to the hand and the top of a card beside its page, so that each keeps to the budget for one. */
+const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'hand', 'lib/passing.js': 'hand', 'lib/music.js': 'hand', 'components/Bar.jsx': 'hand' };
 
 /** In development, / is the front page, as it is once built. */
 const frontFirst = () => ({
@@ -25,7 +25,8 @@ export default defineConfig({
   build: {
     modulePreload: { polyfill: false },
     // The front page is a page of its own, with a script of its own. The build of the server names its one entry itself.
-    rollupOptions: { input: { app: 'index.html', front: 'front.html' }, output: { manualChunks: (id) => PARTS[id.split('/src/').pop()] } },
+    // Only what is named goes into a part. Rollup would put React in with it.
+    rollupOptions: { input: { app: 'index.html', front: 'front.html' }, output: { onlyExplicitManualChunks: true, manualChunks: (id) => PARTS[id.split('/src/').pop()] } },
   },
   server: {
     host: '0.0.0.0',

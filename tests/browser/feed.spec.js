@@ -163,7 +163,7 @@ test.describe('going from card to card', () => {
     if (desktop(info)) await page.getByRole('button', { name: 'Next' }).focus();
     else await page.locator('.site-nav__theme').focus();
     await page.keyboard.press('Tab');
-    await expect(card(page, 'branchrt').locator('.reel__bar button')).toBeFocused();
+    await expect(card(page, 'branchrt').locator('.reel__bar button').first()).toBeFocused();
     expect(await at(page)).toBe(k);
   });
 

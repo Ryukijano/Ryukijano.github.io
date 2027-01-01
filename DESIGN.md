@@ -630,6 +630,36 @@ for. It lets news go after ninety days, as long as twenty-four are left, and the
 when there are more than forty. A source is somewhere the owner trusts, and not whatever does
 well.
 
+### The music in it
+
+The owner wants cool music while people scroll: one tone that Justice, Tangerine Dream and Tame
+Impala could agree on. A first cut had what each is known for playing at once, and was a mess.
+
+- **There is none until the reader asks.** "Music" stands at the top of every card beside
+  "Pause", and the scripts for it are fetched at the first press. It ends with a second press, and
+  when the reader leaves the feed. Nothing is remembered.
+- **There is one track, and nobody chooses it.** It is one band on one tape: a kit, a bass, a
+  sequence, a synth for the chords and one lead, in one key, and each of them keeps to its own
+  register. Anything new has to take the place of something.
+- **It goes its own way.** The parts come and go over several minutes as they would on a
+  record, whether or not anybody scrolls, and the next time round is not the same.
+- **The scroll opens it up.** Each card adds to one number, its energy, which sinks again while
+  somebody reads. It moves the filters, the drive and the hats, over seconds, and never the
+  notes: a harmony that changed with every card was most of the mess. A card turned also gets
+  one soft note, in the harmony of that moment. The six small bars in the button show the
+  energy, and are not a picture of the sound.
+- **The page plays it itself.** There is no recording: `src/music/` holds the notes and
+  the instruments, in Web Audio. So there is nothing to license or to wait for, and no third
+  party hears of it. Everybody hears the same track today, and another one from the same record
+  tomorrow.
+- **It gives way.** A film with its sound on is heard alone, for as long as YouTube's player
+  says that it is playing and not muted. A page out of sight is silent. Both stop the music's
+  clock, so it goes on from where it was.
+- On an iPhone it plays with the ringer off, because it was asked for, and stops whatever else
+  was playing.
+- `src/music/player.js` says what a piece is. Each of its files may be 5 kB gzipped, and some
+  twenty-four voices may sound at once, for the sake of a phone.
+
 ## Page transitions
 
 A 240ms opacity fade on the page body only — not the nav, which is fixed
