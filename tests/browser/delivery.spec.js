@@ -203,7 +203,7 @@ test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.waitForTimeout(500);
   // Neither a print nor a drawing.
-  await expect(page.locator('canvas:not(.lamp, .cat canvas)')).toHaveCount(0);
+  await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
   expect(loops, 'an animation was fetched for a reader who wants stillness').toEqual([]);
   await print.getByRole('button', { name: 'Wireframe' }).click();
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
@@ -271,7 +271,7 @@ test('the still stays when the shader cannot run, and the animation plays over i
   const drawing = page.locator('.picks .drawing').first();
   await drawing.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
-  await expect(page.locator('canvas:not(.lamp, .cat canvas)')).toHaveCount(0);
+  await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
   await expect(drawing.locator('.ink__still--light')).toBeVisible();
   await ctx.close();
 });

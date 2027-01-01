@@ -41,7 +41,6 @@ figure states what its result rests on. That restraint is the personality.
 src/
   data/          portfolio.js, selected.js, directions.js, writing.js, about.js, publications.js, … — all the content
   content/       long-form case studies; short/ for the other projects, notes/ for essays
-  cat/           the cat that lives on the pages: what it does, how it is drawn, what it stands on, how it plans
   kinetic/       the drawings: one program each in scenes/, and what runs, prints and films them
   lib/           navigation, pages, usePath, Link, routeMeta, motion, ink-gl and press (shaders), sims, surface
   pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, Feed, …

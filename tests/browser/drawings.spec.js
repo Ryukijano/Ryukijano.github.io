@@ -70,9 +70,9 @@ test.describe('without JavaScript', () => {
         await loaded(still);
         await expect(each.locator('.ink__still--dark')).toBeHidden();
       }
-      await expect(page.locator('canvas:not(.lamp, .cat canvas)')).toHaveCount(0);
+      await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
       await expect(page.locator('.run').filter({ visible: true })).toHaveCount(0);
-      for (const button of await page.locator('.ledge button').all()) await expect(button).toBeHidden();
+      await expect(page.locator('.ledge button')).toBeHidden();
     });
   }
 });
@@ -101,7 +101,7 @@ test.describe('before it is asked for anything', () => {
       await page.goto(route);
       await settle(page);
       await page.waitForTimeout(500);
-      await expect(page.locator('canvas:not(.lamp, .cat canvas)')).toHaveCount(0);
+      await expect(page.locator('canvas:not(.lamp)')).toHaveCount(0);
     });
   }
 

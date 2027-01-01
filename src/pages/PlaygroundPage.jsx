@@ -3,7 +3,6 @@ import Factor from '../components/Factor';
 import Memory from '../components/Memory';
 import Optic from '../components/Optic';
 import PageHead from '../components/PageHead';
-import Shelves from '../components/Shelves';
 import SiteFooter from '../components/SiteFooter';
 import SiteNav from '../components/SiteNav';
 import { SurfaceCode } from '../components/SurfaceCode';
@@ -17,7 +16,7 @@ export default function PlaygroundPage() {
       <main id="main" tabIndex={-1} className="route">
         <PageHead title="Playground" print="harbour">
           <p className="head__lede">
-            A pool to disturb, a cat to mislead, and six ideas from my projects to play with and break.
+            A pool to disturb, and six ideas from my projects to play with and break.
           </p>
         </PageHead>
 
@@ -28,23 +27,6 @@ export default function PlaygroundPage() {
             alone and others take their place.
           </p>
           <Optic id="water" />
-        </section>
-
-        <section className="band" aria-labelledby="cat">
-          <h2 id="cat">Mislead the cat</h2>
-          <p className="band__lede">
-            The cat knows where every ledge on the page is, and how fast things fall. Before each jump it tries 150 of
-            them in its head, and more from wherever the best of those land. The red one is the one it makes. Point at a
-            shelf and it’ll come. Then tell it gravity is weaker than it is.
-          </p>
-          <Shelves />
-          <p className="caption">
-            There’s no neural network in this cat. It was handed a model of its world that is exactly right, so it gets
-            there. A robot has to learn one, and plan with whatever it got wrong: in my{' '}
-            <Link href="/work/causal-jepa-reproduction">Causal-JEPA reproduction</Link>, 49.3% of Push-T plans made with a learned
-            model worked. Trying many futures that share one past is also what <Link href="/work/branchrt">BranchRT</Link> is
-            for.
-          </p>
         </section>
 
         <section className="band" aria-labelledby="memory">
