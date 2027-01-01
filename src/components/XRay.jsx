@@ -116,8 +116,8 @@ export default function XRay() {
     own.start = () => starting || start();
     const leave = audition(host, (lead) => {
       own.lead = lead;
-      if (lead || own.wish) own.start();
-      else own.figure?.run(own.motion && lead);
+      if (own.figure) own.figure.run(own.motion && lead);
+      else if (lead || own.wish) own.start();
     });
     const resize = new ResizeObserver(() => own.figure?.draw());
     resize.observe(host);

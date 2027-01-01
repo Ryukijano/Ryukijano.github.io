@@ -91,6 +91,27 @@ test('ends its move and agrees with its words when the pictures are paused', asy
   expect(wrong).toEqual([]);
 });
 
+test('stops while it is out of sight, and moves again once it is back', async ({ page }) => {
+  test.slow();
+  await small(page);
+  await open(page, { motion: true });
+  await expect(live(page)).toBeVisible(SLOW);
+  await ask(page, 'Computer').click();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(500);
+  const before = await page.evaluate(() => globalThis.drawn);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => globalThis.drawn), 'it went on out of sight').toBe(before);
+
+  await sheet(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await rest(page);
+  await expect(page.locator('.xray [role="status"]')).toHaveText(/^Computer/);
+  await ask(page, 'Hand').click();
+  await rest(page);
+  await expect(page.locator('.xray [role="status"]')).toHaveText(/^Gripper/);
+  await expect(page.locator('.xray__reads'), 'it was put there').toContainText('over the last four seconds it moved');
+});
+
 test('ends a move that was scrolled away from, and answers a button while it is out of sight', async ({ page }) => {
   test.slow();
   await small(page);
