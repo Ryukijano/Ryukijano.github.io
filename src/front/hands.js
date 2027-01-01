@@ -15,7 +15,7 @@ export class Arm {
   /** `side` is -1 for the one on the left. `at` is where it is bolted, `size` its lengths, and `swing` the swivel its
    * elbow falls back to. */
   constructor(side, at, size, swing = 0) {
-    Object.assign(this, { side, at, size, swing, s: new Array(6).fill(0), v: new Array(6).fill(0), swivel: 0, turn: 0, want: 0, late: 0, over: 0, stuck: 0, goal: null, path: null, job: null, next: null, holds: null, pose: null });
+    Object.assign(this, { side, at, size, swing, s: new Array(6).fill(0), v: new Array(6).fill(0), swivel: 0, turn: 0, yaw: 0, spin: 0, want: 0, late: 0, over: 0, stuck: 0, goal: null, path: null, job: null, next: null, holds: null, pose: null });
     this.d = [-side, 1, 1];
     this.place = [this.d[0], 0, 0, 0, 0, this.d[1], 0, 0, 0, 0, 1, 0, ...at, 1];
   }
@@ -55,7 +55,17 @@ export class Arm {
     this.turn = 0;
     this.late = 0;
     this.pose = this.reach(this.swivel);
+    this.yaw = this.pose.yaw;
+    this.spin = 0;
     this.tip = this.out(this.pose.tip);
+  }
+  /** The shoulder turns no faster than a shoulder can. With the upper arm upright any turn will do, and half a turn
+   * looks the same, so it takes the nearest. */
+  round(dt) {
+    const d = Math.atan(Math.tan(this.pose.yaw - this.yaw));
+    this.spin = clamp(this.spin + (900 * d - 60 * this.spin) * dt, -11, 11);
+    this.yaw += this.spin * dt;
+    this.pose.yaw = this.yaw;
   }
   /** From the arm's own axes to the table's. */
   out(p) { return p.map((v, j) => this.at[j] + this.d[j] * v); }
@@ -102,6 +112,7 @@ export class Arm {
     this.turn = clamp(this.turn, -this.most * 0.6, this.late > 0 ? this.most * 1.6 : this.most);
     this.swivel = clamp(this.swivel + this.turn * dt, 0, 1.8);
     this.pose = this.reach(this.swivel);
+    this.round(dt);
     const over = cost(this, this.pose, 0);
     const worse = over > 0.05 && over > this.over - 1e-4;
     this.over = over;
@@ -111,7 +122,7 @@ export class Arm {
     return worse && this.stuck < 0.4;
   }
   get most() { return this.job ? TURN * 1.9 : TURN; }
-  get lively() { return Math.max(Math.abs(this.turn), 3 * Math.abs(this.want - this.swivel)); }
+  get lively() { return Math.max(Math.abs(this.spin), Math.abs(this.turn), 3 * Math.abs(this.want - this.swivel)); }
 }
 
 /**

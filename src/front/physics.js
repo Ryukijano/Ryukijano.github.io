@@ -4,6 +4,8 @@
  */
 const G = 30;
 const SUB = 1 / 240;
+/** How many even steps of about that length a picture's time makes, and how long each is. With a remainder kept for the next picture, things would shiver. */
+const even = (dt) => { const t = Math.min(dt, 0.05); const n = Math.max(1, Math.round(t / SUB)); return [n, t / n]; };
 const ROUNDS = 10;
 
 export function makeBody({ w, h, x = 0, y = 0, mass = w * h }) {
@@ -69,7 +71,7 @@ function touch(p, q) {
 }
 
 export function makeWorld(bodies) {
-  const world = { bodies, walls: [], pull: null, left: 0, hit: 0 };
+  const world = { bodies, walls: [], pull: null, hit: 0 };
   const floors = new Map();
   const floor = (y) => { if (!floors.has(y)) floors.set(y, fixed(-60, 60, y - 20, y)); return floors.get(y); };
 
@@ -175,8 +177,8 @@ export function makeWorld(bodies) {
     world.hit = 0;
     // What rests is woken by what touches it: simplest is to let everything that has left its place take part.
     if (bodies.some((b) => b.mode === 'free' || b.mode === 'drag')) bodies.forEach((b) => { if (b.mode === 'rest') b.mode = 'free'; });
-    world.left += Math.min(dt, 0.05);
-    while (world.left >= SUB) { world.left -= SUB; once(SUB); }
+    const [n, h] = even(dt);
+    for (let k = 0; k < n; k += 1) once(h);
     return bodies.some((b) => b.mode === 'free' || b.mode === 'drag');
   };
   return world;
@@ -186,16 +188,14 @@ export function makeWorld(bodies) {
 export function makeCradle({ balls, long }) {
   const t = new Array(balls).fill(0);
   const w = new Array(balls).fill(0);
-  let left = 0;
   return {
     t, w,
     step(dt, tilt = 0, push = 0) {
-      left += Math.min(dt, 0.05);
-      while (left >= SUB) {
-        left -= SUB;
+      const [n, h] = even(dt);
+      for (let k = 0; k < n; k += 1) {
         for (let j = 0; j < balls; j += 1) {
-          w[j] += (-(G / long) * Math.sin(t[j] + tilt) - (push / long) * Math.cos(t[j]) - 0.75 * w[j]) * SUB;
-          t[j] += w[j] * SUB;
+          w[j] += (-(G / long) * Math.sin(t[j] + tilt) - (push / long) * Math.cos(t[j]) - 0.75 * w[j]) * h;
+          t[j] += w[j] * h;
           if (Math.abs(t[j]) > 1.9) { t[j] = Math.sign(t[j]) * 1.9; w[j] *= -0.3; }
         }
         for (let r = 0; r < balls; r += 1) {

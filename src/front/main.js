@@ -57,6 +57,7 @@ function layout() {
 /** Where a height on the front edge of a table is in the page, in units above the middle of things at `y`. */
 const edge = (floor, high, front = FRONT) => high + ((floor - high) * FAR) / (FAR - front);
 
+const EVEN = [-0.15, 0.03, 0, 0, 0.02, 0, -0.13]; // the things aren't equally wide, and it is the gaps between them that are to look even
 /** The wide page: one table, an arm at each end, the words between and above. */
 function across(W, H) {
   const u = Math.min(W / 15.2, H / 9);
@@ -65,12 +66,12 @@ function across(W, H) {
   const line = H - (u < 50 ? 1.84 + spare * 0.34 : 1.49 + spare * 0.2) * u;
   const half = Math.min(W / u / 2, Math.max(8.2, 276 / u + 1.9)); // room for names that are large beside the things
   const base = half - 0.3; // the page cuts the round base, and nothing else of the arm
-  const pitch = clamp(92 / u, 1.53 + Math.max(0, half - 7.2) * 0.12, (base - 1.58) / 3);
+  const pitch = clamp(80 / u, 1.53 + Math.max(0, half - 7.2) * 0.12, (base - 1.58) / 3);
   const name = 1.52 * u;
   const one = name > 118; // the sentence in one line, as wide as the name
   return {
     W, H, u, high, y: line + edge(0, high) * u, lines: [line], floors: [0], size: LONG, tall: false, half, pitch: [pitch],
-    slots: links.map((_, j) => [(j - 3) * pitch, 0]),
+    slots: links.map((_, j) => [(j - 3) * pitch + (u < 50 ? 0 : EVEN[j]), 0]),
     bolts: [[-base, 0, -0.75], [base, 0, -0.75]],
     rest: [-base + 3.95, 2.02, -0.75, 0.8, 0, 0.6], low: 1.75, meet: 2.75, show: 2.9, aside: 0.45,
     name, nameTop: H - (8.44 + spare * 0.66) * u, one, measure: one ? W : Math.max(6.6 * u, 27.6 * 16), text: one ? 0.128 * name : Math.max(u < 60 ? 14 : 16, 0.18 * u), label: em * clamp(0.18 * u, u < 60 ? 13 : 16, 30), gap: (one ? 0.27 : 0.16) * u, hint: 0.42 * u,
@@ -114,6 +115,8 @@ function letters(el) {
 const dress = () => Object.assign(ink.look, root.dataset.theme === 'dark' ? NIGHT : DAY);
 
 function place() {
+  main.style.transform = ''; // the words are measured as they stand when nothing is held up
+  push = 0;
   scene = layout();
   const { W, u, y, lines, floors, slots, pitch } = scene;
   const css = (k, v) => root.style.setProperty(k, v);
@@ -131,7 +134,7 @@ function place() {
   root.classList.toggle('small', u < 68);
   css('--edge', `${lines[0]}px`);
   root.classList.add('set');
-  root.classList.toggle('plain', !ink);
+  root.classList.toggle('plain', !ink || ink.gl.isContextLost());
   if (scene.one) { const [a, b] = words.map((el) => letters(el).width); css('--line', `${(scene.text * a) / b}px`); }
   links.forEach((a, j) => {
     const [x, r] = slots[j];
@@ -169,7 +172,6 @@ function place() {
   links.forEach((a) => a.classList.remove('back'));
   carry = null;
   world.pull = null;
-  push = 0;
 }
 
 const restOf = ({ side }) => { const [x, y, z, lean, roll, gap] = scene.rest; return [side < 0 ? x : -x, y, z, -side * lean, side * roll, gap]; };
@@ -281,7 +283,8 @@ const bow = (y) => (scene.floors.length > 1 && y < scene.floors[0] ? 1.25 : 0);
 /** From now on the thing goes where the hand goes. */
 function take(arm, t, h) {
   const b = t.body;
-  t.by = { arm, local: h.local, z: h.z, rigid: h.rigid, lean: arm.s[3], a0: Math.atan2(Math.sin(b.a), Math.cos(b.a)), t: 0, w: 0, vx: arm.v[0] };
+  b.a = Math.atan2(Math.sin(b.a), Math.cos(b.a));
+  t.by = { arm, local: h.local, z: h.z, rigid: h.rigid, lean: arm.s[3], a0: b.a, t: 0, w: 0, vx: arm.v[0] };
   arm.holds = t;
   Object.assign(b, { mode: 'held', vx: 0, vy: 0, w: 0 });
 }
@@ -330,7 +333,7 @@ function* pick(arm, t, quick, again_ = 2) {
   const now = tipOf(t, h);
   if (t.by || t.body.mode === 'drag' || Math.hypot(now[0] - at[0], now[1] - at[1]) > 0.12) {
     // It has gone. If nobody has it, the hand goes after it.
-    if (again_ && !t.by && t.body.mode !== 'drag') yield* pick(arm, t, quick, again_ - 1);
+    if (again_ && !t.by && t.body.mode !== 'drag' && short(arm, [...now, 0]) <= 0) yield* pick(arm, t, quick, again_ - 1);
     return;
   }
   yield* go(arm, [null, null, null, null, null, h.gap], quick ? 0.07 : 0.12);
@@ -414,7 +417,7 @@ function shown(me, t) {
   return { at: [x, y, z], tip };
 }
 /** The eye comes nearer while a thing is held up, on a wide page: how much larger all is then, about which place. */
-const nearing = (z) => (scene.tall ? 0 : ease(z, 1.2, 4));
+const nearing = (z) => (scene.tall ? 0 : clamp((z - 0.95) / 3.05, 0, 1));
 const about = (y, z) => scene.y - (scene.high + ((y - scene.high) * FAR) / (FAR - z)) * scene.u;
 /** The part of a thing that its page opens out of, on the page, when the thing is at `x, y, z`: left, top, right, foot. */
 function face(t, [x, y, z]) {
@@ -465,7 +468,7 @@ function leave(href, at) {
   // For the page that comes, and for this one when it is come back to (scripts/through.mjs).
   const { x, y } = carry.t.body;
   const back = Object.fromEntries(things.map((t) => [t.name, face(t, shown(holder(t), t).at)]));
-  try { sessionStorage.setItem('held', JSON.stringify({ w: innerWidth, h: innerHeight, on: face(carry.t, at ?? [x, y, carry.t.z]), back })); } catch { /* It opens as any page does. */ }
+  try { sessionStorage.setItem('held', JSON.stringify({ name: carry.t.name, w: innerWidth, h: innerHeight, on: face(carry.t, at ?? [x, y, carry.t.z]), back })); } catch { /* It opens as any page does. */ }
   location.href = href;
   bring.late = setTimeout(stay, 15000);
 }
@@ -485,11 +488,14 @@ function stay() {
 /** The arm on the other side of the table holds a thing up. */
 const holder = (t) => arms[scene.slots[t.j][0] > 0 ? 0 : 1];
 /** The thing whose page the visitor comes from, if it is one of this site's. */
-function cameFrom() {
-  const url = window.navigation?.activation?.from?.url ?? document.referrer;
+function cameFrom(back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+  const called = (name) => things.find((t) => t.name === name) ?? null;
+  let url = window.navigation?.activation?.from?.url;
+  // A browser that doesn't say: on the way back it is the one whose page was opened last.
+  if (!url && back) try { return called(JSON.parse(sessionStorage.getItem('held')).name); } catch { return null; }
+  url ??= document.referrer;
   if (!url || new URL(url).origin !== location.origin) return null;
-  const [, name] = new URL(url).pathname.split('/');
-  return things.find((t) => t.name === name) ?? null;
+  return called(new URL(url).pathname.split('/')[1]);
 }
 /** Coming back, one finds the thing still held up, and the arms take it back to its place the way it came. */
 function putBack(t) {
@@ -617,6 +623,9 @@ function stopAll() {
   things.forEach((t) => { if (t.by) drop(t); else if (t.body.mode === 'parked') { t.body.mode = 'free'; t.z = 0; } });
 }
 
+/** Does it stand so near its place that no hand is needed? It slides the rest. */
+const nearly = (t) => t.body.mode === 'rest' && upright(t) && Math.hypot(t.body.x - spot(t)[0], t.body.y - spot(t)[1]) < 0.12;
+
 /** When all is still, sends the nearer arm to whatever isn't in its place, the topmost first. */
 function housekeeping(dt) {
   if (carry || world.pull || loose) { calmFor = 0; return; }
@@ -625,13 +634,15 @@ function housekeeping(dt) {
   calmFor += dt;
   if (calmFor < 0.16) return;
   for (const t of astray) {
-    const [x, y] = spot(t);
-    if (t.body.mode === 'rest' && upright(t) && Math.hypot(t.body.x - x, t.body.y - y) < 0.035) home(t);
+    if (t.body.mode !== 'rest' || !nearly(t)) continue;
+    const [x] = spot(t);
+    t.body.x += clamp(x - t.body.x, -0.4 * dt, 0.4 * dt);
+    if (Math.abs(t.body.x - x) < 0.004) home(t);
   }
   arms.forEach((arm) => {
     if (arm.job) return;
     const other = arms.find((a) => a !== arm);
-    const mine = astray.filter((t) => t.body.mode !== 'home' && !claimed(t) && t.body.x * arm.side > (other.job ? -0.3 : -1e-6) && !(t.body.mode === 'rest' && under_it(t)) && !(t.body.mode === 'parked' && !room(t)));
+    const mine = astray.filter((t) => t.body.mode !== 'home' && !nearly(t) && !claimed(t) && t.body.x * arm.side > (other.job ? -0.3 : -1e-6) && !(t.body.mode === 'rest' && under_it(t)) && !(t.body.mode === 'parked' && !room(t)));
     mine.sort((p, q) => (room(q) ? 1 : 0) - (room(p) ? 1 : 0) || top(q.body) - top(p.body));
     for (const t of mine) if (tidy(arm, t)) break;
   });
@@ -648,7 +659,8 @@ function wish(arm) {
   if (carry && arm.holds) return arm.goal; // it is held up until the page is there
   if (carry) return [rest[0] + arm.side * (scene.tall ? 2.1 : 1.3), rest[1] + 0.3, -1, rest[3] * 0.4, rest[4], 0.2]; // its part is done
   const t = hover ?? (pointer ? null : things[0]);
-  if (t && t.body.mode === 'home') {
+  // After a finger there is no pointer, and then no arm stays over the lower row: it would hide names of the upper one.
+  if (t && t.body.mode === 'home' && (pointer || !scene.slots[t.j][1])) {
     const x = t.body.x;
     const r = scene.slots[t.j][1];
     const mine = Math.abs(x) < 0.4 ? lead : Math.sign(x);
@@ -660,7 +672,7 @@ function wish(arm) {
     const nod = pointer ? clamp((pointer[0] - x) * 0.12, -0.07, 0.07) : 0;
     const goal = fit(arm, [at[0] + nod, at[1] + lift, at[2] + (r ? 1.25 * Math.max(off, ease(arm.s[1] - at[1], 0.6, 1.4)) : 0), 0, near(h.roll, arm.s[4]), open(h.gap)]);
     goal[1] += 0.3 * ease(Math.abs(goal[3]), 0.2, 0.7); // a hand that leans would lie on the thing
-    return goal;
+    return under(goal);
   }
   if (!pointer) return rest;
   if (pointer[0] * lead < -0.25) lead = Math.sign(pointer[0]);
@@ -682,7 +694,13 @@ function tick(dt) {
   const n = Math.max(1, Math.ceil(dt / STEP - 1e-6));
   const h = dt / n;
   for (let k = 0; k < n; k += 1) {
-    if (k % 3 === 0) arms.forEach((arm) => arm.choose(cross));
+    if (k % 3 === 0) {
+      arms.forEach((arm) => {
+        // Down to the lower row an arm goes round the front of the upper table and of what stands there.
+        if (scene.floors.length > 1) arm.swing = 1.15 * ease(scene.floors[0] + 1.1 - Math.min(arm.s[1], arm.goal?.[1] ?? 9), 0, 1.1);
+        arm.choose(cross);
+      });
+    }
     arms.forEach((arm) => {
       const was = [arm.s.slice(), arm.v.slice()];
       if (arm.job) {
@@ -698,7 +716,7 @@ function tick(dt) {
       if (arm.settle(cross, h) && !arm.job) {
         // The elbow isn't out of the way yet, and the hand waits for it.
         [arm.s, arm.v] = [was[0], was[1].map((v) => v * 0.8)];
-        arm.pose = arm.reach(arm.swivel);
+        arm.pose = Object.assign(arm.reach(arm.swivel), { yaw: arm.yaw });
         arm.tip = arm.out(arm.pose.tip);
       }
       life = Math.max(life, arm.lively);
@@ -708,7 +726,7 @@ function tick(dt) {
   loose = world.step(dt);
   if (loose) life = 9;
   housekeeping(dt);
-  const near_ = things.find((t) => t.by && t.z > 1.2 && t.by.arm === holder(t));
+  const near_ = things.find((t) => t.by && t.z > 0.95 && t.by.arm === holder(t));
   const to_ = near_ ? nearing(near_.z) : 0;
   if (near_) mid = about(near_.body.y, near_.z);
   if (push !== to_) { push += clamp(to_ - push, -8 * dt, 8 * dt); life = 9; }
@@ -725,7 +743,7 @@ function tick(dt) {
       if (t.spin) life = 9;
     }
     if (t.cradle) {
-      const ax = clamp((t.body.vx - (t.was ?? 0)) / dt, -60, 60);
+      const ax = clamp((t.body.vx - (t.was ?? 0)) / dt, -15, 15);
       t.was = t.body.vx;
       if (t.cradle.step(dt, t.body.a, t.body.mode === 'home' ? 0 : ax)) life = 9;
     }
@@ -801,7 +819,7 @@ const gaps = [];
 let before = 0; // how long a frame took before the last step down
 /** A machine that can't keep up gets a coarser drawing rather than a halting one. Where that doesn't help, it isn't the drawing, and it goes back. */
 function spare(gone) {
-  if (gone > 100) gaps.length = 0;
+  if (gone > 1000) gaps.length = 0; // it was asleep
   else gaps.push(gone);
   if (gaps.length < 20) return;
   const mid = gaps.sort((a, b) => a - b)[10];
@@ -849,7 +867,7 @@ const under_ = (x, y) => [...things].sort((p, q) => top(q.body) - top(p.body)).f
 function start() {
   place();
   if (!ink) return;
-  still();
+  try { still(); } catch { ink = null; place(); return; }
   const from = cameFrom();
   if (from && !calm.matches) putBack(from);
   else if (!calm.matches) {
@@ -935,18 +953,23 @@ addEventListener('pointerdown', (e) => {
 }, { passive: true });
 
 let dragged = false;
+/** The click that follows is not for the link under the pointer. */
+function ignore() {
+  dragged = true;
+  setTimeout(() => { dragged = false; }, 60);
+}
 function letGo(e) {
   if (!press || e.pointerId !== press.id) return;
   const { t, drag, far: gone } = press;
   press = null;
   if (drag) {
-    dragged = true;
-    setTimeout(() => { dragged = false; }, 60);
+    ignore();
     world.pull = null;
     root.classList.remove('holding');
     if (e.type === 'pointerup' && gone < (e.pointerType === 'touch' ? 24 : 16)) {
       // An unsteady hand meant a click.
-      home(t);
+      if (Math.hypot(t.body.x - spot(t)[0], t.body.y - spot(t)[1]) < 0.5) home(t);
+      else t.body.mode = 'free';
       point(t);
       bring(t, t.a.href);
       return;
@@ -954,8 +977,9 @@ function letGo(e) {
     if (t.body.mode === 'drag') t.body.mode = 'free';
     t.body.still = 0;
     wake();
-  } else if (t && e.type === 'pointerup' && !e.target.closest?.('nav a')) {
+  } else if (t && e.type === 'pointerup' && e.target.closest?.('nav a') !== t.a) {
     t.a.click();
+    if (e.target.closest?.('nav a')) ignore(); // it lies before the name of another, which isn't meant
   }
   if (e.pointerType === 'touch') { pointer = null; if (drag) point(null); }
 }
@@ -971,12 +995,13 @@ document.querySelector('nav').addEventListener('click', (e) => {
   e.preventDefault();
   const t = things[links.indexOf(a)];
   if (carry) { // the second click: whoever is in a hurry doesn't wait for the arms
-    if (!carry.done) { carry.t = t; leave(a.href); }
+    if (!carry.done || t !== carry.t) { Object.assign(carry, { t, href: a.href, done: false }); mark(); leave(a.href); }
     return;
   }
   point(t);
   bring(t, a.href);
 });
+document.querySelector('nav').addEventListener('contextmenu', (e) => { if (e.pointerType === 'touch') e.preventDefault(); }); // a finger that stays on a thing is about to drag it
 addEventListener('dragstart', (e) => e.preventDefault());
 addEventListener('keydown', (e) => { if (e.key === 'Escape') stay(); });
 links.forEach((a, j) => {
@@ -985,7 +1010,7 @@ links.forEach((a, j) => {
   a.addEventListener('blur', () => { if (!pointer) point(null); });
 });
 
-canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('plain'); });
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 /** The theme chosen on the site's other pages, or else the system's. */
@@ -999,8 +1024,9 @@ function theme() {
 }
 
 let size = '';
+const measure = () => `${canvas.clientWidth} ${canvas.clientHeight}`; // the window also changes with a toolbar that slides away, the page doesn't
 function again() {
-  const now = `${innerWidth} ${innerHeight}`;
+  const now = measure();
   if (now === size) return;
   size = now;
   clearTimeout(bring.late);
@@ -1013,7 +1039,8 @@ function again() {
 }
 addEventListener('resize', () => requestAnimationFrame(again));
 dusk.addEventListener('change', theme);
-calm.addEventListener('change', () => { place(); if (ink) still(); });
+calm.addEventListener('change', () => { size = ''; again(); });
+addEventListener('pagehide', () => ink?.free()); // a page that is kept for the way back keeps no drawing surfaces
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   theme(); // It may have been changed on the page one comes back from.
@@ -1023,12 +1050,12 @@ addEventListener('pageshow', (e) => {
   place();
   if (!ink) return;
   still();
-  const from = cameFrom() ?? was;
+  const from = cameFrom(true) ?? was;
   if (from && !calm.matches) putBack(from);
 });
 
 // The words are measured with their own letters, but on a slow line the arms don't wait for them.
-const settled = () => { size = `${innerWidth} ${innerHeight}`; };
+const settled = () => { size = measure(); };
 const theirs = document.fonts.ready.then(() => true);
 Promise.race([theirs, new Promise((done) => { setTimeout(done, 900); })]).then((there) => {
   settled();

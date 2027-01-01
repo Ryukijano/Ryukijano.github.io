@@ -359,6 +359,7 @@ const rgb = (hex) => [1, 3, 5].map((j) => parseInt(hex.slice(j, j + 2), 16) / 25
 export function createInk(canvas, { paper = '#f4f2ed', ink = '#1a237e', dusk = ink, night = 0, tones = ['#ffffff', '#e9e9ee', '#1a237e', '#c8452b', '#dfe7f5', '#f3e3c8', '#9aa3c9', '#c8452b'], hatch = 20, line = 1, step = 0.1, sun = [-0.55, 1, 0.6], fine = 3, budget = 6e6 } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return null;
+  gl.getExtension('WEBGL_provoking_vertex')?.provokingVertexWEBGL(0x8e4d); // the first corner speaks for its triangle, which is what most cards do best
   const program = (v, f) => {
     const p = gl.createProgram();
     [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([kind, text]) => {
@@ -413,13 +414,21 @@ export function createInk(canvas, { paper = '#f4f2ed', ink = '#1a237e', dusk = i
     return { fb, tex, rb, w, h };
   }
 
+  const drop = () => Object.values(buf ?? {}).forEach(({ fb, tex, rb }) => {
+    gl.deleteFramebuffer(fb);
+    tex.forEach((t) => gl.deleteTexture(t));
+    if (rb) gl.deleteRenderbuffer(rb);
+  });
+  /** Lets go of the surfaces. They are made anew for the next picture. */
+  function free() { drop(); buf = null; W = 0; }
+
   /** Fits the drawing to the canvas' box. Its surfaces are kept at `fine` points a CSS pixel, fewer on a very large page or a slow machine, and the line is drawn from them. */
   function fit() {
     const [cw, ch] = [canvas.clientWidth, canvas.clientHeight];
     const own = window.devicePixelRatio || 1;
     px = Math.min(look.fine, own < 1.5 ? 2 : own, Math.sqrt(look.budget / (cw * ch)));
     if (Math.abs(px / own - 1) < 0.1) px = own; // points that match the screen's need no stretching
-    px = Math.max(1, px * look.coarse);
+    px = Math.max(0.6, px * look.coarse);
     dpr = Math.min(own, px);
     const [w, h] = [Math.max(1, Math.round(cw * px)), Math.max(1, Math.round(ch * px))];
     const [cW, cH] = [Math.max(1, Math.round(cw * dpr)), Math.max(1, Math.round(ch * dpr))];
@@ -427,11 +436,7 @@ export function createInk(canvas, { paper = '#f4f2ed', ink = '#1a237e', dusk = i
     [W, H, w_, h_] = [w, h, cW, cH];
     canvas.width = cW;
     canvas.height = cH;
-    Object.values(buf ?? {}).forEach(({ fb, tex, rb }) => {
-      gl.deleteFramebuffer(fb);
-      tex.forEach((t) => gl.deleteTexture(t));
-      if (rb) gl.deleteRenderbuffer(rb);
-    });
+    drop();
     const small = [Math.ceil(cw), Math.ceil(ch)];
     buf = {
       solid: target([[gl.RGBA8, gl.NEAREST, gl.NEAREST], [gl.RGBA16F, gl.LINEAR, gl.LINEAR]], true, W, H),
@@ -671,5 +676,5 @@ export function createInk(canvas, { paper = '#f4f2ed', ink = '#1a237e', dusk = i
     gl.bindVertexArray(null);
   }
 
-  return { gl, look, fit, solid: solidOf, draw };
+  return { gl, look, fit, free, solid: solidOf, draw };
 }

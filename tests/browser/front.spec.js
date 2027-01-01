@@ -93,6 +93,18 @@ test('the words, the things and the names keep out of one another’s way', asyn
   }
 });
 
+test('the eye coming nearer makes the words larger, and not the page', async ({ browser, baseURL }) => {
+  // A tablet zooms out to show all of a page that grows, and the next page then has no place to open out of.
+  const viewport = { width: 1024, height: 768 };
+  const context = await browser.newContext({ baseURL, viewport, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(root(page)).toHaveClass(/\bdrawn\b/);
+  await page.locator('main').evaluate((main) => { main.style.transform = 'scale(1.2)'; });
+  expect(await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done({ width: innerWidth, height: innerHeight }))); }))).toEqual(viewport);
+  await context.close();
+});
+
 test('without WebGL there is every link, and nothing breaks', async ({ page }) => {
   const faults = [];
   page.on('pageerror', ({ message }) => faults.push(message));
@@ -101,6 +113,10 @@ test('without WebGL there is every link, and nothing breaks', async ({ page }) =
     HTMLCanvasElement.prototype.getContext = function none(kind, ...more) { return kind === 'webgl2' ? null : get.call(this, kind, ...more); };
   });
   await page.goto('/');
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  for (const [name] of LINKS) await expect(link(page, name).locator('span')).toBeInViewport({ ratio: 1 });
+  expect((await page.getByRole('heading', { level: 1 }).boundingBox()).width).toBeGreaterThan(200);
   await link(page, 'Work').click();
   await expect(page).toHaveURL('/work');
   expect(faults).toEqual([]);
@@ -131,7 +147,17 @@ test.describe('with motion', () => {
     expect(faults).toEqual([]);
   });
 
-  test('the next page opens out of the thing that was chosen, and closes into it again', async ({ page }) => {
+  test('on a short wide page they come to rest too', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no keyboard');
+    await page.setViewportSize({ width: 667, height: 331 });
+    await page.goto('/');
+    for (let k = 0; k < 3; k += 1) await page.keyboard.press('Tab');
+    await expect(link(page, 'Research')).toHaveClass(/\bon\b/);
+    await still(page);
+  });
+
+  for (const says of [true, false]) test(`the next page opens out of the thing that was chosen, and closes into it again${says ? '' : ', in a browser that doesn’t say where one comes from'}`, async ({ page }) => {
+    if (!says) await page.addInitScript(() => Object.defineProperty(window, 'navigation', { value: undefined }));
     await page.addInitScript(() => {
       addEventListener('pagereveal', ({ viewTransition }) => {
         window.came = 'plain';
@@ -157,6 +183,21 @@ test.describe('with motion', () => {
     await still(page);
     await link(page, 'About').dblclick();
     await expect(page).toHaveURL('/about', { timeout: 1500 });
+  });
+
+  test('a thing that stands before another’s name opens its own page', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the same code, by mouse');
+    await page.goto('/');
+    await still(page);
+    const [book, next] = [await link(page, 'Writing').boundingBox(), await link(page, 'Playground').boundingBox()];
+    const [x, y] = [book.x + book.width / 2, book.y + book.height * 0.5];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 0.22 * book.width, y, { steps: 8 });
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await page.mouse.click(next.x + 0.04 * next.width, y);
+    await expect(page).toHaveURL('/writing');
   });
 
   test('a thing can be taken and thrown, and the arms put it back', async ({ page, isMobile }) => {

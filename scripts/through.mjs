@@ -10,9 +10,10 @@ function through() {
     const quiet = () => {};
     change.ready.catch(quiet);
     change.finished.catch(quiet);
-    const from = window.navigation?.activation?.from?.url;
-    const past = from && new URL(from).pathname;
     const here = location.pathname === '/';
+    const from = window.navigation?.activation?.from?.url
+      ?? (!here && document.readyState !== 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.referrer);
+    const past = from && new URL(from).pathname;
     let held;
     try { held = JSON.parse(sessionStorage.getItem('held')); } catch { held = null; }
     const box = held && past && (here ? held.back[past.split('/')[1]] : past === '/' && held.on);
@@ -20,13 +21,6 @@ function through() {
     if (!box || held.w !== w || Math.abs(held.h - h) > 120 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       change.skipTransition();
       return;
-    }
-    const frames = [];
-    for (let k = 0; k <= 30; k += 1) {
-      const t = here ? 1 - k / 30 : k / 30;
-      const e = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
-      const [l, a, r, b] = box.map((v, j) => v + ([0, 0, w, h][j] - v) * e);
-      frames.push({ transform: `translate(${l}px, ${a}px)`, width: `${r - l}px`, height: `${b - a}px`, borderWidth: `${Math.min(1.5, 9 - 9 * e)}px`, opacity: Math.min(1, t * 9) });
     }
     const root = document.documentElement;
     root.dataset.through = here ? 'out' : 'in';
@@ -37,6 +31,17 @@ function through() {
       setTimeout(go, 700);
     });
     change.ready.then(() => {
+      // On a phone the picture of the page also covers the browser's bar above it, and the boxes are measured from below that.
+      const tall = parseFloat(getComputedStyle(root, '::view-transition-group(root)').height) || h;
+      const [l0, t0, r0, b0] = box;
+      const small = [l0, t0 + tall - h, r0, b0 + tall - h];
+      const frames = [];
+      for (let k = 0; k <= 30; k += 1) {
+        const t = here ? 1 - k / 30 : k / 30;
+        const e = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+        const [l, a, r, b] = small.map((v, j) => v + ([0, 0, w, tall][j] - v) * e);
+        frames.push({ transform: `translate(${l}px, ${a}px)`, width: `${r - l}px`, height: `${b - a}px`, borderWidth: `${Math.min(1.5, 9 - 9 * e)}px`, opacity: Math.min(1, t * 9) });
+      }
       const open = root.animate(frames, { pseudoElement: `::view-transition-${here ? 'old' : 'new'}(root)`, duration: here ? 460 : 620, fill: 'both' });
       open.pause();
       there.then(() => open.play());
@@ -49,7 +54,7 @@ function through() {
 // comes in with is over before it starts.
 const STYLE = `@view-transition { navigation: auto }
 [data-through]::view-transition-old(root), [data-through]::view-transition-new(root) { animation: none; mix-blend-mode: normal }
-[data-through=in]::view-transition-new(root), [data-through=out]::view-transition-old(root) { z-index: 1; inset: 0 auto auto 0; box-sizing: border-box; border: 0 solid #1a237e; object-fit: cover; object-position: top }
+[data-through=in]::view-transition-new(root), [data-through=out]::view-transition-old(root) { z-index: 1; inset: 0 auto auto 0; box-sizing: border-box; border: 0 solid #1a237e; object-fit: cover; object-position: top; overflow: clip }
 [data-through=in][data-theme=dark]::view-transition-new(root), [data-through=out][data-theme=dark]::view-transition-old(root) { border-color: #efe9dc }
 [data-through] .route { animation-duration: 1ms }`;
 
