@@ -112,6 +112,21 @@ test('stops while it is out of sight, and moves again once it is back', async ({
   await expect(page.locator('.xray__reads'), 'it was put there').toContainText('over the last four seconds it moved');
 });
 
+test('moves, not jumps, when it was scrolled away from before anyone touched it', async ({ page }) => {
+  test.slow();
+  await small(page);
+  await open(page, { motion: true });
+  await expect(live(page)).toBeVisible(SLOW);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(500);
+  await sheet(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  await ask(page, 'Hand').click();
+  await rest(page);
+  await expect(page.locator('.xray [role="status"]')).toHaveText(/^Gripper/);
+  await expect(page.locator('.xray__reads'), 'it was put there').toContainText('over the last four seconds it moved');
+});
+
 test('ends a move that was scrolled away from, and answers a button while it is out of sight', async ({ page }) => {
   test.slow();
   await small(page);
