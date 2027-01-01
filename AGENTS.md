@@ -48,6 +48,7 @@ src/
   pages/         Home, Work, CaseStudy, Research, Playground, Tools, Writing, About, Feed, …
   components/    SiteNav, SiteFooter, Print, Plate, Drawing, Figure, SurfaceCode, …
   front/         the front page: two arms and seven things (DESIGN.md, *The front page*)
+  xray/          the robot on the Xraybot page (DESIGN.md, *The robot on the Xraybot page*)
   music/         the track, what plays it, and the page at /music (DESIGN.md, *The music by itself*)
   index.css      the design system of every other page, one file
 scripts/
@@ -56,6 +57,7 @@ scripts/
   print-cards.mjs    prints the picture each shared link carries
   make-front-card.mjs  takes the one of the front page
   make-music-card.mjs  lays the one of /music
+  make-xray.mjs      takes the stills of the robot on the Xraybot page
   through.mjs        opens a page out of the thing on the front page, and closes it again
   look.mjs           a contact sheet of one drawing, to look at while making it
   make-prints.mjs    cuts the moving prints and their motion masks

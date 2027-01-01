@@ -1355,6 +1355,13 @@ html:not([data-theme='dark']) .ink__still--dark {
   text-decoration-color: currentColor;
 }
 
+/* Where the reader's own colours hide the accent. */
+@media (forced-colors: active) {
+  .filters button[aria-pressed='true'] {
+    text-decoration-thickness: 3px;
+  }
+}
+
 /* ======================================================== full-width pages */
 
 /* The picture runs across the page, and who this is and what they do stand under

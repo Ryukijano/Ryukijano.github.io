@@ -1,0 +1,152 @@
+/* The robot on the Xraybot page stands on the page's own paper, behind the line under it. */
+.xray {
+  font-variant-numeric: tabular-nums;
+}
+
+.xray__sheet {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--color-ink);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.is-live > .xray__sheet {
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+}
+
+.xray__sheet > canvas,
+.xray__sheet img {
+  position: absolute;
+  inset: 0;
+}
+
+.xray canvas,
+.xray__sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Not quite its own size: one that is gets cut, and slides up, in a browser that draws in software, where the page's head lies over its top. */
+.xray__sheet > canvas {
+  transform: scale(1.00001);
+}
+
+.xray__sheet > canvas:not(.is-drawn) {
+  visibility: hidden;
+}
+
+.xray__unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.xray__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+  margin-top: var(--space-3);
+}
+
+.xray__says {
+  flex: 1 0 100%;
+  font-family: var(--font-serif);
+  font-size: var(--step-0);
+}
+
+.xray .filters {
+  margin-top: 0;
+}
+
+.xray__act,
+.xray__reads {
+  color: var(--color-ink-muted);
+}
+
+.xray__reads {
+  display: grid;
+  grid-template-columns: 11.5rem 11.5rem 1fr;
+  gap: var(--space-3) 2rem;
+  margin-top: var(--space-2);
+  line-height: 1.5rem;
+}
+
+.xray__reads :is(dt, b),
+.xray__heard i {
+  color: var(--color-ink);
+}
+
+.xray__reads :is(b, i) {
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Two lines kept for the words, so that the page keeps still. */
+.xray__reads dd {
+  min-height: 2.7em;
+  line-height: 1.35;
+}
+
+.xray__reads dd:nth-child(2) {
+  height: 4.75rem;
+}
+
+.xray__reads span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 1.5rem;
+}
+
+.xray__reads b {
+  min-width: 1.5rem;
+  text-align: right;
+}
+
+.xray__heard i {
+  width: min(7.5rem, 20vw);
+  height: 3px;
+  background: linear-gradient(currentColor 0 0) 0 / calc(var(--v) * 100%) no-repeat var(--color-rule);
+  forced-color-adjust: none;
+}
+
+.xray__heard.is-on i {
+  color: var(--color-seal-bright);
+}
+
+/* The strip under the other two, where it would be too short beside them. */
+@media (max-width: 1099.98px) {
+  .xray__reads {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .xray__reads > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  /* To the edges of the screen, which may cut an elbow. */
+  .xray__sheet {
+    aspect-ratio: 4 / 5;
+    margin-inline: -1.5rem;
+  }
+
+  /* Three lines beside another column. */
+  .xray__told + dd {
+    min-height: 4.05em;
+  }
+
+  .xray__act,
+  .xray .filters {
+    flex: 1 0 100%;
+  }
+
+  .xray .filters {
+    justify-content: space-between;
+    column-gap: 0;
+  }
+}

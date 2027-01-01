@@ -284,6 +284,29 @@ cloth. `scripts/make-optics.mjs` prints what each one measures at its still, and
 - **The unseen part of the mill is blue.** It was red like the drawing's, and a mill
   that burnt in life looked as if it were on fire.
 
+## The robot on the Xraybot page
+
+On 1 January 2027 the owner chose a big robot with a round lens for the page of his
+project Xraybot. Xraybot shows what a robot policy is doing while it does it, and so does
+this figure, in small: the robot is the project, not a decoration on it.
+
+- **It computes what it seems to do.** A network of 295 parameters in the robot's head is
+  told where to reach and answers with seven joint angles, and nothing else moves the arm.
+  The three readings under it are of the kinds Xraybot keeps, and count every run of the
+  network. Where the hand can't get to the lens the words say so.
+- **It stands on the page's own paper,** in the page's ink, without a frame. Vermilion is
+  what the lens is on, and nothing else.
+- **Everything in it would be in a real one:** cameras, a computer with a fan, twelve cells
+  in one string, motors with planetary gears, a rack and pinion in the gripper. No part of an
+  arm may pass through the body or through the other arm; where it would have to, the lens
+  floats (`tests/xray.test.js`).
+- **Nothing is drawn while nothing moves.** A swipe up or down scrolls the page; across, or
+  after a rest, it takes the lens. Two fingers enlarge the page.
+- **Reduced motion** shows the still, and then each answer at once, without the way there.
+- It is the one script over the budget for its kind, with a line of its own in
+  `scripts/check-budget.mjs`, and is fetched on this page only, as the robot comes into view.
+  After a change in `src/xray` its four stills are taken again with `scripts/make-xray.mjs`.
+
 ## The toys
 
 Playground runs six ideas from the projects. Each is computed in the page, says what

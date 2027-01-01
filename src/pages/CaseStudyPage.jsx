@@ -8,6 +8,7 @@ import { OPTIC_FOR } from '../data/optics';
 import { PROJECT_PRINTS } from '../data/prints';
 import Link from '../lib/Link';
 import { useArticle } from '../lib/article';
+import { FETCHED } from '../lib/pages';
 import { unbroken } from '../lib/unbroken';
 import NotFoundPage from './NotFoundPage';
 
@@ -52,9 +53,10 @@ function collectLinks(project) {
 /**
  * What the project's page says: the compiled Markdown in chunks, with the project's
  * figures placed where the text calls for them (<!-- figure N -->). Figures
- * the text never places follow it. Figure 0 is the project's optic.
+ * the text never places follow it. Figure 0 is the project's optic, or `own`, a figure
+ * that only this project has.
  */
-function Article({ article, plates, optic }) {
+function Article({ article, plates, optic, own }) {
   const placed = new Set(article.figures);
   return (
     <>
@@ -66,6 +68,7 @@ function Article({ article, plates, optic }) {
             <div className="print__body-copy article" dangerouslySetInnerHTML={{ __html: html }} />
             {figure ? <Figure figure={figure} index={n} /> : null}
             {n === 0 && optic ? <Optic id={optic} /> : null}
+            {n === 0 ? own : null}
           </div>
         );
       })}
@@ -78,6 +81,7 @@ function Article({ article, plates, optic }) {
 
 export default function CaseStudyPage({ project }) {
   const article = useArticle(project?.slug);
+  const Own = FETCHED[project?.slug];
 
   if (!project) return <NotFoundPage />;
 
@@ -142,7 +146,7 @@ export default function CaseStudyPage({ project }) {
           </dl>
         ) : null}
 
-        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} /> : null}
+        {article ? <Article article={article} plates={plates} optic={OPTIC_FOR[project.slug]} own={Own ? <Own /> : null} /> : null}
 
         {/* Nothing while the text is on its way, so that the page never shows
             one text and then swaps it for another. If it will not come, the

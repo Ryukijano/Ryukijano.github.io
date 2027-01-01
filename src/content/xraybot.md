@@ -2,6 +2,8 @@ Xraybot shows you what a robot policy is doing while it does it. You type a task
 
 A success rate leaves a lot out. Suppose a policy hands over seven cubes out of ten. The score doesn't tell you what it was looking at when it dropped one, or what it was trying to do. Policies are getting larger, and some plan a second or two of motion from a single look at the scene, so there's plenty going on behind each score.
 
+<!-- figure 0 -->
+
 ## What the page shows
 
 One step is one decision. For each, the page keeps:

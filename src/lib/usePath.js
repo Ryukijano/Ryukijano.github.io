@@ -21,7 +21,7 @@ export function usePath() {
     const onChange = async () => {
       const next = here();
       // A page that will not come is asked for whole, as a link would have.
-      await fetchPage(resolveRoute(next).kind).catch(() => window.location.reload());
+      await fetchPage(resolveRoute(next)).catch(() => window.location.reload());
       // The reader may have gone somewhere else in the meantime.
       if (here() === next) setPath(next);
     };

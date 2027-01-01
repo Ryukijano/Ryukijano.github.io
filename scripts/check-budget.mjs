@@ -26,6 +26,8 @@ const BUDGETS = {
   frontCss: 3_000, // gzip, and its own sheet.
   music: 9_500, // gzip, the page at /music: its own script, and the track with what plays it.
   musicCss: 1_500, // gzip
+  xray: 29_000, // gzip, the robot on the Xraybot page: 3D, its network and all that is inside it, fetched as it comes into view.
+  xrayCss: 1_000, // gzip, and its words' own sheet.
   still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
@@ -57,7 +59,9 @@ const named = (page, list) => list.filter((f) => page.includes(relative(DIST, f)
 const upFront = named(home, scripts);
 const onFront = named(front, scripts);
 const onMusic = named(music, scripts);
-const ownSheets = [...named(front, sheets), ...named(music, sheets)];
+const xray = scripts.filter((f) => /\/figure-[\w-]+\.js$/.test(f));
+const onXray = sheets.filter((f) => /\/XRay-[\w-]+\.css$/.test(f));
+const ownSheets = [...named(front, sheets), ...named(music, sheets), ...onXray];
 for (const [name, bundles, budget] of [
   ['JS', upFront, BUDGETS.js],
   ['CSS', sheets.filter((f) => !ownSheets.includes(f)), BUDGETS.css],
@@ -65,6 +69,8 @@ for (const [name, bundles, budget] of [
   ['front page CSS', named(front, sheets), BUDGETS.frontCss],
   ['music page JS', onMusic, BUDGETS.music],
   ['music page CSS', named(music, sheets), BUDGETS.musicCss],
+  ['X-ray robot', xray, BUDGETS.xray],
+  ['X-ray robot CSS', onXray, BUDGETS.xrayCss],
 ]) {
   const total = bundles.reduce((sum, f) => sum + gz(f), 0);
   const label = `${name} ${kb(total)} gzip`;
@@ -75,7 +81,7 @@ for (const [name, bundles, budget] of [
 // A page fetches one or two of these at a time, so each has a budget and the
 // number of them has none.
 for (const [name, bundles, budget] of [
-  ['scripts on demand', scripts.filter((f) => !upFront.includes(f) && !onFront.includes(f)), BUDGETS.chunk],
+  ['scripts on demand', scripts.filter((f) => !upFront.includes(f) && !onFront.includes(f) && !xray.includes(f)), BUDGETS.chunk],
   ['drawing stills', files.filter((f) => f.endsWith('.svg') && f.includes('/drawings/')), BUDGETS.still],
 ]) {
   const sizes = bundles.map((f) => [gz(f), relative(DIST, f)]).sort(([a], [b]) => b - a);
