@@ -16,16 +16,18 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { dirname, join, resolve } from 'node:path';
 import { loadNotes, loadProjects } from './articles.mjs';
 import { CARDS, cardSrc, printCards } from './print-cards.mjs';
+import { THROUGH } from './through.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 const SSR = join(ROOT, 'dist-ssr', 'entry-server.js');
 
-const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT } =
+const { fetchEveryPage, render, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT } =
   await import(SSR);
 await fetchEveryPage();
 
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8');
+const front = readFileSync(join(DIST, 'front.html'), 'utf8');
 const articles = loadProjects();
 const notes = loadNotes();
 // Keyed by the route's first segment: /work/<slug> and /notes/<slug>.
@@ -59,7 +61,7 @@ const PRELOAD =
 function headFor(meta, found) {
   const url = meta.canonical ? `${ORIGIN}${meta.canonical === '/' ? '/' : meta.canonical}` : ORIGIN;
   const card = CARDS[meta.canonical];
-  const [image, alt] = card ? [cardSrc(card), card.alt] : [OG_IMAGE, OG_IMAGE_ALT];
+  const [image, alt] = card ? [cardSrc(card), card.alt] : meta.canonical === '/' ? [OG_FRONT, OG_FRONT_ALT] : [OG_IMAGE, OG_IMAGE_ALT];
   const tags = [
     `<title>${esc(meta.title)}</title>`,
     `<meta name="description" content="${esc(meta.description)}">`,
@@ -85,17 +87,20 @@ function headFor(meta, found) {
   return tags.map((t) => `    ${t}`).join('\n');
 }
 
+/** A page with its placeholder head block replaced. */
+function withHead(page, head) {
+  const start = page.indexOf('<!--head-->');
+  const end = page.indexOf('<!--/head-->');
+  if (start === -1 || end === -1) {
+    throw new Error('index.html or front.html is missing its <!--head--> ... <!--/head--> markers');
+  }
+  return `${page.slice(0, start)}${head}\n    ${THROUGH}${page.slice(end + '<!--/head-->'.length)}`;
+}
+
 /** Replace the shell's placeholder head block and inject the rendered body. */
 function pageFor(path, { html, meta }, { withPreload }) {
   const found = articleFor(path);
-  let out = shell;
-
-  const start = out.indexOf('<!--head-->');
-  const end = out.indexOf('<!--/head-->');
-  if (start === -1 || end === -1) {
-    throw new Error('index.html is missing its <!--head--> ... <!--/head--> markers');
-  }
-  out = out.slice(0, start) + headFor(meta, found) + out.slice(end + '<!--/head-->'.length);
+  let out = withHead(shell, headFor(meta, found));
 
   // The opening print is above the fold on the home page only.
   out = out.replace('<!--preload-->', withPreload ? PRELOAD : '');
@@ -115,10 +120,12 @@ function write(relPath, contents) {
 }
 
 const routes = allRoutes();
-for (const path of routes) {
+// The front page is not one of the app's: it is written as it is, in front.html.
+write('index.html', withHead(front, headFor(routeMeta('/'))));
+rmSync(join(DIST, 'front.html'));
+for (const path of routes.filter((route) => route !== '/')) {
   const rendered = render(path, { articles, notes });
-  const page = pageFor(path, rendered, { withPreload: path === '/' });
-  write(path === '/' ? 'index.html' : `${path.slice(1)}.html`, page);
+  write(`${path.slice(1)}.html`, pageFor(path, rendered, { withPreload: path === '/home' }));
 }
 
 // Each article and note as JSON, for client-side navigation to fetch.

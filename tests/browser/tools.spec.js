@@ -5,7 +5,7 @@ import { settle } from './live.js';
 test('the page is reached from the home page, and Back goes all the way to the same place', async ({ page }) => {
   const title = page.getByRole('heading', { level: 1 });
   const y = () => page.evaluate(() => window.scrollY);
-  await page.goto('/');
+  await page.goto('/home');
   await page.evaluate(() => (window.stayed = true));
   const from = [];
   // The playground is where the home page sends a reader who wants more.

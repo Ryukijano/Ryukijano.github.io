@@ -29,7 +29,7 @@ const isActive = (path, { href, also }) =>
 
 const FEED = '/doomscroll';
 /** The page the feed was switched on from, which is where switching it off goes. */
-let before = '/';
+let before = '/home';
 
 /**
  * Turns the site into one long feed, and back. It is a link, so that it works
@@ -92,7 +92,8 @@ export default function SiteNav() {
         Skip to content
       </a>
       <div className="site-nav__bar">
-        <Link href="/" className="site-nav__wordmark">
+        {/* The name leads to the main page, and from there to the front one. */}
+        <Link href={path === '/home' ? '/' : '/home'} className="site-nav__wordmark">
           Gyanateet Dutta
           <span className="seal" aria-hidden="true">
             G

@@ -26,7 +26,7 @@ const VIEWPORTS = [
 // is a single flex row that does not wrap. Of the drawings, the one for
 // the warps has the longest label on its knob.
 const ROUTES = [
-  '/',
+  '/home',
   '/work',
   '/tools',
   '/research',
@@ -45,7 +45,7 @@ const ROUTES = [
 
 for (const { w, h, note } of VIEWPORTS) {
   test.describe(`${w}x${h} (${note})`, () => {
-    for (const route of [...ROUTES, '/doomscroll']) {
+    for (const route of ['/', ...ROUTES, '/doomscroll']) {
       test(`${route} does not scroll horizontally`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
         await page.goto(route);
@@ -59,7 +59,7 @@ for (const { w, h, note } of VIEWPORTS) {
 
     test('the opening shows the name and a real picture without scrolling', async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
+      await page.goto('/home');
       await page.evaluate(() => document.fonts.ready);
       const print = await page.locator('.hero .ink__sheet').boundingBox();
       expect(print.width).toBeGreaterThanOrEqual(300);
@@ -74,7 +74,7 @@ test.describe('the picture runs across the top, and the name stands under it on 
   for (const [w, h] of [[1024, 820], [1366, 768], [1440, 900], [1920, 1080]]) {
     test(`at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      for (const [route, title] of [['/', '.hero__name'], ['/work', '.head__title'], ['/about', '.head__title']]) {
+      for (const [route, title] of [['/home', '.hero__name'], ['/work', '.head__title'], ['/about', '.head__title']]) {
         await page.goto(route);
         await page.evaluate(() => document.fonts.ready);
         const print = await page.locator('.ink__sheet').first().boundingBox();
@@ -202,12 +202,12 @@ test.describe('keyboard', () => {
   });
 
   test('history back and forward keep the URL and the heading in agreement', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/home');
     await page.getByRole('link', { name: 'Research', exact: true }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Research');
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gyanateet\s+Dutta/);
-    expect(new URL(page.url()).pathname).toBe('/');
+    expect(new URL(page.url()).pathname).toBe('/home');
     await page.goForward();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Research');
     expect(new URL(page.url()).pathname).toBe('/research');
@@ -234,7 +234,7 @@ test.describe('hydration', () => {
 
 test('on Home two picks side by side are the same height, and fill their columns', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/home');
   const all = await page.locator('.pick').evaluateAll((picks) =>
     picks.slice(1).map((pick) => {
       const box = pick.getBoundingClientRect();
@@ -247,7 +247,7 @@ test('on Home two picks side by side are the same height, and fill their columns
 
 test('the line under the water keeps to one line on a wide screen', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/');
+  await page.goto('/home');
   const words = page.locator('.optic--strip .caption');
   await words.scrollIntoViewIfNeeded();
   expect(await words.evaluate((el) => {
@@ -275,7 +275,7 @@ test.describe('theme control', () => {
 
   test('follows the system preference without a saved choice', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/');
+    await page.goto('/home');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
     await page.emulateMedia({ colorScheme: 'light' });
@@ -283,7 +283,7 @@ test.describe('theme control', () => {
   });
 
   test('persists a manual choice across routes and reloads', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/home');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('link', { name: 'Research', exact: true }).first().click();

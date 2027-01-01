@@ -12,7 +12,7 @@ const title = (page) => page.getByRole('heading', { level: 1 });
 const HOME = /Gyanateet\s+Dutta/;
 
 test('from the home page and back to the same place, on the same page load', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/home');
   await page.evaluate(() => (window.stayed = true));
   const link = door(page);
   await link.hover();
@@ -29,7 +29,7 @@ test('from the home page and back to the same place, on the same page load', asy
 
 test('the page being left stays up until the next has come', async ({ page }) => {
   const { asked, send } = await hold(page, SCRIPT);
-  await page.goto('/');
+  await page.goto('/home');
   await door(page).click();
   await asked;
   await page.waitForTimeout(300);
@@ -41,7 +41,7 @@ test('the page being left stays up until the next has come', async ({ page }) =>
 
 test('a reader who has turned back by then is not taken there', async ({ page }) => {
   const { asked, send } = await hold(page, SCRIPT);
-  await page.goto('/');
+  await page.goto('/home');
   await door(page).click();
   await asked;
   await page.goBack();
@@ -49,7 +49,7 @@ test('a reader who has turned back by then is not taken there', async ({ page })
   send();
   await (await came).finished();
   await page.waitForTimeout(300);
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/home');
   await expect(title(page)).toHaveText(HOME);
 });
 
@@ -77,7 +77,7 @@ test('a script that is lost on the way is a page load, not a blank page', async 
     lost += 1;
     return lost === 1 ? route.abort() : route.continue();
   });
-  await page.goto('/');
+  await page.goto('/home');
   await door(page).click();
   await expect(title(page)).toHaveText('Playground');
   await expect.poll(() => lost).toBe(2);

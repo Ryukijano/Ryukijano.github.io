@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { navigate, normalizePath, resolveRoute } from './navigation';
+import { normalizePath, resolveRoute } from './navigation';
 import { fetchPage } from './pages';
 
 /**
@@ -13,18 +13,10 @@ export function usePath() {
 
   const [path, setPath] = useState(() => {
     if (serverPath != null) return normalizePath(serverPath);
-    return typeof window === 'undefined' ? '/' : normalizePath(window.location.pathname);
+    return typeof window === 'undefined' ? '/home' : normalizePath(window.location.pathname);
   });
 
   useEffect(() => {
-    // Links from the pre-React site.
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'academic') {
-      navigate('/academic');
-    } else if (hash === 'builder') {
-      navigate('/');
-    }
-
     const here = () => normalizePath(window.location.pathname);
     const onChange = async () => {
       const next = here();

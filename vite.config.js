@@ -6,14 +6,26 @@ import { printStills } from './scripts/print-stills.mjs'
 /** The feed is fetched in parts, its words and what listens to the hand beside its page, so that each keeps to the budget for one. */
 const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'hand', 'lib/passing.js': 'hand' };
 
+/** In development, / is the front page, as it is once built. */
+const frontFirst = () => ({
+  name: 'front-first',
+  configureServer(dev) {
+    dev.middlewares.use((req, res, next) => {
+      req.url = req.url.replace(/^\/(?=$|[?#])/, '/front.html');
+      next();
+    });
+  },
+});
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), printStills()],
+  plugins: [react(), tailwindcss(), printStills(), frontFirst()],
   base: '/', // For GitHub Pages user site (username.github.io)
   // Browsers have had modulepreload since 2023, and an older one only waits a little longer.
   build: {
     modulePreload: { polyfill: false },
-    rollupOptions: { output: { manualChunks: (id) => PARTS[id.split('/src/').pop()] } },
+    // The front page is a page of its own, with a script of its own. The build of the server names its one entry itself.
+    rollupOptions: { input: { app: 'index.html', front: 'front.html' }, output: { manualChunks: (id) => PARTS[id.split('/src/').pop()] } },
   },
   server: {
     host: '0.0.0.0',

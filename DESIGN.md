@@ -315,6 +315,40 @@ the home page on 28 December 2026, when the cloth took its place.
   once it goes sideways (`src/lib/useDrag.js`).
 - **Each stands finished where motion is off**, and answers at once when it is asked for more.
 
+## The front page
+
+The owner asked on 1 January 2027 for a page met before the home page: clean, led by its
+design, with robotics in it, leading to the rest of the site. Of four playable sketches they
+chose two arms and a table. It is `front.html` and `src/front/`, at `/`; the home page moved to
+`/home` unchanged.
+
+**The things are the menu.** Seven real links in a `nav`, in the order of the site's own, each
+with a thing over its name: a computer, a graphics card, a dilution refrigerator, a book, a
+Newton's cradle, a game controller, a phone. Without a script, without WebGL or with motion off
+it is a page of links, and nothing else has to work.
+
+**One arm fetches, the other holds up.** The near arm takes the thing by its own grip, hands it
+over in the middle, and the far arm takes it by the foot, so that nothing covers its face. It is
+held up in about a second; a second press goes at once. The eye comes a fifth nearer meanwhile,
+on a wide page only, because on a phone the thing already fills it.
+
+**The page comes out of the thing.** `scripts/through.mjs` grows the next page out of the place
+the thing is held at, and shrinks it into it on the way back, as a view transition between two
+documents. Browsers without them open the page as they open any other. Coming back, the arms do
+the same things in the other order, so one sees where it belongs.
+
+**Anything can be picked up and thrown.** What lands anywhere else is fetched and put back. The
+words are solid: nothing stays in front of the name, and the arms swing their elbows to keep off it.
+
+**Why it is drawn live.** The arms have to answer, so there is no film. `ink.js` draws solid
+shapes, then finds their edges and gives them a line of uneven weight, with hatching for shade, in
+the tokens of the two stocks. At night the strokes are light, and lie on the arms more than on the
+things, which must stay readable. It draws only while something moves, only where there is
+something, and more coarsely on a machine that can't keep up.
+
+**Not checked:** a real phone, a real graphics card, Safari and Firefox. Every browser it was
+tried in drew with the processor.
+
 ## The Kanagawa plate
 
 The first time the plate beside the short story on the home page is seen, it is
@@ -372,13 +406,15 @@ own figure, its name and its address, 1200 by 630.
 | scripts every page loads | 100 kB |
 | each script fetched on demand | 5 kB |
 | the stylesheet | 10.5 kB |
+| the front page's script, which is its own | 32 kB |
+| the front page's stylesheet | 3 kB |
 | each printed still | 20 kB |
 
 The home page and the case studies are in the first of those, since people land
 on them. The words of a project are not: each project's text is Markdown, printed
 into its page and fetched as JSON when a reader navigates, so the catalogue can
 grow without the budget moving. Every other page is fetched when it is wanted (`src/lib/pages.js`), and
-so is each drawing and each shader.
+so is each drawing and each shader. The front page loads none of it until a reader points at a thing.
 
 ## Figures
 

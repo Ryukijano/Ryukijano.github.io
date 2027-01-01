@@ -14,7 +14,8 @@ import { expect, test } from '@playwright/test';
 import { settle } from './live.js';
 
 const PAGES = [
-  ['home', '/'],
+  ['front page', '/'],
+  ['home', '/home'],
   ['work catalogue', '/work'],
   ['case study', '/work/aims-surgical-phase-detection'],
   ['case study with a live figure', '/work/city-of-london-quantum-hackathon'],
@@ -104,7 +105,7 @@ test('lists keep their list semantics', async ({ page }) => {
   // Tailwind's preflight sets `list-style: none` on every ul, which drops the
   // `list` role in Safari/VoiceOver -- so a reader cannot tell where the
   // publication list starts or how long it is. role="list" restores it.
-  for (const path of ['/', '/work', '/research', '/writing', '/playground', '/tools']) {
+  for (const path of ['/home', '/work', '/research', '/writing', '/playground', '/tools']) {
     await page.goto(path);
     const uls = await page.locator('ul').count();
     const roled = await page.locator('ul[role="list"]').count();

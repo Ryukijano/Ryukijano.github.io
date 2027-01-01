@@ -9,7 +9,7 @@ import {
   routeMeta,
   ORIGIN,
   OG_IMAGE,
-  OG_IMAGE_ALT,
+  OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT,
   SITE_NAME,
 } from './lib/routeMeta.js';
 
@@ -30,4 +30,4 @@ export function render(path, { articles = {}, notes = {} } = {}) {
   };
 }
 
-export { fetchEveryPage, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, SITE_NAME };
+export { fetchEveryPage, allRoutes, routeMeta, LONG_FORM, HERO, printSrc, ORIGIN, OG_IMAGE, OG_IMAGE_ALT, OG_FRONT, OG_FRONT_ALT, SITE_NAME };

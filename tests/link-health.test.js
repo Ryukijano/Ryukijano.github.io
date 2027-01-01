@@ -25,7 +25,7 @@ import { PRINTS, PROJECT_PRINTS } from '../src/data/prints.js';
 import { SELECTED } from '../src/data/selected.js';
 import { MILESTONES } from '../src/data/publications.js';
 import { KINDS, SUBJECTS, SUBJECT_BY_OLD_SLUG, allProjects, findProject, projectFigures, projectSlug } from '../src/data/portfolio.js';
-import { OG_IMAGE, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
+import { OG_FRONT, OG_IMAGE, ORIGIN, allRoutes, routeMeta } from '../src/lib/routeMeta.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist/');
@@ -149,12 +149,12 @@ describe('the picture a shared link carries', () => {
     }
   });
 
-  it('is its own for a project, and the plate for the rest', () => {
+  it('is its own for a project and for the front page, and the plate for the rest', () => {
     const own = new Map();
     for (const { file, html } of pages) {
       const card = cardOf(html).slice(ORIGIN.length);
       if (/^work\/(?!index)[\w-]+\.html$/.test(file)) own.set(file, card);
-      else expect(card, file).toBe(OG_IMAGE);
+      else expect(card, file).toBe(file === 'index.html' ? OG_FRONT : OG_IMAGE);
     }
     expect(own.size).toBe(allProjects().length);
     for (const [file, card] of own) expect(card, file).toMatch(/^\/assets\/cards\/[\w-]+\.jpg$/);
@@ -249,7 +249,7 @@ describe('the prerender manifest', () => {
   });
 
   it('opens the home page on a real project and links the story note', () => {
-    const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+    const home = readFileSync(join(DIST, 'home.html'), 'utf8');
     const main = home.slice(home.indexOf('<main'));
     expect(main.match(/href="(\/work\/[^"]+)"/)[1]).toBe(`/work/${SELECTED[0].slug}`);
     expect(findProject(SELECTED[0].slug)).toBeTruthy();
@@ -265,7 +265,7 @@ describe('the prerender manifest', () => {
 
   it('preloads the opening print on the home page only', () => {
     const withPrint = pages.filter((p) => /l\.rel = 'preload'/.test(p.html)).map((p) => p.file);
-    expect(withPrint).toEqual(['index.html']);
+    expect(withPrint).toEqual(['home.html']);
   });
 
   it('preloads the display serif on every page', () => {
@@ -441,7 +441,7 @@ describe('what a first-time visitor needs', () => {
   const page = (path) => readFileSync(join(DIST, path), 'utf8');
 
   it('has each selected project say whose work it was, and link to where it can be checked', () => {
-    const home = page('index.html');
+    const home = page('home.html');
     for (const { slug } of SELECTED) {
       const { role, links } = findProject(slug);
       expect(home, slug).toContain(role);
@@ -450,7 +450,7 @@ describe('what a first-time visitor needs', () => {
   });
 
   it('says how to write to me under the name, and tells the story straight after the work', () => {
-    const home = page('index.html');
+    const home = page('home.html');
     const at = ['id="now"', 'id="selected"', 'id="story"', 'id="play"', 'id="writing"'].map((id) => home.indexOf(id));
     expect(at).toEqual([...at].sort((a, b) => a - b));
     for (const way of ['mailto:', 'https://www.linkedin.com/']) {
@@ -477,7 +477,7 @@ describe('what a first-time visitor needs', () => {
 
 describe('the selected work on the home page', () => {
   it('shows a figure the case study has, and a recording moves unless the reader wants stillness', () => {
-    const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+    const home = readFileSync(join(DIST, 'home.html'), 'utf8');
     for (const { slug, figure = 1 } of SELECTED) {
       const shown = projectFigures(findProject(slug) ?? {})[figure - 1];
       expect(shown, slug).toBeTruthy();

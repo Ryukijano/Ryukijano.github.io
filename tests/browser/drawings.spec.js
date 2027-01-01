@@ -58,7 +58,7 @@ const moving = (page) =>
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const [route, count] of [['/', DRAWN_PICKS.length], [CASE, 1]]) {
+  for (const [route, count] of [['/home', DRAWN_PICKS.length], [CASE, 1]]) {
     test(`${route} has its stills, and no transport that would do nothing`, async ({ page }) => {
       await page.goto(route);
       const drawings = page.locator('.drawing[data-drawing]');
@@ -96,7 +96,7 @@ test.describe('before it is asked for anything', () => {
     expect(fetched).toEqual(['quantum-walk-light', 'quantum-walk-dark']);
   });
 
-  for (const route of ['/', CASE, caseFor('crossover'), '/tools']) {
+  for (const route of ['/home', CASE, caseFor('crossover'), '/tools']) {
     test(`${route} lays no canvas over a still under reduced motion`, async ({ page }) => {
       await page.goto(route);
       await settle(page);
@@ -357,7 +357,7 @@ test.describe('left to play', () => {
   });
 
   test('the selected work runs on the home page, and Pause holds it', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/home');
     const picks = page.locator('.pick__figure');
     // However many picks there are, each has a figure, and the ones that are
     // not drawings show something recorded.
@@ -378,7 +378,7 @@ test.describe('left to play', () => {
   test('every drawn pick on the home page runs when the reader comes to it', async ({ page }) => {
     // They have no transport, so one that never leads is never seen to move.
     // On a wide page they hang in pairs, and both of a pair are in full view.
-    await page.goto('/');
+    await page.goto('/home');
     const still = [];
     for (const id of await page.locator('.pick__figure .drawing').evaluateAll((all) => all.map((el) => el.dataset.drawing))) {
       const pick = drawing(page, id);
@@ -424,7 +424,7 @@ test.describe('the Kanagawa plate', () => {
   const go = (page) => page.locator('.story__plate .drawing').evaluate((el) => el.scrollIntoView({ block: 'center' }));
 
   test('is the finished picture until it is asked, and then any moment of its making', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/home');
     await go(page);
     const { slider, said, at } = transport(page, NAME);
     await page.waitForTimeout(500);
@@ -452,7 +452,7 @@ test.describe('the Kanagawa plate', () => {
       await slider.fill(String(build.seconds));
     };
     const whole = async (page) => {
-      await page.goto('/');
+      await page.goto('/home');
       await go(page);
       const { at } = transport(page, NAME);
       await toTheEnd(page);
@@ -462,7 +462,7 @@ test.describe('the Kanagawa plate', () => {
 
     test('is made the first time it is seen, runs on into the film, and is not made again unasked', async ({ page }) => {
       test.setTimeout(120_000);
-      await page.goto('/');
+      await page.goto('/home');
       const { button, at } = transport(page, NAME);
       const top = await page.locator('.story__plate .drawing').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
       // The bare paper is down before the reader gets there.
@@ -487,7 +487,7 @@ test.describe('the Kanagawa plate', () => {
     });
 
     test('gone past half made, it is made again when they come back', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/home');
       await go(page);
       const { button, at } = transport(page, NAME);
       await expect.poll(at, { timeout: 20_000 }).toBeLessThan(build.seconds);
@@ -518,7 +518,7 @@ test.describe('the Kanagawa plate', () => {
     });
 
     test('left half made, it is whole again', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/home');
       await go(page);
       const { slider, at } = transport(page, NAME);
       await slider.fill('3');
@@ -531,7 +531,7 @@ test.describe('the Kanagawa plate', () => {
       await page.addInitScript(() => {
         HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
       });
-      await page.goto('/');
+      await page.goto('/home');
       await go(page);
       await toTheEnd(page);
       await expect(page.locator('.story__plate img.ink__reel')).toHaveAttribute('src', `${PLATE.loop}-small.webp`, { timeout: 15_000 });
@@ -558,7 +558,7 @@ test.describe('the Kanagawa plate', () => {
           return kind === 'webgl2' ? null : getContext.call(this, kind, ...rest);
         };
       });
-      await page.goto('/');
+      await page.goto('/home');
       await go(page);
       const { button, said, at } = transport(page, NAME);
       const finished = async () => {

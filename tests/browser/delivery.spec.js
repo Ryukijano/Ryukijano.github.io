@@ -13,7 +13,7 @@ test('nothing is requested from a third-party origin', async ({ page }) => {
     const host = new URL(r.url()).host;
     if (!host.startsWith('127.0.0.1') && !host.startsWith('localhost')) external.push(r.url());
   });
-  for (const route of ['/', '/work', '/research', '/playground', '/tools', '/work/aims-surgical-phase-detection', '/work/city-of-london-quantum-hackathon', '/notes/beige-pc']) {
+  for (const route of ['/', '/home', '/work', '/research', '/playground', '/tools', '/work/aims-surgical-phase-detection', '/work/city-of-london-quantum-hackathon', '/notes/beige-pc']) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
   }
@@ -46,7 +46,7 @@ test('all five faces load, and none of the dropped ones are requested', async ({
 test('the display serif is preloaded, and only it', async ({ page }) => {
   // Preloading all five would put 122 kB of font in front of the opening
   // print, which is the LCP element on the home page.
-  await page.goto('/');
+  await page.goto('/home');
   const preloaded = await page.$$eval('link[rel="preload"][as="font"]', (ls) =>
     ls.map((l) => l.getAttribute('href')),
   );
@@ -61,7 +61,7 @@ for (const [colorScheme, wanted, other] of [['light', 'cove', 'pine'], ['dark', 
       if (print) fetched.push(print[1]);
     });
     await page.emulateMedia({ colorScheme });
-    await page.goto('/');
+    await page.goto('/home');
     await expect
       .poll(() => page.locator(`.hero .ink__still--${colorScheme}`).evaluate((el) => el.complete && el.naturalWidth))
       .toBeGreaterThan(0);
@@ -70,7 +70,7 @@ for (const [colorScheme, wanted, other] of [['light', 'cove', 'pine'], ['dark', 
   });
 }
 
-for (const route of ['/', '/work/aims-surgical-phase-detection']) {
+for (const route of ['/home', '/work/aims-surgical-phase-detection']) {
   test(`${route} does not shift while the fonts swap`, async ({ page }) => {
     // Case-study pages are entirely text, so a fallback with the wrong metrics
     // moves every line. The 'Source Serif Fallback' face overrides size-adjust,
@@ -198,7 +198,7 @@ test('the pothole case study shows the paper figures', async ({ page }) => {
 test('reduced motion draws nothing until the reader asks', async ({ page }) => {
   const loops = [];
   page.on('request', (request) => /\.(webm|mp4)$/.test(request.url()) && loops.push(request.url()));
-  await page.goto('/');
+  await page.goto('/home');
   const print = page.locator('.hero__print');
   await expect(print.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.waitForTimeout(500);
@@ -220,7 +220,7 @@ test('a print plays the animation supplied for it, and the recordings beside the
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   const loop = page.waitForResponse(/\/prints\/cove\.webm$/);
-  await page.goto('/');
+  await page.goto('/home');
   expect((await loop).ok()).toBe(true);
 
   const recorded = page.locator('.picks img[src*="warpphysics-rollout"]');
@@ -237,7 +237,7 @@ test('a print plays the animation supplied for it, and the recordings beside the
 test('a print moves, and Pause stops every print', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
-  await page.goto('/');
+  await page.goto('/home');
   const print = page.locator('.hero__print');
   await expect(print.locator('canvas.is-drawn')).toBeVisible();
   // The light lies on the picture's foot, and comes up over a second or two.
@@ -261,7 +261,7 @@ test('the still stays when the shader cannot run, and the animation plays over i
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto('/');
+  await page.goto('/home');
   await page.waitForTimeout(800);
   await expect(page.locator('canvas.ink__canvas')).toHaveCount(0);
   await expect(page.locator('.hero .ink__still--light')).toBeVisible();
@@ -279,7 +279,7 @@ test('the still stays when the shader cannot run, and the animation plays over i
 test('a lost drawing context leaves the still, and the print comes back', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
-  await page.goto('/');
+  await page.goto('/home');
   const canvas = page.locator('.hero canvas.is-drawn');
   await expect(canvas).toBeVisible();
   await canvas.evaluate((el) => {
