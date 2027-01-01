@@ -2,8 +2,8 @@
 /** The machinery behind the doors: what is taken from each place, and the owner's desk. No test here asks the network. */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from '../scripts/gateway/desk.mjs';
-import { afresh, cut, demo, entry, films, look, measure, preprints } from '../scripts/gateway/find.mjs';
+import { call, clear, first, heed, knows, list, offer, page, recut, renew, ticks } from '../scripts/gateway/desk.mjs';
+import { cut, demo, entry, films, look, measure, parts, preprints } from '../scripts/gateway/find.mjs';
 import { CHANNELS, NAMES, barred, subject } from '../scripts/gateway/sources.mjs';
 import { FACTS, credit, length, named, people, plain } from '../scripts/gateway/words.mjs';
 import { sound } from '../src/lib/list.js';
@@ -146,22 +146,27 @@ describe('a clip', () => {
   it('goes round where there is the most left of it, when it ends within a second', () =>
     expect(cut({ ...made([10, 5e3], [4, 9e5], [23, 5e3], [3, 1e6], [1, 2e5]), seconds: 40.2 })).toMatchObject({ start: 10, span: 4 }));
   it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
-  it('that still waits is cut again, and one that is up is left as it was seen', async () => {
-    const sizes = seconds([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3]);
-    const whole = Buffer.concat([box('ftyp', ints(0)), box('moov', box('mvhd', ints(0, 0, 0, 600, 36000, 65536)), index(...sizes))]);
+  it('takes the one thing that happens in a film where little does', () => expect(cut(made([30, 5e3], [5, 15e5], [25, 5e3]))).toMatchObject({ start: 30, span: 5 }));
+  it('counts the sound under a quiet end as left to fetch', () => {
+    const film = made([12, 5e3], [20, 5e5], [28, 5e3]);
+    expect(cut({ ...film, size: film.size + 60 * 1e5 })).toMatchObject({ start: 21, span: 11 });
+  });
+
+  const held = (...sizes) => Buffer.concat([box('ftyp', ints(0)), box('moov', box('mvhd', ints(0, 0, 0, 600, 600 * sizes.length, 65536)), index(...sizes))]);
+  it('is asked for again by its index alone', async () => {
+    const whole = { good: held(...seconds([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3])), slides: held(...seconds([60, 9e3])) };
     const ask = vi.fn(async (url, { headers }) => {
+      const film = whole[url];
       const [from, to] = headers.range.match(/\d+/g).map(Number);
-      return { ok: true, status: 206, headers: new Headers({ 'content-range': `bytes ${from}-${to}/9730000` }), arrayBuffer: async () => Uint8Array.from(whole.subarray(from, to + 1)).buffer };
+      return { ok: true, status: 206, headers: new Headers({ 'content-range': `bytes ${from}-${to}/${url === 'good' ? 9730000 : 540000}` }), arrayBuffer: async () => Uint8Array.from(film.subarray(from, to + 1)).buffer };
     });
     vi.stubGlobal('fetch', ask);
-    const old = { clip: 'https://a/b.mp4', start: 40, span: 20 };
-    const finds = [{ id: 'a', was: 'waiting', ...old }, { id: 'b', was: 'on', ...old }, { id: 'c', was: 'waiting', film: 'x' }];
-    expect(await afresh(finds)).toEqual([{ id: 'a', was: 'waiting', clip: old.clip, wide: 1.7778, start: 29, span: 14 }, finds[1], finds[2]]);
-    expect(ask).toHaveBeenCalledTimes(3);
+    expect(await parts([{ id: 'a', clip: 'good' }, { id: 'b', clip: 'slides' }, { id: 'c', film: 'x' }])).toEqual(new Map([['a', { wide: 1.7778, start: 29, span: 14 }], ['b', null]]));
+    expect(ask).toHaveBeenCalledTimes(6);
   });
-  it('that still waits doesn’t wait for the others when a place is down', async () => {
+  it('doesn’t wait for the others when a place is down', async () => {
     vi.stubGlobal('setTimeout', (go) => go());
-    const finds = Array.from({ length: 20 }, (_, id) => ({ id, was: 'waiting', clip: `https://a/${id}.mp4`, start: 1, span: 20 }));
+    const finds = Array.from({ length: 20 }, (_, id) => ({ id, clip: `https://a/${id}.mp4` }));
     // Nobody is answered before all have asked.
     let open;
     const asked = new Promise((done) => (open = done));
@@ -171,7 +176,7 @@ describe('a clip', () => {
       await asked;
       throw new Error('gone');
     });
-    expect(await afresh(finds)).toEqual(finds);
+    expect(await parts(finds)).toEqual(new Map());
   });
   it.each([['of a kind few browsers play', { codec: 'hvc1' }], ['too short', { seconds: 2 }], ['of slides, which hardly move', { size: 1e6 }], ['too large to fetch', { size: 400e6 }]])('is left out if it is %s', (_, wrong) =>
     expect(cut({ ...film, ...wrong })).toBeNull(),
@@ -193,6 +198,15 @@ describe('the desk', () => {
     expect(said.size).toBe(desk.finds.length);
     expect(said.get('new-one')).toBe(false);
     expect([...said.values()].filter(Boolean)).toHaveLength(built.finds.length);
+  });
+
+  it('cuts again what still waits, drops what has no good part any more, and leaves what was ticked in the meantime as it was seen', () => {
+    const old = { film: undefined, start: 40, span: 20 };
+    const { desk } = offer({ finds: [], off: {} }, ['a', 'b', 'c', 'd'].map((id) => some(id, old)), now);
+    const ticked = heed(desk, new Map([['d', true]]), now);
+    const part = { wide: 1.5, start: 9, span: 6 };
+    const { finds } = recut(ticked, new Map([['a', part], ['b', null], ['d', part]]));
+    expect(finds.map(({ id, start, span }) => [id, start, span])).toEqual([['a', 9, 6], ['c', 40, 20], ['d', 40, 20]]);
   });
 
   it('follows a tick, and takes it back', () => {

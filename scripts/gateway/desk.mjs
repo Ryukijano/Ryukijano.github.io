@@ -62,6 +62,19 @@ export function clear(desk, now) {
   return { finds: desk.finds.filter(({ id }) => !gone.has(id)), off: { ...desk.off, ...Object.fromEntries([...gone].map((id) => [id, iso(now)])) } };
 }
 
+/**
+ * The desk with the clips that still wait cut as they would be today, and without those no
+ * part is chosen of any more. What is up stays as the owner saw it.
+ */
+export const recut = (desk, parts) => ({
+  ...desk,
+  finds: desk.finds.flatMap((find) => {
+    if (find.was !== 'waiting' || !parts.has(find.id)) return [find];
+    const part = parts.get(find.id);
+    return part ? [{ ...find, ...part }] : [];
+  }),
+});
+
 /** Whether the desk has had this before. Nothing is offered twice. */
 export const knows = (desk) => {
   const ids = new Set([...desk.finds.flatMap(({ id, film }) => [id, film]), ...Object.keys(desk.off)]);

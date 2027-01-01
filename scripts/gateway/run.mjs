@@ -10,8 +10,8 @@
  * itself is neither built nor deployed here, so nothing a run does can break it.
  */
 import { readFileSync } from 'node:fs';
-import { afresh, films, look } from './find.mjs';
-import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from './desk.mjs';
+import { films, look, parts } from './find.mjs';
+import { call, clear, first, heed, knows, list, offer, page, recut, renew, ticks } from './desk.mjs';
 
 const { GH_TOKEN, GITHUB_REPOSITORY: repo, GITHUB_REPOSITORY_OWNER: owner, YOUTUBE_API_KEY: key } = process.env;
 const BRANCH = 'gateway';
@@ -78,10 +78,11 @@ async function write() {
 
 /** Lays the new finds on the desk, and tells the owner. */
 async function find() {
-  const { finds, quiet } = await look({ key, known: knows(desk), now });
+  const waiting = desk.finds.filter(({ was }) => was === 'waiting');
+  const [{ finds, quiet }, cuts] = await Promise.all([look({ key, known: knows(desk), now }), parts(waiting)]);
   // That took a minute, in which the owner may have ticked more.
   const issue = await read();
-  const { desk: laid, fresh } = offer(clear(desk, now), finds, now);
+  const { desk: laid, fresh } = offer(clear(recut(desk, cuts), now), finds, now);
   desk = laid;
   await write();
   // The new page would undo a tick made since.
@@ -112,8 +113,6 @@ if (mode === 'find' && key) {
   // If YouTube doesn't answer, nothing is known, and nothing is taken down.
   desk = await films(ids, key).then((all) => (all.size ? renew(desk, all) : desk), () => desk);
 }
-// What is up stays as the owner saw it.
-if (mode === 'find') desk = { ...desk, finds: await afresh(desk.finds) };
 // Closed, the owner has had enough of looking, and what is up stays up.
 if (mode === 'find' && issue?.state !== 'closed') await find();
 else await write();

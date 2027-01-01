@@ -134,13 +134,16 @@ function prober() {
  */
 function liveliest({ seconds, size, load }, first) {
   const full = load.with(-1, load.at(-1) / Math.max(0.1, Math.min(1, seconds - load.length + 1)));
-  const share = size / load.reduce((sum, bytes) => sum + bytes, 0);
-  const enough = full.toSorted((a, b) => a - b)[Math.floor(full.length * 0.9)] / 4;
+  const picture = load.reduce((sum, bytes) => sum + bytes, 0);
+  // The sound takes about the same all the way through.
+  const sound = Math.max(0, size - picture) / load.length;
+  // Against the mean too, for a film where next to nothing happens most of the time.
+  const enough = Math.max(full.toSorted((a, b) => a - b)[Math.floor(full.length * 0.9)], picture / load.length) / 4;
   let left = size;
   let best = { span: 0 };
   full.forEach((_, start) => {
     const near = start >= first && left <= AHEAD;
-    left -= load[start] * share;
+    left -= load[start] + sound;
     if (!near) return;
     let span = 0;
     let sum = 0;
@@ -168,14 +171,14 @@ export function cut(film) {
   return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
 }
 
-/** What still waits, with the part of each clip that would be chosen today. All at once, since a place that is down takes its time. */
-export const afresh = (finds) =>
-  Promise.all(
-    finds.map(async (find) => {
-      const film = find.was === 'waiting' && find.clip && (await probe(find.clip).catch(() => null));
-      return film ? { ...find, ...cut(film) } : find;
-    }),
-  );
+/**
+ * The part of each clip that would be chosen today, or null if none would, by id. What can't
+ * be had is left out. All at once, since a place that is down takes its time.
+ */
+export async function parts(finds) {
+  const all = await Promise.all(finds.map(async ({ id, clip }) => [id, clip && (await probe(clip).catch(() => null))]));
+  return new Map(all.filter(([, film]) => film).map(([id, film]) => [id, cut(film)]));
+}
 
 /** What a film on YouTube looks like, from the three frames YouTube takes of each. */
 export async function still(film) {
