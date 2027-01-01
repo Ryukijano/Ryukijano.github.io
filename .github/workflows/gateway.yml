@@ -1,0 +1,58 @@
+# Other people's work in the doomscroll. Twice a week this looks for new things and puts them
+# in one issue; the owner ticks what they like, and the list the site reads follows. It never
+# builds or deploys the site. What it does is in scripts/gateway.
+name: Gateway
+
+on:
+  schedule:
+    - cron: '23 6 * * 2,5'
+  workflow_dispatch:
+  issues:
+    types: [edited]
+
+permissions: {}
+
+# One at a time, and the others wait their turn: a tick must not push out a search, nor
+# somebody else's issue a tick.
+concurrency:
+  group: gateway
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  desk:
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.sender.login == github.repository_owner &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      contains(github.event.issue.labels.*.name, 'gateway'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: See to the desk
+        run: node scripts/gateway/run.mjs ${{ github.event_name == 'issues' && 'tick' || 'find' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      # GitHub switches off what runs by the clock when nothing is pushed to main for sixty days.
+      - name: Stay switched on
+        if: github.event_name != 'issues'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/gateway.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

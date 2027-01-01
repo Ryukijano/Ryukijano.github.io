@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** One push of a wheel or a trackpad is one card of the feed, however long the trackpad goes on about it. */
 import { describe, expect, it } from 'vitest';
-import { wheel } from '../src/lib/wheel.js';
+import { follow, wheel } from '../src/lib/wheel.js';
 
 /** Steps taken by a run of [milliseconds, pixels]. */
 function steps(events, more = {}) {
@@ -66,5 +66,16 @@ describe('the wheel in the feed', () => {
     expect({ held, taken }).toEqual({ held: 0, taken: 0 });
     slant.forEach(([deltaX, deltaY], i) => hear({ timeStamp: 1000 + 16 * i, deltaX: deltaY / 10, deltaY: deltaX + deltaY, deltaMode: 0, preventDefault: () => (held += 1) }));
     expect({ held, taken }).toEqual({ held: slant.length, taken: 1 });
+  });
+
+  it('takes the end of a push that it heard of late for what it is, and hears the next one', () => {
+    const now = performance.now();
+    const tail = flick(120, now).slice(8);
+    follow(1);
+    expect(steps(tail)).toEqual({ taken: 0, held: tail.length });
+    follow(1);
+    expect(steps([...tail, [now + 3000, 100]]).taken).toBe(1);
+    follow(1);
+    expect(steps([[now + 3000, 100]]).taken).toBe(1);
   });
 });
