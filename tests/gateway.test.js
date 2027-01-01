@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from '../scripts/gateway/desk.mjs';
-import { cut, demo, entry, films, look, measure, preprints } from '../scripts/gateway/find.mjs';
+import { afresh, cut, demo, entry, films, look, measure, preprints } from '../scripts/gateway/find.mjs';
 import { CHANNELS, NAMES, barred, subject } from '../scripts/gateway/sources.mjs';
 import { FACTS, credit, length, named, people, plain } from '../scripts/gateway/words.mjs';
 import { sound } from '../src/lib/list.js';
@@ -144,6 +144,33 @@ describe('a clip', () => {
     expect(cut(made([30, 1e6], [15, 5e3], [3, 4e6], [12, 5e3]))).toBeNull();
   });
   it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
+  it('that still waits is cut again, and one that is up is left as it was seen', async () => {
+    const sizes = seconds([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3]);
+    const whole = Buffer.concat([box('ftyp', ints(0)), box('moov', box('mvhd', ints(0, 0, 0, 600, 36000, 65536)), index(...sizes))]);
+    const ask = vi.fn(async (url, { headers }) => {
+      const [from, to] = headers.range.match(/\d+/g).map(Number);
+      return { ok: true, status: 206, headers: new Headers({ 'content-range': `bytes ${from}-${to}/9730000` }), arrayBuffer: async () => Uint8Array.from(whole.subarray(from, to + 1)).buffer };
+    });
+    vi.stubGlobal('fetch', ask);
+    const old = { clip: 'https://a/b.mp4', start: 40, span: 20 };
+    const finds = [{ id: 'a', was: 'waiting', ...old }, { id: 'b', was: 'on', ...old }, { id: 'c', was: 'waiting', film: 'x' }];
+    expect(await afresh(finds)).toEqual([{ id: 'a', was: 'waiting', clip: old.clip, wide: 1.7778, start: 29, span: 14 }, finds[1], finds[2]]);
+    expect(ask).toHaveBeenCalledTimes(3);
+  });
+  it('that still waits doesn’t wait for the others when a place is down', async () => {
+    vi.stubGlobal('setTimeout', (go) => go());
+    const finds = Array.from({ length: 20 }, (_, id) => ({ id, was: 'waiting', clip: `https://a/${id}.mp4`, start: 1, span: 20 }));
+    // Nobody is answered before all have asked.
+    let open;
+    const asked = new Promise((done) => (open = done));
+    let count = 0;
+    vi.stubGlobal('fetch', async () => {
+      if (++count === finds.length) open();
+      await asked;
+      throw new Error('gone');
+    });
+    expect(await afresh(finds)).toEqual(finds);
+  });
   it.each([['of a kind few browsers play', { codec: 'hvc1' }], ['too short', { seconds: 2 }], ['of slides, which hardly move', { size: 1e6 }], ['too large to fetch', { size: 400e6 }]])('is left out if it is %s', (_, wrong) =>
     expect(cut({ ...film, ...wrong })).toBeNull(),
   );

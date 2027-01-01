@@ -166,8 +166,14 @@ export function cut(film) {
   return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
 }
 
-/** The part of a clip that would be chosen today, or nothing if it can't be had. */
-export const part = (clip) => probe(clip).then((film) => film && cut(film)).catch(() => null);
+/** What still waits, with the part of each clip that would be chosen today. All at once, since a place that is down takes its time. */
+export const afresh = (finds) =>
+  Promise.all(
+    finds.map(async (find) => {
+      const film = find.was === 'waiting' && find.clip && (await probe(find.clip).catch(() => null));
+      return film ? { ...find, ...cut(film) } : find;
+    }),
+  );
 
 /** What a film on YouTube looks like, from the three frames YouTube takes of each. */
 export async function still(film) {
