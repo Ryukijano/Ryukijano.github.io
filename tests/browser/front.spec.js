@@ -186,14 +186,17 @@ test.describe('with motion', () => {
     test.skip(isMobile, 'no keyboard');
     const faults = [];
     page.on('pageerror', ({ message }) => faults.push(message));
-    // Until the arms are drawn they wait for the letters, for a moment at most.
-    await page.route('**/*.woff2', (route) => setTimeout(() => route.continue().catch(() => {}), 400));
+    // The arms wait for the letters, for 0.9 s at most. Here the letters come after the keys, however slow the machine.
+    await page.addInitScript(() => { const wait = window.setTimeout; window.setTimeout = (go, time, ...more) => wait(go, time === 900 ? 30_000 : time, ...more); });
+    let pressed;
+    const keys = new Promise((done) => { pressed = done; });
+    await page.route('**/*.woff2', async (route) => { await keys; await route.continue(); });
     await page.goto('/', { waitUntil: 'commit' });
     await page.waitForFunction(() => document.querySelector('nav a')?.draggable === false);
-    expect(await page.evaluate(() => document.documentElement.classList.contains('drawn'))).toBe(false);
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(link(page, 'Work')).toHaveClass(/\bon\b/);
+    for (let k = 0; k < 3; k += 1) await page.keyboard.press('Tab');
+    await expect(link(page, 'Research')).toHaveClass(/\bon\b/);
+    await expect(root(page)).not.toHaveClass(/\bdrawn\b/);
+    pressed();
     await still(page);
     expect(faults).toEqual([]);
   });

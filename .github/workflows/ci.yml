@@ -18,8 +18,8 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    # The browser tests alone take 12 to 15 minutes, depending on the machine.
-    timeout-minutes: 25
+    # The browser tests alone take 12 to 22 minutes, depending on the machine.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
