@@ -12,7 +12,7 @@
  * extensionless .html at 200 with no redirect, while a directory index 301s to
  * add a trailing slash — an extra round trip on every pasted link.
  */
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadNotes, loadProjects } from './articles.mjs';
 import { CARDS, cardSrc, printCards } from './print-cards.mjs';
@@ -98,10 +98,14 @@ function withHead(page, head) {
   return `${page.slice(0, start)}${head}\n    ${THROUGH}${page.slice(end + '<!--/head-->'.length)}`;
 }
 
+/** What only the Xraybot page needs: the sheet of its robot, here before the first paint and not with the robot's script. */
+const XRAY = readdirSync(join(DIST, 'assets')).find((file) => /^XRay-.*\.css$/.test(file));
+const sheetFor = (path) => (path === '/work/xraybot' ? `\n    <link rel="stylesheet" href="/assets/${XRAY}">` : '');
+
 /** Replace the shell's placeholder head block and inject the rendered body. */
 function pageFor(path, { html, meta }, { withPreload }) {
   const found = articleFor(path);
-  let out = withHead(shell, headFor(meta, found));
+  let out = withHead(shell, headFor(meta, found) + sheetFor(path));
 
   // The opening print is above the fold on the home page only.
   out = out.replace('<!--preload-->', withPreload ? PRELOAD : '');
