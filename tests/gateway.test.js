@@ -143,6 +143,8 @@ describe('a clip', () => {
     expect(cut(made([40, 1e6], [20, 5e3]))).toMatchObject({ start: 31, span: 9 });
     expect(cut(made([30, 1e6], [15, 5e3], [3, 4e6], [12, 5e3]))).toBeNull();
   });
+  it('goes round where there is the most left of it, when it ends within a second', () =>
+    expect(cut({ ...made([10, 5e3], [4, 9e5], [23, 5e3], [3, 1e6], [1, 2e5]), seconds: 40.2 })).toMatchObject({ start: 10, span: 4 }));
   it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
   it('that still waits is cut again, and one that is up is left as it was seen', async () => {
     const sizes = seconds([6, 5e3], [20, 2e5], [3, 5e3], [14, 4e5], [17, 5e3]);

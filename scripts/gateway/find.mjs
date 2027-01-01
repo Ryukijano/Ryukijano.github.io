@@ -145,6 +145,8 @@ function liveliest({ seconds, size, load }, first) {
     let span = 0;
     let sum = 0;
     while (span < ROUND && full[start + span] >= enough) sum += full[start + span++];
+    // The last second is seldom a whole one.
+    span = Math.min(span, seconds - start);
     if (span > best.span || (span === best.span && sum > best.sum)) best = { start, span, sum };
   });
   return best;
