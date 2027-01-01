@@ -1,10 +1,12 @@
 // @vitest-environment node
 /** What the feed deals out: everything on a card exists, and a new round is the same cards in another order. */
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_BIO } from '../src/data/bio.js';
 import { drawing } from '../src/data/drawings.js';
 import { FEED } from '../src/data/feed.js';
 import { OPTICS } from '../src/data/optics.js';
+import { OTHERS } from '../src/data/others.js';
 import { findProject, projectFigures } from '../src/data/portfolio.js';
 import { PRINTS } from '../src/data/prints.js';
 import { ENDS, RESTS } from '../src/data/rests.js';
@@ -22,9 +24,14 @@ describe('the cards', () => {
       if (card.print) expect(PRINTS, card.id).toHaveProperty(card.print);
       if (card.optic) expect(OPTICS, card.id).toHaveProperty(card.optic);
       if (card.drawing) expect(drawing(card.drawing)?.scope, card.id).toBeTruthy();
-      if (card.clip !== undefined) expect(projectFigures(findProject(card.id))[card.clip]?.scope, card.id).toBeTruthy();
+      if (card.clip === undefined) continue;
+      const { src, poster, alt, scope, width, height } = card.clip.src ? card.clip : projectFigures(findProject(card.id))[card.clip];
+      expect(alt && scope && width && height, card.id).toBeTruthy();
+      for (const file of [src, poster]) expect(existsSync(`public${file}`), file).toBe(true);
     }
   });
+
+  it('have a place each, the ones in others.js too', () => expect(ids(FEED)).toEqual(expect.arrayContaining(ids(OTHERS))));
 
   it('lead somewhere that exists', () => {
     for (const { id, to } of FEED) {

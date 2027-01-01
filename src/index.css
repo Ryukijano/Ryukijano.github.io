@@ -1224,8 +1224,10 @@ html[data-theme='dark'] .plate__sheet::after {
     animation: none;
   }
 
+  /* None, not a short one: with any length at all, everything on a page that is still
+     loading is drawn once at its old size. */
   * {
-    transition-duration: 1ms !important;
+    transition: none !important;
   }
 }
 
@@ -2690,5 +2692,32 @@ html[data-theme='dark'] .check:not(.is-on) {
   .feed__steps,
   .site-nav__theme {
     visibility: hidden;
+  }
+}
+
+/* The same square, drawn at three rates. Three of them fit whatever height there is. */
+.rates p {
+  padding: min(1.1rem, 3cqh) 1.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  border-top: var(--hairline);
+}
+
+.rates i {
+  display: block;
+  width: min(3.5rem, 15cqh);
+  aspect-ratio: 1;
+  margin-bottom: min(0.6rem, 2cqh);
+  background: var(--color-ink);
+  animation: cross 1.5s linear infinite alternate;
+}
+
+.rates.is-still i {
+  animation-play-state: paused;
+}
+
+@keyframes cross {
+  to {
+    transform: translateX(calc(100cqw - 2.5rem - min(3.5rem, 15cqh)));
   }
 }

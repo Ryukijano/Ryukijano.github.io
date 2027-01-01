@@ -5,6 +5,7 @@ import Lamp from '../components/Lamp';
 import Optic from '../components/Optic';
 import Plate from '../components/Plate';
 import Portrait from '../components/Portrait';
+import Rates from '../components/Rates';
 import SiteNav from '../components/SiteNav';
 import { SurfaceCode } from '../components/SurfaceCode';
 import { Burgers, Tour } from '../components/Toys';
@@ -25,7 +26,7 @@ import { wheel } from '../lib/wheel';
 /** With nothing flipped yet, so that three in a row is all it takes. */
 const Board = () => <SurfaceCode start={[]} />;
 const Wave = () => <Plate whole />;
-const SHOWS = { portrait: Portrait, plate: Wave, surface: Board, burgers: Burgers, tour: Tour };
+const SHOWS = { portrait: Portrait, plate: Wave, surface: Board, burgers: Burgers, tour: Tour, rates: Rates };
 
 /** These wait for the reader, so on a phone there is nothing on them to pause. */
 const STILL = ['portrait', 'surface', 'tour'];
@@ -80,17 +81,12 @@ function Reel({ id, alt, near }) {
 
 function Clip({ figure: { src, poster, alt, width, height }, near }) {
   const playing = useMotion() && near;
+  const style = width < 300 ? { imageRendering: 'pixelated' } : undefined;
   return (
     <div className="reel__sheet">
-      <img
-        className="ink__still"
-        src={playing ? src : poster}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={near ? 'eager' : 'lazy'}
-        style={width < 300 ? { imageRendering: 'pixelated' } : undefined}
-      />
+      <img className="ink__still" src={poster} data-motion-src={src} alt={alt} width={width} height={height} loading={near ? 'eager' : 'lazy'} style={style} />
+      {/* Nothing of a loop is painted until all of it is here, so it is laid over its still. */}
+      {playing ? <img className="ink__reel" src={src} alt="" style={style} /> : null}
     </div>
   );
 }
@@ -103,7 +99,7 @@ function look(card, near, first) {
     return [<Drawing key="look" figure={figure} controls hold={HOLD} />, figure.scope];
   }
   if (card.clip !== undefined) {
-    const figure = projectFigures(findProject(card.id))[card.clip];
+    const figure = card.clip.src ? card.clip : projectFigures(findProject(card.id))[card.clip];
     return [<Clip key="look" figure={figure} near={near} />, figure.scope];
   }
   if (card.optic) {
@@ -112,7 +108,7 @@ function look(card, near, first) {
     return [near ? <Optic key="look" id={card.optic} /> : <img key="look" src={opticSrc(card.optic)} alt={alt} width={1600} height={900} loading="lazy" />, scope];
   }
   const Show = SHOWS[card.show];
-  return [near || first ? <Show key="look" /> : null];
+  return [near || first ? <Show key="look" near={near} /> : null];
 }
 
 /** How far that is, in whole metres. A pixel is smaller on a phone. */

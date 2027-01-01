@@ -484,7 +484,8 @@ that project. It is a link with `role="switch"`, so it works without a script.
 - **One card, one thing to look at.** A moving print over the whole card, or a drawing,
   a live optic or a recording on paper or black, with a title and at most three sentences.
   The words are in `src/data/feed.js`; everything else a card needs it borrows from the
-  project it stands for, the line of scope under a figure included.
+  project it stands for, the line of scope under a figure included. A card that stands for
+  no project here is in `src/data/others.js`, with a picture and scope of its own if it needs them.
 - **A picture without words every few cards.** It is a feed of someone's work, and work
   needs somewhere to rest. They have no title and lead nowhere, so nothing is claimed by one.
 - **It stays the site.** Nine to sixteen where there is room, square corners, no icons

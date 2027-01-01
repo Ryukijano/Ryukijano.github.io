@@ -71,6 +71,8 @@ line of work an entry in `src/data/directions.js`, and the home page's picks are
 
 A project also gets a card in the feed, `src/data/feed.js`: one thing to look at, a
 title that says what is interesting about it, and at most three short sentences.
+Anything that is no project here, such as a model on another site, gets its card in
+`src/data/others.js` and its place in `feed.js`.
 
 ## Writing a long-form case study
 

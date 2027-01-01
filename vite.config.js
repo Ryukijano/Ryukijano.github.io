@@ -11,7 +11,7 @@ export default defineConfig({
   build: {
     modulePreload: { polyfill: false },
     // The feed's words are fetched beside its script, and each keeps to the budget for one.
-    rollupOptions: { output: { manualChunks: (id) => (id.endsWith('/src/data/feed.js') ? 'feed' : undefined) } },
+    rollupOptions: { output: { manualChunks: (id) => id.match(/\/src\/data\/(feed|others)\.js$/)?.[1] } },
   },
   server: {
     host: '0.0.0.0',

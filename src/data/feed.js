@@ -5,7 +5,7 @@
  *   print    a moving print, over the whole card. With no title it is only that,
  *            and rests.js says what it is to a reader who can’t see it.
  *   drawing  a figure that draws itself, with its steps in words
- *   clip     something recorded for a project
+ *   clip     something recorded
  *   optic    a live picture the reader can change
  *   show     one of the components FeedPage knows by name
  *
@@ -13,13 +13,18 @@
  * clip and an optic bring their own line of scope. Someone's rare disease is
  * left out: it has no place between Doom and a sunset.
  *
- * Nothing is imported here, so that these words stay out of the first download.
+ * Projects, pictures without words and the end are written here. Every other card is
+ * in others.js, and only has its place here. Nothing else is imported, so that these
+ * words stay out of the first download.
  */
+import { OTHERS } from './others.js';
+
 const work = (slug, card) => ({ id: slug, to: `/work/${slug}`, ...card });
 const rest = (print) => ({ id: print, print });
+const other = (id) => OTHERS.find((card) => card.id === id);
 
 export const FEED = [
-  { id: 'start', print: 'tower', to: '/about', title: 'Gyanateet Dutta', line: 'I build machine learning systems, GPU code and quantum circuits, and then I find out whether they work. Scroll down to see them.' },
+  other('start'),
   work('deep-rl-and-hugging-face', {
     clip: 0,
     title: 'Doom',
@@ -41,18 +46,14 @@ export const FEED = [
     title: 'This model follows an operation',
     line: 'It watches the video and names the phase. Expert labels are scarce, so it learns from unlabelled video first. It’s my paper at IEEE ISBI 2026.',
   }),
+  other('butterflies'),
   work('h-cgqe-conditional-gqe', {
     print: 'isoline',
     title: 'A Transformer that writes quantum circuits',
     line: 'Give our model a molecule and it writes a circuit for finding its lowest energy. It gets hydrogen right. On anything larger it doesn’t reliably beat its starting point yet.',
   }),
-  {
-    id: 'beige-pc',
-    show: 'portrait',
-    to: '/notes/beige-pc',
-    title: 'Me, some time ago',
-    line: 'I grew up on games, and over the years I got more interested in what was inside them.',
-  },
+  other('beige-pc'),
+  other('frame-rates'),
   work('branchrt', {
     print: 'canopy',
     title: 'Some robots imagine before they move',
@@ -69,43 +70,27 @@ export const FEED = [
     title: 'A burnt mill, from ten photographs',
     line: 'Dalton Mills in Keighley was gutted by fire in 2022. We made a 3D model from the photographs and rebuilt the mill in VR.',
   }),
-  {
-    id: 'wave',
-    show: 'burgers',
-    to: '/playground',
-    title: 'Break a wave',
-    line: 'Tap it for a push. The tall parts move faster than the short ones, so it leans over until it becomes a cliff.',
-  },
+  other('wave'),
   work('aws-ai-ml-scholar', {
     print: 'torii',
     title: 'Teaching a car to race',
     line: 'The car is simulated, and it learns from the rewards I write for it. I finished in the top 15% of the 2022–23 AWS scholarship league.',
   }),
+  other('brainrot'),
   work('yquantum-2025-yale', {
     print: 'savanna',
     title: 'Factoring 15 took us 21 qubits',
     line: 'Alisa Petrusinskaia and I wrote a general version of Shor’s algorithm at YQuantum 2025. By our own record, it won first prize among the virtual participants in its challenge.',
   }),
-  {
-    id: 'decoder',
-    show: 'surface',
-    to: '/playground',
-    title: 'Fool the decoder',
-    line: 'Each circle is a qubit, and a tap flips it. The decoder sees only what lights up, and can always repair two flips. Try three side by side in one row.',
-  },
+  other('decoder'),
   rest('pine'),
   work('agentic-structure-from-motion', {
     print: 'crossing',
     title: 'My model loses to one of its own tools',
     line: 'I trained it to pick the right matching tool for each hard pair of photographs. On 50 pairs it manages 62%, and just running LoFTR every time gets 88%.',
   }),
-  {
-    id: 'motor-control',
-    print: 'river',
-    to: 'https://huggingface.co/blog/Ryukijano/from-motor-control-to-agentic-robotics',
-    title: 'Tell a robot to “pick up the mug”',
-    line: 'I wrote an article on what happens next in every layer of it, from torque to language models.',
-  },
+  other('motor-control'),
+  other('reach'),
   work('city-of-london-quantum-hackathon', {
     drawing: 'quantum-walk',
     title: 'Simulating a market with a quantum walk',
@@ -116,14 +101,9 @@ export const FEED = [
     title: 'Robot control from parts anyone can download',
     line: 'SigLIP handles the camera, Gemma 3 reads the instruction and a diffusion transformer produces the motion. So far it has only run in simulation.',
   }),
-  {
-    id: 'music',
-    print: 'harbour',
-    to: 'https://soundcloud.com/user-294342891/know-me-project-1',
-    title: 'I also make music',
-    line: 'There’s a track called Know Me on SoundCloud.',
-  },
-  { id: 'kanagawa', show: 'plate', title: 'The Great Wave, three ways', line: 'Hokusai’s Under the Wave off Kanagawa as a woodblock print, as pixels and as a wireframe.' },
+  other('music'),
+  other('kanagawa'),
+  other('lamps'),
   work('cuda-blackwell-labs', {
     optic: 'corridor',
     title: 'Where a GPU suddenly slows down',
@@ -140,26 +120,15 @@ export const FEED = [
     title: 'Finding a tool that left the picture',
     line: 'In keyhole surgery the instruments leave the frame and come back. My tracker has to know it’s the same one. There’s only code so far, and no score to show.',
   }),
-  {
-    id: 'essay',
-    print: 'meadow',
-    to: '/notes/beige-pc',
-    title: 'How I ended up doing all this',
-    line: 'The long version: video games, then graphics cards, machine learning and robots. I came to quantum computing by a different route.',
-  },
+  other('essay'),
+  other('invaders'),
   work('quantumforge', {
     drawing: 'crossover',
     title: 'My quantum simulator wins up to 18 qubits',
     line: 'From 19, Qiskit Aer is faster on my machine. I wrote mine from scratch in Rust.',
   }),
   rest('moon'),
-  {
-    id: 'research',
-    print: 'orbit',
-    to: '/research',
-    title: 'Can a robot act on its own predictions?',
-    line: 'That’s what I’m trying to find out, along with how far a model’s predictions of the physical world hold and what they cost to compute.',
-  },
+  other('research'),
   work('multiview-diffusion-3d', {
     drawing: 'four-views',
     title: 'Four cats agree',
@@ -191,13 +160,7 @@ export const FEED = [
     title: 'A GPU’s threads wait for the slowest',
     line: 'They run in groups of 32 and take every step together. I’ve been an NVIDIA GeForce Student Ambassador since 2023, and I run CUDA and AI workshops.',
   }),
-  {
-    id: 'world-action-models',
-    print: 'garden',
-    to: 'https://huggingface.co/blog/Ryukijano/worldmodel',
-    title: 'How robots went from copying to predicting',
-    line: 'An article on robot learning, from imitating actions to predicting their consequences.',
-  },
+  other('world-action-models'),
   rest('rail'),
   work('iquhack-2026-nvidia-labs', {
     drawing: 'labs',
@@ -209,13 +172,7 @@ export const FEED = [
     title: 'Quantum Buddies',
     line: 'Sid Iliyasu, Dat Chi Le and me. Hackathon projects tend to die on Sunday night, so we gave ours somewhere to live.',
   }),
-  {
-    id: 'tour',
-    show: 'tour',
-    to: '/playground',
-    title: 'Untangle a route',
-    line: 'Visit every city once and come home. Add a few of your own, then press Untangle to see how much shorter the route gets.',
-  },
+  other('tour'),
   work('hopfield-networks-and-tsp', {
     print: 'wires',
     title: 'A 1980s idea for a travelling salesman',
@@ -232,13 +189,7 @@ export const FEED = [
     title: 'A network that takes its time',
     line: 'Sakana AI’s Continuous Thought Machine takes several steps before it answers. My early prototype puts small quantum circuits in its memory.',
   }),
-  {
-    id: 'water',
-    optic: 'water',
-    to: '/playground',
-    title: 'Touch the water',
-    line: 'Drag across it, or press to drop a stone.',
-  },
+  other('water'),
   work('lgm-3d-model-generation', {
     drawing: 'splats',
     title: 'One photo in, a 3D model out',
