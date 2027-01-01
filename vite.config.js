@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { printStills } from './scripts/print-stills.mjs'
 
 /** The feed is fetched in parts, its words, what listens to the hand and the top of a card beside its page, so that each keeps to the budget for one. */
-const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'hand', 'lib/passing.js': 'hand', 'lib/music.js': 'hand', 'components/Bar.jsx': 'hand' };
+const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'wheel', 'lib/passing.js': 'hand', 'lib/music.js': 'hand', 'components/Bar.jsx': 'hand' };
 
 /** In development, / is the front page and /music the music's, as they are once built. */
 const frontFirst = () => ({

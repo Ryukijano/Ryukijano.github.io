@@ -1,4 +1,5 @@
 /** The page at /music: nothing is written on it, nothing sounds before a tap, and the scroll leads from picture to picture without an end. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { FILMS } from '../../src/music/films.js';
 
@@ -39,6 +40,16 @@ test('has nothing written on it', async ({ page }) => {
     return found;
   });
   expect(written).toEqual([]);
+});
+
+test('has no WCAG A/AA violations, at rest or while it plays', async ({ page }) => {
+  await open(page);
+  for (const pressed of ['false', 'true']) {
+    await expect(button(page)).toHaveAttribute('aria-pressed', pressed);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target.join(' '))])).toEqual([]);
+    if (pressed === 'false') await button(page).click();
+  }
 });
 
 test('is silent and still until a tap, and a second tap rests it where it is', async ({ page }) => {
@@ -82,7 +93,39 @@ test('leads from one picture to the next, and round again', async ({ page }) => 
   expect(await page.locator('#stage video').count()).toBeLessThanOrEqual(5);
 });
 
-test('is silent out of sight', async ({ page }) => {
+test('goes one picture on for a notch of the wheel, and as many as there are quick presses', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  await page.mouse.move(100, 300);
+  await page.mouse.wheel(0, 100);
+  await expect(seen(page, FILMS[1][0])).toHaveCount(1);
+  for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowDown');
+  await expect(seen(page, FILMS[4][0])).toHaveCount(1);
+  await expect.poll(() => page.locator('#feed').evaluate((el) => el.scrollTop / el.clientHeight)).toBeCloseTo(4, 1);
+});
+
+test('draws nothing at rest, also where a picture is no whole number of pixels high', async ({ page }) => {
+  await page.addInitScript(() => {
+    globalThis.frames = 0;
+    const ask = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = (draw) => ask((time) => (globalThis.frames++, draw(time)));
+  });
+  await open(page);
+  await page.addStyleTag({ content: '#feed { bottom: auto; height: 600.6px; }' });
+  await page.locator('#feed').evaluate((el) => el.children[10].scrollIntoView({ behavior: 'instant' }));
+  await expect(seen(page, FILMS[10][0])).toHaveCount(1);
+  const frames = () => page.evaluate(() => globalThis.frames);
+  await expect.poll(async () => -(await frames()) + (await page.waitForTimeout(300), await frames()), { timeout: 10_000 }).toBe(0);
+});
+
+test('takes a key held down for one press', async ({ page }) => {
+  await open(page);
+  for (let k = 0; k < 4; k++) await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('is silent out of sight, and at rest for whoever comes back to it', async ({ page }) => {
   await open(page);
   await button(page).click();
   await expect.poll(() => heard(page)).toBe('music');
@@ -95,6 +138,10 @@ test('is silent out of sight', async ({ page }) => {
   await expect.poll(() => heard(page)).toBe('suspended');
   await see(false);
   await expect.poll(() => heard(page)).toBe('music');
+  // The browser may keep the page as it is left.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await expect.poll(() => heard(page)).toBe('suspended');
+  await expect(button(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('keeps its pictures still for whoever wants stillness, and plays all the same', async ({ page }) => {
@@ -102,14 +149,44 @@ test('keeps its pictures still for whoever wants stillness, and plays all the sa
   await open(page);
   await button(page).click();
   await expect.poll(() => heard(page)).toBe('music');
-  expect(await seen(page).evaluate((el) => el.paused)).toBe(true);
+  const paused = () => seen(page).evaluate((el) => el.paused);
+  expect(await paused()).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(paused).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(paused).toBe(true);
+});
+
+test('shows its pictures also where nothing can sound', async ({ page }) => {
+  await page.addInitScript(() => delete globalThis.AudioContext);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.goto('/music');
+  await page.keyboard.press('ArrowDown');
+  await expect(seen(page, FILMS[1][0])).toHaveCount(1);
+  expect(errors).toEqual([]);
 });
 
 test('is reached from the site, and leads back to where the reader was', async ({ page }) => {
   await page.goto('/playground');
-  await page.getByRole('link', { name: 'From one sunset to the next' }).click();
+  const link = page.getByRole('link', { name: 'From one sunset to the next' });
+  await link.scrollIntoViewIfNeeded();
+  const place = () => page.evaluate(() => Math.round(window.scrollY));
+  const before = await place();
+  expect(before).toBeGreaterThan(100);
+  await link.click();
   await expect(page).toHaveURL('/music');
   await expect(seen(page)).toHaveCount(1);
   await page.getByRole('link', { name: 'Back to the site' }).click();
   await expect(page).toHaveURL('/playground');
+  await expect.poll(place).toBe(before);
+});
+
+test('leads to the front page from a tab of its own', async ({ page, context }) => {
+  await page.goto('/playground');
+  const opened = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'From one sunset to the next' }).click({ modifiers: ['ControlOrMeta'] });
+  const tab = await opened;
+  await tab.getByRole('link', { name: 'Back to the site' }).click();
+  await expect(tab).toHaveURL('/');
 });

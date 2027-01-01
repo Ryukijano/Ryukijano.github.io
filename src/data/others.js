@@ -91,7 +91,7 @@ export const OTHERS = [
     print: 'dusk',
     to: '/music',
     title: 'From one sunset to the next',
-    line: 'One long track, with pictures and not a word. Tap to start, then scroll.',
+    line: 'One long track, with pictures and not a word.',
   },
   {
     id: 'motor-control',

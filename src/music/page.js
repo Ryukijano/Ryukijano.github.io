@@ -3,6 +3,7 @@
  * puts it to rest. The track goes its own way. Scrolling melts one picture into the next
  * and opens the music up, and the light on the walls shows how far.
  */
+import { wheel } from '../lib/wheel.js';
 import { FILMS } from './films.js';
 import { play } from './player.js';
 import piece from './track.js';
@@ -88,10 +89,11 @@ function pictures() {
     }
   for (const k of [at, at + 1, at - 1, at + 2]) if (k >= 0 && !shown.has(k)) hang(k);
   for (const [k, { film }] of shown) {
-    if (on && !calm.matches && !frugal && k === at) film.play().catch(() => {});
+    if (on && !document.hidden && !calm.matches && !frugal && k === at) film.play().catch(() => {});
     else film.pause();
   }
 }
+calm.onchange = pictures;
 addEventListener('resize', () => {
   walls();
   settling = 90;
@@ -118,7 +120,7 @@ function draw(time) {
   awake += ((on ? 1 : 0) - awake) * near(3.7);
   open += ((on ? energy : 0) - open) * near(5);
   let low = 0;
-  if (on) {
+  if (on && music) {
     ear.node.getByteFrequencyData(ear.bins);
     bars.forEach((bar, k) => {
       let most = 0;
@@ -149,7 +151,8 @@ function draw(time) {
   }
   glow.style.opacity = between(0.3 + awake * (0.2 + 0.5 * open + 0.14 * beat), 0, 1);
 
-  drawing = on || awake > 0.01 || Math.abs(place - Math.round(place)) > 0.001 || settling-- > 0;
+  // Every move of the scroller asks for a frame itself.
+  drawing = on || awake > 0.01 || settling-- > 0;
   if (drawing) requestAnimationFrame(draw);
 }
 /** So many frames more, for the light to come round to a new picture. */
@@ -160,7 +163,8 @@ function wake(wanted = !on) {
   on = wanted;
   // An iPhone with its ringer off would play nothing, and it was asked to.
   if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto';
-  if (!music && on) {
+  // An iPhone in Lockdown Mode has no Web Audio. The pictures move all the same.
+  if (!music && on && globalThis.AudioContext) {
     const ctx = new AudioContext({ latencyHint: 'playback' });
     ctx.resume();
     // The same track as in the feed: one for everybody today, and another tomorrow.
@@ -175,15 +179,25 @@ function wake(wanted = !on) {
   move();
 }
 feed.addEventListener('click', () => wake());
+// A click doesn't bring the keys here, or the next one pressed would draw a frame round the window.
+feed.addEventListener('mousedown', (event) => event.button || event.preventDefault());
 button.addEventListener('click', () => wake());
 out.addEventListener('click', (event) => {
-  // Whoever came from a page of the site goes back to where they were on it.
-  if (event.ctrlKey || event.metaKey || event.shiftKey || !document.referrer.startsWith(`${location.origin}/`)) return;
+  // Whoever came from a page of the site goes back to where they were on it. In a tab of its own there is nothing to go back to.
+  const back = globalThis.navigation ? navigation.canGoBack : history.length > 1 && document.referrer.startsWith(`${location.origin}/`);
+  if (event.ctrlKey || event.metaKey || event.shiftKey || !back) return;
   event.preventDefault();
   history.back();
 });
 // Nobody wants music from a tab they can't find.
-document.addEventListener('visibilitychange', () => on && music.hush(document.hidden));
+document.addEventListener('visibilitychange', () => {
+  if (!on) return;
+  music?.hush(document.hidden);
+  // The browser stops the film of a page it freezes, and wouldn't start it again.
+  pictures();
+});
+// It may also keep the page for the way back, and then that is found at rest.
+addEventListener('pagehide', () => on && wake(false));
 
 /* ---- The scroll. */
 feed.addEventListener(
@@ -192,7 +206,7 @@ feed.addEventListener(
     move();
     const now = Math.max(0, Math.round(feed.scrollTop / feed.clientHeight));
     if (now === at) return;
-    if (on) music.turn(Math.sign(now - at));
+    if (on) music?.turn(Math.sign(now - at));
     at = now;
     settling = 90;
     longer();
@@ -200,16 +214,26 @@ feed.addEventListener(
   },
   { passive: true },
 );
+/** Quick steps add up, though the scroll is still on its way to the first of them. A key held down goes one at a time. */
+let [aim, asked] = [0, 0];
+function go(way, { timeStamp, repeat }) {
+  const late = repeat || timeStamp - asked > 900 || Math.abs(aim - at) > 6;
+  aim = between((late ? at : aim) + way, 0, at + 7);
+  asked = timeStamp;
+  feed.scrollTo({ top: aim * feed.clientHeight, behavior: calm.matches ? 'auto' : 'smooth' });
+}
+const turn = wheel((way) => go(way, { timeStamp: performance.now() }));
+addEventListener('wheel', turn, { passive: false });
 addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const step = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, j: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, k: -1 }[event.key];
   if (step) {
     event.preventDefault();
     if (!music) wake(true);
-    feed.scrollTo({ top: (at + step) * feed.clientHeight, behavior: calm.matches ? 'auto' : 'smooth' });
+    go(step, event);
   } else if ((event.key === ' ' || event.key === 'Enter') && event.target !== button && event.target !== out) {
     event.preventDefault();
-    wake();
+    if (!event.repeat) wake();
   }
 });
 

@@ -24,7 +24,7 @@ const BUDGETS = {
   css: 10_500, // gzip. 10.1 kB today, 0.6 kB of it other people's work in the feed.
   front: 32_000, // gzip, the front page's own script. Nothing else of the site's is on it.
   frontCss: 3_000, // gzip, and its own sheet.
-  music: 9_000, // gzip, the page at /music: its own script, and the track with what plays it.
+  music: 9_500, // gzip, the page at /music: its own script, and the track with what plays it.
   musicCss: 1_500, // gzip
   still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB

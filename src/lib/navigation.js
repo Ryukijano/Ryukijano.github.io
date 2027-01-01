@@ -49,6 +49,8 @@ export function navigate(to) {
   const next = normalizePath(pathname) + (search ? `?${search}` : '');
   if (normalizePath(window.location.pathname) + window.location.search === next) return;
   if (OWN_PAGES.includes(next)) {
+    // The app is gone then, and on the way back the browser has to find the place by itself.
+    window.history.scrollRestoration = 'auto';
     window.location.assign(next);
     return;
   }

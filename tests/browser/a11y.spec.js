@@ -27,7 +27,6 @@ const PAGES = [
   ['writing', '/writing'],
   ['about', '/about'],
   ['feed', '/doomscroll'],
-  ['music', '/music'],
   ['old profile address', '/persona/ryoushi'],
   ['not found', '/nope'],
 ];
