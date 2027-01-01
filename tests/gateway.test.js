@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { call, clear, first, heed, knows, list, offer, page, recut, renew, ticks } from '../scripts/gateway/desk.mjs';
-import { cut, demo, entry, films, look, measure, parts, preprints } from '../scripts/gateway/find.mjs';
+import { around, cut, demo, entry, films, look, measure, parts, preprints } from '../scripts/gateway/find.mjs';
 import { CHANNELS, NAMES, barred, subject } from '../scripts/gateway/sources.mjs';
 import { FACTS, credit, length, named, people, plain } from '../scripts/gateway/words.mjs';
 import { sound } from '../src/lib/list.js';
@@ -145,6 +145,12 @@ describe('a clip', () => {
   });
   it('goes round where there is the most left of it, when it ends within a second', () =>
     expect(cut({ ...made([10, 5e3], [4, 9e5], [23, 5e3], [3, 1e6], [1, 2e5]), seconds: 40.2 })).toMatchObject({ start: 10, span: 4 }));
+  it.each([
+    ['14576_BHPlunge_360_FINAL_1080.mp4', 2160, 1080, true],
+    ['14576_BHPlunge_Explainer_1080.mp4', 1920, 1080, false],
+    ['BH_Accretion_Disk_Sim_360_1080.mp4', 1080, 1080, false],
+    ['14576_BH_Plunge_Rectilinear_2160x1080_30.mp4', 2160, 1080, false],
+  ])('%s is for looking round in: %s by %s, %s', (name, w, h, yes) => expect(around(`https://assets.science.nasa.gov/360/${name}`, { w, h })).toBe(yes));
   it('that is short goes round whole', () => expect(cut(made([2, 5e3], [6, 3e5], [2, 5e3]))).toMatchObject({ start: 0, span: 10 }));
   it('takes the one thing that happens in a film where little does', () => expect(cut(made([30, 5e3], [5, 15e5], [25, 5e3]))).toMatchObject({ start: 30, span: 5 }));
   it('counts the sound under a quiet end as left to fetch', () => {
