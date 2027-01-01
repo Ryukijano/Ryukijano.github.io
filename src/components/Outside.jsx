@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { met } from '../lib/met';
+import { hush } from '../lib/music';
 import { setMotion, useChoice, useMotion } from '../lib/motion';
 import { PUSH, follow } from '../lib/wheel';
+import Bar from './Bar';
 
 /** A card stands this long, in milliseconds, before anything on it starts. */
 const REST = 400;
@@ -42,6 +44,8 @@ function Player({ film, start, wide, title, by, tell, calm }) {
     const player = frame.current;
     const call = setInterval(() => player.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', PLAYER), 400);
     const silent = setTimeout(() => told.current('silent'), PATIENCE);
+    /** What the player has said about itself. It only ever says what is new. */
+    const state = {};
     const onMessage = ({ origin, source, data }) => {
       if (origin !== PLAYER || source !== player.contentWindow) return;
       clearInterval(call);
@@ -49,6 +53,9 @@ function Player({ film, start, wide, title, by, tell, calm }) {
       try {
         const { event, info } = JSON.parse(data);
         told.current(event === 'onError' ? (info === 101 || info === 150 ? 'shut' : 'gone') : null);
+        // While it is heard, the feed's music isn't. 1 is playing and 3 is waiting for more of it.
+        Object.assign(state, info);
+        hush('film', state.muted === false && state.volume > 0 && [1, 3].includes(state.playerState));
       } catch {
         // Not for us.
       }
@@ -58,6 +65,7 @@ function Player({ film, start, wide, title, by, tell, calm }) {
       clearInterval(call);
       clearTimeout(silent);
       window.removeEventListener('message', onMessage);
+      hush('film', false);
     };
   }, []);
 
@@ -326,14 +334,13 @@ export default function Outside({ find, at, here, near }) {
       aria-setsize={-1}
       tabIndex={-1}
     >
-      <p className="reel__bar">
-        <span>Someone else’s work</span>
+      <Bar says="Someone else’s work">
         {film ? null : (
           <button type="button" onClick={press}>
             {runs ? 'Pause' : 'Play'}
           </button>
         )}
-      </p>
+      </Bar>
       {film ? (
         <Film find={find} here={here} near={near} />
       ) : (

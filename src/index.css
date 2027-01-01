@@ -2471,22 +2471,32 @@ html[data-theme='dark'] .check:not(.is-on) {
   position: relative;
   z-index: 2;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   height: 2.75rem;
-  padding: 0 1.25rem;
+  padding: 0 0.5rem 0 1.25rem;
   font-family: var(--font-sans);
   font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
 }
 
+.reel__bar span {
+  margin-right: auto;
+}
+
 .reel__bar button {
   height: 100%;
-  margin-right: -0.75rem;
   padding: 0 0.75rem;
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+.reel__music svg {
+  display: inline;
+  width: 1.1rem;
+  margin-left: 0.4rem;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 .reel__words {
@@ -2740,8 +2750,8 @@ html[data-theme='dark'] .check:not(.is-on) {
     width: 100vw;
   }
 
-  .reel--still .reel__bar button {
-    visibility: hidden;
+  .reel--still .reel__bar span + button {
+    display: none;
   }
 }
 

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchScene } from '../kinetic';
+import Bar from '../components/Bar';
 import Drawing from '../components/Drawing';
 import Driver from '../components/Driver';
 import Factor from '../components/Factor';
@@ -22,6 +23,7 @@ import Link from '../lib/Link';
 import { cropShare } from '../lib/ink';
 import { lap } from '../lib/lap';
 import { audition, setMotion, useMotion } from '../lib/motion';
+import { setMusic, turned } from '../lib/music';
 import { normalizePath } from '../lib/navigation';
 import { passing } from '../lib/passing';
 import { reel, roll } from '../lib/reel';
@@ -162,12 +164,11 @@ const Card = memo(function Card({ card, at, of, all, round, near, far, open }) {
       aria-setsize={-1}
       tabIndex={-1}
     >
-      <p className="reel__bar">
-        <span>{`${of} / ${all}`}</span>
+      <Bar says={`${of} / ${all}`}>
         <button type="button" onClick={() => setMotion(!moving)}>
           {moving ? 'Pause' : 'Play'}
         </button>
-      </p>
+      </Bar>
       {over ? picture : <div className="reel__show">{picture}</div>}
       {end || title ? (
         <div className="reel__words">
@@ -252,6 +253,7 @@ export default function FeedPage() {
 
   // A slider on a card that has gone by would go on taking the keys.
   useEffect(() => {
+    turned(now);
     const [held, box] = [document.activeElement, scroller.current];
     if ((aim.current ?? now) !== now || held === box || !box.contains(held) || box.children[now].contains(held)) return;
     box.children[now].focus({ preventScroll: true });
@@ -333,6 +335,7 @@ export default function FeedPage() {
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       leave();
+      setMusic(false);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
     };
