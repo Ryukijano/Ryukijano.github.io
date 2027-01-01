@@ -59,13 +59,15 @@ export default function AboutPage() {
           </dl>
         </section>
 
-        <section className="band" aria-labelledby="privacy">
-          <h2 id="privacy">Privacy</h2>
-          <p>
-            This site has no analytics and sets no cookies. Your browser remembers whether you picked the light or the dark version, and nothing else. The{' '}
-            <Link href="/doomscroll">Doomscroll</Link> also fetches stills from YouTube and clips from Hugging Face and NASA. They see your IP address when it does, as GitHub does for every page here. YouTube’s player loads only if
-            you press Play. It may store data on your device, and then <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s privacy policy</a> apply.
-          </p>
+        <section className="band facts" aria-labelledby="privacy">
+          <div>
+            <h2 id="privacy">Privacy</h2>
+            <p>
+              This site has no analytics and sets no cookies. Your browser remembers whether you picked the light or the dark version, and nothing else. The{' '}
+              <Link href="/doomscroll">Doomscroll</Link> also fetches stills from YouTube and clips from Hugging Face and NASA. They see your IP address when it does, as GitHub does for every page here. YouTube’s player loads only if
+              you press Play. It may store data on your device, and then <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s privacy policy</a> apply.
+            </p>
+          </div>
         </section>
       </main>
       <SiteFooter />
