@@ -26,6 +26,8 @@ async function open(page, { motion = false } = {}) {
   await sheet(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
   return wrong;
 }
+/** Motion takes long without a graphics card, and longer the larger the picture. */
+const small = async (page) => { if (page.viewportSize().width > 1000) await page.setViewportSize({ width: 960, height: 600 }); };
 /** Until it has drawn nothing for a while. */
 const rest = (page) => expect.poll(async () => {
   const before = await page.evaluate(() => globalThis.drawn);
@@ -55,11 +57,13 @@ test('is a still until it is asked, and then answers at once and holds', async (
 });
 
 test('goes where the pointer is, stands still after it, and is left without a word', async ({ page }) => {
+  test.slow();
+  await small(page);
   const wrong = await open(page, { motion: true });
   await expect(live(page)).toBeVisible(SLOW);
   const { x, y, width, height } = await sheet(page).boundingBox();
   await page.mouse.move(x + 0.47 * width, y + 0.56 * height);
-  await expect(says(page)).toHaveText(/^Computer, [\d,]+ runs of the network$/, SLOW);
+  await expect(says(page)).toHaveText(/^Computer, [\d,]+ network runs$/, SLOW);
   await rest(page);
   // Scrolling past a picture that has nothing to do gives it nothing to do.
   const before = await page.evaluate(() => globalThis.drawn);
@@ -75,6 +79,8 @@ test('goes where the pointer is, stands still after it, and is left without a wo
 });
 
 test('ends its move and agrees with its words when the pictures are paused', async ({ page }) => {
+  test.slow();
+  await small(page);
   const wrong = await open(page, { motion: true });
   await expect(live(page)).toBeVisible(SLOW);
   await ask(page, 'Hand').click();
@@ -86,6 +92,8 @@ test('ends its move and agrees with its words when the pictures are paused', asy
 });
 
 test('ends a move that was scrolled away from, and answers a button while it is out of sight', async ({ page }) => {
+  test.slow();
+  await small(page);
   const wrong = await open(page, { motion: true });
   await expect(live(page)).toBeVisible(SLOW);
   await ask(page, 'Computer').click();
@@ -104,7 +112,7 @@ test('ends a move that was scrolled away from, and answers a button while it is 
 
 test('takes as much room whatever is in the lens', async ({ page }, { project }) => {
   await open(page);
-  for (const width of project.name === 'mobile' ? [320, 390, 820] : [900, 1024, 1440]) {
+  for (const width of project.name === 'mobile' ? [320, 360, 390, 820] : [900, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const heights = new Set();
     for (const word of Object.values(XRAY.asks)) {
@@ -113,6 +121,18 @@ test('takes as much room whatever is in the lens', async ({ page }, { project })
       await expect(live(page)).toBeVisible(SLOW);
       heights.add(await page.locator('.xray').evaluate((el) => Math.round(el.getBoundingClientRect().height)));
     }
+    // Nor do the longest words of each kind take more than is kept for them.
+    for (const [place, words] of Object.entries({
+      '.xray__says': [XRAY.says.computer(123456), XRAY.says.cameras(-24), XRAY.says.shoulder(142), XRAY.says.battery(), XRAY.nothing],
+      '.xray__told + dd': ['hold', 'reach', 'rest', 'show'].map((mode) => XRAY.whence(1, mode)),
+      '.xray__reads > :last-child dd + dd': [XRAY.lines('shoulder'), XRAY.lines('shoulder', true)],
+    })) for (const text of words) heights.add(await page.locator(place).first().evaluate((el, now) => {
+      const was = el.textContent;
+      el.textContent = now;
+      const tall = Math.round(el.closest('.xray').getBoundingClientRect().height);
+      el.textContent = was;
+      return tall;
+    }, text));
     expect([...heights], `at ${width}`).toHaveLength(1);
   }
 });

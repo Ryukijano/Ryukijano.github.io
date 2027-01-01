@@ -17,7 +17,7 @@ export const XRAY = {
   says: {
     cameras: (v) => `Cameras, turned ${whole(v)}° to ${v < 0 ? 'its right' : 'its left'}`,
     network: (v) => `The network, ${v} numbers`,
-    computer: (v) => `Computer, ${Math.round(v).toLocaleString('en-GB')} runs of the network`,
+    computer: (v) => `Computer, ${Math.round(v).toLocaleString('en-GB')} network runs`,
     battery: () => 'Battery, 12 cells in one string',
     shoulder: (v) => `Shoulder, raised ${whole(v)}°`,
     elbow: (v) => `Elbow, bent ${whole(v)}°`,
@@ -27,7 +27,7 @@ export const XRAY = {
   nothing: 'Nothing to read here',
   heads: ['It is told where to reach', 'Its three layers respond', 'It answers with seven joint angles'],
   told: ([x, y, z]) => [[whole(x), x < 0 ? 'cm inwards' : 'cm outwards'], [whole(y), y < 0 ? 'cm down' : 'cm up'], [whole(z), 'cm forward']],
-  whence: (arm, mode) => `from its ${SIDE[arm]} shoulder to ${mode === 'hold' ? 'the rim of the lens' : mode === 'reach' ? 'as near the lens as it reaches' : mode === 'rest' ? 'where the hand hangs' : 'where the hand is held'}`,
+  whence: (arm, mode) => `from its ${SIDE[arm]} shoulder to ${mode === 'hold' ? 'the rim of the lens' : mode === 'reach' ? 'short of the lens' : mode === 'rest' ? 'where the hand hangs' : 'where the hand is held'}`,
   lines: (part, leapt) => `${leapt ? 'its last few answers, one after another' : 'over the last four seconds it moved'}${LINES[part] ?? ''}`,
   start: {
     part: 'network', value: 295, arm: 1, mode: 'hold', told: [-27, 15, 22], heard: [0.71, 0.59, 0.4], angles: [52, 15, -50, 132, -10, -16, -14],

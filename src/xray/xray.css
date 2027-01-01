@@ -135,6 +135,11 @@
     margin-inline: -1.5rem;
   }
 
+  /* Three lines on the narrowest. */
+  .xray__told + dd {
+    min-height: max(2.7em, min(4.05em, (24rem - 100vw) * 99));
+  }
+
   .xray__act,
   .xray .filters {
     flex: 1 0 100%;
