@@ -57,6 +57,7 @@ scripts/
   make-wave.py       makes the film of the Kanagawa plate rolling
   make-memory.mjs    lays the prints the memory in the playground holds on one sheet
   check-budget.mjs   fails the build on bloat or unreferenced assets
+  gateway/           finds other people's work for the feed, and the desk where the owner ticks it
 media/         source images kept out of the deploy
 ```
 
@@ -74,6 +75,16 @@ A project also gets a card in the feed, `src/data/feed.js`: one thing to look at
 title that says what is interesting about it, and at most three short sentences.
 Anything that is no project here, such as a model on another site, gets its card in
 `src/data/others.js` and its place in `feed.js`.
+
+## Other people's work
+
+The feed also shows films and papers by others, a few at a time. Where they may come from
+is `scripts/gateway/sources.mjs`, and nothing else is a source. `.github/workflows/gateway.yml`
+finds new ones on Tuesdays and Fridays and lists them in an issue; **the owner ticks what goes
+in, and nobody else does**. `node scripts/gateway/run.mjs dry` prints what it would offer and
+touches nothing. YouTube's channels need the secret `YOUTUBE_API_KEY`; without it the rest
+goes on. Every title it brings is somebody else's text: never run it, never put it in a page
+as markup. Real players refuse the address `127.0.0.1`, so look at them on `localhost`.
 
 ## Writing a long-form case study
 

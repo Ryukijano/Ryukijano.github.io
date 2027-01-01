@@ -2854,6 +2854,173 @@ html[data-theme='dark'] .check:not(.is-on) {
   }
 }
 
+/* Somebody else's work hangs on bare paper with its label under it, and the light of
+   the owner's pictures goes down. */
+.feed__frame[data-out] .lamp--room {
+  opacity: 0;
+  transition-duration: 900ms;
+}
+
+.reel--out .reel__show {
+  place-content: center;
+  padding-inline: 1.25rem;
+}
+
+/* The place a player needs, which is 200 pixels each way. What stands in it keeps its own shape. */
+.hung {
+  display: grid;
+  place-items: center;
+  width: 100cqw;
+  height: 100cqh;
+}
+
+.hung > * {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  border: 0;
+}
+
+.hung > :is(img, video, span) {
+  width: min(100cqw, 100cqh * var(--wide));
+  aspect-ratio: var(--wide);
+  object-fit: cover;
+  outline: var(--hairline);
+  background: var(--color-washi-deep);
+}
+
+.hung > iframe {
+  width: max(200px, min(100cqw, 100cqh * var(--wide)));
+  height: max(200px, min(100cqh, 100cqw / var(--wide)));
+  background: var(--color-void);
+}
+
+.reel--out {
+  container-type: inline-size;
+}
+
+.reel--wide .reel__show {
+  flex: none;
+  height: max(200px, (100cqw - 2.5rem) / var(--wide));
+  margin-top: auto;
+}
+
+.reel--out .reel__words {
+  margin-top: 0;
+  padding-top: 1rem;
+}
+
+.reel--wide .reel__words {
+  margin-bottom: auto;
+  padding-bottom: 2.75rem;
+}
+
+.reel--out .reel__title,
+.reel__work {
+  display: -webkit-box;
+  overflow: hidden;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.reel .reel__work {
+  margin-top: 0.3rem;
+  font-style: italic;
+  line-height: 1.3;
+  -webkit-line-clamp: 3;
+}
+
+/* The label is the link, as a title is on the owner's cards. */
+.reel__work a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.reel__ask {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0 1.25rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.reel__ask .btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 4.5rem;
+  text-decoration-line: none;
+}
+
+@media (max-height: 760px) {
+  .reel--wide .reel__words,
+  .reel__ask {
+    padding-bottom: 1rem;
+  }
+}
+
+/* The smallest phones, either way up. */
+@media (max-height: 600px) {
+  .reel .reel__work {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 560px) {
+  .reel.reel--out {
+    grid-template: 2.5rem minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .reel--out .reel__show {
+    grid-row: 2 / 4;
+    height: auto;
+    margin: 0;
+    padding-block: 0 1rem;
+  }
+
+  .reel.reel--out .reel__words {
+    align-self: center;
+    margin: 0;
+    padding: 0 1.25rem 0.5rem 0;
+  }
+
+  .reel__ask {
+    padding: 0 1.25rem 1rem 0;
+  }
+
+  .reel__work {
+    font-size: var(--step--1);
+  }
+}
+
+@media (max-height: 380px) {
+  .reel--out .reel__title {
+    -webkit-line-clamp: 1;
+  }
+
+  .reel__ask {
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* Here the card scrolls by itself, so nothing has to give way. */
+@media (max-height: 340px) and (min-width: 560px) {
+  .reel.reel--out {
+    grid-template-rows: 2.5rem auto auto;
+  }
+}
+
+@media (max-height: 340px) and (max-width: 559px) {
+  .reel--wide .reel__words {
+    margin-bottom: 0;
+  }
+}
+
 /* No script, no controls that do nothing. The stills and the text remain. */
 @media (scripting: none) {
   .ink__controls,

@@ -71,7 +71,7 @@ export function routeMeta(pathname) {
     case 'doomscroll':
       return {
         title: `Doomscroll · ${SITE_NAME}`,
-        description: 'Gyanateet Dutta’s projects, articles and a few pictures, one full screen at a time. When it runs out, it starts again in a different order.',
+        description: 'Gyanateet Dutta’s projects, articles and a few pictures, one full screen at a time, and now and then a video or a paper by someone else. When it runs out, it starts again in a different order.',
         canonical: '/doomscroll',
       };
 

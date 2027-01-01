@@ -120,14 +120,14 @@ const metres = (pixels) => Math.max(1, Math.round((pixels / (matchMedia('(pointe
 
 const ending = (round) => ENDS[Math.min(round, ENDS.length - 1)];
 
-function End({ round, far }) {
-  const { title, line, reach } = ending(round);
+function End({ round, far, open }) {
+  const { title, line, reach, mixed } = ending(round);
   return (
     <>
       <h2 className="reel__title">{title}</h2>
       <p>
         {far ? `From the top, that’s about ${far} metres. ` : ''}
-        {line}
+        {(open && mixed) || line}
         {reach ? (
           <>
             {' '}
@@ -139,7 +139,7 @@ function End({ round, far }) {
   );
 }
 
-const Card = memo(function Card({ card, at, of, all, round, near, far }) {
+const Card = memo(function Card({ card, at, of, all, round, near, far, open }) {
   const moving = useMotion();
   const { id, print, clip, title, line, to, end, show, drawing: scene } = card;
   const [picture, scope] = look(card, near, !round);
@@ -172,7 +172,7 @@ const Card = memo(function Card({ card, at, of, all, round, near, far }) {
       {end || title ? (
         <div className="reel__words">
           {end ? (
-            <End round={round} far={far} />
+            <End round={round} far={far} open={open} />
           ) : (
             <>
               <h2 className="reel__title">
@@ -209,9 +209,15 @@ export default function FeedPage() {
   const [rounds, setRounds] = useState(1);
   const [now, setNow] = useState(0);
   const [tall, setTall] = useState(0);
+  /** Other people's work, from where the reader was when the list of it came. */
+  const [doors, setDoors] = useState(null);
 
-  const cards = useMemo(() => Array.from({ length: rounds }, (_, round) => lap(round).map((card, k, all) => ({ card, round, of: k + 1, all: all.length }))).flat(), [rounds]);
+  const cards = useMemo(() => {
+    const laps = Array.from({ length: rounds }, (_, round) => lap(round).map((card, k, all) => ({ card, round, of: k + 1, all: all.length })));
+    return doors ? doors.weave(laps, doors) : laps.flat();
+  }, [rounds, doors]);
   const last = cards.length - 1;
+  const { Outside } = doors ?? {};
 
   // Opens on the card the address names, which is also where Back returns to, unless
   // the reader has gone on without waiting for this script.
@@ -226,7 +232,8 @@ export default function FeedPage() {
     return () => sizes.disconnect();
   }, []);
 
-  const here = cards[now].card;
+  // Somebody else's goes by the address of the owner's card before it.
+  const { card: here, find: out } = cards[now];
   const settled = useRef(false);
   useEffect(() => {
     // The address is still the one the reader came by.
@@ -250,7 +257,27 @@ export default function FeedPage() {
     box.children[now].focus({ preventScroll: true });
   }, [now]);
 
+  // Laid in below the reader, and only while the page stands still.
+  const wait = useRef(null);
   const rest = useRef(0);
+  const settle = () => {
+    aim.current = null;
+    const box = scroller.current;
+    if (!wait.current || !box) return;
+    setDoors({ ...wait.current, from: Math.round(box.scrollTop / box.clientHeight) || 0 });
+    wait.current = null;
+  };
+  useEffect(() => {
+    import('../lib/doors')
+      .then(async ({ finds, weave, Outside }) => {
+        const list = await finds();
+        if (!list.length) return;
+        wait.current = { list, weave, Outside, day: Math.floor(Date.now() / 864e5) };
+        if (!rest.current) settle();
+      })
+      // Without it the feed is the owner's alone.
+      .catch(() => {});
+  }, []);
   const onScroll = () => {
     const { scrollTop, clientHeight } = scroller.current;
     if (!clientHeight) return;
@@ -258,7 +285,8 @@ export default function FeedPage() {
     setNow((place.current = at));
     clearTimeout(rest.current);
     rest.current = setTimeout(() => {
-      aim.current = null;
+      rest.current = 0;
+      settle();
       // Only at rest: more cards laid down on the way would send the page back to where it set off.
       if (at > last - AHEAD) setRounds((n) => n + 1);
     }, 250);
@@ -315,7 +343,7 @@ export default function FeedPage() {
       <SiteNav />
       <main id="main" tabIndex={-1} className="route feed__stage">
         <h1 className="feed__name">Doomscroll</h1>
-        <div className="feed__frame">
+        <div className="feed__frame" data-out={out ? '' : undefined}>
           <Lamp kind="room" print={here.print} />
         </div>
         {/* Before the cards, which have no end to come after. */}
@@ -337,18 +365,13 @@ export default function FeedPage() {
           </button>
         </div>
         <div ref={scroller} className="feed__scroll" role="feed" aria-label="Doomscroll" onScroll={onScroll} onTouchStart={() => (aim.current = null)}>
-          {cards.map(({ card, round, of, all }, k) => (
-            <Card
-              key={`${round}-${card.id}`}
-              card={card}
-              at={k + 1}
-              of={of}
-              all={all}
-              round={round}
-              near={Math.abs(k - now) < 2}
-              far={card.end && tall ? metres((k + 1) * tall) : 0}
-            />
-          ))}
+          {cards.map(({ card, round, of, all, find }, k) => {
+            const near = Math.abs(k - now) < 2;
+            if (find) return <Outside key={find.id} find={find} at={k + 1} here={k === now} near={near} step={latest} />;
+            return (
+              <Card key={`${round}-${card.id}`} card={card} at={k + 1} of={of} all={all} round={round} near={near} far={card.end && tall ? metres((k + 1) * tall) : 0} open={Boolean(doors)} />
+            );
+          })}
         </div>
       </main>
     </div>

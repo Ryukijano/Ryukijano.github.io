@@ -21,6 +21,8 @@ export default defineConfig({
     reducedMotion: 'reduce',
     colorScheme: 'light',
     locale: 'en-GB',
+    // No test depends on, or bothers, anybody else's server.
+    launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] },
   },
 
   webServer: {

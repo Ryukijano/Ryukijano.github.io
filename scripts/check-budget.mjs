@@ -10,6 +10,7 @@
  */
 import { gzipSync } from 'node:zlib';
 import { SHEET } from '../src/data/memory.js';
+import { BUILT } from '../src/lib/list.js';
 import { SHOWN } from '../src/optics/water.js';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -20,7 +21,7 @@ const DIST = join(ROOT, 'dist');
 const BUDGETS = {
   js: 100_000, // gzip, what every page loads. 99.8 kB today; React is ~60 kB of it.
   chunk: 5_000, // gzip, for each script fetched on demand: a page, a drawing, a shader.
-  css: 10_000, // gzip. 8.9 kB today.
+  css: 10_500, // gzip. 10.0 kB today, half a kilobyte of it other people's work in the feed.
   still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };
@@ -127,6 +128,8 @@ for (const f of read) {
 for (const [print] of SHOWN.flat()) referenced.add(`assets/prints/${print}.webp`);
 // And the memory fetches the one sheet that holds all of its own.
 referenced.add(SHEET.slice(1));
+// The feed asks for its list of other people's work by name too.
+referenced.add(BUILT.slice(1));
 
 const orphans = files
   .map((f) => relative(DIST, f))

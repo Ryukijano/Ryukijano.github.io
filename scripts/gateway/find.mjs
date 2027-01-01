@@ -1,0 +1,282 @@
+/**
+ * Goes round the sources and brings back what is new, as the cards will show it. Everything
+ * it reads was written by somebody else, and is only ever text and numbers here.
+ */
+import { gunzipSync } from 'node:zlib';
+import { sound } from '../../src/lib/list.js';
+import { CHANNELS, NAMES, barred, subject } from './sources.mjs';
+import { FACTS, people, plain } from './words.mjs';
+
+const DAY = 864e5;
+/** Days back that count as new. Papers are given time to gather stars. */
+const NEW = 21;
+/** From one source, in one go, and from all of them. */
+const EACH = 2;
+const MOST = 8;
+/** A clip may fetch this many bytes each time it goes round, and goes round after this many seconds. */
+const BYTES = 8e6;
+const ROUND = 20;
+
+const iso = (time) => new Date(time).toISOString().slice(0, 10);
+
+/** Asks twice. What a server says when it refuses is not repeated, only the number. */
+async function get(url, { headers, type = 'text', waits = 1500 } = {}) {
+  for (let again = false; ; again = true) {
+    try {
+      const answer = await fetch(url, { headers: { 'user-agent': 'feed reader', ...headers }, signal: AbortSignal.timeout(40_000) });
+      if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+      return type === 'whole' ? answer : await answer[type]();
+    } catch (error) {
+      if (again) throw error;
+      await new Promise((done) => setTimeout(done, waits));
+    }
+  }
+}
+
+const there = async (url) => (await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15_000) }).catch(() => ({}))).ok;
+
+/** The boxes inside one stretch of an MP4. */
+function* boxes(bytes, from = 0, to = bytes.length) {
+  for (let at = from; at + 8 <= to; ) {
+    const size = bytes.readUInt32BE(at);
+    if (size < 8) return;
+    yield { name: bytes.toString('latin1', at + 4, at + 8), from: at + 8, to: Math.min(to, at + size) };
+    at += size;
+  }
+}
+
+/** How long a film is, its shape and its kind, out of its own index. */
+export function measure(moov) {
+  const film = {};
+  const walk = (from, to, track) => {
+    for (const box of boxes(moov, from, to)) {
+      const wide = moov[box.from] === 1;
+      if (box.name === 'mvhd') film.seconds = wide ? Number(moov.readBigUInt64BE(box.from + 24)) / moov.readUInt32BE(box.from + 20) : moov.readUInt32BE(box.from + 16) / moov.readUInt32BE(box.from + 12);
+      else if (box.name === 'tkhd') {
+        const [w, h] = [moov.readUInt32BE(box.to - 8) / 65536, moov.readUInt32BE(box.to - 4) / 65536];
+        // A phone held upright films lying down, and says so here.
+        const turned = moov.readInt32BE(box.to - 40) !== 0;
+        Object.assign(track, turned ? { w: h, h: w } : { w, h });
+      } else if (box.name === 'stsd') track.codec = moov.toString('latin1', box.from + 12, box.from + 16);
+      else if (box.name === 'trak') {
+        const inner = {};
+        walk(box.from, box.to, inner);
+        if (inner.w && inner.h) Object.assign(film, inner);
+      } else if (['mdia', 'minf', 'stbl'].includes(box.name)) walk(box.from, box.to, track);
+    }
+  };
+  walk(0, moov.length, {});
+  return film;
+}
+
+async function probe(url) {
+  const part = async (from, to) => {
+    const answer = await get(url, { type: 'whole', headers: { range: `bytes=${from}-${to}` } });
+    const size = Number(answer.headers.get('content-range')?.split('/')[1]);
+    if (answer.status !== 206 || !size) throw new Error('sends no parts');
+    return [Buffer.from(await answer.arrayBuffer()), size];
+  };
+  for (let at = 0, tries = 0; tries < 12; tries++) {
+    const [head, size] = await part(at, at + 15);
+    if (head.length < 16) return null;
+    const length = head.readUInt32BE(0) === 1 ? Number(head.readBigUInt64BE(8)) : head.readUInt32BE(0);
+    const name = head.toString('latin1', 4, 8);
+    if (name === 'moov') {
+      if (length > 4e6) return null;
+      const [moov] = await part(at + 8, at + length - 1);
+      return { ...measure(moov), size };
+    }
+    at += length;
+    if (length < 8 || at >= size) return null;
+  }
+  return null;
+}
+
+/** A clip every browser plays, that isn't a deck of slides, and how much of it goes round. Or nothing. */
+export function cut({ seconds, w, h, codec, size }) {
+  if (codec !== 'avc1' || !(seconds >= 4) || seconds > 240 || h > 1440 || w > 2560) return null;
+  // Fewer bits than this to a pixel, and in most of them nothing moves but the next slide.
+  if ((size * 8) / seconds / (w * h) < 0.8) return null;
+  const start = seconds > 24 ? Math.round(seconds * 0.2) : 0;
+  const span = Math.min(ROUND, seconds - start, (BYTES / size) * seconds);
+  if (span < 4) return null;
+  return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
+}
+
+/** What a film on YouTube looks like, from the three frames YouTube takes of each. */
+export async function still(film) {
+  const at = (name) => `https://i.ytimg.com/vi/${film}/${name}2.jpg`;
+  if (await there(at('oar'))) return { still: at('oar'), wide: 0.5625 };
+  return { still: at((await there(at('maxres'))) ? 'maxres' : 'hq'), wide: 1.7778 };
+}
+
+/** YouTube's own list of films: what they are called today, how long they are, and whether they may play elsewhere. */
+export async function films(ids, key) {
+  const all = new Map();
+  for (let k = 0; k < ids.length; k += 50) {
+    const query = new URLSearchParams({ part: 'snippet,contentDetails,status', id: ids.slice(k, k + 50).join() });
+    const { items } = await get(`https://www.googleapis.com/youtube/v3/videos?${query}`, { type: 'json', headers: { 'x-goog-api-key': key } });
+    for (const { id, snippet, contentDetails, status } of items) {
+      const [, h = 0, m = 0, s = 0] = contentDetails.duration?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)?.map((n) => n && Number(n)) ?? [];
+      all.set(id, { title: plain(snippet.title), date: iso(snippet.publishedAt), seconds: h * 3600 + m * 60 + s, plays: status.embeddable && status.privacyStatus === 'public' && !status.madeForKids && snippet.liveBroadcastContent === 'none' });
+    }
+  }
+  return all;
+}
+
+/** In no order, and another one each time. */
+const shuffled = (list, random) => list.map((one) => [random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
+
+const READ = {
+  async channel(source, { key, known, now, random }) {
+    const query = new URLSearchParams({ part: 'contentDetails', maxResults: source.old ? 50 : 25, playlistId: source.list });
+    const { items } = await get(`https://www.googleapis.com/youtube/v3/playlistItems?${query}`, { type: 'json', headers: { 'x-goog-api-key': key } });
+    const seen = await films(items.map(({ contentDetails }) => contentDetails.videoId).filter((id) => !known(id)), key);
+    const fits = [...seen].filter(
+      ([, { title, date, seconds, plays }]) =>
+        plays && seconds >= 10 && seconds <= (source.most ?? 900) && !source.not?.test(title) && (source.only?.test(title) ?? true) && !barred(title) && (source.old || now - Date.parse(date) < NEW * DAY),
+    );
+    const some = (source.old ? shuffled(fits, random) : fits).slice(0, source.old ? 1 : EACH);
+    return Promise.all(
+      some.map(async ([film, { title, date, seconds }]) => ({
+        id: film,
+        by: source.by,
+        title,
+        facts: FACTS.channel({ seconds, date }),
+        to: `https://www.youtube.com/watch?v=${film}`,
+        on: source.on,
+        film,
+        seconds,
+        ...(await still(film)),
+      })),
+    );
+  },
+
+  async papers(source, { known, now }) {
+    const found = [];
+    for (let back = 0; back < NEW; back++) {
+      const list = await get(`https://huggingface.co/api/daily_papers?date=${iso(now - back * DAY)}&limit=100`, { type: 'json' }).catch((error) => {
+        // Today's may not be there yet.
+        if (back) throw error;
+        return [];
+      });
+      for (const { paper } of list) {
+        const title = plain(paper.title);
+        const clips = (paper.mediaUrls ?? []).filter((url) => /^https:\/\/cdn-uploads\.huggingface\.co\/[^?#]+\.mp4$/.test(url));
+        const on = subject({ ...paper, title });
+        if (!clips.length || !on || !(paper.githubStars >= 50) || barred(title, 'papers') || known(paper.id)) continue;
+        found.push({ paper, title, clip: clips[0], on });
+      }
+    }
+    found.sort((a, b) => b.paper.upvotes - a.paper.upvotes);
+    const finds = [];
+    for (const { paper, title, clip, on } of found) {
+      const film = finds.length < EACH && (await probe(clip).catch(() => null));
+      const piece = film && cut(film);
+      if (!piece) continue;
+      const date = iso(paper.publishedAt);
+      finds.push({ id: paper.id, by: people(paper.authors.map(({ name }) => plain(name))), title, facts: FACTS.paper({ date }), to: `https://huggingface.co/papers/${paper.id}`, on, clip, ...piece });
+    }
+    return finds;
+  },
+
+  async gallery(source, { known, now, random, pause }) {
+    const site = 'https://gfm.aps.org';
+    // It meets in late November, and keeps every year.
+    const years = [0, 1, 2, 3].map((back) => new Date(now - 335 * DAY).getUTCFullYear() - back);
+    const year = years.slice().sort(() => random() - 0.5)[0];
+    const page = await get(`${site}/meetings/dfd-${year}`);
+    const won = page.split('<h3>').filter((part) => /^[^<]*Award Winners \(Video\)/.test(part));
+    const entries = [...new Set(won.flatMap((part) => [...part.matchAll(/href="(\/meetings\/dfd-\d{4}\/([\da-f]{24}))"/g)].map(([, path]) => path)))].filter((path) => !known(path.split('/').pop()));
+    if (!won.length) throw new Error('has no winners');
+    if (!entries.length) return [];
+    const path = shuffled(entries, random)[0];
+    await pause(10_000);
+    return [entry(await get(site + path), { path, year, to: site + path })].filter(Boolean);
+  },
+
+  async demo(source, { known, now, random }) {
+    const { dumps } = await get('https://data.pouet.net/json.php', { type: 'json' });
+    const url = Object.keys(dumps)
+      .sort()
+      .reverse()
+      .map((day) => dumps[day].prods?.url)
+      .find((link) => /^https:\/\/data\.pouet\.net\/[\w./-]+\.json\.gz$/.test(link));
+    const { prods } = JSON.parse(gunzipSync(Buffer.from(await get(url, { type: 'arrayBuffer' }))));
+    return shuffled(
+      prods.map((prod) => demo(prod, now)).filter((find) => find && !known(find.id)),
+      random,
+    ).slice(0, 1);
+  },
+
+  async nasa(source, { known, random }) {
+    const posts = await get('https://science.nasa.gov/wp-json/wp/v2/posts?science-org=26105&per_page=71&orderby=date&_fields=slug,date,link,title,content.rendered', { type: 'json' });
+    for (const post of shuffled(posts.filter(({ slug }) => !known(slug)), random).slice(0, 5)) {
+      const text = post.content.rendered;
+      const credit = plain(text.match(/Credit:\s*(?:<[^>]+>\s*)*([^<]{6,120})/)?.[1]).replace(/[\s.]+$/, '');
+      const title = plain(post.title.rendered);
+      if (!credit || barred(title)) continue;
+      for (const clip of [...new Set(text.match(/https:\/\/assets\.science\.nasa\.gov\/[^"\s?]+\.mp4/g))].slice(0, 6)) {
+        const film = await probe(clip).catch(() => null);
+        const piece = film && film.size < 40e6 && cut(film);
+        if (piece) return [{ id: post.slug, by: 'NASA’s Scientific Visualization Studio', title, facts: FACTS.nasa({ date: post.date, credit }), to: post.link, on: 'space', clip, ...piece }];
+      }
+    }
+    return [];
+  },
+};
+
+/** One film of the gallery, from its own page. */
+export function entry(page, { path, year, to }) {
+  const film = page.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/)?.[1];
+  const title = plain(page.match(/V-?\d+:\s*([^<]{3,200})</)?.[1]);
+  const names = page.match(/<section class="authors">[\s\S]*?<\/ul>/)?.[0] ?? '';
+  const authors = [...names.matchAll(/<li>([^<]+?),?\s*</g)].map(([, name]) => plain(name));
+  if (!film || !title || !authors.length) return null;
+  return { id: path.split('/').pop(), by: people(authors), title, facts: FACTS.gallery({ year }), year, to, on: 'fluids', film };
+}
+
+/** A program of a few thousand bytes that its peers liked, with a film of it. */
+export function demo(prod, now) {
+  const size = prod.type?.split(',').map((type) => type.match(/^(1|4|8|16|64)k$/)?.[1]).find(Boolean);
+  const film = prod.downloadLinks?.map(({ link }) => link.match(/(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{11})/)?.[1]).find(Boolean);
+  const [up, down, year] = [Number(prod.voteup), Number(prod.votedown), Number(prod.releaseDate?.slice(0, 4))];
+  const title = plain(prod.name);
+  if (!size || !film || !(up >= 30) || up < 10 * down || !(year >= 2024) || Date.parse(prod.releaseDate) > now || barred(`${title} ${prod.groups.map(({ name }) => name).join(' ')}`)) return null;
+  const by = people(prod.groups.map(({ name }) => plain(name)));
+  if (!by) return null;
+  return { id: `pouet-${prod.id}`, by, title, facts: FACTS.demo({ size, year }), size, year, to: `https://www.pouet.net/prod.php?which=${Number(prod.id)}`, on: 'graphics', film };
+}
+
+/** What a find from the gallery or from Pouët still needs: a picture, and its length where YouTube may be asked. */
+async function finish(find, key) {
+  if (!find.film || find.still) return find;
+  const { year, size, ...rest } = find;
+  const about = key ? (await films([find.film], key)).get(find.film) : null;
+  if (key && !about?.plays) return null;
+  const seconds = about?.seconds;
+  return { ...rest, ...(seconds ? { seconds } : null), facts: FACTS[find.from]({ seconds, year, size }), ...(await still(find.film)) };
+}
+
+/**
+ * Everything new, a few at a time, and who didn't answer. A source that is down takes
+ * nothing else with it. Without a key YouTube's channels are left out.
+ */
+export async function look({ key, known, now = Date.now(), random = Math.random, pause = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+  const sources = [...(key ? CHANNELS.map((channel) => ({ ...channel, read: 'channel' })) : []), ...['papers', 'gallery', 'demo', 'nasa'].map((from) => ({ from, read: from }))];
+  const quiet = [];
+  const found = await Promise.all(
+    sources.map(async (source) => {
+      try {
+        const finds = (await READ[source.read](source, { key, known, now, random, pause })).map((find) => ({ ...find, from: source.from }));
+        return (await Promise.all(finds.map((find) => finish(find, key)))).filter((find) => find && sound(find));
+      } catch (error) {
+        quiet.push(`${NAMES[source.from]} (${error.message})`);
+        return [];
+      }
+    }),
+  );
+  // One from each before a second from any.
+  const turns = Array.from({ length: EACH }, (_, turn) => shuffled(found.map((finds) => finds[turn]).filter(Boolean), random)).flat();
+  return { finds: turns.slice(0, MOST), quiet };
+}

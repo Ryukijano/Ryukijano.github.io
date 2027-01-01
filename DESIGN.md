@@ -539,6 +539,45 @@ that project. It is a link with `role="switch"`, so it works without a script.
   seconds before it is wiped and drawn again, and the Great Wave is not made unasked.
 - Someone's rare disease has no card. It has no place between Doom and a sunset.
 
+### Other people's work in it
+
+The owner wants the feed to lead out as well as in, and to be another one on the next visit.
+So now and then a card is a film or a paper by somebody else.
+
+- **Nobody has to read small print to see whose it is.** An outside card says "Someone else’s
+  work" where the owner's cards count themselves, and the count goes on without it. The
+  maker's name is the large type and the title under it is the link, which is the other way
+  round on the owner's. The picture hangs on bare paper with its label under it, never over
+  the card and never on black, and the coloured light beside the card goes down.
+- **The owner leads.** Eight doors in sixty-five cards the first time round, the first after
+  the card of the owner as a child, none beside a picture without words or a recording, and
+  none that shows what the cards beside it are about. After that one for every three of the
+  owner's. The places are in `src/lib/doors.js`. The address stays on the owner's card before.
+- **It changes by the day** and not by the visitor. Everybody gets the same order on the same
+  day, what has just come in is likelier to come early, nothing comes twice in a visit, and
+  two from one source stand apart. Nothing is remembered about anybody.
+- **Facts from the source and no praise.** What it is, how long, since when, and its licence or
+  credit. The titles are their makers' and stay as they are. The stills are frames of the film,
+  because posters shout.
+- **YouTube is asked for nothing but a still until the reader presses Play**, under a sentence
+  that says what that does. Then the short ones after it start by themselves, without sound,
+  until Stop or until the reader leaves; that is not stored. One player exists at a time, with
+  nothing laid over it. A paper's clip and NASA's play like any recording here, for twenty
+  seconds from a chosen moment, and Pause stops them.
+- **A player takes the wheel and the keys with it.** A page that moves without having heard a
+  wheel was moved over the player, and is turned by a card; a click on the player gives the
+  keys back to the card (`src/components/Outside.jsx`).
+- **It is laid in below the reader, at rest**, when its list has come. Without the list the
+  feed is the owner's alone and nothing is missing.
+
+The list is not part of the build, or every new film would be a deploy. `public/gateway.json`
+is what the site opens with. Twice a week `.github/workflows/gateway.yml` goes round the
+sources in `scripts/gateway/sources.mjs`, puts what is new into one issue, and waits: **only
+what the owner ticks is shown.** The ticked list goes to `gateway.json` on the branch
+`gateway`, which the live site reads. The same desk renews what YouTube says about its films,
+which its rules ask for, and lets the oldest go when there are more than forty. A source is
+somewhere the owner trusts, and not whatever does well.
+
 ## Page transitions
 
 A 240ms opacity fade on the page body only — not the nav, which is fixed

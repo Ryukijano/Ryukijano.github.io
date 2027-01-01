@@ -12,6 +12,9 @@ const awake = (page) => expect(card(page, 'end')).toContainText('metres');
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 const desktop = ({ project }) => project.name === 'desktop';
 
+// The owner's cards alone. Somebody else's between them have doors.spec.js.
+test.beforeEach(({ page }) => page.route('**/gateway.json', (route) => route.fulfill({ json: { finds: [] } })));
+
 test.describe('the switch in the header', () => {
   test('turns the site into the feed, and back to the page it was turned on from', async ({ page }) => {
     await page.goto('/research');
