@@ -1,7 +1,9 @@
 /**
- * Where other people's work may come from, and nowhere else. To add a place, or to take one
- * out, change this file. `old` marks a library: what is in it doesn't go out of date, so it
- * is offered a piece at a time, in no order, and the others only with what is new.
+ * Where other people's work may come from, and nowhere else. To add a channel, or to take any
+ * place out, change this file. Another kind of place needs a reader in find.mjs as well, and
+ * its address in src/lib/list.js if it sends its own clips. `old` marks a library: what is in
+ * it doesn't go out of date, so it is offered a piece at a time, in no order, and the others
+ * only with what is new.
  *
  * A YouTube channel's list is its id with UU in place of UC, and with UUSH for its Shorts.
  */
@@ -16,7 +18,7 @@ export const CHANNELS = [
   { from: 'lague', by: 'Sebastian Lague', list: 'UUmtyQOKKmrMVaKuRXz02jbQ', on: 'graphics', old: true, most: 3600, not: /\bjam\b/i },
 ];
 
-/** Names for the list of finds, which also names a source that didn't answer. */
+/** Every source by name, for the list of finds, which also names one that didn't answer. Without a name it isn't asked. */
 export const NAMES = {
   ...Object.fromEntries(CHANNELS.map(({ from, by }) => [from, by])),
   papers: 'Hugging Face Daily Papers',

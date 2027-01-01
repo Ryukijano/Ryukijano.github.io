@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { setMotion, useMotion } from '../lib/motion';
+import { met } from '../lib/met';
+import { setMotion, useChoice, useMotion } from '../lib/motion';
+import { PUSH, follow } from '../lib/wheel';
 
 /** A card stands this long, in milliseconds, before anything on it starts. */
 const REST = 400;
 /** A film longer than this, in seconds, waits to be asked. */
 const SHORT = 300;
-/** YouTube has this long, in milliseconds, to answer. */
+/** YouTube has this long, in milliseconds, to answer before the card says that it hasn’t. */
 const PATIENCE = 12000;
 /** A page that moves this soon, in milliseconds, after the reader last did something was moved by it. */
 const HEARD = 700;
-/** And this long, in milliseconds, the browser takes to put it back. */
-const BACK = 300;
+/** And this long, in milliseconds, after a push the browser would still put it back. */
+const BACK = 600;
 const PLAYER = 'https://www.youtube-nocookie.com';
 
-/** The reader has played a film, and was told that the next ones start by themselves. Stop takes it back, and so does leaving. */
+/** The reader has played a film, and was told that short ones start by themselves after it. Stop takes it back, and so does loading the page again. */
 let agreed = false;
 
 const sparing = () => Boolean(navigator.connection?.saveData);
 const AWAY = { target: '_blank', rel: 'noopener noreferrer' };
 
 /** YouTube's own player, which is there only while it plays. */
-function Player({ film, wide, title, by, step, fail, calm }) {
+function Player({ film, start, wide, title, by, tell, calm }) {
   const frame = useRef(null);
-  const failed = useRef(fail);
+  const told = useRef(tell);
   const src = `${PLAYER}/embed/${film}?${new URLSearchParams({
     autoplay: 1,
     mute: 1,
@@ -30,20 +32,21 @@ function Player({ film, wide, title, by, step, fail, calm }) {
     rel: 0,
     enablejsapi: 1,
     origin: window.location.origin,
+    ...(start ? { start } : null),
     ...(wide < 1 ? { loop: 1, playlist: film } : null),
   })}`;
 
   useEffect(() => {
     const player = frame.current;
     const call = setInterval(() => player.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}', PLAYER), 400);
-    const silent = setTimeout(() => failed.current('silent'), PATIENCE);
+    const silent = setTimeout(() => told.current('silent'), PATIENCE);
     const onMessage = ({ origin, source, data }) => {
       if (origin !== PLAYER || source !== player.contentWindow) return;
       clearInterval(call);
       clearTimeout(silent);
       try {
         const { event, info } = JSON.parse(data);
-        if (event === 'onError') failed.current(info === 101 || info === 150 ? 'shut' : 'silent');
+        told.current(event === 'onError' ? (info === 101 || info === 150 ? 'shut' : 'gone') : null);
       } catch {
         // Not for us.
       }
@@ -62,36 +65,47 @@ function Player({ film, wide, title, by, step, fail, calm }) {
     const box = card.parentElement;
     let heard = -Infinity;
     let tabbed = -Infinity;
-    let turn = 0;
+    let pushed = 0;
     const hear = (event) => {
-      heard = event.timeStamp;
+      heard = Math.max(heard, event.timeStamp);
       if (event.key === 'Tab') tabbed = event.timeStamp;
     };
     // The player keeps the keys of whoever clicks on it, and the arrows would no longer turn the page.
     const onBlur = () =>
       setTimeout(() => {
-        if (document.activeElement === player && performance.now() - tabbed > HEARD) card.focus({ preventScroll: true });
+        if (document.activeElement === player && !document.fullscreenElement && performance.now() - tabbed > HEARD) card.focus({ preventScroll: true });
       });
-    // It doesn't tell us of a wheel turned over it either. The page moves, and that is how we know.
+    // Over the whole screen there is no page to turn, and they are the player's.
+    const onFull = () => (document.fullscreenElement === player ? player : card).focus({ preventScroll: true });
+    // It doesn't tell us of a wheel turned over it either. The page moves, and that is how we
+    // know. The feed hears of the push from here, once.
     const wheeled = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const onScroll = ({ timeStamp }) => {
       const off = box.scrollTop - card.offsetTop;
       if (!wheeled || timeStamp - heard < HEARD || Math.abs(off) < 24 || Math.abs(off) > box.clientHeight / 2) return;
-      heard = timeStamp;
-      // A page that turns without gliding would be put back from where it has gone.
-      turn = setTimeout(() => step.current(Math.sign(off)), calm ? BACK : 0);
+      heard = timeStamp + HEARD;
+      pushed = Math.sign(off);
+      if (calm) {
+        // The browser would put back a page that turns without gliding.
+        box.style.scrollSnapType = 'none';
+        setTimeout(() => (box.style.scrollSnapType = ''), BACK);
+      }
+      window.dispatchEvent(new WheelEvent('wheel', { deltaY: pushed * PUSH }));
     };
     const heeds = ['wheel', 'keydown', 'pointerdown', 'touchmove'];
     for (const name of heeds) window.addEventListener(name, hear, { capture: true, passive: true });
     window.addEventListener('blur', onBlur);
+    document.addEventListener('fullscreenchange', onFull);
     box.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      clearTimeout(turn);
       for (const name of heeds) window.removeEventListener(name, hear, { capture: true });
       window.removeEventListener('blur', onBlur);
+      document.removeEventListener('fullscreenchange', onFull);
       box.removeEventListener('scroll', onScroll);
+      // With the player gone the page hears the rest of the push.
+      if (pushed) follow(pushed);
     };
-  }, [step, calm]);
+  }, [calm]);
 
   return (
     <iframe
@@ -108,22 +122,25 @@ function Player({ film, wide, title, by, step, fail, calm }) {
 
 const SAID = {
   shut: 'It can’t be played outside YouTube.',
-  silent: 'YouTube didn’t answer here.',
+  gone: 'It didn’t play here.',
+  silent: 'YouTube hasn’t answered yet.',
   offline: 'You’re offline, so it won’t play.',
 };
 
 /** A film on YouTube: a still from it, and its player once the reader has asked. */
-function Film({ find, here, near, step }) {
+function Film({ find, here, near }) {
   const { film, still, title, seconds } = find;
   const moving = useMotion();
   const [on, setOn] = useState(false);
   const [trouble, setTrouble] = useState(null);
   const plays = on && here;
-  const lost = trouble && trouble !== 'offline';
+  const lost = trouble === 'shut' || trouble === 'gone';
+  const easy = moving && !sparing();
+  const there = `https://www.youtube.com/watch?v=${film}`;
 
   const latest = useRef(null);
   useEffect(() => {
-    latest.current = () => agreed && moving && !lost && seconds <= SHORT && !sparing() && setOn(true);
+    latest.current = () => agreed && easy && !lost && seconds <= SHORT && setOn(true);
   });
   useEffect(() => {
     if (!here) return undefined;
@@ -131,6 +148,7 @@ function Film({ find, here, near, step }) {
     return () => {
       clearTimeout(rest);
       setOn(false);
+      setTrouble((why) => (why === 'silent' ? null : why));
     };
   }, [here]);
 
@@ -148,11 +166,10 @@ function Film({ find, here, near, step }) {
           {plays ? (
             <Player
               {...find}
-              step={step}
               calm={!moving}
-              fail={(why) => {
+              tell={(why) => {
                 setTrouble(why);
-                setOn(false);
+                if (why && why !== 'silent') setOn(false);
               }}
             />
           ) : null}
@@ -161,7 +178,7 @@ function Film({ find, here, near, step }) {
       <Words {...find} />
       <div className="reel__ask">
         {lost ? (
-          <a className="btn" href={`https://www.youtube.com/watch?v=${film}`} {...AWAY}>
+          <a className="btn" href={there} {...AWAY}>
             Watch on YouTube
           </a>
         ) : (
@@ -169,24 +186,34 @@ function Film({ find, here, near, step }) {
             {plays ? 'Stop' : 'Play'}
           </button>
         )}
-        <p>
+        <p role="status">
           {trouble ? (
-            SAID[trouble]
+            <>
+              {SAID[trouble]}
+              {trouble === 'silent' ? (
+                <>
+                  {' '}
+                  <a href={there} {...AWAY}>
+                    Watch it there
+                  </a>
+                </>
+              ) : null}
+            </>
           ) : plays ? (
             'It starts without sound. The player can turn it on.'
           ) : agreed ? (
             'It plays here, from YouTube.'
           ) : (
             <>
-              This loads{' '}
+              This loads YouTube (
               <a href="https://www.youtube.com/t/terms" {...AWAY}>
-                YouTube
+                terms
               </a>
-              , which{' '}
+              ), which stores data on your device (
               <a href="https://policies.google.com/privacy" {...AWAY}>
-                stores data on your device
+                privacy
               </a>
-              . The next ones start by themselves.
+              ).{easy ? ' After it, short ones start by themselves.' : ''}
             </>
           )}
         </p>
@@ -196,11 +223,14 @@ function Film({ find, here, near, step }) {
 }
 
 /** A short film from where its makers put it. It goes round from the moment its still shows. */
-function Reel({ clip, start, span, here }) {
+function Reel({ clip, start, span, plays, refuse }) {
   const film = useRef(null);
-  const moving = useMotion();
   const [lost, setLost] = useState(false);
-  const plays = here && moving && !sparing();
+  const play = useRef(null);
+  useEffect(() => {
+    // A phone that is saving power waits to be asked. Anything else, such as a card gone by, is no refusal.
+    play.current = () => film.current.play().catch(({ name }) => name === 'NotAllowedError' && refuse());
+  });
 
   useEffect(() => {
     const video = film.current;
@@ -214,7 +244,7 @@ function Reel({ clip, start, span, here }) {
   useEffect(() => {
     const video = film.current;
     if (!plays) return undefined;
-    const rest = setTimeout(() => video.play().catch(() => {}), REST);
+    const rest = setTimeout(() => play.current(), REST);
     return () => {
       clearTimeout(rest);
       video.pause();
@@ -224,7 +254,7 @@ function Reel({ clip, start, span, here }) {
   const round = ({ currentTarget: video }) => {
     if (!video.ended && video.currentTime < start + span) return;
     video.currentTime = start;
-    if (plays) video.play().catch(() => {});
+    if (plays) play.current();
   };
 
   return (
@@ -263,9 +293,21 @@ const Words = ({ by, title, to, facts }) => (
  * Somebody else's work. It says so where the owner's cards count themselves, and the
  * name comes first, where the owner's have the title.
  */
-export default function Outside({ find, at, here, near, step }) {
+export default function Outside({ find, at, here, near }) {
   const moving = useMotion();
+  const asked = useChoice();
+  const [refused, setRefused] = useState(false);
   const { id, by, title, wide, film } = find;
+  const runs = moving && !refused && (asked || !sparing());
+  useEffect(() => {
+    if (here) met.add(id);
+  }, [here, id]);
+
+  const press = () => {
+    setRefused(false);
+    setMotion(!runs);
+  };
+
   return (
     <article
       className={`reel reel--out${wide > 1 ? ' reel--wide' : ''}`}
@@ -279,17 +321,17 @@ export default function Outside({ find, at, here, near, step }) {
       <p className="reel__bar">
         <span>Someone else’s work</span>
         {film ? null : (
-          <button type="button" onClick={() => setMotion(!moving)}>
-            {moving ? 'Pause' : 'Play'}
+          <button type="button" onClick={press}>
+            {runs ? 'Pause' : 'Play'}
           </button>
         )}
       </p>
       {film ? (
-        <Film find={find} here={here} near={near} step={step} />
+        <Film find={find} here={here} near={near} />
       ) : (
         <>
           <div className="reel__show">
-            <div className="hung">{near ? <Reel {...find} here={here} /> : <span />}</div>
+            <div className="hung">{near ? <Reel {...find} plays={here && runs} refuse={() => setRefused(true)} /> : <span />}</div>
           </div>
           <Words {...find} />
         </>

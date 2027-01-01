@@ -15,7 +15,8 @@ const PLAYER = `<!doctype html><body style="background:#123"><script>
   addEventListener('message', ({ data }) => {
     if (JSON.parse(data).event !== 'listening') return;
     const film = location.pathname.split('/').pop();
-    say(film === 'shutshutshu' ? { event: 'onError', info: 150 } : { event: 'onReady' });
+    if (film !== 'silentsilen') say(film === 'shutshutshu' ? { event: 'onError', info: 150 } : { event: 'onReady' });
+    addEventListener('click', () => say({ event: 'onReady' }));
   });
 </script>`;
 
@@ -56,7 +57,7 @@ test('eight of somebody else’s among the owner’s, each saying so, and the co
     await expect(card.getByRole('link').first()).toHaveAttribute('target', '_blank');
   }
   await expect(page.locator('.reel:not(.reel--out) .reel__bar span')).toHaveText(FEED.map((_, k) => `${k + 1} / ${FEED.length}`));
-  await expect(page.locator('[data-card="end"]').first()).toContainText('with more of other people’s in between');
+  await expect(page.locator('[data-card="end"]').first()).toContainText('with more of other people’s work in between');
 });
 
 test('without a list the feed is the owner’s alone', async ({ page }) => {
@@ -94,7 +95,7 @@ test('nothing is asked of YouTube’s player until Play, and then the next short
   await open(page);
   const [first, second, third, fourth] = [0, 1, 2, 3].map((k) => outside(page).nth(k));
   await bring(first);
-  await expect(first.locator('.reel__ask')).toContainText('This loads YouTube, which stores data on your device. The next ones start by themselves.');
+  await expect(first.locator('.reel__ask')).toContainText('This loads YouTube (terms), which stores data on your device (privacy). After it, short ones start by themselves.');
   await page.waitForTimeout(700);
   expect(asked.filter((url) => url.includes('youtube'))).toEqual([]);
 
@@ -117,6 +118,7 @@ test('nothing is asked of YouTube’s player until Play, and then the next short
   await expect(third.locator('iframe')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bring(fourth);
+  await expect(fourth.locator('.reel__ask')).not.toContainText('start by themselves');
   await page.waitForTimeout(700);
   await expect(page.locator('iframe')).toHaveCount(0);
 });
@@ -130,6 +132,73 @@ test('a film that may not play here says so, and leads to where it does', async 
   await expect(card.getByText('It can’t be played outside YouTube.')).toBeVisible();
   await expect(card.getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=shutshutshu');
   await expect(card.locator('iframe')).toHaveCount(0);
+});
+
+test('a player that is slow to answer stays, with the way to YouTube beside it', async ({ page }) => {
+  await world(page, [{ ...short[0], film: 'silentsilen', start: 8 }]);
+  await open(page);
+  const card = outside(page).first();
+  await bring(card);
+  await button(card, /^Play: /).click();
+  await expect(card.locator('iframe')).toHaveAttribute('src', /[?&]start=8(&|$)/);
+  await expect(card.getByRole('status')).toContainText('YouTube hasn’t answered yet. Watch it there', { timeout: 15_000 });
+  await expect(card.getByRole('link', { name: 'Watch it there' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=silentsilen');
+  await expect(card.locator('iframe')).toBeVisible();
+  // It answers after all.
+  await card.locator('iframe').click();
+  await expect(card.getByRole('status')).toContainText('It starts without sound');
+});
+
+test('who follows a link and comes Back meets others, and keeps their place', async ({ page }) => {
+  await world(page);
+  await open(page);
+  const ids = () => outside(page).evaluateAll((all) => all.map(({ dataset }) => dataset.card));
+  const first = await ids();
+  await bring(outside(page).first());
+  await bring(outside(page).nth(1));
+  const own = page.locator('[data-card="bradford-quantum-hackathon-2025"]');
+  await bring(own);
+  await own.getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/work\/bradford-quantum-hackathon-2025$/);
+  await page.goBack();
+  await expect(outside(page).first()).toBeAttached();
+  await expect(own).toBeInViewport({ ratio: 0.95 });
+  const then = await ids();
+  expect(then.length).toBeGreaterThan(0);
+  expect(then).not.toContain(first[0]);
+  expect(then).not.toContain(first[1]);
+});
+
+test('a reader who saves data is asked before a clip plays', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+    window.played = 0;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.includes('huggingface')) window.played += 1;
+      return Promise.resolve();
+    };
+  });
+  await world(page, [clips[0]]);
+  await open(page);
+  const card = outside(page).first();
+  await bring(card);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.played)).toBe(0);
+  await button(card, 'Play').click();
+  await expect(button(card, 'Pause')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.played)).toBeGreaterThan(0);
+});
+
+test('zoomed in on four times, the card still has a place for the player', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await world(page, short);
+  await open(page);
+  const card = outside(page).first();
+  await card.evaluate((el) => el.parentElement.scrollTo({ top: el.offsetTop, behavior: 'instant' }));
+  await button(card, /^Play: /).click();
+  const { width, height } = await card.locator('iframe').boundingBox();
+  expect(Math.min(width, height)).toBeGreaterThanOrEqual(200);
 });
 
 test('offline, it says that, and can be tried again', async ({ page, context }) => {
@@ -183,7 +252,7 @@ test('a clip that doesn’t come says so', async ({ page }) => {
 });
 
 const LONG = { by: 'Maximilian-Alexander Featherstonehaugh-Cholmondeley and 27 others', title: 'Towards Photorealistic Camera-Controllable Spatiotemporally Consistent Four-Dimensional Reconstruction of Dynamic Scenes from Sparse Unposed Views via Persistent Conditioning', facts: clips[0].facts };
-for (const [w, h] of [[320, 568], [390, 664], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [1024, 500], [1280, 720], [1440, 900]]) {
+for (const [w, h] of [[320, 568], [390, 664], [390, 844], [844, 390], [667, 331], [640, 360], [768, 1024], [1024, 500], [900, 602], [1024, 768], [1280, 720], [1440, 900], [2560, 1440]]) {
   test(`none is taller than its place at ${w}x${h}, with the longest names, and nothing lies on anything`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await world(page, [short[0], { ...upright, seconds: 30, from: 'a' }, { ...clips[0], from: 'b' }, { ...clips[1], ...LONG, from: 'c' }, { ...short[1], ...LONG, from: 'd' }, { ...upright, ...LONG, id: 'long', from: 'e' }, { ...short[2], ...LONG, wide: 1.3333, from: 'f' }]);
@@ -200,5 +269,11 @@ for (const [w, h] of [[320, 568], [390, 664], [390, 844], [844, 390], [667, 331]
       }),
     );
     expect(wrong).toEqual([]);
+    // The buttons beside it are in one place, clear of the widest.
+    const steps = await page.locator('.feed__steps').boundingBox();
+    if (!steps) return;
+    const right = await outside(page).evaluateAll((cards) => Math.max(...cards.map((card) => card.getBoundingClientRect().right)));
+    expect(steps.x).toBeGreaterThanOrEqual(right);
+    expect(steps.x + steps.width).toBeLessThanOrEqual(w);
   });
 }

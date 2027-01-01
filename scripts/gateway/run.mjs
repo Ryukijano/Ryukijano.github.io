@@ -28,15 +28,22 @@ if (mode === 'dry') {
   process.exit();
 }
 
-/** GitHub, or null where there is nothing. */
-async function github(method, path, body) {
+/** GitHub, or null where there is nothing. Asked again if it stumbles, except for what would then be there twice. */
+async function github(method, path, body, tries = method === 'POST' && path.startsWith('issues') ? 1 : 3) {
   const answer = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
     method,
     headers: { authorization: `Bearer ${GH_TOKEN}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
+  }).catch((error) => {
+    if (tries > 1) return { status: 500 };
+    throw error;
   });
-  if (answer.status === 404 && method === 'GET') return null;
+  if (tries > 1 && (answer.status >= 500 || answer.status === 429)) {
+    await new Promise((done) => setTimeout(done, 3000));
+    return github(method, path, body, tries - 1);
+  }
+  if (answer.status === 404 && ['GET', 'DELETE'].includes(method)) return null;
   if (!answer.ok) throw new Error(`${method} ${path}: HTTP ${answer.status}`);
   return answer.status === 204 ? null : answer.json();
 }
@@ -71,17 +78,16 @@ async function write() {
 
 /** Lays the new finds on the desk, and tells the owner. */
 async function find() {
-  if (key) {
-    const ids = desk.finds.map(({ film }) => film).filter(Boolean);
-    // If YouTube doesn't answer, nothing is known, and nothing is taken down.
-    desk = await films(ids, key).then((all) => (all.size ? renew(desk, all) : desk), () => desk);
-  }
   const { finds, quiet } = await look({ key, known: knows(desk), now });
   // That took a minute, in which the owner may have ticked more.
   const issue = await read();
   const { desk: laid, fresh } = offer(clear(desk, now), finds, now);
   desk = laid;
   await write();
+  // The new page would undo a tick made since.
+  const before = JSON.stringify(desk);
+  await read();
+  if (JSON.stringify(desk) !== before) await write();
 
   const body = page(desk, { quiet, key: Boolean(key) });
   let number = issue?.number;
@@ -99,6 +105,13 @@ async function find() {
 }
 
 const issue = await read();
+// Starting again from nothing would bring back all that was refused.
+if (issue && !held) throw new Error(`the branch ${BRANCH} is gone: restore it, or take the label off the issue to start afresh`);
+if (mode === 'find' && key) {
+  const ids = desk.finds.map(({ film }) => film).filter(Boolean);
+  // If YouTube doesn't answer, nothing is known, and nothing is taken down.
+  desk = await films(ids, key).then((all) => (all.size ? renew(desk, all) : desk), () => desk);
+}
 // Closed, the owner has had enough of looking, and what is up stays up.
 if (mode === 'find' && issue?.state !== 'closed') await find();
 else await write();

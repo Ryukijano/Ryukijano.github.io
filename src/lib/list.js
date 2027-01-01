@@ -23,4 +23,6 @@ export const sound = (find) =>
   https(find.to) &&
   find.wide > 0.4 &&
   find.wide < 2.6 &&
-  (find.film ? /^[\w-]{11}$/.test(find.film) && https(find.still, ['i.ytimg.com']) : https(find.clip, HOSTS) && find.start >= 0 && find.span > 0);
+  (find.film
+    ? /^[\w-]{11}$/.test(find.film) && https(find.still, ['i.ytimg.com']) && Number.isInteger(find.start ?? 0) && !(find.start < 0)
+    : https(find.clip, HOSTS) && find.start >= 0 && find.span > 0);

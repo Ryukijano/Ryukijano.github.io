@@ -5,7 +5,7 @@
 import { gunzipSync } from 'node:zlib';
 import { sound } from '../../src/lib/list.js';
 import { CHANNELS, NAMES, barred, subject } from './sources.mjs';
-import { FACTS, people, plain } from './words.mjs';
+import { FACTS, credit, named, people, plain } from './words.mjs';
 
 const DAY = 864e5;
 /** Days back that count as new. Papers are given time to gather stars. */
@@ -13,9 +13,15 @@ const NEW = 21;
 /** From one source, in one go, and from all of them. */
 const EACH = 2;
 const MOST = 8;
-/** A clip may fetch this many bytes each time it goes round, and goes round after this many seconds. */
-const BYTES = 8e6;
+/**
+ * A clip goes round after this many seconds at the most. A browser reads on past that, so from
+ * where it starts no more than this many bytes may be left: with more, it fetches them all
+ * again each time round.
+ */
 const ROUND = 20;
+const AHEAD = 10e6;
+/** As many of one place's clips may fail before it counts as down. Each is waited for. */
+const LET = 2;
 
 const iso = (time) => new Date(time).toISOString().slice(0, 10);
 
@@ -92,13 +98,24 @@ async function probe(url) {
   return null;
 }
 
+/** The same, or nothing for the odd one that can't be had. */
+function prober() {
+  let failed = 0;
+  return (url) =>
+    probe(url).catch((error) => {
+      failed += 1;
+      if (failed > LET) throw error;
+      return null;
+    });
+}
+
 /** A clip every browser plays, that isn't a deck of slides, and how much of it goes round. Or nothing. */
 export function cut({ seconds, w, h, codec, size }) {
   if (codec !== 'avc1' || !(seconds >= 4) || seconds > 240 || h > 1440 || w > 2560) return null;
   // Fewer bits than this to a pixel, and in most of them nothing moves but the next slide.
   if ((size * 8) / seconds / (w * h) < 0.8) return null;
-  const start = seconds > 24 ? Math.round(seconds * 0.2) : 0;
-  const span = Math.min(ROUND, seconds - start, (BYTES / size) * seconds);
+  const start = Math.max(seconds > 24 ? Math.round(seconds * 0.2) : 0, Math.ceil(seconds * (1 - AHEAD / size)));
+  const span = Math.min(ROUND, seconds - start);
   if (span < 4) return null;
   return { wide: Number((w / h).toFixed(4)), start, span: Number(span.toFixed(1)) };
 }
@@ -118,7 +135,7 @@ export async function films(ids, key) {
     const { items } = await get(`https://www.googleapis.com/youtube/v3/videos?${query}`, { type: 'json', headers: { 'x-goog-api-key': key } });
     for (const { id, snippet, contentDetails, status } of items) {
       const [, h = 0, m = 0, s = 0] = contentDetails.duration?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)?.map((n) => n && Number(n)) ?? [];
-      all.set(id, { title: plain(snippet.title), date: iso(snippet.publishedAt), seconds: h * 3600 + m * 60 + s, plays: status.embeddable && status.privacyStatus === 'public' && !status.madeForKids && snippet.liveBroadcastContent === 'none' });
+      all.set(id, { title: named(snippet.title), date: iso(snippet.publishedAt), seconds: h * 3600 + m * 60 + s, plays: status.embeddable && status.privacyStatus === 'public' && !status.madeForKids && snippet.liveBroadcastContent === 'none' });
     }
   }
   return all;
@@ -169,15 +186,21 @@ const READ = {
       }
     }
     found.sort((a, b) => b.paper.upvotes - a.paper.upvotes);
-    const finds = [];
-    for (const { paper, title, clip, on } of found) {
-      const film = finds.length < EACH && (await probe(clip).catch(() => null));
+    const taken = [];
+    const ask = prober();
+    for (const one of found) {
+      const film = taken.length < EACH && (await ask(one.clip));
       const piece = film && cut(film);
-      if (!piece) continue;
-      const date = iso(paper.publishedAt);
-      finds.push({ id: paper.id, by: people(paper.authors.map(({ name }) => plain(name))), title, facts: FACTS.paper({ date }), to: `https://huggingface.co/papers/${paper.id}`, on, clip, ...piece });
+      if (piece) taken.push({ ...one, piece });
     }
-    return finds;
+    if (!taken.length) return [];
+    // Hugging Face is a day off now and then, and may have the names in another order.
+    const query = new URLSearchParams({ id_list: taken.map(({ paper }) => paper.id).join() });
+    const said = await get(`https://export.arxiv.org/api/query?${query}`).then(preprints, () => new Map());
+    return taken.map(({ paper, title, clip, on, piece }) => {
+      const { date, names = paper.authors.map(({ name }) => plain(name)) } = said.get(paper.id) ?? {};
+      return { id: paper.id, by: people(names), title, facts: FACTS.paper({ date }), to: `https://huggingface.co/papers/${paper.id}`, on, clip, ...piece };
+    });
   },
 
   async gallery(source, { known, now, random, pause }) {
@@ -211,20 +234,32 @@ const READ = {
 
   async nasa(source, { known, random }) {
     const posts = await get('https://science.nasa.gov/wp-json/wp/v2/posts?science-org=26105&per_page=71&orderby=date&_fields=slug,date,link,title,content.rendered', { type: 'json' });
+    const ask = prober();
     for (const post of shuffled(posts.filter(({ slug }) => !known(slug)), random).slice(0, 5)) {
       const text = post.content.rendered;
-      const credit = plain(text.match(/Credit:\s*(?:<[^>]+>\s*)*([^<]{6,120})/)?.[1]).replace(/[\s.]+$/, '');
+      const who = credit(text);
       const title = plain(post.title.rendered);
-      if (!credit || barred(title)) continue;
+      if (!who || barred(title)) continue;
       for (const clip of [...new Set(text.match(/https:\/\/assets\.science\.nasa\.gov\/[^"\s?]+\.mp4/g))].slice(0, 6)) {
-        const film = await probe(clip).catch(() => null);
-        const piece = film && film.size < 40e6 && cut(film);
-        if (piece) return [{ id: post.slug, by: 'NASA’s Scientific Visualization Studio', title, facts: FACTS.nasa({ date: post.date, credit }), to: post.link, on: 'space', clip, ...piece }];
+        const film = await ask(clip);
+        const piece = film && cut(film);
+        if (piece) return [{ id: post.slug, by: 'NASA’s Scientific Visualization Studio', title, facts: FACTS.nasa({ date: post.date, credit: who, title }), to: post.link, on: 'space', clip, ...piece }];
       }
     }
     return [];
   },
 };
+
+/** What arXiv says of each paper: the day it came, and who wrote it. */
+export const preprints = (feed) =>
+  new Map(
+    [...feed.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, one]) => {
+      const id = one.match(/<id>[^<]*\/abs\/([\d.]+)v\d+<\/id>/)?.[1];
+      const date = one.match(/<published>(\d{4}-\d\d-\d\d)/)?.[1];
+      const names = [...one.matchAll(/<name>([^<]+)<\/name>/g)].map(([, name]) => plain(name));
+      return id && date && names.length ? [[id, { date, names }]] : [];
+    }),
+  );
 
 /** One film of the gallery, from its own page. */
 export function entry(page, { path, year, to }) {
@@ -263,7 +298,7 @@ async function finish(find, key) {
  * nothing else with it. Without a key YouTube's channels are left out.
  */
 export async function look({ key, known, now = Date.now(), random = Math.random, pause = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
-  const sources = [...(key ? CHANNELS.map((channel) => ({ ...channel, read: 'channel' })) : []), ...['papers', 'gallery', 'demo', 'nasa'].map((from) => ({ from, read: from }))];
+  const sources = [...(key ? CHANNELS.map((channel) => ({ ...channel, read: 'channel' })) : []), ...Object.keys(READ).filter((from) => NAMES[from]).map((from) => ({ from, read: from }))];
   const quiet = [];
   const found = await Promise.all(
     sources.map(async (source) => {

@@ -3,6 +3,7 @@
  * stands by itself: without the list it is the owner's cards and nothing is missing.
  */
 import { BUILT, sound } from './list';
+import { met } from './met';
 
 export { default as Outside } from '../components/Outside';
 
@@ -34,18 +35,16 @@ const APART = 5;
 /** Days for which something counts as just in, and is likelier to come early. */
 const FRESH = 21;
 
-/** The list, or nothing. */
+/**
+ * The list, without what this visit has seen, or an error where nobody answers. The one the
+ * site was built with stands in only until there is another. After that it may hold what
+ * the owner has taken out since.
+ */
 export async function finds() {
-  for (const list of window.location.hostname === 'ryukijano.github.io' ? [TODAY, BUILT] : [BUILT]) {
-    try {
-      const answer = await fetch(list, { credentials: 'omit', signal: AbortSignal.timeout(6000) });
-      const all = (await answer.json()).finds.filter(sound);
-      if (all.length) return all;
-    } catch {
-      // The next one, and after that the feed as it is.
-    }
-  }
-  return [];
+  const ask = (list) => fetch(list, { credentials: 'omit', signal: AbortSignal.timeout(15000) });
+  let answer = window.location.hostname === 'ryukijano.github.io' ? await ask(TODAY) : null;
+  if (!answer || answer.status === 404) answer = await ask(BUILT);
+  return (await answer.json()).finds.filter((find) => sound(find) && !met.has(find.id));
 }
 
 /** The list in the order of the day, the same for everybody: what has just come in is likelier to come early. */
@@ -69,12 +68,13 @@ const wordless = ({ card }) => card.print && !card.title && !card.end;
  */
 export function weave(laps, { list, day, from = 0 }) {
   const left = deck(list, day);
+  // The first door opens on something that moves by itself, and never on the same one two days running.
+  const clips = left.filter(({ clip }) => clip).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const opener = clips[day % clips.length];
   const last = [];
   const draw = (not) => {
     const fits = (find) => !not.includes(find.on) && !last.slice(-APART).includes(find.from);
-    // The first door opens on something that moves by itself.
-    let k = last.length ? -1 : left.findIndex((find) => find.clip && fits(find));
-    if (k < 0) k = left.findIndex(fits);
+    const k = left.findIndex(!last.length && opener && fits(opener) ? (find) => find === opener : fits);
     if (k < 0) return null;
     last.push(left[k].from);
     return left.splice(k, 1)[0];

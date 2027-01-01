@@ -367,7 +367,7 @@ export default function FeedPage() {
         <div ref={scroller} className="feed__scroll" role="feed" aria-label="Doomscroll" onScroll={onScroll} onTouchStart={() => (aim.current = null)}>
           {cards.map(({ card, round, of, all, find }, k) => {
             const near = Math.abs(k - now) < 2;
-            if (find) return <Outside key={find.id} find={find} at={k + 1} here={k === now} near={near} step={latest} />;
+            if (find) return <Outside key={find.id} find={find} at={k + 1} here={k === now} near={near} />;
             return (
               <Card key={`${round}-${card.id}`} card={card} at={k + 1} of={of} all={all} round={round} near={near} far={card.end && tall ? metres((k + 1) * tall) : 0} open={Boolean(doors)} />
             );

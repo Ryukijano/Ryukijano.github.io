@@ -371,7 +371,7 @@ own figure, its name and its address, 1200 by 630.
 |---|---|
 | scripts every page loads | 100 kB |
 | each script fetched on demand | 5 kB |
-| the stylesheet | 10 kB |
+| the stylesheet | 10.5 kB |
 | each printed still | 20 kB |
 
 The home page and the case studies are in the first of those, since people land
@@ -549,24 +549,36 @@ So now and then a card is a film or a paper by somebody else.
   maker's name is the large type and the title under it is the link, which is the other way
   round on the owner's. The picture hangs on bare paper with its label under it, never over
   the card and never on black, and the coloured light beside the card goes down.
+- **A film lying down gets the room there is.** The owner's cards stand nine to sixteen, and
+  in one of those a wide film is a twelfth of a laptop's window. So its card is as wide as the
+  window allows, and on a phone it goes from edge to edge. The buttons that turn the page
+  stand clear of the widest card, so that they never move.
 - **The owner leads.** Eight doors in sixty-five cards the first time round, the first after
   the card of the owner as a child, none beside a picture without words or a recording, and
   none that shows what the cards beside it are about. After that one for every three of the
-  owner's. The places are in `src/lib/doors.js`. The address stays on the owner's card before.
+  owner's, until the list runs out. The places are in `src/lib/doors.js`. The address stays on
+  the owner's card before.
 - **It changes by the day** and not by the visitor. Everybody gets the same order on the same
-  day, what has just come in is likelier to come early, nothing comes twice in a visit, and
-  two from one source stand apart. Nothing is remembered about anybody.
+  day, what has just come in is likelier to come early, and two from one source stand apart.
+  The first door never opens on the same thing two days running. Nothing comes twice in a
+  visit, also for who follows a link and comes Back; that is forgotten when the page is loaded
+  again, and nothing else is remembered about anybody.
 - **Facts from the source and no praise.** What it is, how long, since when, and its licence or
   credit. The titles are their makers' and stay as they are. The stills are frames of the film,
   because posters shout.
 - **YouTube is asked for nothing but a still until the reader presses Play**, under a sentence
   that says what that does. Then the short ones after it start by themselves, without sound,
-  until Stop or until the reader leaves; that is not stored. One player exists at a time, with
-  nothing laid over it. A paper's clip and NASA's play like any recording here, for twenty
-  seconds from a chosen moment, and Pause stops them.
+  until Stop or until the page is loaded again; that is not stored. One player exists at a
+  time, with nothing laid over it, and a slow one is left to go on trying. A paper's clip and
+  NASA's play like any recording here, for up to twenty seconds from a chosen moment, and
+  Pause stops them. They start by themselves on phones too, so none may have more than 10 MB
+  left from where it starts. Who is asked for what is said on the About page, under Privacy.
+- **A film opens on what its still promised.** Many begin with a title, and some with black.
+  `start` in the list is the second it plays from.
 - **A player takes the wheel and the keys with it.** A page that moves without having heard a
-  wheel was moved over the player, and is turned by a card; a click on the player gives the
-  keys back to the card (`src/components/Outside.jsx`).
+  wheel was moved over the player, and the push is handed to the feed as if it had heard it; a
+  click on the player gives the keys back to the card, except when it has the whole screen
+  (`src/components/Outside.jsx`).
 - **It is laid in below the reader, at rest**, when its list has come. Without the list the
   feed is the owner's alone and nothing is missing.
 
@@ -574,9 +586,12 @@ The list is not part of the build, or every new film would be a deploy. `public/
 is what the site opens with. Twice a week `.github/workflows/gateway.yml` goes round the
 sources in `scripts/gateway/sources.mjs`, puts what is new into one issue, and waits: **only
 what the owner ticks is shown.** The ticked list goes to `gateway.json` on the branch
-`gateway`, which the live site reads. The same desk renews what YouTube says about its films,
-which its rules ask for, and lets the oldest go when there are more than forty. A source is
-somewhere the owner trusts, and not whatever does well.
+`gateway`, which the live site reads. If that doesn't answer, the feed is the owner's alone:
+the built list may hold something that has been taken out since, and stands in only until the
+branch exists. The same desk renews what YouTube says about its films, which its rules ask
+for. It lets news go after ninety days, as long as twenty-four are left, and then the oldest
+when there are more than forty. A source is somewhere the owner trusts, and not whatever does
+well.
 
 ## Page transitions
 

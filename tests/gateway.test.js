@@ -3,9 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { call, clear, first, heed, knows, list, offer, page, renew, ticks } from '../scripts/gateway/desk.mjs';
-import { cut, demo, entry, films, look, measure } from '../scripts/gateway/find.mjs';
+import { cut, demo, entry, films, look, measure, preprints } from '../scripts/gateway/find.mjs';
 import { CHANNELS, NAMES, barred, subject } from '../scripts/gateway/sources.mjs';
-import { length, people, plain } from '../scripts/gateway/words.mjs';
+import { FACTS, credit, length, named, people, plain } from '../scripts/gateway/words.mjs';
 import { sound } from '../src/lib/list.js';
 
 const built = JSON.parse(readFileSync('public/gateway.json', 'utf8'));
@@ -34,6 +34,34 @@ describe('what a card says', () => {
   it('takes the tags, the marks nobody can see and the line breaks out of a title', () => {
     expect(plain(' <b>Fish</b> &amp; chips&#8217;\n \u202Egnp.exe\u200B ')).toBe('Fish & chips’ gnp.exe');
     expect(plain('&#99999999;')).toHaveLength(0);
+  });
+
+  it('leaves the tags off the end of a title, and one that is part of the sentence on', () => {
+    expect(named('Distorting space with sine functions #maths #math #mathematics')).toBe('Distorting space with sine functions');
+    expect(named('I drew a city with #mathematics')).toBe('I drew a city with #mathematics');
+  });
+
+  it.each([
+    ['Credit: NASA&#8217;s Goddard Space Flight CenterMusic: &#8220;Shadowless&#8221; from Universal Production MusicWatch this video on the <a href="x">channel</a>.</div>', 'NASA’s Goddard Space Flight Center'],
+    ['Credit: NASA&#8217;s Goddard Space Flight Center Watch this video on the <a href="x">channel</a></div>', 'NASA’s Goddard Space Flight Center'],
+    ['Credit: NASA/AEI/ZIB/M. Koppitz and L. Rezzolla (opens in a new tab)"><img src="a.jpg"></div>', 'NASA/AEI/ZIB/M. Koppitz and L. Rezzolla'],
+    ['Credits: NCSA, NASA, A. Kritsuk, M. Norman</div>Credit: Somebody else</div>', 'NCSA, NASA, A. Kritsuk, M. Norman'],
+    ['Credit: NASA&#8217;s Goddard Space Flight CenterPlease note: The closing time-lapse in this video is Copyright</div>', null],
+    [`Credit: ${'and '.repeat(60)}</div>`, null],
+    ['Nobody is named.</div>', null],
+  ])('reads whom NASA names, and no further: %s', (page, who) => expect(credit(page)).toBe(who));
+
+  it('calls a video a simulation only where its makers do', () => {
+    const facts = (title) => FACTS.nasa({ date: '2026-03-04', credit: 'NASA', title });
+    expect(facts('Simulations of Weak Black Hole Jets')).toMatch(/^A simulation, on NASA’s site since 4 March 2026/);
+    expect(facts('Black Hole Accretion Disk Visualization')).toMatch(/^A visualisation,/);
+    expect(facts('The Planet around Beta Pictoris')).toMatch(/^A video,/);
+  });
+
+  it('takes the day and the names of a paper from arXiv', () => {
+    const feed = '<feed><id>x</id><entry><id>http://arxiv.org/abs/2612.37438v2</id><published>2026-12-22T17:59:01Z</published><author><name>Fan Yang</name></author><author><name>Ada &amp; Co</name></author></entry><entry><id>http://arxiv.org/api/errors</id></entry></feed>';
+    expect([...preprints(feed)]).toEqual([['2612.37438', { date: '2026-12-22', names: ['Fan Yang', 'Ada & Co'] }]]);
+    expect(FACTS.paper({})).toBe('A preprint on arXiv. The video is from its page on Hugging Face.');
   });
 });
 
@@ -84,8 +112,12 @@ describe('a clip', () => {
   });
 
   const film = { seconds: 60, w: 1280, h: 720, codec: 'avc1', size: 15e6 };
-  it('goes round for as long as it may fetch, and starts past its title', () => expect(cut(film)).toEqual({ wide: 1.7778, start: 12, span: 20 }));
-  it('goes round for less if it is heavy', () => expect(cut({ ...film, size: 48e6 }).span).toBe(10));
+  it('goes round for twenty seconds, and starts past its title', () => expect(cut({ ...film, size: 12e6 })).toEqual({ wide: 1.7778, start: 12, span: 20 }));
+  it.each([15e6, 24e6, 48e6, 90e6])('of %d bytes starts so late that no more than ten million are left to fetch', (size) => {
+    const { start, span } = cut({ ...film, size });
+    expect(size * (1 - start / film.seconds)).toBeLessThanOrEqual(10e6);
+    expect(start + span).toBeLessThanOrEqual(film.seconds);
+  });
   it.each([['of a kind few browsers play', { codec: 'hvc1' }], ['too short', { seconds: 2 }], ['of slides, which hardly move', { size: 1e6 }], ['too large to fetch', { size: 400e6 }]])('is left out if it is %s', (_, wrong) =>
     expect(cut({ ...film, ...wrong })).toBeNull(),
   );
@@ -139,6 +171,12 @@ describe('the desk', () => {
     expect(full.filter(({ added }) => added === ago(3))).toHaveLength(10);
   });
 
+  it('of things from the same day, lets one go from the place that has the most', () => {
+    const from = (place, n) => Array.from({ length: n }, (_, k) => some(`${place}-${k}`, { was: 'on', from: place, added: ago(5) }));
+    const { finds } = clear({ finds: [...from('papers', 9), ...from('lague', 20), ...from('nasa', 15)], off: {} }, now);
+    expect(Object.values(Object.groupBy(finds, (find) => find.from)).map((all) => all.length)).toEqual([9, 16, 15]);
+  });
+
   it('offers nothing twice, no more than there is room for, and not a film it has under another name', () => {
     const { desk, fresh: all } = offer(fresh, [some('a'), { ...some('b'), film: built.finds[0].film }, ...Array.from({ length: 30 }, (_, k) => some(`c${k}`))], now);
     expect(all).toHaveLength(20);
@@ -153,6 +191,13 @@ describe('the desk', () => {
     const { finds } = renew(fresh, all);
     expect(finds).toHaveLength(built.finds.length - 1);
     expect(finds.find(({ id }) => id === kept.id).title).toBe('A new name');
+    all.set(kept.film, { title: 'GIVEAWAY: double your coins', plays: true });
+    expect(renew(fresh, all).finds.map(({ id }) => id)).not.toContain(kept.id);
+  });
+
+  it('shows the owner the seconds of a clip that will go round', () => {
+    const clip = { ...built.finds.find((find) => find.clip), id: 'a-clip', start: 48.5, span: 7.2 };
+    expect(page(offer(fresh, [clip], now).desk)).toContain(`[Watch it](${clip.clip}#t=48.5,55.7) (7 seconds of it)`);
   });
 
   it('writes somebody else’s words down as words', () => {
@@ -204,5 +249,17 @@ describe('going round the places', () => {
       if (!url.startsWith('https://www.googleapis.com/')) expect(JSON.stringify(headers ?? {})).not.toContain('secret');
     }
     await expect(films([], 'secret')).resolves.toEqual(new Map());
+  });
+
+  it('gives up on a place whose clips don’t come, and says so', async () => {
+    vi.stubGlobal('setTimeout', (go) => go());
+    const clip = (k) => `https://cdn-uploads.huggingface.co/production/uploads/a/${k}.mp4`;
+    const papers = Array.from({ length: 9 }, (_, k) => ({ paper: { id: `2702.0000${k}`, title: `Robot ${k}`, mediaUrls: [clip(k)], githubStars: 90, upvotes: k, authors: [{ name: 'Ada' }] } }));
+    const ask = vi.fn((url) => reply(url.includes('daily_papers') ? papers : '', url.includes('daily_papers')));
+    vi.stubGlobal('fetch', ask);
+    const { finds, quiet } = await look({ known: () => false, now, pause });
+    expect(finds).toEqual([]);
+    expect(quiet).toContain(`${NAMES.papers} (HTTP 500)`);
+    expect(ask.mock.calls.filter(([url]) => url.includes('cdn-uploads'))).toHaveLength(6);
   });
 });

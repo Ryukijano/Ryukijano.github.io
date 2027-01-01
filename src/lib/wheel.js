@@ -9,6 +9,14 @@ const NOTCH = 50;
 const APART = 24;
 /** Pixels too few to mean anything. */
 const SLIP = 4;
+/** Pixels in one event that no push comes near while it dies away. */
+export const PUSH = 200;
+/** Milliseconds in which the rest of a push reaches the page after what was under the pointer has gone. */
+const REST = 500;
+
+/** A push that has turned the page where the page couldn't hear it, over a player. */
+let unheard = null;
+export const follow = (way) => (unheard = { way, until: performance.now() + REST });
 
 /**
  * Turns the wheel into steps of one card, down (1) or up (-1). Left to itself the
@@ -28,6 +36,14 @@ export function wheel(step) {
     // Zoomed in on with two fingers, the card is the reader's to move about.
     if (event.ctrlKey || globalThis.visualViewport?.scale > 1) return;
     const now = event.timeStamp;
+    // What comes now is the rest of it, and no new push.
+    if (unheard?.until > now) {
+      heard = stepped = now;
+      force = PUSH;
+      way = unheard.way;
+      sideways = false;
+    }
+    unheard = null;
     const gap = now - heard;
     heard = now;
     // Settled once for a push. One that slants is otherwise half the browser's and half ours.

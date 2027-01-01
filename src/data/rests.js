@@ -18,13 +18,12 @@ export const ENDS = [
   {
     title: 'You’ve reached the bottom',
     line: 'Go outside for a bit, or keep going and it all comes round again in a different order.',
-    mixed: 'Go outside for a bit, or keep going. Mine all come round again in a different order, with more of other people’s in between.',
+    mixed: 'Go outside for a bit, or keep going. My cards all come round again in a different order, with more of other people’s work in between.',
   },
   { title: 'Twice round', line: 'If you’re this interested, you could', reach: true },
   {
     title: 'Still here?',
     line: 'There’s nothing new further down, but I won’t stop you. You could also',
-    mixed: 'There’s nothing new of mine further down, but I won’t stop you. You could also',
     reach: true,
   },
 ];

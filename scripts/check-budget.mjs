@@ -21,7 +21,7 @@ const DIST = join(ROOT, 'dist');
 const BUDGETS = {
   js: 100_000, // gzip, what every page loads. 99.8 kB today; React is ~60 kB of it.
   chunk: 5_000, // gzip, for each script fetched on demand: a page, a drawing, a shader.
-  css: 10_500, // gzip. 10.0 kB today, half a kilobyte of it other people's work in the feed.
+  css: 10_500, // gzip. 10.1 kB today, 0.6 kB of it other people's work in the feed.
   still: 20_000, // gzip, for each printed still of a drawing.
   singleAsset: 2_000_000, // no single deployed file over 2 MB
 };

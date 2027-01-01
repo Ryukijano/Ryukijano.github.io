@@ -2394,6 +2394,7 @@ html[data-theme='dark'] .check:not(.is-on) {
   --bar: 3rem;
   --gap: 1.25rem;
   --tall: calc(100dvh - var(--bar) - 2 * var(--gap));
+  --side: max(23rem, 9 / 16 * var(--tall));
   position: relative;
   height: 100dvh;
   overflow: hidden;
@@ -2424,7 +2425,7 @@ html[data-theme='dark'] .check:not(.is-on) {
 
 .feed__frame,
 .reel {
-  width: min(100vw, max(23rem, 9 / 16 * var(--tall)));
+  width: min(100vw, var(--side));
 }
 
 .feed__frame {
@@ -2499,7 +2500,8 @@ html[data-theme='dark'] .check:not(.is-on) {
 }
 
 .reel__title a,
-.reel__words p a {
+.reel__words p a,
+.reel__ask p a {
   text-decoration-line: underline;
 }
 
@@ -2685,7 +2687,7 @@ html[data-theme='dark'] .check:not(.is-on) {
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: calc(50% + max(23rem, 9 / 16 * var(--tall)) / 2 + 1.25rem);
+  left: calc(50% + var(--side) / 2 + 1.25rem);
   display: grid;
   gap: 0.6rem;
   translate: 0 -50%;
@@ -2898,9 +2900,15 @@ html[data-theme='dark'] .check:not(.is-on) {
   container-type: inline-size;
 }
 
-.reel--wide .reel__show {
+.reel--wide > * {
   flex: none;
+}
+
+/* Gives way before the words do. */
+.reel--wide .reel__show {
+  flex: 0 1 auto;
   height: max(200px, (100cqw - 2.5rem) / var(--wide));
+  min-height: 200px;
   margin-top: auto;
 }
 
@@ -2909,7 +2917,7 @@ html[data-theme='dark'] .check:not(.is-on) {
   padding-top: 1rem;
 }
 
-.reel--wide .reel__words {
+.reel--wide > :last-child {
   margin-bottom: auto;
   padding-bottom: 2.75rem;
 }
@@ -2957,15 +2965,35 @@ html[data-theme='dark'] .check:not(.is-on) {
   text-decoration-line: none;
 }
 
+/* A film lying down has no use for a card standing up, and gets the room there is. The
+   buttons stand clear of the widest, so that they are in one place on every card. */
+@media (min-width: 900px) and (min-height: 601px) {
+  .reel.reel--wide {
+    width: max(var(--side), min(100vw - 13rem, (var(--tall) - 18rem) * min(var(--wide), 16 / 9) + 2.5rem));
+  }
+
+  .feed__steps {
+    left: min(100% - 4rem, 50% + max(var(--side), (var(--tall) - 18rem) * 16 / 9 + 2.5rem) / 2 + 1.25rem);
+  }
+}
+
+/* On a phone it goes from edge to edge. */
+@media (max-width: 480px) {
+  .reel--wide .reel__show {
+    height: max(200px, 100cqw / var(--wide));
+    padding-inline: 0;
+  }
+}
+
 @media (max-height: 760px) {
-  .reel--wide .reel__words,
+  .reel--wide > :last-child,
   .reel__ask {
     padding-bottom: 1rem;
   }
 }
 
-/* The smallest phones, either way up. */
-@media (max-height: 600px) {
+/* The smallest phones, either way up, and a laptop zoomed in. */
+@media (max-height: 640px) {
   .reel .reel__work {
     -webkit-line-clamp: 2;
   }
@@ -3016,8 +3044,15 @@ html[data-theme='dark'] .check:not(.is-on) {
 }
 
 @media (max-height: 340px) and (max-width: 559px) {
-  .reel--wide .reel__words {
+  .reel--wide > :last-child {
     margin-bottom: 0;
+  }
+
+  /* A player nobody can see would be no use. */
+  .reel.reel--out > .reel__show {
+    display: grid;
+    flex: none;
+    min-height: 200px;
   }
 }
 

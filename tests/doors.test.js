@@ -1,11 +1,12 @@
 // @vitest-environment node
 /** Where the feed opens a door to somebody else's work, and how the list of it is kept. */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FEED } from '../src/data/feed.js';
-import { DOORS, weave } from '../src/lib/doors.js';
+import { DOORS, finds as fetched, weave } from '../src/lib/doors.js';
 import { lap } from '../src/lib/lap.js';
 import { BUILT, sound } from '../src/lib/list.js';
+import { met } from '../src/lib/met.js';
 
 const { finds: list } = JSON.parse(readFileSync(`public${BUILT}`, 'utf8'));
 const day = 20_820;
@@ -42,6 +43,8 @@ describe('what may be shown', () => {
     ['a picture from somewhere else', { ...film, still: 'https://example.org/a.jpg' }],
     ['a clip from somewhere else', { ...clip, clip: 'https://cdn-uploads.huggingface.co.example.org/a.mp4' }],
     ['a shape no card has', { ...clip, wide: 40 }],
+    ['a film from before its beginning', { ...film, start: -3 }],
+    ['a film from no second', { ...film, start: '8&loop=1' }],
   ])('not %s', (_, find) => expect(sound(find)).toBe(false));
 });
 
@@ -80,6 +83,13 @@ describe('the doors', () => {
     expect(second.length).toBeGreaterThan(8);
   });
 
+  it('do not open on the same thing two days running', () => {
+    const openers = Array.from({ length: 365 }, (_, k) => finds(weave(laps(1), { list, day: day + k }))[0]);
+    expect(openers.filter((find, k) => find === openers[k - 1])).toEqual([]);
+    expect(openers.every(({ clip }) => clip)).toBe(true);
+    expect(finds(weave(laps(1), { list: list.filter(({ film }) => film), day }))).toHaveLength(8);
+  });
+
   it('show nothing twice, and keep what is from one place apart', () => {
     const shown = finds(weave(laps(6), { list, day }));
     expect(new Set(shown).size).toBe(shown.length);
@@ -105,3 +115,38 @@ describe('the doors', () => {
   });
 });
 
+
+describe('the list as it is fetched', () => {
+  const live = (answers) => {
+    vi.stubGlobal('window', { location: { hostname: 'ryukijano.github.io' } });
+    const ask = vi.fn(async (url) => answers[url.startsWith('https://raw.') ? 'branch' : 'built'] ?? { status: 404 });
+    vi.stubGlobal('fetch', ask);
+    return ask;
+  };
+  const says = (some) => ({ status: 200, json: async () => ({ finds: some }) });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    met.clear();
+  });
+
+  it('is the one on the branch, an empty one too', async () => {
+    const ask = live({ branch: says(list.slice(0, 2)), built: says(list) });
+    expect(await fetched()).toEqual(list.slice(0, 2));
+    expect(ask).toHaveBeenCalledTimes(1);
+    live({ branch: says([]), built: says(list) });
+    expect(await fetched()).toEqual([]);
+  });
+
+  it('is the built one only until there is a branch, and nothing at all while GitHub has trouble', async () => {
+    live({ built: says(list) });
+    expect(await fetched()).toEqual(list);
+    live({ branch: { status: 429, json: async () => JSON.parse('429: Too Many Requests') }, built: says(list) });
+    await expect(fetched()).rejects.toThrow();
+  });
+
+  it('leaves out what this visit has seen, and what can’t be shown', async () => {
+    live({ branch: says([...list, { id: 'broken' }]) });
+    met.add(list[0].id);
+    expect(await fetched()).toEqual(list.slice(1));
+  });
+});

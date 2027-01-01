@@ -5,7 +5,7 @@
  *
  * A desk is { finds: [{ ...find, was: 'waiting' | 'on' | 'out', added }], off: { id: date } }.
  */
-import { CHANNELS } from './sources.mjs';
+import { CHANNELS, barred } from './sources.mjs';
 
 const DAY = 864e5;
 const iso = (time) => new Date(time).toISOString().slice(0, 10);
@@ -42,7 +42,11 @@ export const heed = (desk, said, now) => ({
   }),
 });
 
-/** Clears what was unticked and what nobody wanted, and makes room: the oldest news goes first, and after that whatever has been up longest. */
+/**
+ * Clears what was unticked and what nobody wanted, and makes room: the oldest news goes first,
+ * and after that whatever has been up longest. Of several from the same day it is one from the
+ * place that has the most.
+ */
 export function clear(desk, now) {
   const age = ({ added }) => (now - Date.parse(added)) / DAY;
   const gone = new Set(desk.finds.filter((find) => find.was === 'out' || (find.was === 'waiting' && age(find) > PATIENCE)).map(({ id }) => id));
@@ -50,7 +54,11 @@ export function clear(desk, now) {
   let left = on.length;
   const leave = (find) => gone.add(find.id) && left--;
   for (const find of on) if (!OLD.has(find.from) && age(find) > NEWS && left > LEAST) leave(find);
-  for (const find of on) if (left > ROOM && !gone.has(find.id)) leave(find);
+  while (left > ROOM) {
+    const up = on.filter(({ id }) => !gone.has(id));
+    const many = ({ from }) => up.filter((find) => find.from === from).length;
+    leave(up.filter(({ added }) => added === up[0].added).reduce((a, b) => (many(b) > many(a) ? b : a)));
+  }
   return { finds: desk.finds.filter(({ id }) => !gone.has(id)), off: { ...desk.off, ...Object.fromEntries([...gone].map((id) => [id, iso(now)])) } };
 }
 
@@ -70,7 +78,8 @@ export function offer(desk, finds, now) {
 
 /**
  * What YouTube says today about the films that are up: some are renamed, taken down, or shut
- * to other sites. Its rules ask for this every thirty days.
+ * to other sites. Its rules ask for this every thirty days. A channel's film goes by its new
+ * name, unless that is one that would not have been let in.
  */
 export const renew = (desk, films) => ({
   ...desk,
@@ -78,7 +87,8 @@ export const renew = (desk, films) => ({
     if (!find.film) return [find];
     const now = films.get(find.film);
     if (!now?.plays) return [];
-    return [CHANNELS.some(({ from }) => from === find.from) ? { ...find, title: now.title } : find];
+    if (now.title === find.title || !CHANNELS.some(({ from }) => from === find.from)) return [find];
+    return barred(now.title) ? [] : [{ ...find, title: now.title }];
   }),
 });
 
@@ -88,25 +98,27 @@ export const list = (desk, now) => ({ made: iso(now), finds: desk.finds.filter((
 /** Somebody else's words, which may not become a heading, a link, a picture or a call to anybody. */
 const inert = (text) => text.replace(/[\\`*_{}[\]()<>#+!|~&@]|:(?=\/\/)|(?<=www)\./gi, (mark) => `&#${mark.charCodeAt(0)};${'@#:.'.includes(mark) ? '\u2060' : ''}`);
 
-const line = ({ id, by, title, facts, film, clip, still, to, was }) => {
-  const watch = film ? `https://youtu.be/${film}` : clip;
+const line = ({ id, by, title, facts, film, clip, start, span, still, to, was }) => {
+  // Of a clip the owner sees just the seconds that will go round.
+  const watch = film ? `https://youtu.be/${film}` : `${clip}#t=${start},${Number((start + span).toFixed(1))}`;
   const words = `- [${was === 'on' ? 'x' : ' '}] <!-- ${id} --> **${inert(title)}**, by ${inert(by)}.`;
   if (was === 'on') return `${words} [Watch it](${watch})`;
   const picture = still ? `\n  <br><a href="${watch}"><img src="${still}" alt="" width="320"></a>` : '';
-  return `${words} ${inert(facts)} [Watch it](${watch}) · [Its page](${to})${picture}`;
+  const part = film ? '' : ` (${Math.round(span)} seconds of it)`;
+  return `${words} ${inert(facts)} [Watch it](${watch})${part} · [Its page](${to})${picture}`;
 };
 
 /** The one issue the owner sees. */
 export function page(desk, { quiet = [], key = true } = {}) {
   const [waiting, on] = ['waiting', 'on'].map((was) => desk.finds.filter((find) => find.was === was).map(line));
   return [
-    'Tick what you like and it goes into the doomscroll within a few minutes. Untick it and it comes out again. What you leave alone goes away by itself after six weeks.',
+    'Tick what you like and it goes into the doomscroll within a few minutes. Untick it and it comes out again. What you don’t tick goes away by itself after six weeks. What you have ticked makes way for newer things after about three months, or later if little comes in. Anyone can read this page, but only your ticks count.',
     `### Waiting for your thumbs-up (${waiting.length})`,
     waiting.join('\n') || 'Nothing today.',
     `### In the doomscroll now (${on.length})`,
     on.join('\n') || 'Nothing.',
     [
-      key ? null : 'YouTube isn’t being searched: there is no `YOUTUBE_API_KEY` among the repository’s secrets.',
+      key ? null : 'YouTube isn’t being searched: there is no `YOUTUBE_API_KEY` among the repository’s secrets. `AGENTS.md` says how to make one.',
       quiet.length ? `Didn’t answer this time: ${quiet.map(inert).join(', ')}.` : null,
       'It looks for new things on Tuesdays and Fridays. Close this issue and it stops looking, and what is in the doomscroll stays.',
     ]

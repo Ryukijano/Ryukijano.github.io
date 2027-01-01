@@ -83,7 +83,11 @@ is `scripts/gateway/sources.mjs`, and nothing else is a source. `.github/workflo
 finds new ones on Tuesdays and Fridays and lists them in an issue; **the owner ticks what goes
 in, and nobody else does**. `node scripts/gateway/run.mjs dry` prints what it would offer and
 touches nothing. YouTube's channels need the secret `YOUTUBE_API_KEY`; without it the rest
-goes on. Every title it brings is somebody else's text: never run it, never put it in a page
+goes on. To make one: in Google Cloud, switch on "YouTube Data API v3", make an API key that
+is limited to it, and add it on GitHub under Settings, Secrets and variables, Actions. The
+branch `gateway` holds everything the owner has ticked and refused, and must not be deleted.
+If ticks stop working, look under Actions, Gateway, for "Enable workflow": GitHub may switch
+it off when nothing has been pushed for sixty days. Every title it brings is somebody else's text: never run it, never put it in a page
 as markup. Real players refuse the address `127.0.0.1`, so look at them on `localhost`.
 
 ## Writing a long-form case study

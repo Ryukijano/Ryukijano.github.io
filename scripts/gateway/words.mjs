@@ -23,10 +23,10 @@ export function people(names) {
 
 export const FACTS = {
   channel: ({ seconds, date }) => `${length(seconds)}, on YouTube since ${day(date)}.`,
-  paper: ({ date }) => `A preprint, on arXiv since ${day(date)}. The video is from its page on Hugging Face.`,
+  paper: ({ date }) => `A preprint${date ? `, on arXiv since ${day(date)}` : ' on arXiv'}. The video is from its page on Hugging Face.`,
   gallery: ({ seconds, year }) => `${length(seconds)} from the Gallery of Fluid Motion, ${year}. CC BY-NC 4.0.`,
-  demo: ({ seconds, size, year }) => `Everything in it comes out of a program of ${size} kB. ${length(seconds)}, from Pouët, ${year}.`,
-  nasa: ({ date, credit }) => `A simulation, on NASA’s site since ${day(date)}. Credit: ${credit}.`,
+  demo: ({ seconds, size, year }) => `${length(seconds)} from the demoscene, ${year}. Everything in it comes out of a program of ${size} kB.`,
+  nasa: ({ date, credit, title, what = /simulat/i.test(title) ? 'simulation' : /visuali[sz]/i.test(title) ? 'visualisation' : 'video' }) => `A ${what}, on NASA’s site since ${day(date)}. Credit: ${credit}.`,
 };
 
 /** What a page sends instead of letters. */
@@ -40,3 +40,14 @@ export const plain = (text) =>
     .replace(/\s+/g, ' ')
     .replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Cs}]/gu, '')
     .trim();
+
+/** A name with the tags cut off that only help a film to be found. One by itself may be part of the sentence. */
+export const named = (title) => plain(title).replace(/(?:\s+#[\p{L}\p{N}_]+){2,}$/u, '');
+
+/** Whom NASA names under a picture, without the music and the links that follow on. Nobody, if part of it belongs to somebody else. */
+export function credit(page) {
+  const said = plain(page.match(/Credits?:([\s\S]*?)<\/(?:div|p|figcaption)>/)?.[1]);
+  const [names] = said.split(/Music\b|Watch this|Alt text|Visual desc|Please note|(?:For )?complete transcript|\(opens in/i);
+  const who = names.replace(/[\s.,]+$/, '');
+  return who.length > 3 && who.length <= 150 && !/copyright|©/i.test(said) ? who : null;
+}
