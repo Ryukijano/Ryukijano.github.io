@@ -1355,6 +1355,61 @@ html:not([data-theme='dark']) .ink__still--dark {
   text-decoration-color: currentColor;
 }
 
+/* ======================================================== the cat */
+
+#root {
+  position: relative;
+}
+
+/* It may be anywhere on the page, over everything but the header, and only the cat itself can be touched. */
+.cat {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.cat > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cat > button {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cat > button:active {
+  cursor: grabbing;
+}
+
+.cat p {
+  width: min(19rem, calc(100vw - 1.5rem));
+  padding: 0.7rem 0.9rem;
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  pointer-events: auto;
+}
+
+.cat p :is(a, button) {
+  margin-right: 0.8rem;
+  text-decoration-line: underline;
+}
+
+/* What the cat is standing on, which Enter opens. */
+main a[data-under] {
+  text-decoration-color: currentColor;
+}
+
+.cat [hidden] {
+  display: none;
+}
+
 /* ======================================================== full-width pages */
 
 /* The picture runs across the page, and who this is and what they do stand under
@@ -2031,7 +2086,7 @@ a.texts__title:hover {
 }
 
 .ledge button {
-  margin-top: 0.9rem;
+  margin: 0.9rem 1.5rem 0 0;
   color: #b9c0d0;
 }
 
@@ -2252,6 +2307,19 @@ html[data-theme='dark'] .check:not(.is-on) {
 .toy__canvas--cloth {
   cursor: ew-resize;
   touch-action: pan-y;
+}
+
+/* Shelves for the cat. */
+.toy__shelves {
+  position: relative;
+  height: clamp(17rem, 30vw, 24rem);
+  background: var(--color-washi-lift);
+  border: var(--hairline);
+}
+
+.toy__shelves i {
+  position: absolute;
+  border-top: 3px solid var(--color-ink);
 }
 
 /* A sheet to wipe colour on, and the print it turns into. */

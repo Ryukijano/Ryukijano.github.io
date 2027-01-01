@@ -1,5 +1,6 @@
 import { CV_URL } from '../data/portfolio';
 import { ACADEMIC_PROFILES } from '../data/bio';
+import { putOut, useOut } from '../lib/mind';
 import { setMotion, useMotion } from '../lib/motion';
 
 const LINKS = [
@@ -17,6 +18,7 @@ const LINKS = [
  */
 export default function SiteFooter() {
   const playing = useMotion();
+  const out = useOut(false);
   return (
     <footer className="ledge">
       <div className="ledge__cat" data-loop-src="/assets/prints/cat-loop.webp">
@@ -43,6 +45,9 @@ export default function SiteFooter() {
         </nav>
         <button type="button" onClick={() => setMotion(!playing)}>
           {playing ? 'Pause the pictures' : 'Play the pictures'}
+        </button>
+        <button type="button" onClick={() => putOut(!out)}>
+          {out ? 'Let the cat in' : 'Put the cat out'}
         </button>
       </div>
     </footer>

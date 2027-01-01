@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Cat from './components/Cat';
 import Lamp from './components/Lamp';
 import { findNote } from './data/notes';
 import { findProject } from './data/portfolio';
@@ -74,6 +75,7 @@ function Routed() {
     <>
       {plain(route) ? <Lamp kind="top" /> : null}
       <Page key={path} route={route} />
+      {route.kind === 'doomscroll' ? null : <Cat path={path} />}
     </>
   );
 }

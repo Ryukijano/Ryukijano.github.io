@@ -286,8 +286,8 @@ cloth. `scripts/make-optics.mjs` prints what each one measures at its still, and
 
 ## The toys
 
-Playground runs six ideas from the projects. Each is computed in the page, says what
-it leaves out, and links to the project it comes from. Each is a card in the feed too.
+Playground runs seven ideas from the projects. Each is computed in the page, says what
+it leaves out, and links to the project it comes from. All but the cat are cards in the feed too.
 
 | toy | what it is | what holds it to that |
 |---|---|---|
@@ -297,8 +297,9 @@ it leaves out, and links to the project it comes from. Each is a card in the fee
 | Break a wave | Burgers' equation | |
 | Factor 143 | the powers of 2, modulo 143, woven in rows | the repeat is 60, and the factors stand either side of what is left half way |
 | Untangle a route | a 2-opt tour | |
+| Mislead the cat | a planner that tries its jumps in a model of the page first | with gravity right every jump lands where it was meant to, and with gravity 40% weaker hardly any does |
 
-`tests/toys.test.js` and `tests/surface.test.js` check those claims. The decoder left
+`tests/toys.test.js`, `tests/surface.test.js` and `tests/cat.test.js` check those claims. The decoder left
 the home page on 28 December 2026, when the cloth took its place.
 
 - **What a toy says is read off what it did.** No outcome is written in. The driver
@@ -314,6 +315,41 @@ the home page on 28 December 2026, when the cloth took its place.
 - **A thumb can always scroll past.** A canvas that is dragged takes hold of a finger only
   once it goes sideways (`src/lib/useDrag.js`).
 - **Each stands finished where motion is off**, and answers at once when it is asked for more.
+
+## The cat
+
+The owner wanted something on every page that answers the hand. It is a cat, in the page's own
+ink, and it treats the page as a place: the letters of a heading, the top of a picture and the
+shelf at the foot are things to stand on. It is also the owner's work in one sentence. Before a
+jump it runs a few hundred of them through a model of the page, draws the ones it tried as thin
+lines and the one it makes in red, and then lands exactly there or learns something.
+
+- **It shows its thinking, and the thinking is real.** The lines are the jumps the planner in
+  `src/cat/plan.js` tried, thinned out so that they can be told apart, and the red one is flown by
+  the same rule it was imagined by. The number on the slip is the number of that very jump. There is
+  no neural network in it, and the Playground says so.
+- **Reading comes first.** A pointer at rest on words, a link or a control belongs to somebody who
+  is reading, and the cat only turns its head. It comes for one at rest on a picture or bare
+  paper, three times a page at the most, and after that only for a click there. It gives up
+  on a place after two jumps that bring it no nearer.
+- **It keeps off the words.** A stretch with words close above it is no ledge, it sits low where
+  there is no room to sit up, and the lines go behind the text. It comes down only where
+  there is nothing to read on the way, and otherwise climbs up from behind what it will sit on.
+- **It is no mascot.** It has no name and no sounds, and it says one thing once a visit, and again when it is
+  touched. It is one colour, cut by lines of bare paper as the drawings are, with a red collar,
+  since red is for what can be touched.
+- **It works the site, and never by itself.** The link to what it stands on is underlined, and
+  Enter opens it. Everything it can do can be done without it.
+- **It keeps away from surgery.** There is no cat on those projects, and it stands on no heading
+  or picture of theirs.
+- **There is one awake and one asleep.** The cat on the shelf at the foot was there first. This one only
+  gets there when it is thrown or steered, turns as pale as the other, and lies down.
+- **It can be put out**, from its slip or at the foot of every page, and that is kept for the next
+  visit. Where motion is off it is asleep on the heading the page opens with and does not stir.
+  The feed has none, since there every card is a picture already.
+
+The ledges are read off the page as it stands, so a new page needs nothing. Lengths are in cat
+heights and scale with it: 50 px on a desktop and 36 on a phone.
 
 ## The Kanagawa plate
 
