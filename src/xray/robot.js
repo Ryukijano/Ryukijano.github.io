@@ -582,7 +582,7 @@ export function build(ink, net) {
       insides.push({ mesh: lead.mesh, m: lead.m, top: true, line: cellsOf, warm: i ? warm('battery') : 0 });
     });
     const spots = {
-      head: M.at(head, [0, 0, 0.02]), network: M.at(mind, [0, -0.002, 0]), cameras: M.at(head, [BAR[0] - 0.07, BAR[1], BAR[2] - 0.01]), computer: M.at(torso, [0, -0.008, 0.06]), battery: M.at(pack, [0, 0, 0]),
+      head: M.at(head, [0, 0, 0.02]), network: M.at(mind, [0, -0.002, 0]), layers: [0, 0.078].map((x) => M.at(mind, [x, -0.002, 0])), cameras: M.at(head, [BAR[0] - 0.07, BAR[1], BAR[2] - 0.01]), computer: M.at(torso, [0, -0.008, 0.06]), battery: M.at(pack, [0, 0, 0]),
     };
     SIDES.forEach((side, i) => {
       const root = M.chain(torso, M.move(side * SHOULDER[0], SHOULDER[1], SHOULDER[2]));

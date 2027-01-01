@@ -22,6 +22,8 @@ const between = ({ made: { spots } }) => {
   const [a, b] = [line(spots.left), line(spots.right)];
   return Math.min(...a.flatMap((p) => b.map((q) => V.len(V.sub(p, q)))));
 };
+/** Nearer than this, measured from the middle of one to the middle of the other, they touch. */
+const NEAR = 0.06;
 /** Places all over the picture, and always the same ones. */
 const places = (count, [w, h]) => { let seed = 7; const any = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; return Array.from({ length: count }, () => [any() * w, any() * h]); };
 
@@ -60,7 +62,21 @@ describe.each(SIZES)('the robot on a picture of %i by %i', (w, h) => {
         now.forEach((tip, j) => expect(V.len(V.sub(tip, was[j])), `a step towards ${place}`).toBeLessThan(0.15));
         was = now;
       }
-      expect(between(moves), `at ${place}`).toBeGreaterThan(0.04);
+      expect(between(moves), `at ${place}`).toBeGreaterThan(NEAR);
+    }
+  });
+
+  it('moves from button to button without one hand through the other arm', () => {
+    const moves = start([w, h]);
+    const names = Object.keys(XRAY.asks);
+    for (const from of names) for (const to of names) {
+      moves.send(from);
+      moves.settle();
+      moves.send(to);
+      for (let n = 0, on = from !== to; on && n < 600; n += 1) {
+        on = moves.step(STEP);
+        expect(between(moves), `from ${from} to ${to}, step ${n}`).toBeGreaterThan(NEAR);
+      }
     }
   });
 

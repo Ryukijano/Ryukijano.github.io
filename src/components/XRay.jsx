@@ -39,14 +39,19 @@ export default function XRay() {
     const css = getComputedStyle(document.documentElement);
     const [ink, muted, accent, rule, face] = ['color-ink', 'color-ink-muted', 'color-seal-bright', 'color-rule', 'font-sans'].map((name) => css.getPropertyValue(`--${name}`));
     own.inks = { ink, muted, accent, rule, face };
-    if (own.figure) own.figure.dress(theme === 'dark');
-    else drawStrip(out.current.strip, kept(XRAY.start), own.inks);
+    own.figure?.dress(theme === 'dark');
+    // Until the robot comes the strip shows what came with the page, at whatever size it has.
+    const { strip } = out.current;
+    if (!strip) return undefined;
+    const size = new ResizeObserver(() => own.figure || drawStrip(strip, kept(XRAY.start), own.inks));
+    size.observe(strip);
+    return () => size.disconnect();
   }, [theme]);
 
   const needed = (motion || asked) && !dead;
   // Whoever had just pressed a button that is now gone goes on reading from here.
   useEffect(() => {
-    if (dead && live.current.wish && document.activeElement === document.body) caption.current.focus({ preventScroll: true });
+    if (dead && live.current.pressed && document.activeElement === document.body) caption.current.focus({ preventScroll: true });
   }, [dead]);
 
   useEffect(() => {
@@ -90,7 +95,7 @@ export default function XRay() {
         setTimeout(() => {
           if (gone) return;
           starting = false;
-          if (own.lead) start();
+          if (own.lead || own.wish) start();
         }, 1000);
       });
       own.figure = figure;
@@ -108,9 +113,10 @@ export default function XRay() {
       own.figure.tour();
     }
 
+    own.start = () => starting || start();
     const leave = audition(host, (lead) => {
       own.lead = lead;
-      if (lead && !starting) start();
+      if (lead || own.wish) own.start();
       else own.figure?.run(own.motion && lead);
     });
     const resize = new ResizeObserver(() => own.figure?.draw());
@@ -125,6 +131,7 @@ export default function XRay() {
     host.addEventListener('touchmove', hold, { passive: false });
     return () => {
       gone = true;
+      own.start = null;
       leave();
       resize.disconnect();
       whole.disconnect();
@@ -144,15 +151,18 @@ export default function XRay() {
     live.current.wish = wish;
     setAsked(true);
     if (live.current.figure) wish(live.current.figure);
+    else live.current.start?.();
   };
   const point = ({ clientX, clientY }, finger = false) => {
     const { left, top } = box.current.getBoundingClientRect();
     setAsk(null);
+    live.current.pressed = false;
     want((figure) => figure.point(clientX - left, clientY - top, finger));
   };
   const look = (name) => {
     const next = name === ask ? null : name;
     setAsk(next);
+    live.current.pressed = true;
     want((figure) => (next ? figure.look(next) : figure.leave()));
   };
 

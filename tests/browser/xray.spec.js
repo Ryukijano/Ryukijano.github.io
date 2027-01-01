@@ -85,6 +85,23 @@ test('ends its move and agrees with its words when the pictures are paused', asy
   expect(wrong).toEqual([]);
 });
 
+test('ends a move that was scrolled away from, and answers a button while it is out of sight', async ({ page }) => {
+  const wrong = await open(page, { motion: true });
+  await expect(live(page)).toBeVisible(SLOW);
+  await ask(page, 'Computer').click();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.xray [role="status"]')).toHaveText(/^Computer/, SLOW);
+
+  await page.reload();
+  await page.locator('.xray__row').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => scrollBy(0, 20));
+  await ask(page, 'Hand').evaluate((el) => el.click());
+  await expect(says(page)).toHaveText(/^Gripper/, SLOW);
+  expect(wrong).toEqual([]);
+});
+
 test('takes as much room whatever is in the lens', async ({ page }, { project }) => {
   await open(page);
   for (const width of project.name === 'mobile' ? [320, 390, 820] : [900, 1024, 1440]) {
@@ -116,6 +133,8 @@ test('comes back after the graphics card was taken away, and is a picture withou
   await expect(page.locator('.xray__reads')).toHaveCount(0);
   await expect(page.locator('.xray .caption')).not.toContainText('three readings');
   await expect(page.locator('.xray .caption')).toBeFocused();
+  await expect(sheet(page).getByRole('img')).toBeVisible();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await expect(sheet(page).getByRole('img')).toBeVisible();
   expect(wrong).toEqual([]);
 });

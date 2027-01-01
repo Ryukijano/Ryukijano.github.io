@@ -24,7 +24,7 @@ export const XRAY = {
     wrist: (v) => `Wrist, bent ${whole(v)}°`,
     hand: (v) => `Gripper, ${v.toFixed(1)} cm open`,
   },
-  nothing: 'Nothing in the lens',
+  nothing: 'Nothing to read here',
   heads: ['It is told where to reach', 'Its three layers respond', 'It answers with seven joint angles'],
   told: ([x, y, z]) => [[whole(x), x < 0 ? 'cm inwards' : 'cm outwards'], [whole(y), y < 0 ? 'cm down' : 'cm up'], [whole(z), 'cm forward']],
   whence: (arm, mode) => `from its ${SIDE[arm]} shoulder to ${mode === 'hold' ? 'the rim of the lens' : mode === 'reach' ? 'as near the lens as it reaches' : mode === 'rest' ? 'where the hand hangs' : 'where the hand is held'}`,

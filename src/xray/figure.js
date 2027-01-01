@@ -29,12 +29,15 @@ export function create(canvas, { onReading, dark = false } = {}) {
     // It has a good look at the computer and takes the lens back to where it was.
     if (tour === true && on && pace.asleep) tour = setTimeout(() => { tour = null; moves.send('home', 0, 0, GENTLY); go(); }, 1100);
   }
-  const pace = createPace({ ink, step: moves.step, paint });
+  // It has come to rest by itself, and wasn't stopped on its way by the page scrolling on.
+  let rested = true;
+  const pace = createPace({ ink, step(dt) { const moving = moves.step(dt); rested = !moving; return moving; }, paint });
   let tour = null; // it is showing what the lens does, or waiting to go on with that
   /** Something is wanted: move to it, or, where motion is off, be there. */
   function go() {
-    if (on) { pace.wake(); return; }
+    if (on) { rested = false; pace.wake(); return; }
     moves.jump();
+    rested = true;
     paint();
   }
   function halt() {
@@ -66,7 +69,7 @@ export function create(canvas, { onReading, dark = false } = {}) {
     hold() {
       halt();
       on = false;
-      if (pace.asleep) return;
+      if (rested) return;
       pace.stop();
       moves.jump();
       paint();

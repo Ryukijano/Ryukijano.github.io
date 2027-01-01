@@ -26,6 +26,8 @@ const ASKED = {
   elbow: { hold: RIGHT, show: LEFT, aim: [-0.38, 0.16, 0.22] },
   hand: { hold: LEFT, show: RIGHT, aim: [-0.07, 0.12, 0.22], tall: [-0.06, -0.24, 0.12] },
 };
+/** Where the right hand waits, low, while the left one goes up to show its elbow. While that one comes down again it hangs. */
+const WAIT = [0.1, -0.4, 0.2];
 /** From the middle of the network to the middle of the lens at rest, in lens' widths: off it, so that it is seen to be a lens. */
 const HOME = [0.1, 0.06];
 /** How many moments of the joints' angles are kept, and the seconds at least between them: four seconds on any screen. */
@@ -67,7 +69,8 @@ export function createMoves(robot, net) {
   let made = null;
   let runs = 0;
   let clock = 0;
-  let leapt = false; // it was put there and didn't move there
+  let leap = -Infinity; // when it was last put somewhere and didn't move there
+  let passing = false; // the left hand is on its way across the chest, and would go through the right one
 
   /* ---- the eye ---- */
   function camera(w, h) {
@@ -192,7 +195,7 @@ export function createMoves(robot, net) {
   }
   /** Whether two arms, each as `settled` gives it, come closer than they are thick, from the elbows on. */
   function meet(a, b) {
-    for (let i = 1; i < 3; i += 1) for (let k = 0; k <= 6; k += 1) if (along(V.mix(a[i], a[i + 1], k / 6), b.slice(1)) < 0.07) return true;
+    for (let i = 1; i < 3; i += 1) for (let k = 0; k <= 6; k += 1) if (along(V.mix(a[i], a[i + 1], k / 6), b.slice(1)) < 0.09) return true;
     return false;
   }
   /** Says it again when the pointer has moved on, and once more when it has slowed down. */
@@ -214,18 +217,26 @@ export function createMoves(robot, net) {
     body.pan.to = face + 0.36 - body.turn.to;
     body.tilt.to = clamp((0.34 - y) * 0.55, -0.1, 0.34) + 0.02;
   }
+  /** How far fingertips are from where they are sent. */
+  function away(j) {
+    const tip = back(shoulder(j, body.turn.x), made.spots[j ? 'right' : 'left'].tip);
+    tip[0] *= SIGN[j];
+    return V.len(V.sub(tip, arms[j].aim));
+  }
   function decide() {
     [lens.x.to, lens.y.to] = goal();
     SIDES.forEach((j) => {
       const a = arms[j];
       if (a.mode === 'hold') ({ aim: a.aim, shy: a.shy } = rim([lens.x.x, lens.y.x], j, body.turn.x));
       else if (a.mode === 'rest') a.aim = REST;
+      // The left one comes first, and has been told by now where it goes.
+      if (j === RIGHT) passing = passing && away(LEFT) > 0.3;
+      a.waits = passing && j === RIGHT;
+      if (a.waits) a.aim = arms[LEFT].mode === 'rest' ? REST : WAIT;
       a.layers = ask(a.aim);
       joints(a.layers).forEach((q, n) => { a.q[n].to = q; });
       // The hand opens on its way and closes as it arrives.
-      const tip = back(shoulder(j, body.turn.x), made.spots[j ? 'right' : 'left'].tip);
-      tip[0] *= SIGN[j];
-      a.grip.to = a.mode === 'hold' ? clamp(0.03 + V.len(V.sub(tip, a.aim)) * 0.8, 0.045, 0.086) : a.mode === 'rest' ? 0.052 : 0.061;
+      a.grip.to = a.mode === 'hold' ? clamp(0.03 + away(j) * 0.8, 0.045, 0.086) : a.mode === 'rest' ? 0.052 : 0.061;
     });
     for (const k of parts) warm[k].to = k === part ? 1 : 0;
   }
@@ -243,6 +254,8 @@ export function createMoves(robot, net) {
     const p = [lens.x.x, lens.y.x];
     // The larger a thing is, the sooner it is the one that is seen. The hand at the rim holds the lens and isn't in it.
     const far = (k) => {
+      // As far as its last layer. On the other side are the cameras.
+      if (k === 'network') return distance(p, ...made.spots.layers.map(seen));
       if (made.spots[k]) return distance(p, seen(made.spots[k])) / (k === 'computer' || k === 'battery' ? 1.35 : 1);
       const a = made.spots[+k.at(-1) ? 'right' : 'left'];
       if (k.startsWith('hand')) return distance(p, seen(a.palm), seen(a.tip)) * (+k.at(-1) === holder ? 1.3 : 1);
@@ -259,7 +272,6 @@ export function createMoves(robot, net) {
 
   /** Moves everything on by `dt` seconds. False once nothing moves, and then it stands exactly where it was going. */
   function step(dt) {
-    leapt = false;
     watch(dt);
     decide();
     const n = Math.max(1, Math.ceil(dt / 0.006));
@@ -303,7 +315,7 @@ export function createMoves(robot, net) {
   /** The same where motion is off: the strip steps to the new angles and stays at them for a moment. */
   function jump() {
     settle();
-    leapt = true;
+    leap = clock;
     for (const wait of [0.02, 0.6]) { clock += wait; keep(); }
   }
   function keep() {
@@ -319,6 +331,7 @@ export function createMoves(robot, net) {
     if (kind !== 'follow' && kind === wish.kind) return;
     // It comes in from where the lens is.
     if (wish.kind !== 'follow') Object.assign(pull, { x: lens.x.x, y: lens.y.x, v: 0 });
+    passing ||= kind === 'elbow' || wish.kind === 'elbow';
     Object.assign(wish, { kind, x, y });
     lens.x.most = lens.y.most = Infinity;
     if (kind === 'follow') return;
@@ -348,7 +361,7 @@ export function createMoves(robot, net) {
       hand: () => arms[at].grip.x * 100,
     }[name]?.();
     const a = arms[reads];
-    return { part: name, value, arm: reads, lit: at === reads, mode: a.mode === 'hold' && a.shy > 0.015 ? 'reach' : a.mode, leapt, told: a.aim.map((v) => v * 100), heard: a.layers.slice(1).map(rms), angles: a.q.map((s) => deg(s.to)), past, clock };
+    return { part: name, value, arm: reads, lit: at === reads, mode: a.mode === 'hold' && a.shy > 0.015 ? 'reach' : a.waits ? 'wait' : a.mode, leapt: clock - leap < 4, told: a.aim.map((v) => v * 100), heard: a.layers.slice(1).map(rms), angles: a.q.map((s) => deg(s.to)), past, clock };
   }
   /** Picks the lens up from the chest with both arms down, so that the first picture is where that ends and its angles are what it took. */
   function begin(w, h) {
