@@ -520,7 +520,9 @@ that project. It is a link with `role="switch"`, so it works without a script.
   is stepped by `src/lib/wheel.js`, because a notch is less than half a card and the
   browser would snap back; it tells a new push from the tail of the last one. Arrow keys,
   Page keys, Space, J and K do the same and take the focus along. A slider keeps the arrow
-  keys while its card is in view and gives them up when it has gone by.
+  keys while its card is in view and gives them up when it has gone by. Under a finger it
+  waits until the finger has lifted or gone sideways (`src/lib/passing.js`), so a swipe that
+  starts on one turns the page and nothing else.
 - **The address follows the card** (`?at=<slug>`), without adding to the history, so Back
   from a project returns to its card and a card can be sent to someone.
 - **More cards are laid down only at rest**, a dozen from the end. While it scrolls, the

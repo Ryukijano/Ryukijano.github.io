@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { printStills } from './scripts/print-stills.mjs'
 
+/** The feed is fetched in parts, its words and what listens to the hand beside its page, so that each keeps to the budget for one. */
+const PARTS = { 'data/feed.js': 'feed', 'data/others.js': 'others', 'lib/wheel.js': 'hand', 'lib/passing.js': 'hand' };
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), printStills()],
@@ -10,8 +13,7 @@ export default defineConfig({
   // Browsers have had modulepreload since 2023, and an older one only waits a little longer.
   build: {
     modulePreload: { polyfill: false },
-    // The feed's words are fetched beside its script, and each keeps to the budget for one.
-    rollupOptions: { output: { manualChunks: (id) => id.match(/\/src\/data\/(feed|others)\.js$/)?.[1] } },
+    rollupOptions: { output: { manualChunks: (id) => PARTS[id.split('/src/').pop()] } },
   },
   server: {
     host: '0.0.0.0',

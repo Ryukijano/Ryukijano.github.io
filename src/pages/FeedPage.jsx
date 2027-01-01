@@ -23,6 +23,7 @@ import { cropShare } from '../lib/ink';
 import { lap } from '../lib/lap';
 import { audition, setMotion, useMotion } from '../lib/motion';
 import { normalizePath } from '../lib/navigation';
+import { passing } from '../lib/passing';
 import { reel, roll } from '../lib/reel';
 import { wheel } from '../lib/wheel';
 
@@ -299,9 +300,11 @@ export default function FeedPage() {
       latest.current(step)?.focus({ preventScroll: true });
     };
     const onWheel = wheel((step) => latest.current(step));
+    const leave = passing(scroller.current);
     window.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => {
+      leave();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
     };
