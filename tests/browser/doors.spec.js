@@ -103,9 +103,19 @@ test('nothing is asked of YouTube’s player until Play, and then the next short
   await expect(first.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1&mute=1/);
   await expect(button(first, /^Stop: /)).toBeVisible();
 
+  // A tap meant for Play that lands just after the film has started doesn't stop it.
+  await second.evaluate((card) => {
+    const watch = new MutationObserver(() => {
+      if (!card.querySelector('iframe')) return;
+      watch.disconnect();
+      card.querySelector('.reel__ask button').click();
+    });
+    watch.observe(card, { childList: true, subtree: true });
+  });
   await bring(second);
-  await expect(page.locator('iframe')).toHaveCount(1);
   await expect(second.locator('iframe')).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(page.locator('iframe')).toHaveCount(1);
   await button(second, /^Stop: /).click();
   await expect(page.locator('iframe')).toHaveCount(0);
 

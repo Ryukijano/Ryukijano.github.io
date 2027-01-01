@@ -7,6 +7,8 @@ import { PUSH, follow } from '../lib/wheel';
 const REST = 400;
 /** A film longer than this, in seconds, waits to be asked. */
 const SHORT = 300;
+/** A finger this long, in milliseconds, behind a film that started by itself was on its way to Play. */
+const LATE = 500;
 /** YouTube has this long, in milliseconds, to answer before the card says that it hasn’t. */
 const PATIENCE = 12000;
 /** A page that moves this soon, in milliseconds, after the reader last did something was moved by it. */
@@ -139,8 +141,13 @@ function Film({ find, here, near }) {
   const there = `https://www.youtube.com/watch?v=${film}`;
 
   const latest = useRef(null);
+  const began = useRef(-Infinity);
   useEffect(() => {
-    latest.current = () => agreed && easy && !lost && seconds <= SHORT && setOn(true);
+    latest.current = () => {
+      if (!agreed || !easy || lost || seconds > SHORT) return;
+      began.current = performance.now();
+      setOn(true);
+    };
   });
   useEffect(() => {
     if (!here) return undefined;
@@ -152,7 +159,8 @@ function Film({ find, here, near }) {
     };
   }, [here]);
 
-  const press = () => {
+  const press = ({ timeStamp }) => {
+    if (plays && timeStamp - began.current < LATE) return;
     agreed = !plays;
     setTrouble(navigator.onLine ? null : 'offline');
     setOn(!plays && navigator.onLine);
