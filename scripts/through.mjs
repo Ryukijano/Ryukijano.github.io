@@ -5,14 +5,18 @@
  * between pages, or a visitor who wants stillness, changes page as ever.
  */
 function through() {
+  // A page that was kept, and comes back, is shown more than once.
+  let fresh = true;
   addEventListener('pagereveal', ({ viewTransition: change }) => {
+    const first = fresh;
+    fresh = false;
     if (!change) return;
     const quiet = () => {};
     change.ready.catch(quiet);
     change.finished.catch(quiet);
     const here = location.pathname === '/';
     const from = window.navigation?.activation?.from?.url
-      ?? (!here && document.readyState !== 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.referrer);
+      ?? (!here && first && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.referrer);
     const past = from && new URL(from).pathname;
     let held;
     try { held = JSON.parse(sessionStorage.getItem('held')); } catch { held = null; }

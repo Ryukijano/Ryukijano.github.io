@@ -124,7 +124,11 @@ test('without WebGL there is every link, and nothing breaks', async ({ page }) =
 
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' });
-  test.slow(); // the picture is drawn by the processor here
+  // The picture is drawn by the processor here, so a wide page is a small one.
+  test.slow();
+  test.beforeEach(async ({ page }) => {
+    if (page.viewportSize().width > 1000) await page.setViewportSize({ width: 960, height: 600 });
+  });
 
   test('the arms are drawn, come to rest, and then nothing is drawn until somebody moves', async ({ page }) => {
     const faults = [];
@@ -178,11 +182,33 @@ test.describe('with motion', () => {
     await still(page);
   });
 
+  test('whoever is there before the letters have come loses nothing', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no keyboard');
+    const faults = [];
+    page.on('pageerror', ({ message }) => faults.push(message));
+    // Until the arms are drawn they wait for the letters, for a moment at most.
+    await page.route('**/*.woff2', (route) => setTimeout(() => route.continue().catch(() => {}), 400));
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.waitForFunction(() => document.querySelector('nav a')?.draggable === false);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('drawn'))).toBe(false);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(link(page, 'Work')).toHaveClass(/\bon\b/);
+    await still(page);
+    expect(faults).toEqual([]);
+  });
+
   test('a second click doesn’t wait for the arms', async ({ page }) => {
+    await page.addInitScript(() => {
+      const note = (name) => () => sessionStorage.setItem(name, performance.now());
+      addEventListener('click', note('clicked'), true);
+      window.navigation.addEventListener('navigate', note('left'));
+    });
     await page.goto('/');
     await still(page);
     await link(page, 'About').dblclick();
-    await expect(page).toHaveURL('/about', { timeout: 1500 });
+    await expect(page).toHaveURL('/about');
+    expect(await page.evaluate(() => sessionStorage.left - sessionStorage.clicked), 'milliseconds').toBeLessThan(300);
   });
 
   test('a thing that stands before another’s name opens its own page', async ({ page, isMobile }) => {

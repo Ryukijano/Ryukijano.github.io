@@ -846,13 +846,14 @@ function frame(now) {
   if (running) requestAnimationFrame(frame);
 }
 function wake() {
-  if (running || !ink || calm.matches) return;
+  if (running || !ink || !scene || calm.matches) return; // the keyboard may be there before the letters are
   running = true;
   last = performance.now() - 16;
   requestAnimationFrame(frame);
 }
 /** One picture with everything where it belongs. */
 function still() {
+  if (!scene) return;
   arms.forEach((a) => { a.set(restOf(a)); a.set(wish(a)); a.set(wish(a)); a.sit(cross); });
   things.forEach((t) => { t.warm = t === (hover ?? things[0]) ? 1 : 0; });
   draw();
@@ -991,7 +992,7 @@ document.querySelector('nav').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   if (dragged) { e.preventDefault(); dragged = false; return; }
-  if (!ink || calm.matches || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target) return;
+  if (!ink || !scene || calm.matches || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target) return;
   e.preventDefault();
   const t = things[links.indexOf(a)];
   if (carry) { // the second click: whoever is in a hurry doesn't wait for the arms
