@@ -57,6 +57,19 @@ test('there is none until the reader asks, turning cards opens it up, and it end
   await expect(music(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a press too early waits until the page can hear it', async ({ page }) => {
+  await listen(page);
+  await page.route('**/assets/FeedPage-*.js', async (route) => {
+    await new Promise((go) => setTimeout(go, 1500));
+    await route.continue();
+  });
+  await page.goto('/doomscroll', { waitUntil: 'commit' });
+  await expect(music(page)).toBeVisible();
+  await expect(music(page)).toBeDisabled();
+  await music(page).click();
+  await expect(music(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a second press ends it', async ({ page }) => {
   await listen(page);
   await page.goto('/doomscroll');

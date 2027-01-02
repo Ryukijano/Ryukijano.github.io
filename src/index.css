@@ -2498,6 +2498,10 @@ html[data-theme='dark'] .check:not(.is-on) {
   cursor: pointer;
 }
 
+.reel__music:disabled {
+  opacity: 0.5;
+}
+
 .reel__music svg {
   display: inline;
   width: 1.1rem;

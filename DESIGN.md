@@ -661,8 +661,9 @@ The owner wants cool music while people scroll: one tone that Justice, Tangerine
 Impala could agree on. A first cut had what each is known for playing at once, and was a mess.
 
 - **There is none until the reader asks.** "Music" stands at the top of every card beside
-  "Pause", and the scripts for it are fetched at the first press. It ends with a second press, and
-  when the reader leaves the feed. Nothing is remembered.
+  "Pause", and the scripts for it are fetched at the first press. It is pale until the page can
+  hear a press, which takes two seconds on a slow line. It ends with a second press, and when the
+  reader leaves the feed. Nothing is remembered.
 - **There is one track, and nobody chooses it.** It is one band on one tape: a kit, a bass, a
   sequence, a synth for the chords and one lead, in one key, and each of them keeps to its own
   register. Anything new has to take the place of something.

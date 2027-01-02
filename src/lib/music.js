@@ -23,7 +23,8 @@ function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-export const useMusic = () => useSyncExternalStore(subscribe, () => level, () => 0);
+/** Its level, or null on the printed page, which can't hear a press yet. */
+export const useMusic = () => useSyncExternalStore(subscribe, () => level, () => null);
 
 export function hush(why, down) {
   quiet[down ? 'add' : 'delete'](why);
