@@ -10,7 +10,7 @@ export default function Bar({ says, children }) {
     <p className="reel__bar">
       <span>{says}</span>
       {children}
-      <button type="button" className="reel__music" aria-pressed={level > 0} onClick={() => setMusic(!level)}>
+      <button type="button" className="reel__music" aria-pressed={level > 0} disabled={level === null} onClick={() => setMusic(!level)}>
         Music
         <svg viewBox="0 0 17 12" aria-hidden="true">
           {[5, 8, 12, 7, 10, 6].map((tall, k) => (
